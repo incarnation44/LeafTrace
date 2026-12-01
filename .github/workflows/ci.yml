@@ -6,8 +6,8 @@ on:
   pull_request:
     branches: [main]
 
-env:
-  ENABLE_WASM: "0"
+# wasm-gate 활성화 방법: 저장소 Settings > Secrets and variables > Actions > Variables 에
+# ENABLE_WASM=1 을 추가하면 켜집니다. (job 레벨 if 에서는 env 컨텍스트를 쓸 수 없어 vars 사용)
 
 jobs:
   python-core:
@@ -33,7 +33,7 @@ jobs:
 
   wasm-gate:
     needs: python-core
-    if: ${{ env.ENABLE_WASM == '1' }}
+    if:  ${{ vars.ENABLE_WASM == '1' }}
     runs-on: ubuntu-latest
     steps:
       - name: Placeholder for Phase 5 WASM build and diff gate
