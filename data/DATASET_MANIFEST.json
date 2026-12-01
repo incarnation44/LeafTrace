@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "seed": 20261127,
+  "inventories": {
+    "ds01_color": {
+      "total": 18160,
+      "ok": 18160,
+      "bad": 0,
+      "exact_dup": 14,
+      "per_class_ok": {
+        "Tomato___Bacterial_spot": 2127,
+        "Tomato___Early_blight": 1000,
+        "Tomato___Late_blight": 1909,
+        "Tomato___Leaf_Mold": 952,
+        "Tomato___Septoria_leaf_spot": 1771,
+        "Tomato___Spider_mites Two-spotted_spider_mite": 1676,
+        "Tomato___Target_Spot": 1404,
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 5357,
+        "Tomato___Tomato_mosaic_virus": 373,
+        "Tomato___healthy": 1591
+      }
+    },
+    "ds01_segmented": {
+      "total": 18160,
+      "ok": 18160,
+      "bad": 0,
+      "exact_dup": 14,
+      "per_class_ok": {
+        "Tomato___Bacterial_spot": 2127,
+        "Tomato___Early_blight": 1000,
+        "Tomato___Late_blight": 1909,
+        "Tomato___Leaf_Mold": 952,
+        "Tomato___Septoria_leaf_spot": 1771,
+        "Tomato___Spider_mites Two-spotted_spider_mite": 1676,
+        "Tomato___Target_Spot": 1404,
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 5357,
+        "Tomato___Tomato_mosaic_virus": 373,
+        "Tomato___healthy": 1591
+      }
+    },
+    "ds05_ccmt_raw": {
+      "total": 5805,
+      "ok": 5780,
+      "bad": 25,
+      "exact_dup": 454,
+      "per_class_ok": {
+        "healthy": 466,
+        "leaf blight": 1288,
+        "leaf curl": 511,
+        "septoria leaf spot": 2743,
+        "verticulium wilt": 772
+      }
+    },
+    "ds05_ccmt_clean": {
+      "total": 5326,
+      "ok": 5326,
+      "bad": 0,
+      "exact_dup": 0,
+      "per_class_ok": {
+        "healthy": 463,
+        "leaf blight": 1286,
+        "leaf curl": 511,
+        "septoria leaf spot": 2294,
+        "verticulium wilt": 772
+      }
+    },
+    "ds19_paper_bg": {
+      "total": 106,
+      "ok": 106,
+      "bad": 0,
+      "exact_dup": 0,
+      "per_class_ok": {
+        "Alternaria": 20,
+        "Alternaria+Leafminer": 17,
+        "Insect attack": 3,
+        "Leaf miner": 65,
+        "Physiological disorder": 1
+      }
+    }
+  },
+  "odd_pairing": {
+    "total_odd_color_ok": 9802,
+    "missing_segmented_pairs": 0,
+    "target_spot_fixed_restored": 1404,
+    "atomic_groups": 4202
+  },
+  "phash_guard": {
+    "checked_unmapped_train": 2353,
+    "eval_reference_images": 3723,
+    "flagged": 5,
+    "fallback_applied": false
+  },
+  "verification": {
+    "leakage_checks_passed": true,
+    "healthy_test_unique_leaves": 75
+  },
+  "splits_by_class": {
+    "Tomato___Bacterial_spot": {
+      "train": {
+        "images": 1063,
+        "unique_leaves": 266,
+        "unmapped_images": 0,
+        "groups": 266
+      },
+      "val": {
+        "images": 424,
+        "unique_leaves": 106,
+        "unmapped_images": 0,
+        "groups": 106
+      },
+      "test": {
+        "images": 640,
+        "unique_leaves": 160,
+        "unmapped_images": 0,
+        "groups": 160
+      },
+      "excluded_near_dup": {
+        "images": 0,
+        "unique_leaves": 0,
+        "unmapped_images": 0,
+        "groups": 0
+      }
+    },
+    "Tomato___Early_blight": {
+      "train": {
+        "images": 500,
+        "unique_leaves": 125,
+        "unmapped_images": 1,
+        "groups": 126
+      },
+      "val": {
+        "images": 200,
+        "unique_leaves": 50,
+        "unmapped_images": 0,
+        "groups": 50
+      },
+      "test": {
+        "images": 300,
+        "unique_leaves": 75,
+        "unmapped_images": 0,
+        "groups": 75
+      },
+      "excluded_near_dup": {
+        "images": 0,
+        "unique_leaves": 0,
+        "unmapped_images": 0,
+        "groups": 0
+      }
+    },
+    "Tomato___Late_blight": {
+      "train": {
+        "images": 1449,
+        "unique_leaves": 115,
+        "unmapped_images": 989,
+        "groups": 1096
+      },
+      "val": {
+        "images": 184,
+        "unique_leaves": 46,
+        "unmapped_images": 0,
+        "groups": 46
+      },
+      "test": {
+        "images": 276,
+        "unique_leaves": 69,
+        "unmapped_images": 0,
+        "groups": 69
+      },
+      "excluded_near_dup": {
+        "images": 0,
+        "unique_leaves": 0,
+        "unmapped_images": 0,
+        "groups": 0
+      }
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "train": {
+        "images": 1266,
+        "unique_leaves": 125,
+        "unmapped_images": 766,
+        "groups": 891
+      },
+      "val": {
+        "images": 200,
+        "unique_leaves": 50,
+        "unmapped_images": 0,
+        "groups": 50
+      },
+      "test": {
+        "images": 300,
+        "unique_leaves": 75,
+        "unmapped_images": 0,
+        "groups": 75
+      },
+      "excluded_near_dup": {
+        "images": 5,
+        "unique_leaves": 0,
+        "unmapped_images": 5,
+        "groups": 5
+      }
+    },
+    "Tomato___Target_Spot": {
+      "train": {
+        "images": 704,
+        "unique_leaves": 176,
+        "unmapped_images": 0,
+        "groups": 176
+      },
+      "val": {
+        "images": 280,
+        "unique_leaves": 70,
+        "unmapped_images": 0,
+        "groups": 70
+      },
+      "test": {
+        "images": 420,
+        "unique_leaves": 105,
+        "unmapped_images": 0,
+        "groups": 105
+      },
+      "excluded_near_dup": {
+        "images": 0,
+        "unique_leaves": 0,
+        "unmapped_images": 0,
+        "groups": 0
+      }
+    },
+    "Tomato___healthy": {
+      "train": {
+        "images": 1092,
+        "unique_leaves": 125,
+        "unmapped_images": 592,
+        "groups": 711
+      },
+      "val": {
+        "images": 200,
+        "unique_leaves": 50,
+        "unmapped_images": 0,
+        "groups": 50
+      },
+      "test": {
+        "images": 299,
+        "unique_leaves": 75,
+        "unmapped_images": 0,
+        "groups": 75
+      },
+      "excluded_near_dup": {
+        "images": 0,
+        "unique_leaves": 0,
+        "unmapped_images": 0,
+        "groups": 0
+      }
+    }
+  },
+  "subset_counts": {
+    "ds16_train_20": 20,
+    "pilot_5": 5,
+    "ds17_val_20": 20,
+    "ds17_relabel_10": 10,
+    "target_spot_eye_check_10": 10,
+    "ds02_test_30": 30,
+    "healthy_test_75": 75,
+    "perturb_test_300": 300,
+    "ds20_ccmt_15": 15
+  },
+  "artifacts": {
+    "split_v1_dev_sha256": "8703b78da612d7db68aa0e94db49d8cc5153b5eeb33cfdc67445e43ed426f5ad",
+    "split_v1_full_sha256": "047989f5516885a503ea5105830cec55648af60e7339ee67d1800ebf449b0bf1"
+  }
+}
