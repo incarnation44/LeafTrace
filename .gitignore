@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+data/raw/
+*.7z
+*.onnx
+*.pt
+*.rrd
+*.mp4
+node_modules/
+target/
+web/dist/
+web/src/wasm/
