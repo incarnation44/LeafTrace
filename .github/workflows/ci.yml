@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  ENABLE_WASM: "0"
+
+jobs:
+  python-core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and set up Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies from lockfile
+        run: uv sync --locked
+
+      - name: Run ruff lint
+        run: uv run ruff check src tools tests
+
+      - name: Run pytest suite
+        run: uv run pytest -v
+
+  wasm-gate:
+    needs: python-core
+    if: ${{ env.ENABLE_WASM == '1' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Placeholder for Phase 5 WASM build and diff gate
+        run: echo "ENABLE_WASM=1 activates Rust/WASM differential checks"
