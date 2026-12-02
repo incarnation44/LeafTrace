@@ -70,10 +70,53 @@ def _otsu_separability_eta(values: np.ndarray) -> float:
     return float(sigma_b2.max() / bin_var)
 
 
+def _hysteresis_tier(
+    lab: np.ndarray,
+    leaf_mask: np.ndarray,
+    interior_seed: np.ndarray,
+    interior_weak: np.ndarray,
+    spec: np.ndarray,
+    chroma: np.ndarray,
+    d_hue: np.ndarray,
+    *,
+    seed_thr: float,
+    weak_thr: float,
+    morph_kernel: int,
+    seed_min_px: int,
+    min_px: int,
+) -> np.ndarray:
+    """Detect connected brown/necrotic lesion regions seeded by strong interior hue shift."""
+    seed_raw = (
+        interior_seed
+        & (~spec)
+        & (lab[..., 0] >= 18.0)
+        & (chroma >= 8.0)
+        & (d_hue >= seed_thr)
+    )
+    seed = _clean_mask(seed_raw, morph_kernel, seed_min_px) & leaf_mask
+    if not np.any(seed):
+        return np.zeros(leaf_mask.shape, dtype=bool)
+
+    weak_raw = leaf_mask & (~spec) & (
+        ((lab[..., 0] >= 14.0) & (chroma >= 6.0) & (d_hue >= weak_thr))
+        | (interior_weak & (lab[..., 0] >= 10.0) & (lab[..., 0] < 30.0) & (d_hue >= weak_thr))
+    )
+    weak = weak_raw | seed
+    _, labels = cv2.connectedComponents(weak.astype(np.uint8), connectivity=8)
+    seed_labels = np.unique(labels[seed])
+    seed_labels = seed_labels[seed_labels > 0]
+    if seed_labels.size == 0:
+        return np.zeros(leaf_mask.shape, dtype=bool)
+    connected = np.isin(labels, seed_labels)
+    return _clean_mask(connected, morph_kernel, min_px) & leaf_mask
+
+
 def detect_lesions(
     lab: np.ndarray,
     leaf_mask: np.ndarray,
     profile: RuleProfile,
+    *,
+    min_lesion_px_256: int | None = None,
 ) -> LesionResult:
     """Detect 3-tier nested lesion masks (lo <= mid <= hi <= leaf) and apply unimodal gate."""
     h, w = leaf_mask.shape
@@ -93,26 +136,105 @@ def detect_lesions(
     specular = (lab[..., 0] > 90.0) & (chroma < 10.0)
     specular_ratio = float(np.sum(specular & leaf_mask)) / float(leaf_px)
 
-    d2 = mahalanobis_d2(lab, profile)
-    da = lab[..., 1] - profile.healthy_mu_a
-    db = lab[..., 2] - profile.healthy_mu_b
-    not_greener = (da > 0.0) | (db > 0.0)
-    eligible = leaf_mask & (~specular) & not_greener
+    scale = max(h, w) / 256.0
+    base_min_px = MIN_LESION_PX_256 if min_lesion_px_256 is None else int(min_lesion_px_256)
+    min_px = max(1, round(base_min_px * (scale**2)))
 
-    q_idx = max(0, min(len(profile.d2_ladder) - 1, profile.q_index))
-    thr_hi = float(profile.d2_ladder[max(0, q_idx - 1)])
-    thr_mid = float(profile.d2_ladder[q_idx])
-    thr_lo = float(profile.d2_ladder[min(len(profile.d2_ladder) - 1, q_idx + 1)])
+    if profile.lesion_mode == "hue_hysteresis":
+        ladder = profile.hue_ladder
+        q_idx = max(0, min(len(ladder) - 1, profile.q_index))
+        seed_hi = float(ladder[max(0, q_idx - 1)])
+        weak_hi = float(ladder[max(0, q_idx - 2)]) if q_idx >= 2 else seed_hi * 0.85
+        seed_mid = float(ladder[q_idx])
+        weak_mid = float(ladder[max(0, q_idx - 1)]) if q_idx >= 1 else seed_mid * 0.85
+        seed_lo = float(ladder[min(len(ladder) - 1, q_idx + 1)])
+        weak_lo = float(ladder[q_idx])
 
-    min_px = max(1, round(MIN_LESION_PX_256 * ((max(h, w) / 256.0) ** 2)))
-    raw_hi = _clean_mask(eligible & (d2 >= thr_hi), profile.morph_kernel, min_px) & leaf_mask
-    raw_mid = _clean_mask(eligible & (d2 >= thr_mid), profile.morph_kernel, min_px) & raw_hi
-    raw_lo = _clean_mask(eligible & (d2 >= thr_lo), profile.morph_kernel, min_px) & raw_mid
+        er_seed = max(1, min(6, round(2.0 * scale)))
+        er_weak = max(1, min(3, round(1.0 * scale)))
+        ek_s = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * er_seed + 1, 2 * er_seed + 1))
+        ek_w = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * er_weak + 1, 2 * er_weak + 1))
+        leaf_u8 = leaf_mask.astype(np.uint8)
+        interior_seed = cv2.erode(leaf_u8, ek_s) > 0
+        interior_weak = cv2.erode(leaf_u8, ek_w) > 0
+
+        hue_ang = np.degrees(np.arctan2(lab[..., 1], np.maximum(lab[..., 2], 2.0)))
+        ref_hue = float(np.percentile(hue_ang[leaf_mask], 25))
+        d_hue = hue_ang - ref_hue
+
+        seed_min_px = max(min_px, round(16 * (scale**2)))
+        raw_hi = _hysteresis_tier(
+            lab,
+            leaf_mask,
+            interior_seed,
+            interior_weak,
+            specular,
+            chroma,
+            d_hue,
+            seed_thr=seed_hi,
+            weak_thr=weak_hi,
+            morph_kernel=profile.morph_kernel,
+            seed_min_px=seed_min_px,
+            min_px=min_px,
+        )
+        raw_mid = (
+            _hysteresis_tier(
+                lab,
+                leaf_mask,
+                interior_seed,
+                interior_weak,
+                specular,
+                chroma,
+                d_hue,
+                seed_thr=seed_mid,
+                weak_thr=weak_mid,
+                morph_kernel=profile.morph_kernel,
+                seed_min_px=seed_min_px,
+                min_px=min_px,
+            )
+            & raw_hi
+        )
+        raw_lo = (
+            _hysteresis_tier(
+                lab,
+                leaf_mask,
+                interior_seed,
+                interior_weak,
+                specular,
+                chroma,
+                d_hue,
+                seed_thr=seed_lo,
+                weak_thr=weak_lo,
+                morph_kernel=profile.morph_kernel,
+                seed_min_px=seed_min_px,
+                min_px=min_px,
+            )
+            & raw_mid
+        )
+
+        eligible = leaf_mask & (~specular) & (d_hue > 0.0)
+        eligible_vals = np.minimum(d_hue[eligible], float(ladder[-1]) * 2.0)
+        eta = _otsu_separability_eta(eligible_vals)
+    else:
+        d2 = mahalanobis_d2(lab, profile)
+        da = lab[..., 1] - profile.healthy_mu_a
+        db = lab[..., 2] - profile.healthy_mu_b
+        not_greener = (da > 0.0) | (db > 0.0)
+        eligible = leaf_mask & (~specular) & not_greener
+
+        q_idx = max(0, min(len(profile.d2_ladder) - 1, profile.q_index))
+        thr_hi = float(profile.d2_ladder[max(0, q_idx - 1)])
+        thr_mid = float(profile.d2_ladder[q_idx])
+        thr_lo = float(profile.d2_ladder[min(len(profile.d2_ladder) - 1, q_idx + 1)])
+
+        raw_hi = _clean_mask(eligible & (d2 >= thr_hi), profile.morph_kernel, min_px) & leaf_mask
+        raw_mid = _clean_mask(eligible & (d2 >= thr_mid), profile.morph_kernel, min_px) & raw_hi
+        raw_lo = _clean_mask(eligible & (d2 >= thr_lo), profile.morph_kernel, min_px) & raw_mid
+
+        eligible_vals = np.minimum(d2[eligible], float(profile.d2_ladder[-1]) * 2.0)
+        eta = _otsu_separability_eta(eligible_vals)
 
     mid_ratio = float(np.sum(raw_mid)) / float(leaf_px)
-    eligible_vals = np.minimum(d2[eligible], float(profile.d2_ladder[-1]) * 2.0)
-    eta = _otsu_separability_eta(eligible_vals)
-
     gate_zeroed = False
     if 0.0 < mid_ratio < profile.gate_ratio_max and eta < profile.gate_eta_min:
         raw_lo = np.zeros((h, w), dtype=bool)

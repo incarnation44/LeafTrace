@@ -53,6 +53,8 @@ def load_profile(path: str | Path | None = None) -> RuleProfile:
         gate_eta_min=float(data["gate_eta_min"]),
         blur_laplacian_p01=float(data["blur_laplacian_p01"]),
         bg_lab_std_p99=float(data["bg_lab_std_p99"]),
+        lesion_mode=str(data.get("lesion_mode", "mahalanobis")),
+        hue_ladder=tuple(float(v) for v in data.get("hue_ladder", (15.0929, 17.7638, 20.4851, 27.4400, 34.1220))),
     )
 
 
@@ -98,7 +100,7 @@ def analyze_rgb_array(
         leaf_id=leaf_id,
         condition=condition,
         leaf_method=leaf_seg.method_used,
-        lesion_method=f"mahal_q{profile.q_index}",
+        lesion_method=f"{profile.lesion_mode}_q{profile.q_index}",
         params_hash=profile.params_hash,
         image_w=orig_w,
         image_h=orig_h,
@@ -163,7 +165,7 @@ def analyze_image(
             leaf_id=leaf_id,
             condition=condition,
             leaf_method=leaf_method,
-            lesion_method=f"mahal_q{prof.q_index}",
+            lesion_method=f"{prof.lesion_mode}_q{prof.q_index}",
             params_hash=prof.params_hash,
             image_w=0,
             image_h=0,

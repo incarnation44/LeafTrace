@@ -7,6 +7,7 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from leaftrace.constants import SEED
@@ -43,9 +44,11 @@ def calibrate_profile(train_rows: list[dict[str, str]], out_path: Path) -> dict[
     chosen = healthy[:400]
 
     ab_samples: list[np.ndarray] = []
+    dh_samples: list[np.ndarray] = []
     lap_vars: list[float] = []
     bg_stds: list[float] = []
 
+    ek2 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
     sample_rng = np.random.default_rng(SEED)
     for row in chosen:
         rgb = load_image_srgb(RAW_COLOR_DIR / row["relpath"]).rgb
@@ -63,6 +66,21 @@ def calibrate_profile(train_rows: list[dict[str, str]], out_path: Path) -> dict[
             pts = pts[idx]
         ab_samples.append(pts)
 
+        # Calibrate relative hue shift on border_mad16 interior pixels (same detector used at inference).
+        bm_mask = segment_leaf(rgb, lab, method="border_mad16").mask
+        if int(np.sum(bm_mask)) >= 100:
+            inter = cv2.erode(bm_mask.astype(np.uint8), ek2) > 0
+            chroma = np.hypot(lab[..., 1], lab[..., 2])
+            hue_ang = np.degrees(np.arctan2(lab[..., 1], np.maximum(lab[..., 2], 2.0)))
+            ref_hue = float(np.percentile(hue_ang[bm_mask], 25))
+            valid_dh = inter & (lab[..., 0] >= 18.0) & (lab[..., 0] <= 90.0) & (chroma >= 8.0)
+            if np.any(valid_dh):
+                dh_vals = (hue_ang - ref_hue)[valid_dh]
+                if len(dh_vals) > 800:
+                    idx_h = sample_rng.choice(len(dh_vals), size=800, replace=False)
+                    dh_vals = dh_vals[idx_h]
+                dh_samples.append(dh_vals)
+
     all_ab = np.concatenate(ab_samples, axis=0)
     mu = np.mean(all_ab, axis=0)
     cov = np.cov(all_ab, rowvar=False)
@@ -71,10 +89,14 @@ def calibrate_profile(train_rows: list[dict[str, str]], out_path: Path) -> dict[
     d2 = np.einsum("ij,jk,ik->i", diff, inv_cov, diff)
     quantiles = [98.0, 99.0, 99.5, 99.9, 99.97]
     ladder = [round(float(np.percentile(d2, q)), 4) for q in quantiles]
+    all_dh = np.concatenate(dh_samples, axis=0)
+    hue_ladder = [round(float(np.percentile(all_dh, q)), 4) for q in quantiles]
 
     profile_data: dict[str, object] = {
-        "version": "tomato_v1_train_init",
+        "version": "tomato_v1",
         "calibrated_from": f"train_healthy_{len(ab_samples)}_leaves",
+        "leaf_method": "border_mad16",
+        "lesion_mode": "hue_hysteresis",
         "healthy_mu_a": round(float(mu[0]), 6),
         "healthy_mu_b": round(float(mu[1]), 6),
         "healthy_cov_aa": round(float(cov[0, 0]), 6),
@@ -82,7 +104,8 @@ def calibrate_profile(train_rows: list[dict[str, str]], out_path: Path) -> dict[
         "healthy_cov_bb": round(float(cov[1, 1]), 6),
         "d2_quantiles": quantiles,
         "d2_ladder": ladder,
-        "q_index": 2,
+        "hue_ladder": hue_ladder,
+        "q_index": 3,
         "morph_kernel": 3,
         "gate_ratio_max": 0.005,
         "gate_eta_min": 0.45,

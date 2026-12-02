@@ -1,11 +1,13 @@
 {
-  "version": "tomato_v1_train_init",
+  "version": "tomato_v1",
   "calibrated_from": "train_healthy_400_leaves",
-  "healthy_mu_a": -14.699342,
-  "healthy_mu_b": 16.376715,
-  "healthy_cov_aa": 33.030979,
-  "healthy_cov_ab": -26.190948,
-  "healthy_cov_bb": 34.677031,
+  "leaf_method": "border_mad16",
+  "lesion_mode": "hue_hysteresis",
+  "healthy_mu_a": -14.697698,
+  "healthy_mu_b": 16.380047,
+  "healthy_cov_aa": 33.263523,
+  "healthy_cov_ab": -26.381898,
+  "healthy_cov_bb": 34.907031,
   "d2_quantiles": [
     98.0,
     99.0,
@@ -14,13 +16,20 @@
     99.97
   ],
   "d2_ladder": [
-    9.2611,
-    12.4764,
-    16.5437,
-    28.9551,
-    38.2852
+    9.3289,
+    12.5619,
+    16.627,
+    28.3686,
+    38.2126
   ],
-  "q_index": 2,
+  "hue_ladder": [
+    15.0636,
+    17.7472,
+    20.4547,
+    27.3747,
+    33.4577
+  ],
+  "q_index": 3,
   "morph_kernel": 3,
   "gate_ratio_max": 0.005,
   "gate_eta_min": 0.45,

@@ -88,13 +88,33 @@ def _segment_border_mad16(lab: np.ndarray) -> tuple[np.ndarray, int, bool]:
         return mask, multi, True
 
     bg_lab = np.median(cells[valid], axis=0)
-    d_bg = np.linalg.norm(lab - bg_lab, axis=-1)
-    if float(np.percentile(d_bg, 99)) < 8.0:
+    chroma = np.hypot(lab[..., 1], lab[..., 2])
+    # For grayscale/low-chroma inputs, keep full Lab luminance separation.
+    if float(np.percentile(chroma, 99)) < 6.0:
+        d_bg = np.linalg.norm(lab - bg_lab, axis=-1)
+        if float(np.percentile(d_bg, 99)) < 8.0:
+            return np.zeros(d_bg.shape, dtype=bool), 0, False
+        scaled = np.clip(d_bg * 2.0, 0.0, 255.0).astype(np.uint8)
+        thr, _ = cv2.threshold(scaled, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        mask, multi = _largest_and_fill(d_bg >= max(float(thr) / 2.0, 8.0))
+        return mask, multi, False
+
+    da = lab[..., 1] - bg_lab[1]
+    db = lab[..., 2] - bg_lab[2]
+    dL_raw = lab[..., 0] - bg_lab[0]
+    # Gate cast shadows on neutral/cool paper while preserving green leaves and warm brown edge necrosis.
+    is_leaf_chroma = (da < -4.0) | ((lab[..., 2] > 5.0) & (db > 4.0))
+    dL = np.where(is_leaf_chroma, dL_raw * 0.5, 0.0)
+    d_bg = np.sqrt(dL * dL + da * da + db * db)
+    if float(np.percentile(d_bg, 99)) < 7.0:
         return np.zeros(d_bg.shape, dtype=bool), 0, False
 
     scaled = np.clip(d_bg * 2.0, 0.0, 255.0).astype(np.uint8)
     thr, _ = cv2.threshold(scaled, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    mask, multi = _largest_and_fill(d_bg >= max(float(thr) / 2.0, 8.0))
+    cand = is_leaf_chroma & (
+        (d_bg >= max(float(thr) / 2.0, 7.0)) | ((d_bg >= 9.0) & (np.hypot(da, db) >= 6.0))
+    )
+    mask, multi = _largest_and_fill(cand)
     return mask, multi, False
 
 

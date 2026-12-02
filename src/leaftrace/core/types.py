@@ -57,6 +57,8 @@ class RuleProfile:
     gate_eta_min: float
     blur_laplacian_p01: float
     bg_lab_std_p99: float
+    lesion_mode: str = "hue_hysteresis"
+    hue_ladder: tuple[float, ...] = (15.0929, 17.7638, 20.4851, 27.4400, 34.1220)
 
 
 @dataclass(frozen=True)
