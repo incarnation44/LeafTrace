@@ -1,0 +1,677 @@
+"""Phase 4 U-Net runner, training CLI, and gate evaluator unit tests (no torch)."""
+from __future__ import annotations
+
+import ast
+import importlib.util
+import json
+import py_compile
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import numpy as np
+import pytest
+
+from leaftrace.core.pipeline import load_profile
+from leaftrace.record import validate_record
+from leaftrace.unet import (
+    IMAGENET_MEAN,
+    IMAGENET_STD,
+    UNET_INPUT_SIZE,
+    UnetOnnxRunner,
+    decode_unet_masks,
+    preprocess_unet_rgb,
+    softmax_logits,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+TRAIN_SCRIPT = REPO_ROOT / "tools" / "phase4" / "train_unet_kaggle.py"
+EVAL_SCRIPT = REPO_ROOT / "tools" / "phase4" / "eval_unet_gates.py"
+MODEL_SHA = "0123456789abcdef" * 4
+
+
+class FakeOrtSession:
+    """Deterministic stand-in for onnxruntime.InferenceSession."""
+
+    def __init__(self, logits: np.ndarray) -> None:
+        self.logits = np.asarray(logits, dtype=np.float32)
+        self.calls = 0
+        self.last_feed: dict[str, np.ndarray] | None = None
+
+    def get_inputs(self) -> list[SimpleNamespace]:
+        return [SimpleNamespace(name="input")]
+
+    def get_outputs(self) -> list[SimpleNamespace]:
+        return [SimpleNamespace(name="logits")]
+
+    def run(self, output_names: list[str], input_feed: dict[str, np.ndarray]) -> list[np.ndarray]:
+        self.calls += 1
+        self.last_feed = input_feed
+        return [self.logits]
+
+
+def _logits_with_circle_and_lesion(
+    *, lesion_box: tuple[int, int, int, int] | None = (110, 146, 90, 140)
+) -> np.ndarray:
+    """Background-low logits with a circular leaf and an optional lesion rectangle."""
+    yy, xx = np.ogrid[:UNET_INPUT_SIZE, :UNET_INPUT_SIZE]
+    leaf = (xx - 128) ** 2 + (yy - 128) ** 2 <= 90**2
+    logits = np.zeros((1, 3, UNET_INPUT_SIZE, UNET_INPUT_SIZE), dtype=np.float32)
+    logits[0, 0] = 2.0
+    logits[0, 0][leaf] = -2.0
+    logits[0, 1][leaf] = 3.0
+    if lesion_box is not None:
+        x0, x1, y0, y1 = lesion_box
+        box = np.zeros_like(leaf)
+        box[y0:y1, x0:x1] = True
+        logits[0, 1][box] = -3.0
+        logits[0, 2][box] = 5.0
+    return logits
+
+
+def _leaf_rgb(height: int = 300, width: int = 500) -> np.ndarray:
+    rgb = np.full((height, width, 3), 30, dtype=np.uint8)
+    yy, xx = np.ogrid[:height, :width]
+    leaf = (xx - width // 2) ** 2 + (yy - height // 2) ** 2 <= (min(height, width) // 3) ** 2
+    rgb[leaf] = (80, 140, 60)
+    return rgb
+
+
+def _runner(logits: np.ndarray | None = None) -> UnetOnnxRunner:
+    return UnetOnnxRunner(
+        "fake_model.onnx",
+        load_profile(),
+        session=FakeOrtSession(_logits_with_circle_and_lesion() if logits is None else logits),
+        model_sha=MODEL_SHA,
+    )
+
+
+def _load_module(path: Path, name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_preprocess_unet_rgb_shape_dtype_and_normalization() -> None:
+    """Preprocessing must emit contiguous (1, 3, S, S) float32 NCHW ImageNet input."""
+    rgb = np.full((64, 64, 3), 128, dtype=np.uint8)
+    tensor = preprocess_unet_rgb(rgb)
+    assert tensor.shape == (1, 3, UNET_INPUT_SIZE, UNET_INPUT_SIZE)
+    assert tensor.dtype == np.float32
+    assert tensor.flags["C_CONTIGUOUS"]
+
+    expected = np.array(
+        [(128.0 / 255.0 - m) / s for m, s in zip(IMAGENET_MEAN, IMAGENET_STD, strict=True)],
+        dtype=np.float32,
+    )
+    for channel in range(3):
+        assert tensor[0, channel] == pytest.approx(expected[channel], abs=1e-6)
+
+
+def test_preprocess_unet_rgb_downscale_uses_integer_area() -> None:
+    """Downscaling must reuse the shared integer area kernel used by the rule pipeline."""
+    from leaftrace.core.int_area import resize_area_int
+
+    rng = np.random.default_rng(7)
+    rgb = rng.integers(0, 256, size=(512, 512, 3), dtype=np.uint8)
+    tensor = preprocess_unet_rgb(rgb, size=UNET_INPUT_SIZE)
+
+    small = resize_area_int(rgb, UNET_INPUT_SIZE, UNET_INPUT_SIZE).astype(np.float32) / 255.0
+    expected = (small - np.asarray(IMAGENET_MEAN, np.float32)) / np.asarray(
+        IMAGENET_STD, np.float32
+    )
+    assert np.allclose(tensor[0].transpose(1, 2, 0), expected, atol=1e-6)
+
+
+def test_softmax_logits_stable_and_normalized() -> None:
+    """Softmax must be numerically stable for large logits and sum to 1 per pixel."""
+    logits = np.zeros((1, 3, 4, 5), dtype=np.float32)
+    logits[0, 0] = 1000.0
+    logits[0, 1] = -1000.0
+    logits[0, 2] = 0.0
+    probs = softmax_logits(logits)
+    assert probs.shape == (3, 4, 5)
+    assert np.all(np.isfinite(probs))
+    assert np.allclose(probs.sum(axis=0), 1.0, atol=1e-6)
+    assert np.all(probs[0] > 0.99)
+
+    with pytest.raises(ValueError, match="classes"):
+        softmax_logits(np.zeros((1, 2, 4, 4), dtype=np.float32))
+
+
+def test_decode_unet_masks_nesting_confidence_and_upscale() -> None:
+    """Decoded tiers must be nested, confidence in [0, 1], and upsample to work size."""
+    rng = np.random.default_rng(11)
+    raw = rng.random((3, 40, 72), dtype=np.float32)
+    probs = raw / raw.sum(axis=0, keepdims=True)
+
+    leaf, mask_lo, mask_mid, mask_hi, conf = decode_unet_masks(probs, 48, 96)
+    assert leaf.shape == mask_lo.shape == mask_mid.shape == mask_hi.shape == (48, 96)
+    assert conf.shape == (48, 96)
+    assert all(m.dtype == np.bool_ for m in (leaf, mask_lo, mask_mid, mask_hi))
+    assert np.all(mask_lo <= mask_mid)
+    assert np.all(mask_mid <= mask_hi)
+    assert np.all(mask_hi <= leaf)
+    assert float(conf.min()) >= 0.0
+    assert float(conf.max()) <= 1.0
+
+    flat = np.zeros((3, 16, 16), dtype=np.float32)
+    flat[0] = 0.01
+    flat[1] = 0.01
+    flat[2] = 0.98
+    leaf_all, lo_all, mid_all, hi_all, _ = decode_unet_masks(flat, 16, 16)
+    assert leaf_all.all() and mid_all.all() and lo_all.all() and hi_all.all()
+
+
+def test_unet_runner_record_matches_32col_contract() -> None:
+    """Injected-session analysis must emit a valid 32-column AnalysisResult + MaskTriplet."""
+    runner = _runner()
+    rgb = _leaf_rgb()
+    result, triplet = runner.analyze_with_masks(rgb, file_path="sample/leaf.png")
+
+    record = result.to_record_dict()
+    validate_record(record)
+
+    assert record["engine"] == "python_unet"
+    assert record["leaf_method"] == "unet_3class"
+    assert record["lesion_method"] == "unet_3class"
+    assert record["model_sha"] == MODEL_SHA
+    assert len(record["model_sha"]) == 64
+    int(record["model_sha"], 16)
+    assert record["params_hash"] == runner.profile.params_hash
+    assert record["status"] == "ok"
+    assert record["ratio_lo"] <= record["ratio_pct"] <= record["ratio_hi"]
+    assert record["leaf_px"] > 0 and record["lesion_px"] > 0
+    assert record["error_code"] == ""
+
+    extra = json.loads(str(record["extra_json"]))
+    for key in ("decode_resize_ms", "ort_infer_ms", "mean_confidence", "model_filename"):
+        assert key in extra
+    assert 0.0 <= float(extra["mean_confidence"]) <= 1.0
+    assert extra["model_filename"] == "fake_model.onnx"
+
+    work_rgb, leaf_mask, lesion_mask = triplet
+    assert work_rgb.shape == rgb.shape
+    assert leaf_mask.shape == rgb.shape[:2]
+    assert lesion_mask.shape == rgb.shape[:2]
+    assert np.all(lesion_mask <= leaf_mask)
+
+
+def test_unet_runner_no_leaf_and_confidence_helper() -> None:
+    """An all-background prediction must report no_leaf with null ratio and grade."""
+    logits = np.zeros((1, 3, UNET_INPUT_SIZE, UNET_INPUT_SIZE), dtype=np.float32)
+    logits[0, 0] = 8.0
+    runner = _runner(logits)
+
+    result, triplet, confidence = runner.analyze_with_confidence(_leaf_rgb())
+    record = result.to_record_dict()
+    validate_record(record)
+    assert record["status"] == "no_leaf"
+    assert record["ratio_pct"] is None
+    assert record["ratio_lo"] is None
+    assert record["ratio_hi"] is None
+    assert record["grade"] is None
+    assert record["leaf_px"] == 0
+    assert triplet[1].sum() == 0
+    assert confidence.shape == triplet[1].shape
+
+    result2, triplet2 = runner.analyze_with_masks(_leaf_rgb())
+    assert isinstance(triplet2, tuple) and len(triplet2) == 3
+    assert result2.to_record_dict()["status"] == "no_leaf"
+
+
+def test_unet_runner_decode_error_path() -> None:
+    """Undecodable input must return status='error' with engine/model_sha intact."""
+    runner = _runner()
+    result = runner.analyze_image(b"not-an-image", display_path="bad.jpg")
+    record = result.to_record_dict()
+    validate_record(record)
+    assert record["status"] == "error"
+    assert record["error_code"] == "ERR_DECODE_FAILED"
+    assert record["engine"] == "python_unet"
+    assert record["model_sha"] == MODEL_SHA
+
+
+def test_unet_runner_rejects_bad_model_sha() -> None:
+    """model_sha must be a 64-char hex digest when injected."""
+    with pytest.raises(ValueError, match="64-char"):
+        UnetOnnxRunner("missing.onnx", load_profile(), session=FakeOrtSession(np.zeros(1)), model_sha="abc")
+
+
+def test_train_script_parses_and_uses_verified_apis(tmp_path: Path) -> None:
+    """The Kaggle trainer must compile and use the Context7-verified SMP/ONNX APIs."""
+    source = TRAIN_SCRIPT.read_text(encoding="utf-8")
+    tree = ast.parse(source, filename=str(TRAIN_SCRIPT))
+    py_compile.compile(
+        str(TRAIN_SCRIPT), cfile=str(tmp_path / "train_unet_kaggle.pyc"), doraise=True
+    )
+
+    assert '"tu-tf_mobilenetv3_small_100"' in source
+    assert "timm-" not in source
+    assert "dynamo=False" in source
+    assert "opset_version=17" in source
+
+    keywords = {
+        keyword.arg
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        for keyword in node.keywords
+        if keyword.arg
+    }
+    assert "dynamo" in keywords
+    assert "opset_version" in keywords
+    assert "do_constant_folding" in keywords
+    assert any(node.value == 17 for node in ast.walk(tree) if isinstance(node, ast.Constant))
+
+
+def test_train_script_pure_helpers(tmp_path: Path) -> None:
+    """Pure dataset helpers must work without torch installed."""
+    from PIL import Image
+
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_unet_kaggle")
+
+    mask_path = tmp_path / "mask.png"
+    raw = np.zeros((8, 8), dtype=np.uint8)
+    raw[0:3, 0:3] = 128
+    raw[3:5, 3:5] = 255
+    Image.fromarray(raw).save(mask_path)
+
+    mask012 = module.load_mask_012(mask_path)
+    assert mask012.dtype == np.uint8
+    assert set(np.unique(mask012)) == {0, 1, 2}
+    assert module.infer_full_from_mask(mask012) == 1
+
+    healthy = np.zeros((8, 8), dtype=np.uint8)
+    healthy[0:3, 0:3] = 1
+    assert module.infer_full_from_mask(healthy) == 0
+
+    rgb = np.full((12, 12, 3), 100, dtype=np.uint8)
+    labels = np.ones((12, 12), dtype=np.uint8)
+    rng = np.random.default_rng(3)
+    aug_rgb, aug_mask = module.d4_augment(rgb, labels, rng)
+    assert aug_rgb.shape == rgb.shape
+    assert aug_mask.shape == labels.shape
+    assert set(np.unique(aug_mask)).issubset({0, 1, 2})
+    assert int(aug_rgb.min()) >= 0 and int(aug_rgb.max()) <= 255
+
+    args = module.build_parser().parse_args(["--mode", "smoke"])
+    assert args.mode == "smoke"
+    assert args.epochs == 60
+    assert args.batch_size == 16
+    assert args.patience == 10
+    assert args.lr == pytest.approx(3e-4)
+    assert args.quantize_int8 is False
+
+
+def test_train_script_discovery_skips_excluded_dirs(tmp_path: Path) -> None:
+    """Sample discovery must honour exclude tokens and infer the ND-02 full flag."""
+    from PIL import Image
+
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_discovery")
+    for folder, name, has_lesion in (
+        ("keep_ds", "keep", True),
+        ("skip_me_relabel", "skip", False),
+    ):
+        folder_path = tmp_path / folder
+        (folder_path / "images").mkdir(parents=True)
+        (folder_path / "masks").mkdir()
+        Image.fromarray(np.full((8, 8, 3), 90, dtype=np.uint8)).save(
+            folder_path / "images" / f"{name}.png"
+        )
+        mask = np.zeros((8, 8), dtype=np.uint8)
+        mask[0:2, 0:2] = 128
+        if has_lesion:
+            mask[2:4, 2:4] = 255
+        Image.fromarray(mask).save(folder_path / "masks" / f"{name}.png")
+        (folder_path / "mapping.csv").write_text(
+            "work_image,expected_mask,split\n"
+            f"{name}.png,{name}.png,train\n",
+            encoding="utf-8",
+        )
+
+    everything = module.discover_samples(tmp_path)
+    assert len(everything) == 2
+    by_key = {s.key: s for s in everything}
+    assert by_key["keep_ds/keep.png"].full == 1
+    assert by_key["skip_me_relabel/skip.png"].full == 0
+
+    filtered = module.discover_samples(tmp_path, exclude=("skip_me",))
+    assert [s.key for s in filtered] == ["keep_ds/keep.png"]
+
+
+def test_eval_script_blocks_sealed_paths() -> None:
+    """_assert_safe_path must reject sealed, pending-seal and relabel paths."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_unet_gates")
+    train_module = _load_module(TRAIN_SCRIPT, "phase4_train_unet_gates_paths")
+
+    for forbidden in (
+        Path("D:/LeafTrace_sealed/anything.csv"),
+        Path("D:/LeafTrace_work/phase1/test_manifest_pending_seal/manifest.csv"),
+        Path("D:/LeafTrace_work/phase1/gimp_labeling/04_ds17_relabel_10_48h/mapping.csv"),
+        Path("D:/LeafTrace_work/phase1/gimp_labeling/04_ds17_relabel"),
+    ):
+        with pytest.raises(PermissionError):
+            module._assert_safe_path(forbidden)
+        with pytest.raises(PermissionError):
+            train_module.assert_safe_path(forbidden)
+
+    module._assert_safe_path(Path("D:/LeafTrace_work/phase1/split_v1_dev.csv"))
+    module._assert_safe_path(Path("D:/LeafTrace_work/phase1/gimp_labeling/03_ds17_val_20"))
+    train_module.assert_safe_path(Path("D:/LeafTrace_work/phase1/gimp_labeling/02_ds16_train_20"))
+
+
+def test_gate_c_verdict_structure_and_flags() -> None:
+    """Gate C verdict must pass on non-zero Dice and flag soft failures explicitly."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_unet_gates_verdict")
+
+    ok = module.gate_c_verdict(0.62, healthy_fp_rate=0.01, rule_lesion_dice=0.55)
+    assert ok["passed"] is True
+    assert ok["diagnostic_flags"] == []
+    assert ok["unet_lesion_dice"] == 0.62
+    assert ok["healthy_fp_max"] == 0.05
+
+    zero = module.gate_c_verdict(0.0, healthy_fp_rate=0.01, rule_lesion_dice=0.5)
+    assert zero["passed"] is False
+    assert zero["diagnostic_flags"] == ["NOT_BETTER_THAN_PYTHON_RULE"]
+
+    bad = module.gate_c_verdict(0.30, healthy_fp_rate=0.42, rule_lesion_dice=0.5)
+    assert bad["passed"] is True
+    assert bad["diagnostic_flags"] == [
+        "HEALTHY_FP_ABOVE_5PCT",
+        "NOT_BETTER_THAN_PYTHON_RULE",
+    ]
+
+
+def test_summarize_method_builds_comparison_block() -> None:
+    """The method summary must carry Dice/MAE CIs, verdicts and Lin's CCC."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_unet_gates_summary")
+
+    dices = [0.6, 0.5, 0.7, 0.8]
+    errs = [2.0, 3.0, 1.0, 4.0]
+    gt = [10.0, 20.0, 15.0, 25.0]
+    pred = [12.0, 18.0, 14.0, 22.0]
+    groups = ["leaf_a", "leaf_b", "leaf_c", "leaf_d"]
+
+    out = module.summarize_method(dices, errs, gt, pred, groups, n_resamples=200)
+    assert set(out) == {
+        "lesion_dice",
+        "lesion_dice_verdict",
+        "ratio_mae_pp",
+        "ratio_mae_verdict",
+        "lins_ccc",
+    }
+    assert out["lesion_dice"]["point"] == pytest.approx(0.65, abs=1e-4)
+    assert out["ratio_mae_pp"]["point"] == pytest.approx(2.5, abs=1e-4)
+    assert out["lesion_dice"]["ci_lo"] <= out["lesion_dice"]["point"] <= out["lesion_dice"]["ci_hi"]
+    assert out["lesion_dice_verdict"] in {
+        "PASS_CERTAIN",
+        "PASS_BORDERLINE",
+        "FAIL_BORDERLINE",
+        "FAIL_CERTAIN",
+    }
+    assert isinstance(out["lins_ccc"], float)
+
+    with pytest.raises(ValueError, match="empty"):
+        module.summarize_method([], [], [], [], [], n_resamples=10)
+
+
+def _write_mask(path: Path, values: list[list[int]]) -> None:
+    from PIL import Image
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.asarray(values, dtype=np.uint8)).save(path)
+
+
+def _write_rgb(path: Path, size: tuple[int, int] = (8, 8)) -> None:
+    from PIL import Image
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rgb = np.full((size[0], size[1], 3), 90, dtype=np.uint8)
+    Image.fromarray(rgb).save(path)
+
+
+def test_train_manifest_csv_with_012_masks(tmp_path: Path) -> None:
+    """manifest.csv + {0,1,2} masks load first; mapping.csv raw masks still work."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_manifest")
+
+    package = tmp_path / "package"
+    _write_rgb(package / "images" / "ds16_0001.png")
+    _write_rgb(package / "images" / "ds18_0002.png")
+    _write_mask(
+        package / "masks" / "ds16_0001.png",
+        [[0, 1, 1, 0], [0, 2, 2, 0], [0, 1, 1, 0], [0, 0, 0, 0]],
+    )
+    _write_mask(
+        package / "masks" / "ds18_0002.png",
+        [[0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0], [0, 0, 0, 0]],
+    )
+    (package / "manifest.csv").write_text(
+        "split,image,mask,full,source_type,source_leaf_id\n"
+        "train,images/ds16_0001.png,masks/ds16_0001.png,1,ds16,leaf_a\n"
+        "devval,images/ds18_0002.png,masks/ds18_0002.png,1,ds18_healthy,leaf_b\n",
+        encoding="utf-8",
+    )
+    # A stray mapping.csv must be ignored when the root manifest exists.
+    _write_rgb(package / "nested" / "images" / "x.png")
+    _write_mask(package / "nested" / "masks" / "x.png", [[0, 128], [128, 255]])
+    (package / "nested" / "mapping.csv").write_text(
+        "work_image,expected_mask,split\nx.png,x.png,train\n", encoding="utf-8"
+    )
+
+    samples = module.discover_samples(package)
+    assert [s.key for s in samples] == [
+        "ds16/images/ds16_0001.png",
+        "ds18_healthy/images/ds18_0002.png",
+    ]
+    assert [s.source_type for s in samples] == ["ds16", "ds18_healthy"]
+    assert [s.split for s in samples] == ["train", "devval"]
+    assert all(s.full == 1 for s in samples)
+    assert samples[0].image == package / "images" / "ds16_0001.png"
+    assert samples[0].mask == package / "masks" / "ds16_0001.png"
+
+    diseased = module.load_mask_012(samples[0].mask)
+    assert diseased.dtype == np.uint8
+    assert set(np.unique(diseased)) == {0, 1, 2}
+    assert module.has_lesion_pixels(samples[0].mask) is True
+    assert module.has_lesion_pixels(samples[1].mask) is False
+
+    # mapping.csv fallback with raw {0, 128, 255} manual masks.
+    legacy = tmp_path / "legacy" / "ds16_folder"
+    _write_rgb(legacy / "images" / "a.png")
+    _write_mask(legacy / "masks" / "a.png", [[0, 128], [128, 255]])
+    (legacy / "mapping.csv").write_text(
+        "work_image,expected_mask,split\na.png,a.png,val\n", encoding="utf-8"
+    )
+    legacy_samples = module.discover_samples(tmp_path / "legacy")
+    assert len(legacy_samples) == 1
+    assert legacy_samples[0].split == "devval"
+    assert legacy_samples[0].full == 1
+    assert set(np.unique(module.load_mask_012(legacy_samples[0].mask))) == {0, 1, 2}
+
+    # Antialiased / mixed values must be rejected, never guessed.
+    bad = tmp_path / "bad.png"
+    _write_mask(bad, [[0, 77], [128, 255]])
+    with pytest.raises(ValueError, match="invalid values"):
+        module.load_mask_012(bad)
+    mixed = tmp_path / "mixed.png"
+    _write_mask(mixed, [[0, 1], [128, 255]])
+    with pytest.raises(ValueError, match="invalid values"):
+        module.load_mask_012(mixed)
+
+
+def test_train_dataset_augmentation_is_deterministic(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Per-epoch augmentation must be reproducible from (seed, epoch, index)."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_augment")
+
+    image = tmp_path / "a.png"
+    mask = tmp_path / "a_mask.png"
+    _write_rgb(image)
+    _write_mask(mask, [[0, 1], [1, 2]])
+    sample = module.Sample(key="k", image=image, mask=mask, split="train", full=1)
+
+    dataset = module.LeafMaskDataset([sample], augment=True, seed=7)
+
+    class FakeTorch:
+        float32 = "float32"
+
+        @staticmethod
+        def from_numpy(arr: np.ndarray) -> np.ndarray:
+            return np.array(arr, copy=True)
+
+        @staticmethod
+        def tensor(value: float, dtype: object = None) -> float:
+            return float(value)
+
+    monkeypatch.setitem(sys.modules, "torch", FakeTorch)
+
+    first = np.asarray(dataset.__getitem__(0)[0])
+    second = np.asarray(dataset.__getitem__(0)[0])
+    assert np.array_equal(first, second)
+
+    dataset.set_epoch(1)
+    third = np.asarray(dataset.__getitem__(0)[0])
+    assert not np.array_equal(first, third)
+    assert dataset.epoch == 1
+
+
+def test_train_score_predictions_excludes_healthy_from_lesion_dice() -> None:
+    """leak-free eval: only diseased GT samples feed lesion Dice; healthy ones feed FP."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_scores")
+
+    gt = np.zeros((6, 8, 8), dtype=np.uint8)
+    pred = np.zeros((6, 8, 8), dtype=np.uint8)
+    full = np.ones(6, dtype=np.float32)
+
+    # 0: diseased, perfect prediction.
+    gt[0, 0:4, 0:4] = 1
+    gt[0, 1:3, 1:3] = 2
+    pred[0] = gt[0]
+    # 1: diseased, lesion completely missed.
+    gt[1, 0:4, 0:4] = 1
+    gt[1, 1:3, 1:3] = 2
+    pred[1, 0:4, 0:4] = 1
+    # 2: healthy, clean prediction.
+    gt[2, 0:6, 0:6] = 1
+    pred[2, 0:6, 0:6] = 1
+    # 3: healthy, false-positive lesion (9 of 36 leaf px = 25% > 1%).
+    gt[3, 0:6, 0:6] = 1
+    pred[3, 0:6, 0:6] = 1
+    pred[3, 1:4, 1:4] = 2
+    # 4: healthy, no leaf predicted at all.
+    gt[4, 0:6, 0:6] = 1
+    # 5: partially labelled (full=0), no lesion GT -> must not count as healthy FP.
+    gt[5, 0:6, 0:6] = 1
+    pred[5, 0:6, 0:6] = 1
+    full[5] = 0.0
+
+    scores = module.score_predictions(pred, gt, full)
+
+    assert scores.n_lesion == 2
+    assert scores.n_healthy == 3
+    assert scores.healthy_fp == 2
+    assert scores.lesion_scores == [pytest.approx(1.0), pytest.approx(0.0)]
+    # Healthy empty-mask 1.0 Dice must not appear in the lesion scores.
+    assert len(scores.lesion_scores) == 2
+    assert float(np.mean(scores.lesion_scores)) == pytest.approx(0.5)
+
+
+def test_eval_healthy_fp_counts_failures_as_fp(tmp_path: Path) -> None:
+    """Failed healthy predictions count as both failed_count and fp_count (§7-1)."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_healthy_fp")
+
+    class FakeRunner:
+        def __init__(self, results: list[Any]) -> None:
+            self._results = list(results)
+            self._index = 0
+
+        def analyze_image(self, path: object, **kwargs: object) -> object:
+            result = self._results[self._index]
+            self._index += 1
+            return result
+
+    results = [
+        SimpleNamespace(status="ok", ratio_pct=0.5),
+        SimpleNamespace(status="ok", ratio_pct=2.5),
+        SimpleNamespace(status="error", ratio_pct=None),
+        SimpleNamespace(status="no_leaf", ratio_pct=None),
+    ]
+    paths = [tmp_path / f"leaf_{i}.png" for i in range(len(results))]
+    out = module._eval_healthy_fp(FakeRunner(results), paths)
+
+    assert out["n"] == 4
+    assert out["fp_count"] == 3
+    assert out["failed_count"] == 2
+    assert out["fp_rate"]["point"] == pytest.approx(0.75, abs=1e-4)
+    assert out["fp_rate"]["ci_lo"] <= out["fp_rate"]["point"] <= out["fp_rate"]["ci_hi"]
+
+    empty = module._eval_healthy_fp(FakeRunner([]), [])
+    assert empty["n"] == 0
+    assert empty["fp_rate"] is None
+
+
+def test_run_gate_c_writes_json_and_markdown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """run_gate_c must complete without KeyError and emit JSON + Markdown."""
+    from PIL import Image
+
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_gate_c_e2e")
+
+    val_dir = tmp_path / "val"
+    (val_dir / "images").mkdir(parents=True)
+    (val_dir / "masks").mkdir()
+    rows = ["index,work_image,expected_mask,class,relpath,leaf_id,sha256,split"]
+    for index, name in enumerate(("01_case.png", "02_case.png"), start=1):
+        rgb = np.full((256, 256, 3), 200, dtype=np.uint8)
+        rgb[40:216, 40:216] = (80, 140, 60)
+        rgb[100:140, 100:140] = (145, 88, 42)
+        Image.fromarray(rgb).save(val_dir / "images" / name)
+        mask = np.zeros((256, 256), dtype=np.uint8)
+        mask[40:216, 40:216] = 128
+        mask[100:140, 100:140] = 255
+        Image.fromarray(mask).save(val_dir / "masks" / name)
+        rows.append(f"{index:02d},{name},{name},Tomato___Bacterial_spot,r,leaf_{index},,val")
+    (val_dir / "mapping.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+    runner = _runner()
+    monkeypatch.setattr(module, "UnetOnnxRunner", lambda *args, **kwargs: runner)
+
+    out_json = tmp_path / "out" / "gate_c_report.json"
+    args = module.build_parser().parse_args(
+        [
+            "gate-c",
+            "--model",
+            "fake_model.onnx",
+            "--val-dir",
+            str(val_dir),
+            "--out-json",
+            str(out_json),
+            "--healthy-limit",
+            "0",
+            "--n-resamples",
+            "20",
+        ]
+    )
+    assert module.run_gate_c(args) == 0
+
+    report = json.loads(out_json.read_text(encoding="utf-8"))
+    assert report["val_cases"] == 2
+    assert isinstance(report["comparison"]["python_rule"]["lesion_dice"]["point"], float)
+    assert report["verdict"]["passed"] == (report["unet"]["lesion_dice"]["point"] > 0)
+    assert set(report["paired_diffs"]) == {
+        f"unet_minus_{name}_dice"
+        for name in ("python_rule", "always_zero", "fixed_mean", "a_star_otsu")
+    }
+
+    md_path = out_json.with_suffix(".md")
+    assert md_path.is_file()
+    markdown = md_path.read_text(encoding="utf-8")
+    assert "Gate C report" in markdown
+    assert "| python_rule |" in markdown
+    assert "healthy FP rate" in markdown

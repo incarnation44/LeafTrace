@@ -1,0 +1,645 @@
+#!/usr/bin/env python3
+"""LeafTrace Phase 4 local gate evaluation (Gate C) and CPU INT8 benchmark CLI.
+
+Modes
+-----
+``gate-c``
+    Evaluate a local ``.onnx`` U-Net on the DS-17 ``val`` 20 images plus 100
+    healthy ``val`` leaves from ``split_v1_dev.csv`` (same protocol as
+    ``tools/eval_phase3.py``) and compare it side by side with the frozen
+    ``python_rule`` engine and the ``always_zero`` / ``fixed_mean`` /
+    ``a_star_otsu`` baselines using paired cluster bootstrap 95% CIs.
+
+``bench-quant``
+    Benchmark one or two ONNX models (FP32 and optional INT8) on this CPU and
+    write a latency/size table.
+
+Sealed test artifacts are never read: every path passes ``_assert_safe_path``.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import platform
+import random
+import socket
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+
+from leaftrace.constants import KPI, SEED, WORK_LONG_SIDE_PX
+from leaftrace.core.det_lab import rgb_to_lab
+from leaftrace.core.int_area import resize_area_int, work_size
+from leaftrace.core.io import load_image_srgb
+from leaftrace.core.leaf_seg import segment_leaf
+from leaftrace.core.lesion_rule import detect_lesions
+from leaftrace.core.pipeline import load_profile
+from leaftrace.core.types import RuleProfile
+from leaftrace.evalkit import (
+    a_star_otsu_lesion,
+    always_zero_ratio,
+    cluster_bootstrap_ci,
+    evaluate_mask_pair,
+    fixed_mean_ratio,
+    four_tier_verdict,
+    lins_ccc,
+    load_manual_mask_012,
+    paired_cluster_bootstrap_diff,
+    wilson_ci,
+)
+from leaftrace.unet import UnetOnnxRunner, preprocess_unet_rgb
+
+DEFAULT_DS17_VAL_DIR = Path("D:/LeafTrace_work/phase1/gimp_labeling/03_ds17_val_20")
+DEFAULT_SPLIT_DEV_CSV = Path("D:/LeafTrace_work/phase1/split_v1_dev.csv")
+DEFAULT_PV_COLOR_DIR = Path("D:/LeafTrace/data/raw/ds01_plantvillage/color")
+DEFAULT_GATE_C_OUT = Path("D:/LeafTrace_work/phase4/gate_c_report.json")
+DEFAULT_BENCH_OUT = Path("D:/LeafTrace_work/phase4/bench_quant.json")
+DEFAULT_HEALTHY_LIMIT = 100
+UNET_INPUT_SIZE = 256
+BASELINE_NAMES = ("always_zero", "fixed_mean", "a_star_otsu")
+FORBIDDEN_PATH_TOKENS = (
+    "leaftrace_sealed",
+    "test_manifest_pending_seal",
+    "04_ds17_relabel",
+)
+HEALTHY_FP_MAX = float(KPI["healthy_fp_max"])
+HEALTHY_FP_RATIO_CUTOFF_PCT = 1.0
+
+
+def _assert_safe_path(path: str | Path) -> None:
+    """Reject any path pointing to sealed test data or pending test manifests."""
+    norm = str(path).replace("\\", "/").lower()
+    for token in FORBIDDEN_PATH_TOKENS:
+        if token in norm:
+            raise PermissionError(f"Access to sealed path is forbidden: {path}")
+
+
+def _round_ci(triple: tuple[float, float, float], digits: int = 4) -> dict[str, float]:
+    return {
+        "point": round(triple[0], digits),
+        "ci_lo": round(triple[1], digits),
+        "ci_hi": round(triple[2], digits),
+    }
+
+
+def gate_c_verdict(
+    unet_lesion_dice: float,
+    *,
+    healthy_fp_rate: float | None = None,
+    rule_lesion_dice: float | None = None,
+) -> dict[str, object]:
+    """Return the Gate C pass flag plus diagnostic flags for soft failures."""
+    flags: list[str] = []
+    if healthy_fp_rate is not None and healthy_fp_rate > HEALTHY_FP_MAX:
+        flags.append("HEALTHY_FP_ABOVE_5PCT")
+    if rule_lesion_dice is not None and unet_lesion_dice <= rule_lesion_dice:
+        flags.append("NOT_BETTER_THAN_PYTHON_RULE")
+    return {
+        "passed": bool(unet_lesion_dice > 0.0),
+        "unet_lesion_dice": round(float(unet_lesion_dice), 4),
+        "healthy_fp_rate": None if healthy_fp_rate is None else round(float(healthy_fp_rate), 4),
+        "rule_lesion_dice": None if rule_lesion_dice is None else round(float(rule_lesion_dice), 4),
+        "healthy_fp_max": HEALTHY_FP_MAX,
+        "diagnostic_flags": flags,
+    }
+
+
+def summarize_method(
+    lesion_dices: list[float],
+    ratio_errs: list[float],
+    gt_ratios: list[float],
+    pred_ratios: list[float],
+    group_ids: list[str],
+    *,
+    n_resamples: int = 2000,
+    seed: int = SEED,
+) -> dict[str, object]:
+    """Aggregate one method's per-image metrics into bootstrap CIs and verdicts."""
+    if not lesion_dices:
+        raise ValueError("lesion_dices must not be empty")
+    dice_ci = cluster_bootstrap_ci(lesion_dices, group_ids, n_resamples=n_resamples, seed=seed)
+    mae_ci = cluster_bootstrap_ci(ratio_errs, group_ids, n_resamples=n_resamples, seed=seed)
+    return {
+        "lesion_dice": _round_ci(dice_ci),
+        "lesion_dice_verdict": four_tier_verdict(
+            dice_ci[1], dice_ci[2], KPI["lesion_dice_min"], higher_is_better=True, point=dice_ci[0]
+        ),
+        "ratio_mae_pp": _round_ci(mae_ci),
+        "ratio_mae_verdict": four_tier_verdict(
+            mae_ci[1], mae_ci[2], KPI["ratio_mae_max_pp"], higher_is_better=False, point=mae_ci[0]
+        ),
+        "lins_ccc": round(lins_ccc(gt_ratios, pred_ratios), 4),
+    }
+
+
+def _load_val_cases(val_dir: Path) -> list[dict[str, object]]:
+    """Load DS-17 validation images plus their {0, 1, 2} manual masks."""
+    _assert_safe_path(val_dir)
+    mapping_path = val_dir / "mapping.csv"
+    with mapping_path.open(newline="", encoding="utf-8") as fp:
+        rows = list(csv.DictReader(fp))
+    if any(r.get("split") == "test" for r in rows):
+        raise AssertionError(f"{mapping_path} must never contain test split rows")
+
+    cases: list[dict[str, object]] = []
+    for row in rows:
+        mask_path = val_dir / "masks" / row["expected_mask"]
+        image_path = val_dir / "images" / row["work_image"]
+        if not (mask_path.is_file() and image_path.is_file()):
+            continue
+        loaded = load_image_srgb(image_path)
+        cases.append(
+            {
+                "key": row.get("work_image", image_path.name),
+                "leaf_id": row.get("leaf_id") or row.get("work_image") or image_path.name,
+                "rgb": loaded.rgb,
+                "gt_012": load_manual_mask_012(mask_path),
+            }
+        )
+    return cases
+
+
+def _fit_mask(mask: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """Nearest-neighbour resize a label map to a target (h, w) shape."""
+    if mask.shape == shape:
+        return mask
+    return cv2.resize(
+        np.ascontiguousarray(mask.astype(np.uint8)),
+        (int(shape[1]), int(shape[0])),
+        interpolation=cv2.INTER_NEAREST,
+    )
+
+
+def _rule_predictions(
+    rgb: np.ndarray, profile: RuleProfile
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Run the frozen rule engine on an image and return (leaf, lesion, lab)."""
+    src = np.asarray(rgb)
+    src_h, src_w = src.shape[:2]
+    tw, th = work_size(src_w, src_h, limit=WORK_LONG_SIDE_PX)
+    work = resize_area_int(src, tw, th) if (tw, th) != (src_w, src_h) else src
+    lab = rgb_to_lab(work)
+    leaf_seg = segment_leaf(work, lab, method="border_mad16")
+    lesion = detect_lesions(lab, leaf_seg.mask, profile)
+    return leaf_seg.mask, lesion.mask_mid, lab
+
+
+def _case_gt_ratio(gt_012: np.ndarray) -> float:
+    """Ground-truth lesion area percentage of a {0, 1, 2} mask."""
+    gt = np.asarray(gt_012, dtype=np.uint8)
+    leaf_px = int(np.sum(gt >= 1))
+    if leaf_px == 0:
+        return 0.0
+    return 100.0 * float(np.sum(gt == 2)) / float(leaf_px)
+
+
+def _eval_case_metrics(
+    runner: UnetOnnxRunner,
+    cases: list[dict[str, Any]],
+    profile: RuleProfile,
+    n_resamples: int,
+) -> dict[str, Any]:
+    """One pass over the cases: U-Net, python_rule and the three baselines."""
+    groups = [str(c["leaf_id"]) for c in cases]
+    gt_ratios = [_case_gt_ratio(c["gt_012"]) for c in cases]
+    mean_ratio_ref = float(np.mean(gt_ratios))
+
+    unet: dict[str, list[float]] = {
+        "dice": [],
+        "err": [],
+        "pred": [],
+        "leaf_dice": [],
+        "gt_leaf_dice": [],
+    }
+    rule: dict[str, list[float]] = {"dice": [], "err": [], "pred": []}
+    base: dict[str, dict[str, list[float]]] = {
+        name: {"dice": [], "err": [], "pred": []} for name in BASELINE_NAMES
+    }
+    per_case: list[dict[str, Any]] = []
+
+    for case, gt_ratio in zip(cases, gt_ratios, strict=True):
+        rgb = case["rgb"]
+        gt = case["gt_012"]
+        assert isinstance(rgb, np.ndarray) and isinstance(gt, np.ndarray)
+
+        result, (work_rgb, leaf_unet, lesion_unet) = runner.analyze_with_masks(
+            rgb, file_path=str(case["key"]), leaf_id=str(case["leaf_id"])
+        )
+        gt_fit = _fit_mask(gt, leaf_unet.shape)
+        ev = evaluate_mask_pair(leaf_unet, lesion_unet, gt_fit, status=result.status)
+        ev_inj = evaluate_mask_pair(
+            gt_fit >= 1, lesion_unet, gt_fit, status="ok", gt_leaf_injected=True
+        )
+        unet["dice"].append(ev.lesion_dice)
+        unet["err"].append(ev.ratio_abs_err_pp)
+        unet["pred"].append(0.0 if ev.pred_ratio_pct is None else ev.pred_ratio_pct)
+        unet["leaf_dice"].append(ev.leaf_dice)
+        unet["gt_leaf_dice"].append(ev_inj.lesion_dice)
+
+        leaf_rule, lesion_rule, _ = _rule_predictions(rgb, profile)
+        gt_rule = _fit_mask(gt, leaf_rule.shape)
+        ev_rule = evaluate_mask_pair(leaf_rule, lesion_rule, gt_rule, status="ok")
+        rule["dice"].append(ev_rule.lesion_dice)
+        rule["err"].append(ev_rule.ratio_abs_err_pp)
+        rule["pred"].append(0.0 if ev_rule.pred_ratio_pct is None else ev_rule.pred_ratio_pct)
+
+        lab_unet = rgb_to_lab(work_rgb)
+        baseline_preds = {
+            "always_zero": always_zero_ratio(leaf_unet),
+            "fixed_mean": fixed_mean_ratio(leaf_unet, mean_ratio_ref),
+            "a_star_otsu": a_star_otsu_lesion(lab_unet, leaf_unet),
+        }
+        for name, pred in baseline_preds.items():
+            ev_b = evaluate_mask_pair(leaf_unet, pred.lesion_mask, gt_fit, status="ok")
+            base[name]["dice"].append(ev_b.lesion_dice)
+            base[name]["err"].append(abs(float(pred.ratio_pct) - gt_ratio))
+            base[name]["pred"].append(float(pred.ratio_pct))
+
+        per_case.append(
+            {
+                "key": str(case["key"]),
+                "status": result.status,
+                "lesion_dice_auto_leaf": round(ev.lesion_dice, 4),
+                "lesion_dice_gt_leaf": round(ev_inj.lesion_dice, 4),
+                "leaf_dice": round(ev.leaf_dice, 4),
+                "ratio_abs_err_pp": round(ev.ratio_abs_err_pp, 4),
+                "pred_ratio_pct": None if ev.pred_ratio_pct is None else round(ev.pred_ratio_pct, 4),
+                "gt_ratio_pct": round(gt_ratio, 4),
+            }
+        )
+
+    unet_summary = summarize_method(
+        unet["dice"], unet["err"], gt_ratios, unet["pred"], groups, n_resamples=n_resamples
+    )
+    unet_summary["lesion_dice_gt_leaf"] = _round_ci(
+        cluster_bootstrap_ci(unet["gt_leaf_dice"], groups, n_resamples=n_resamples, seed=SEED)
+    )
+    unet_summary["leaf_dice"] = _round_ci(
+        cluster_bootstrap_ci(unet["leaf_dice"], groups, n_resamples=n_resamples, seed=SEED)
+    )
+    unet_summary["per_case"] = per_case
+
+    comparison: dict[str, Any] = {
+        "python_rule": summarize_method(
+            rule["dice"], rule["err"], gt_ratios, rule["pred"], groups, n_resamples=n_resamples
+        ),
+        "fixed_mean_ratio_used": round(mean_ratio_ref, 4),
+    }
+    for name in BASELINE_NAMES:
+        comparison[name] = summarize_method(
+            base[name]["dice"],
+            base[name]["err"],
+            gt_ratios,
+            base[name]["pred"],
+            groups,
+            n_resamples=n_resamples,
+        )
+
+    paired: dict[str, Any] = {}
+    others: dict[str, list[float]] = {"python_rule": rule["dice"]}
+    for name in BASELINE_NAMES:
+        others[name] = base[name]["dice"]
+    for name, dices in others.items():
+        paired[f"unet_minus_{name}_dice"] = _round_ci(
+            paired_cluster_bootstrap_diff(
+                unet["dice"], dices, groups, n_resamples=n_resamples, seed=SEED
+            )
+        )
+
+    return {"unet": unet_summary, "comparison": comparison, "paired_diffs": paired}
+
+
+def _load_healthy_paths(split_csv: Path, pv_dir: Path, limit: int) -> list[Path]:
+    """Select deterministic val healthy leaves exactly like the Phase 3 protocol."""
+    _assert_safe_path(split_csv)
+    _assert_safe_path(pv_dir)
+    if limit <= 0 or not split_csv.is_file() or not pv_dir.is_dir():
+        return []
+    with split_csv.open(newline="", encoding="utf-8") as fp:
+        rows = list(csv.DictReader(fp))
+    if any(r.get("split") == "test" for r in rows):
+        raise AssertionError(f"{split_csv} must never contain test split rows")
+    healthy = sorted(
+        [r for r in rows if r.get("split") == "val" and r.get("class") == "Tomato___healthy"],
+        key=lambda r: r["relpath"],
+    )
+    rng = random.Random(SEED)
+    rng.shuffle(healthy)
+    return [pv_dir / r["relpath"] for r in healthy[:limit]]
+
+
+def _eval_healthy_fp(runner: UnetOnnxRunner, paths: list[Path]) -> dict[str, Any]:
+    """Count healthy false positives (ratio > 1.0% or failed prediction)."""
+    n = len(paths)
+    if n == 0:
+        return {"n": 0, "fp_count": 0, "failed_count": 0, "fp_rate": None, "verdict": None}
+    fp_count = 0
+    failed_count = 0
+    for path in paths:
+        result = runner.analyze_image(path, display_path=path.name)
+        if result.status != "ok" or result.ratio_pct is None:
+            # Failure-in-denominator (LeafTrace §7-1): a failed prediction counts
+            # as both a failure and a false positive so it cannot be hidden.
+            failed_count += 1
+            fp_count += 1
+        elif float(result.ratio_pct) > HEALTHY_FP_RATIO_CUTOFF_PCT:
+            fp_count += 1
+    rate, lo, hi = wilson_ci(fp_count, n)
+    verdict = four_tier_verdict(
+        lo, hi, HEALTHY_FP_MAX, higher_is_better=False, point=rate
+    )
+    return {
+        "n": n,
+        "fp_count": fp_count,
+        "failed_count": failed_count,
+        "fp_rate": _round_ci((rate, lo, hi), digits=4),
+        "verdict": verdict,
+    }
+
+
+def _write_markdown(path: Path, report: dict[str, Any]) -> None:
+    """Render a compact Markdown comparison table next to the JSON report."""
+    lines = [
+        "# LeafTrace Phase 4 Gate C report",
+        "",
+        f"- generated: {report['ts_utc']}",
+        f"- model: {report['model']['file']} (`{report['model']['sha256'][:16]}`)",
+        f"- val cases: {report['val_cases']}, healthy leaves: {report['healthy_val_count']}",
+        "",
+        "| method | lesion Dice (point) | 95% CI | MAE pp | CCC |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    rows: list[tuple[str, dict[str, object]]] = [("unet", report["unet"])]  # type: ignore[list-item]
+    for name, block in report["comparison"].items():
+        if isinstance(block, dict) and "lesion_dice" in block:
+            rows.append((name, block))
+    for name, block in rows:
+        dice = block["lesion_dice"]
+        mae = block["ratio_mae_pp"]
+        lines.append(
+            f"| {name} | {dice['point']} | [{dice['ci_lo']}, {dice['ci_hi']}] | "
+            f"{mae['point']} | {block['lins_ccc']} |"
+        )
+    healthy = report["unet"].get("healthy_fp") or {}
+    lines += [
+        "",
+        f"- healthy FP rate: {healthy.get('fp_rate')} (max {HEALTHY_FP_MAX})",
+        (
+            f"- Gate C passed: {report['verdict']['passed']} "
+            f"flags={report['verdict']['diagnostic_flags']}"
+        ),
+        "",
+    ]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def run_gate_c(args: argparse.Namespace) -> int:
+    """Execute Gate C on the DS-17 val 20 plus 100 healthy val leaves."""
+    val_dir = Path(args.val_dir)
+    out_json = Path(args.out_json)
+    _assert_safe_path(val_dir)
+    _assert_safe_path(out_json)
+
+    profile = load_profile(args.profile)
+    cases = _load_val_cases(val_dir)
+    if not cases:
+        raise RuntimeError(f"No labelled validation cases found in {val_dir}")
+
+    runner = UnetOnnxRunner(args.model, profile, intra_op_num_threads=args.threads)
+    metrics = _eval_case_metrics(runner, cases, profile, args.n_resamples)
+    unet_summary = metrics["unet"]
+    comparison = metrics["comparison"]
+
+    healthy_paths = _load_healthy_paths(
+        Path(args.split_csv), Path(args.pv_dir), args.healthy_limit
+    )
+    healthy = _eval_healthy_fp(runner, healthy_paths)
+    unet_summary["healthy_fp"] = healthy
+
+    rule_point = comparison["python_rule"]["lesion_dice"]["point"]
+    healthy_point = healthy["fp_rate"]["point"] if healthy.get("fp_rate") else None
+    verdict = gate_c_verdict(
+        unet_summary["lesion_dice"]["point"],
+        healthy_fp_rate=healthy_point,
+        rule_lesion_dice=rule_point,
+    )
+
+    report: dict[str, Any] = {
+        "experiment": "gate_c",
+        "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "machine": {
+            "hostname": socket.gethostname(),
+            "platform": platform.platform(),
+            "cpu_count": os.cpu_count(),
+            "python_version": sys.version.split()[0],
+        },
+        "model": {
+            "file": runner.model_path.name,
+            "sha256": runner.model_sha,
+            "size_bytes": runner.model_path.stat().st_size if runner.model_path.is_file() else 0,
+        },
+        "profile": {
+            "version": profile.version,
+            "params_hash": profile.params_hash,
+            "q_index": profile.q_index,
+        },
+        "val_cases": len(cases),
+        "healthy_val_count": healthy.get("n", 0),
+        "unet": unet_summary,
+        "comparison": comparison,
+        "paired_diffs": metrics["paired_diffs"],
+        "verdict": verdict,
+    }
+
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    md_path = out_json.with_suffix(".md")
+    _write_markdown(md_path, report)
+
+    print(
+        json.dumps(
+            {
+                "out_json": str(out_json),
+                "out_md": str(md_path),
+                "val_cases": len(cases),
+                "unet_lesion_dice": unet_summary["lesion_dice"],
+                "rule_lesion_dice": comparison["python_rule"]["lesion_dice"],
+                "healthy_fp": healthy.get("fp_rate"),
+                "verdict": verdict,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _peak_rss_mb() -> float | None:
+    """Return current RSS in MB when psutil is available, else None."""
+    try:
+        import psutil
+    except ImportError:
+        return None
+    return float(psutil.Process().memory_info().rss) / (1024.0 * 1024.0)
+
+
+def _bench_model(
+    tag: str, model_path: Path, feed: np.ndarray, warmup: int, repeats: int
+) -> dict[str, object]:
+    """Benchmark one ONNX model on the CPU execution provider."""
+    import onnxruntime as ort
+
+    _assert_safe_path(model_path)
+    so = ort.SessionOptions()
+    session = ort.InferenceSession(
+        str(model_path), sess_options=so, providers=["CPUExecutionProvider"]
+    )
+    input_name = session.get_inputs()[0].name
+    output_name = session.get_outputs()[0].name
+    for _ in range(max(0, warmup)):
+        session.run([output_name], {input_name: feed})
+
+    rss_before = _peak_rss_mb()
+    latencies: list[float] = []
+    for _ in range(max(1, repeats)):
+        t0 = time.perf_counter()
+        session.run([output_name], {input_name: feed})
+        latencies.append((time.perf_counter() - t0) * 1000.0)
+    rss_after = _peak_rss_mb()
+
+    arr = np.asarray(latencies, dtype=np.float64)
+    size_bytes = model_path.stat().st_size
+    return {
+        "tag": tag,
+        "model": model_path.name,
+        "providers": session.get_providers(),
+        "size_bytes": size_bytes,
+        "size_mb": round(size_bytes / (1024.0 * 1024.0), 4),
+        "repeats": int(arr.size),
+        "p50_ms": round(float(np.percentile(arr, 50)), 3),
+        "p95_ms": round(float(np.percentile(arr, 95)), 3),
+        "mean_ms": round(float(np.mean(arr)), 3),
+        "peak_rss_delta_mb": (
+            None
+            if rss_before is None or rss_after is None
+            else round(max(0.0, rss_after - rss_before), 2)
+        ),
+    }
+
+
+def run_bench_quant(args: argparse.Namespace) -> int:
+    """Benchmark FP32 (and optional INT8) ONNX models on this CPU."""
+    _assert_safe_path(args.fp32)
+    if args.image:
+        image_path = Path(args.image)
+        _assert_safe_path(image_path)
+        rgb = load_image_srgb(image_path).rgb
+    else:
+        yy, xx = np.ogrid[:UNET_INPUT_SIZE, :UNET_INPUT_SIZE]
+        base = np.stack([xx, yy, (xx + yy) // 2], axis=-1).astype(np.uint8)
+        rgb = np.ascontiguousarray(base)
+    feed = preprocess_unet_rgb(rgb, size=UNET_INPUT_SIZE)
+
+    rows = [_bench_model("fp32", Path(args.fp32), feed, args.warmup, args.repeats)]
+    if args.int8:
+        _assert_safe_path(args.int8)
+        rows.append(_bench_model("int8", Path(args.int8), feed, args.warmup, args.repeats))
+
+    if len(rows) == 2:
+        fp32_row, int8_row = rows
+        int8_row["speedup_p50"] = round(
+            float(fp32_row["p50_ms"]) / max(1e-9, float(int8_row["p50_ms"])), 4
+        )
+        int8_row["size_ratio"] = round(
+            float(int8_row["size_mb"]) / max(1e-9, float(fp32_row["size_mb"])), 4
+        )
+
+    report: dict[str, Any] = {
+        "experiment": "bench_quant",
+        "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "machine": {
+            "hostname": socket.gethostname(),
+            "platform": platform.platform(),
+            "cpu_count": os.cpu_count(),
+            "python_version": sys.version.split()[0],
+        },
+        "input_shape": list(feed.shape),
+        "warmup": args.warmup,
+        "repeats": args.repeats,
+        "models": rows,
+    }
+
+    out_json = Path(args.out_json)
+    _assert_safe_path(out_json)
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    out_json.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    lines = [
+        "# LeafTrace Phase 4 FP32 vs INT8 CPU benchmark",
+        "",
+        f"- generated: {report['ts_utc']}",
+        f"- input: {report['input_shape']}, warmup: {args.warmup}, repeats: {args.repeats}",
+        "",
+        "| model | size MB | P50 ms | P95 ms | mean ms |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for row in rows:
+        lines.append(
+            f"| {row['tag']} ({row['model']}) | {row['size_mb']} | {row['p50_ms']} | "
+            f"{row['p95_ms']} | {row['mean_ms']} |"
+        )
+    md_path = out_json.with_suffix(".md")
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    print(json.dumps({"out_json": str(out_json), "out_md": str(md_path), "models": rows},
+                     ensure_ascii=False, indent=2))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Create the argparse CLI with the ``gate-c`` and ``bench-quant`` modes."""
+    parser = argparse.ArgumentParser(description="LeafTrace Phase 4 gate evaluator")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_gate = sub.add_parser("gate-c", help="Gate C: U-Net vs python_rule and baselines")
+    p_gate.add_argument("--model", required=True, help="Path to leaftrace_unet.onnx")
+    p_gate.add_argument("--val-dir", default=str(DEFAULT_DS17_VAL_DIR))
+    p_gate.add_argument("--split-csv", default=str(DEFAULT_SPLIT_DEV_CSV))
+    p_gate.add_argument("--pv-dir", default=str(DEFAULT_PV_COLOR_DIR))
+    p_gate.add_argument("--profile", default=None)
+    p_gate.add_argument("--healthy-limit", type=int, default=DEFAULT_HEALTHY_LIMIT)
+    p_gate.add_argument("--n-resamples", type=int, default=2000)
+    p_gate.add_argument("--threads", type=int, default=None)
+    p_gate.add_argument("--out-json", default=str(DEFAULT_GATE_C_OUT))
+    p_gate.set_defaults(func=run_gate_c)
+
+    p_bench = sub.add_parser("bench-quant", help="Benchmark FP32 vs INT8 ONNX on CPU")
+    p_bench.add_argument("--fp32", required=True, help="Path to FP32 ONNX model")
+    p_bench.add_argument("--int8", default=None, help="Optional INT8 ONNX model")
+    p_bench.add_argument("--image", default=None, help="Optional real image for the input")
+    p_bench.add_argument("--warmup", type=int, default=10)
+    p_bench.add_argument("--repeats", type=int, default=50)
+    p_bench.add_argument("--out-json", default=str(DEFAULT_BENCH_OUT))
+    p_bench.set_defaults(func=run_bench_quant)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Parse arguments and dispatch the selected mode."""
+    args = build_parser().parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
