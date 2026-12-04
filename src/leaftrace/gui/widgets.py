@@ -1,6 +1,7 @@
 """Reusable PySide6 Qt6 widgets, workers, and 4-screen tab panels for LeafTrace."""
 from __future__ import annotations
 
+import importlib.metadata
 import platform
 import sqlite3
 import threading
@@ -49,13 +50,17 @@ from leaftrace.gui.overlays import (
     LIGHTING_LABELS,
     LIGHTING_MODES,
     QC_FLAG_DESCRIPTIONS,
+    RIGHT_VIEW_LABELS,
+    RIGHT_VIEW_MODES,
     DS11CheckSummary,
     MaskTriplet,
     apply_lighting_mode,
     build_engine_runner,
     format_error_guidance,
     render_accessible_overlay,
+    render_confidence_map,
     render_diff_map,
+    resolve_default_unet_model,
     run_ds11_self_check,
 )
 from leaftrace.record.csv_io import write_csv
@@ -691,16 +696,22 @@ class AnalysisTab(QWidget):
     record_saved = Signal()
     engine_changed = Signal(str)
     leaf_method_changed = Signal(str)
+    model_changed = Signal(str, str)
 
     def __init__(
         self,
         profile: RuleProfile,
         db_path: Path,
+        unet_model_path: str | Path | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self._profile = profile
         self._db_path = Path(db_path)
+
+        self._unet_runner: object | None = None
+        self._unet_model_path: Path | None = None
+        self._unet_model_sha: str = ""
 
         self._base_rgb: np.ndarray | None = None
         self._base_file_path: str = "memory://image.png"
@@ -711,15 +722,19 @@ class AnalysisTab(QWidget):
         self._orig_masks: MaskTriplet | None = None
         self._current_result: AnalysisResult | None = None
         self._current_masks: MaskTriplet | None = None
+        self._compare_result: AnalysisResult | None = None
+        self._compare_masks: MaskTriplet | None = None
+        self._current_confidence: np.ndarray | None = None
         self._delta_pp: float | None = None
 
         self._build_ui()
+        self._try_autoload_unet(unet_model_path)
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
         root.setSpacing(10)
 
-        # Controls row
+        # Controls row 1: engine, leaf segmentation, lighting, U-Net model selector
         controls = QHBoxLayout()
         controls.addWidget(QLabel("엔진:", self))
         self.engine_combo = QComboBox(self)
@@ -727,6 +742,10 @@ class AnalysisTab(QWidget):
             self.engine_combo.addItem(label, key)
         self.engine_combo.currentIndexChanged.connect(self._on_engine_changed)
         controls.addWidget(self.engine_combo)
+
+        self.btn_load_unet = QPushButton("U-Net 모델(.onnx)...", self)
+        self.btn_load_unet.clicked.connect(self._choose_unet_model)
+        controls.addWidget(self.btn_load_unet)
 
         controls.addSpacing(8)
         controls.addWidget(QLabel("잎 분할:", self))
@@ -745,11 +764,19 @@ class AnalysisTab(QWidget):
         controls.addWidget(self.lighting_combo)
 
         controls.addSpacing(8)
-        controls.addWidget(QLabel("오버레이 불투명도:", self))
+        controls.addWidget(QLabel("우측 뷰:", self))
+        self.right_view_combo = QComboBox(self)
+        for mode in RIGHT_VIEW_MODES:
+            self.right_view_combo.addItem(RIGHT_VIEW_LABELS[mode], mode)
+        self.right_view_combo.currentIndexChanged.connect(self._refresh_visuals)
+        controls.addWidget(self.right_view_combo)
+
+        controls.addSpacing(8)
+        controls.addWidget(QLabel("불투명도:", self))
         self.opacity_slider = QSlider(Qt.Orientation.Horizontal, self)
         self.opacity_slider.setRange(10, 90)
         self.opacity_slider.setValue(45)
-        self.opacity_slider.setFixedWidth(100)
+        self.opacity_slider.setFixedWidth(90)
         self.opacity_slider.valueChanged.connect(self._refresh_visuals)
         controls.addWidget(self.opacity_slider)
 
@@ -811,7 +838,7 @@ class AnalysisTab(QWidget):
 
         metrics_grid.addWidget(QLabel("등급 (G0~G4):", self), 1, 0)
         metrics_grid.addWidget(self.lbl_grade, 1, 1)
-        metrics_grid.addWidget(QLabel("원본 대비 변화 (Δ %p):", self), 1, 2)
+        metrics_grid.addWidget(QLabel("비교 변화 (Δ %p):", self), 1, 2)
         metrics_grid.addWidget(self.lbl_delta, 1, 3)
 
         metrics_grid.addWidget(QLabel("병반 개수 (lesion_count):", self), 2, 0)
@@ -831,6 +858,15 @@ class AnalysisTab(QWidget):
 
         root.addLayout(bottom)
 
+    def _try_autoload_unet(self, explicit_path: str | Path | None) -> None:
+        resolved = resolve_default_unet_model(explicit_path)
+        if resolved is None or not resolved.is_file():
+            return
+        try:
+            self.set_unet_model(resolved)
+        except Exception as exc:  # noqa: BLE001
+            self._show_notice(f"기본 U-Net 모델 로드 실패: {exc}", is_warning=True)
+
     @property
     def current_result(self) -> AnalysisResult | None:
         return self._current_result
@@ -838,6 +874,14 @@ class AnalysisTab(QWidget):
     @property
     def original_result(self) -> AnalysisResult | None:
         return self._orig_result
+
+    @property
+    def compare_result(self) -> AnalysisResult | None:
+        return self._compare_result
+
+    @property
+    def current_confidence(self) -> np.ndarray | None:
+        return self._current_confidence
 
     @property
     def delta_pp(self) -> float | None:
@@ -855,8 +899,85 @@ class AnalysisTab(QWidget):
     def active_leaf_method(self) -> str:
         return str(self.leaf_combo.currentData())
 
+    @property
+    def active_right_view(self) -> str:
+        return str(self.right_view_combo.currentData())
+
+    @property
+    def unet_model_path(self) -> Path | None:
+        return self._unet_model_path
+
+    @property
+    def unet_model_sha(self) -> str:
+        return self._unet_model_sha
+
     def set_db_path(self, db_path: str | Path) -> None:
         self._db_path = Path(db_path)
+
+    def set_right_view(self, mode: str) -> None:
+        """Switch right pane between disagreement map ('diff') and U-Net confidence ('confidence')."""
+        idx = self.right_view_combo.findData(mode)
+        if idx < 0:
+            raise ValueError(f"Unknown right view mode '{mode}'")
+        if self.right_view_combo.currentIndex() != idx:
+            self.right_view_combo.setCurrentIndex(idx)
+        else:
+            self._refresh_visuals()
+
+    def set_unet_runner(self, runner: object | None) -> None:
+        """Inject a pre-built UnetOnnxRunner (or None to clear) and refresh display."""
+        self._unet_runner = runner
+        if runner is None:
+            self._unet_model_path = None
+            self._unet_model_sha = ""
+            self.btn_load_unet.setText("U-Net 모델(.onnx)...")
+            self.model_changed.emit("", "")
+            return
+
+        model_path = getattr(runner, "model_path", None)
+        model_sha = str(getattr(runner, "model_sha", "") or "")
+        self._unet_model_path = Path(model_path) if model_path is not None else None
+        self._unet_model_sha = model_sha
+        label_name = self._unet_model_path.name if self._unet_model_path else "unet.onnx"
+        self.btn_load_unet.setText(f"U-Net: {label_name}")
+        self.model_changed.emit(str(self._unet_model_path or ""), model_sha)
+        if self.active_engine in ("python_unet", "compare_both"):
+            self._clear_notice()
+            self._reanalyze_all()
+
+    def set_unet_model(self, model_path: str | Path) -> str:
+        """Load a Phase 4 ONNX model into UnetOnnxRunner and return its SHA-256."""
+        from leaftrace.unet.ort_runner import UnetOnnxRunner
+
+        path = Path(model_path)
+        runner = UnetOnnxRunner(path, self._profile)
+        self.set_unet_runner(runner)
+        return runner.model_sha
+
+    @Slot()
+    def _choose_unet_model(self) -> None:
+        start_dir = (
+            str(self._unet_model_path.parent)
+            if self._unet_model_path is not None
+            else "D:/LeafTrace_work/phase4"
+        )
+        file_name, _ = QFileDialog.getOpenFileName(
+            self,
+            "Phase 4 U-Net ONNX 모델 선택",
+            start_dir,
+            "ONNX Models (*.onnx);;All Files (*)",
+        )
+        if not file_name:
+            return
+        try:
+            sha = self.set_unet_model(file_name)
+        except Exception as exc:  # noqa: BLE001
+            self._show_notice(f"U-Net 모델 로드 오류: {exc}", is_warning=True)
+            return
+        self._show_notice(
+            f"U-Net 모델 로드 완료: {Path(file_name).name} (SHA-256: {sha[:16]})",
+            is_warning=False,
+        )
 
     def set_lighting_mode(self, mode: str) -> None:
         """Switch lighting mode programmatically and immediately re-analyze."""
@@ -902,71 +1023,199 @@ class AnalysisTab(QWidget):
         return self._current_result
 
     def save_current_result(self) -> bool:
-        """Persist the currently displayed AnalysisResult into SQLite."""
+        """Persist the currently displayed AnalysisResult(s) into SQLite."""
         if self._current_result is None:
             self._show_notice("저장할 분석 결과가 없습니다. 먼저 이미지를 분석하세요.", is_warning=True)
             return False
-        insert_results(self._db_path, [self._current_result.to_record_dict()])
+        records = [self._current_result.to_record_dict()]
+        saved_ids = [self._current_result.result_id]
+        if self.active_engine == "compare_both" and self._compare_result is not None:
+            records.append(self._compare_result.to_record_dict())
+            saved_ids.append(self._compare_result.result_id)
+        insert_results(self._db_path, records)
         self._show_notice(
-            f"SQLite DB에 저장되었습니다 (result_id={self._current_result.result_id}).",
+            f"SQLite DB에 {len(records)}건 저장되었습니다 (result_id={', '.join(saved_ids)}).",
             is_warning=False,
         )
         self.record_saved.emit()
         return True
 
+    def _run_unet_with_confidence(
+        self,
+        rgb: np.ndarray,
+        *,
+        condition: str,
+        file_sha256: str = "",
+    ) -> tuple[AnalysisResult, MaskTriplet, np.ndarray | None]:
+        runner = self._unet_runner
+        if runner is None:
+            resolved = resolve_default_unet_model(self._unet_model_path)
+            if resolved is None or not resolved.is_file():
+                raise FileNotFoundError(
+                    "U-Net ONNX 모델 파일이 없습니다. "
+                    "Phase 4 학습 후 상단 [U-Net 모델(.onnx)...] 버튼에서 모델을 선택해 주세요."
+                )
+            self.set_unet_model(resolved)
+            runner = self._unet_runner
+        assert runner is not None
+
+        if hasattr(runner, "analyze_with_confidence"):
+            res, triplet, conf = runner.analyze_with_confidence(  # type: ignore[attr-defined]
+                rgb,
+                file_path=self._base_file_path,
+                file_sha256=file_sha256,
+                condition=condition,
+                decode_resize_ms=self._base_decode_ms,
+            )
+            return res, triplet, conf
+
+        fn = build_engine_runner("python_unet", self._profile, unet_runner=runner)
+        res, triplet = fn(
+            rgb,
+            file_path=self._base_file_path,
+            file_sha256=file_sha256,
+            condition=condition,
+            decode_resize_ms=self._base_decode_ms,
+        )
+        return res, triplet, None
+
     def _reanalyze_all(self) -> None:
         if self._base_rgb is None:
             return
         engine = self.active_engine
-        try:
-            runner = build_engine_runner(engine, self._profile)
-        except NotImplementedError as exc:
-            self._show_notice(str(exc), is_warning=True)
+        if engine == "python_rule":
+            rule_runner = build_engine_runner("python_rule", self._profile)
+            self._clear_notice()
+            orig_res, orig_masks = rule_runner(
+                self._base_rgb,
+                file_path=self._base_file_path,
+                file_sha256=self._base_sha256,
+                condition="original",
+                leaf_method=self.active_leaf_method,
+                decode_resize_ms=self._base_decode_ms,
+            )
+            self._orig_result = orig_res
+            self._orig_masks = orig_masks
+            self._compare_result = None
+            self._compare_masks = None
+            self._current_confidence = None
+            self._reanalyze_for_lighting()
             return
 
+        if engine == "python_unet":
+            try:
+                orig_res, orig_masks, orig_conf = self._run_unet_with_confidence(
+                    self._base_rgb,
+                    condition="original",
+                    file_sha256=self._base_sha256,
+                )
+            except (FileNotFoundError, NotImplementedError, RuntimeError) as exc:
+                self._show_notice(str(exc), is_warning=True)
+                return
+            self._clear_notice()
+            self._orig_result = orig_res
+            self._orig_masks = orig_masks
+            self._compare_result = None
+            self._compare_masks = None
+            self._current_confidence = orig_conf
+            self._reanalyze_for_lighting()
+            return
+
+        # compare_both: validate U-Net availability before refreshing both tracks
+        try:
+            self._run_unet_with_confidence(
+                self._base_rgb,
+                condition="original",
+                file_sha256=self._base_sha256,
+            )
+        except (FileNotFoundError, NotImplementedError, RuntimeError) as exc:
+            self._show_notice(str(exc), is_warning=True)
+            return
         self._clear_notice()
-        orig_res, orig_masks = runner(
-            self._base_rgb,
-            file_path=self._base_file_path,
-            file_sha256=self._base_sha256,
-            condition="original",
-            leaf_method=self.active_leaf_method,
-            decode_resize_ms=self._base_decode_ms,
-        )
-        self._orig_result = orig_res
-        self._orig_masks = orig_masks
         self._reanalyze_for_lighting()
 
     def _reanalyze_for_lighting(self) -> None:
         if self._base_rgb is None:
             return
-        if self._orig_result is None or self._orig_masks is None:
-            self._reanalyze_all()
-            return
 
         engine = self.active_engine
-        try:
-            runner = build_engine_runner(engine, self._profile)
-        except NotImplementedError as exc:
-            self._show_notice(str(exc), is_warning=True)
-            return
-
-        self._clear_notice()
         mode = self.active_lighting
-        if mode == "original":
-            self._current_result = self._orig_result
-            self._current_masks = self._orig_masks
+        lit_rgb = (
+            self._base_rgb if mode == "original" else apply_lighting_mode(self._base_rgb, mode)
+        )
+        sha_for_mode = self._base_sha256 if mode == "original" else ""
+
+        if engine == "python_rule":
+            if self._orig_result is None or self._orig_masks is None:
+                self._reanalyze_all()
+                return
+            self._clear_notice()
+            self._compare_result = None
+            self._compare_masks = None
+            self._current_confidence = None
+            if mode == "original":
+                self._current_result = self._orig_result
+                self._current_masks = self._orig_masks
+            else:
+                rule_runner = build_engine_runner("python_rule", self._profile)
+                res, masks = rule_runner(
+                    lit_rgb,
+                    file_path=self._base_file_path,
+                    condition=mode,
+                    leaf_method=self.active_leaf_method,
+                    decode_resize_ms=self._base_decode_ms,
+                )
+                self._current_result = res
+                self._current_masks = masks
+
+        elif engine == "python_unet":
+            if self._orig_result is None or self._orig_masks is None:
+                self._reanalyze_all()
+                return
+            try:
+                res, masks, conf = self._run_unet_with_confidence(
+                    lit_rgb,
+                    condition=mode,
+                    file_sha256=sha_for_mode,
+                )
+            except (FileNotFoundError, NotImplementedError, RuntimeError) as exc:
+                self._show_notice(str(exc), is_warning=True)
+                return
+            self._clear_notice()
+            self._compare_result = None
+            self._compare_masks = None
+            self._current_result = res
+            self._current_masks = masks
+            self._current_confidence = conf
+
         else:
-            lit_rgb = apply_lighting_mode(self._base_rgb, mode)
-            res, masks = runner(
+            # compare_both: run python_rule and python_unet on the same illuminated image
+            rule_runner = build_engine_runner("python_rule", self._profile)
+            rule_res, rule_masks = rule_runner(
                 lit_rgb,
                 file_path=self._base_file_path,
+                file_sha256=sha_for_mode,
                 condition=mode,
                 leaf_method=self.active_leaf_method,
                 decode_resize_ms=self._base_decode_ms,
             )
-            self._current_result = res
-            self._current_masks = masks
+            try:
+                unet_res, unet_masks, unet_conf = self._run_unet_with_confidence(
+                    lit_rgb,
+                    condition=mode,
+                    file_sha256=sha_for_mode,
+                )
+            except (FileNotFoundError, NotImplementedError, RuntimeError) as exc:
+                self._show_notice(str(exc), is_warning=True)
+                return
+            self._clear_notice()
+            self._orig_result = rule_res
+            self._orig_masks = rule_masks
+            self._current_result = rule_res
+            self._current_masks = rule_masks
+            self._compare_result = unet_res
+            self._compare_masks = unet_masks
+            self._current_confidence = unet_conf
 
         self._update_metrics()
         self._refresh_visuals()
@@ -975,6 +1224,40 @@ class AnalysisTab(QWidget):
         res = self._current_result
         orig = self._orig_result
         if res is None:
+            return
+
+        if self.active_engine == "compare_both" and self._compare_result is not None:
+            unet_res = self._compare_result
+            r_txt = f"{res.ratio_pct:.2f}%" if res.ratio_pct is not None else f"- ({res.status})"
+            u_txt = (
+                f"{unet_res.ratio_pct:.2f}%"
+                if unet_res.ratio_pct is not None
+                else f"- ({unet_res.status})"
+            )
+            self.lbl_ratio.setText(f"규칙 {r_txt} | U-Net {u_txt}")
+            if res.ratio_lo is not None and res.ratio_hi is not None:
+                self.lbl_range.setText(f"규칙 {res.ratio_lo:.2f}~{res.ratio_hi:.2f}%")
+            else:
+                self.lbl_range.setText("-")
+            if res.ratio_pct is not None and unet_res.ratio_pct is not None:
+                self._delta_pp = round(unet_res.ratio_pct - res.ratio_pct, 4)
+                sign = "+" if self._delta_pp > 0 else ""
+                self.lbl_delta.setText(f"{sign}{self._delta_pp:.2f} %p (U-Net − 규칙)")
+            else:
+                self._delta_pp = None
+                self.lbl_delta.setText("비교 불가")
+            self.lbl_grade.setText(f"규칙 {res.grade or '-'} | U-Net {unet_res.grade or '-'}")
+            self.lbl_count.setText(f"규칙 {res.lesion_count}개 | U-Net {unet_res.lesion_count}개")
+            self.lbl_pixels.setText(
+                f"규칙 {res.lesion_px:,}/{res.leaf_px:,} | U-Net {unet_res.lesion_px:,}/{unet_res.leaf_px:,}"
+            )
+            conf = float(unet_res.extra.get("mean_confidence", 0.0))  # type: ignore[arg-type]
+            self.lbl_timing.setText(
+                f"규칙 {res.analyze_ms:.2f} ms | U-Net {unet_res.analyze_ms:.2f} ms "
+                f"| U-Net 평균 확신도 {conf:.3f} | {res.work_w}x{res.work_h}"
+            )
+            merged_flags = tuple(dict.fromkeys((*res.qc_flags, *unet_res.qc_flags)))
+            self.qc_strip.set_active_flags(merged_flags)
             return
 
         if res.ratio_pct is not None:
@@ -1005,10 +1288,18 @@ class AnalysisTab(QWidget):
         self.lbl_count.setText(f"{res.lesion_count} 개")
         self.lbl_pixels.setText(f"leaf {res.leaf_px:,} px / lesion {res.lesion_px:,} px")
         decode_ms = float(res.extra.get("decode_resize_ms", 0.0))  # type: ignore[arg-type]
-        self.lbl_timing.setText(
-            f"분석 {res.analyze_ms:.2f} ms | 디코드·리사이즈 {decode_ms:.2f} ms "
-            f"| 작업 크기 {res.work_w}x{res.work_h}"
-        )
+        if res.engine == "python_unet":
+            conf = float(res.extra.get("mean_confidence", 0.0))  # type: ignore[arg-type]
+            ort_ms = float(res.extra.get("ort_infer_ms", 0.0))  # type: ignore[arg-type]
+            self.lbl_timing.setText(
+                f"분석 {res.analyze_ms:.2f} ms (ORT {ort_ms:.2f} ms) | 확신도 {conf:.3f} "
+                f"| 디코드 {decode_ms:.2f} ms | {res.work_w}x{res.work_h}"
+            )
+        else:
+            self.lbl_timing.setText(
+                f"분석 {res.analyze_ms:.2f} ms | 디코드·리사이즈 {decode_ms:.2f} ms "
+                f"| 작업 크기 {res.work_w}x{res.work_h}"
+            )
         self.qc_strip.set_active_flags(res.qc_flags)
 
     @Slot()
@@ -1018,25 +1309,80 @@ class AnalysisTab(QWidget):
         work_rgb, leaf_mask, lesion_mask = self._current_masks
         orig_work_rgb, _, orig_lesion_mask = self._orig_masks
         opacity = float(self.opacity_slider.value()) / 100.0
+        mode_label = LIGHTING_LABELS.get(self.active_lighting, self.active_lighting)
+
+        if self.active_engine == "compare_both" and self._compare_masks is not None:
+            unet_rgb, unet_leaf, unet_lesion = self._compare_masks
+            rule_overlay = render_accessible_overlay(
+                work_rgb, leaf_mask, lesion_mask, opacity=opacity
+            )
+            unet_overlay = render_accessible_overlay(
+                unet_rgb, unet_leaf, unet_lesion, opacity=opacity
+            )
+            self.canvas_original.title_label.setText("규칙 엔진 (python_rule)")
+            self.canvas_original.set_rgb(
+                rule_overlay,
+                subtitle=f"{self._base_file_path} | 조명: {mode_label} | 분할: {self.active_leaf_method}",
+            )
+            self.canvas_overlay.title_label.setText("U-Net 엔진 (python_unet)")
+            self.canvas_overlay.set_rgb(
+                unet_overlay,
+                subtitle=f"3클래스 U-Net 오버레이 (불투명도 {int(opacity * 100)}%)",
+            )
+            if (
+                self.active_right_view == "confidence"
+                and self._current_confidence is not None
+            ):
+                conf_rgb = render_confidence_map(
+                    unet_rgb, self._current_confidence, opacity=max(0.45, opacity)
+                )
+                self.canvas_diff.title_label.setText("U-Net 확신도 맵 (Viridis)")
+                self.canvas_diff.set_rgb(
+                    conf_rgb,
+                    subtitle="밝을수록 높은 클래스 확신도 (최대 softmax 확률)",
+                )
+            else:
+                diff_rgb = render_diff_map(work_rgb, lesion_mask, unet_lesion)
+                self.canvas_diff.title_label.setText("불일치 맵 (규칙 vs U-Net)")
+                self.canvas_diff.set_rgb(
+                    diff_rgb,
+                    subtitle="일치(초록) / 규칙만(파랑) / U-Net만(주황)",
+                )
+            return
 
         overlay_rgb = render_accessible_overlay(
             work_rgb, leaf_mask, lesion_mask, opacity=opacity
         )
-        diff_rgb = render_diff_map(orig_work_rgb, orig_lesion_mask, lesion_mask)
-
-        mode_label = LIGHTING_LABELS.get(self.active_lighting, self.active_lighting)
+        self.canvas_original.title_label.setText("원본 / 적용 조명")
         self.canvas_original.set_rgb(
             work_rgb,
-            subtitle=f"{self._base_file_path} | 조명: {mode_label} | 분할: {self.active_leaf_method}",
+            subtitle=f"{self._base_file_path} | 조명: {mode_label} | 엔진: {self.active_engine}",
         )
+        self.canvas_overlay.title_label.setText("접근성 오버레이 (색각 안전)")
         self.canvas_overlay.set_rgb(
             overlay_rgb,
             subtitle=f"잎 윤곽선(청록) + 병반 윤곽·대각 빗금 (불투명도 {int(opacity * 100)}%)",
         )
-        self.canvas_diff.set_rgb(
-            diff_rgb,
-            subtitle=f"일치(초록) / 원본만(파랑) / {mode_label}만(주황)",
-        )
+        if (
+            self.active_engine == "python_unet"
+            and self.active_right_view == "confidence"
+            and self._current_confidence is not None
+        ):
+            conf_rgb = render_confidence_map(
+                work_rgb, self._current_confidence, opacity=max(0.45, opacity)
+            )
+            self.canvas_diff.title_label.setText("U-Net 확신도 맵 (Viridis)")
+            self.canvas_diff.set_rgb(
+                conf_rgb,
+                subtitle="밝을수록 높은 클래스 확신도 (최대 softmax 확률)",
+            )
+        else:
+            diff_rgb = render_diff_map(orig_work_rgb, orig_lesion_mask, lesion_mask)
+            self.canvas_diff.title_label.setText("불일치 맵 (원본 vs 현재 조건)")
+            self.canvas_diff.set_rgb(
+                diff_rgb,
+                subtitle=f"일치(초록) / 원본만(파랑) / {mode_label}만(주황)",
+            )
 
     def _show_notice(self, text: str, *, is_warning: bool) -> None:
         self.notice_label.setText(text)
@@ -1060,11 +1406,21 @@ class AnalysisTab(QWidget):
     def _on_engine_changed(self) -> None:
         engine = self.active_engine
         self.engine_changed.emit(engine)
-        try:
-            build_engine_runner(engine, self._profile)
-        except NotImplementedError as exc:
-            self._show_notice(str(exc), is_warning=True)
-            return
+        if engine in ("python_unet", "compare_both") and self._unet_runner is None:
+            resolved = resolve_default_unet_model(self._unet_model_path)
+            if resolved is not None and resolved.is_file():
+                try:
+                    self.set_unet_model(resolved)
+                except Exception as exc:  # noqa: BLE001
+                    self._show_notice(f"U-Net 모델 로드 실패: {exc}", is_warning=True)
+                    return
+            else:
+                self._show_notice(
+                    "U-Net ONNX 모델 파일이 없습니다. "
+                    "Phase 4 학습 산출물(.onnx)을 상단 [U-Net 모델(.onnx)...] 버튼에서 선택해 주세요.",
+                    is_warning=True,
+                )
+                return
         self._clear_notice()
         self._reanalyze_all()
 
@@ -1412,6 +1768,8 @@ class EnvironmentTab(QWidget):
         self._profile = profile
         self._db_path = Path(db_path)
         self._active_engine = active_engine
+        self._unet_model_path = ""
+        self._unet_model_sha = ""
         self._last_check: DS11CheckSummary | None = None
 
         self._build_ui()
@@ -1424,16 +1782,22 @@ class EnvironmentTab(QWidget):
         meta_box = QGroupBox("실행 환경 및 보정 프로파일 정보", self)
         form = QFormLayout(meta_box)
 
+        try:
+            ort_ver = importlib.metadata.version("onnxruntime")
+        except importlib.metadata.PackageNotFoundError:
+            ort_ver = "not installed"
+
         self.lbl_profile_ver = QLabel(self._profile.version, self)
         self.lbl_params_hash = QLabel(self._profile.params_hash, self)
         self.lbl_engine = QLabel(self._active_engine, self)
-        self.lbl_model_sha = QLabel("None (Phase 4 연결 예정)", self)
+        self.lbl_model_sha = QLabel("None (규칙 엔진 / 모델 미로드)", self)
         self.lbl_db_path = QLabel(str(self._db_path), self)
         self.lbl_python_ver = QLabel(platform.python_version(), self)
         self.lbl_pyside_ver = QLabel(PySide6.__version__, self)
         self.lbl_numpy_ver = QLabel(np.__version__, self)
         self.lbl_cv2_ver = QLabel(cv2.__version__, self)
         self.lbl_pil_ver = QLabel(PIL.__version__, self)
+        self.lbl_ort_ver = QLabel(ort_ver, self)
 
         form.addRow("프로파일 버전 (profile.version):", self.lbl_profile_ver)
         form.addRow("파라미터 해시 (params_hash):", self.lbl_params_hash)
@@ -1445,6 +1809,7 @@ class EnvironmentTab(QWidget):
         form.addRow("NumPy 버전:", self.lbl_numpy_ver)
         form.addRow("OpenCV 버전:", self.lbl_cv2_ver)
         form.addRow("Pillow 버전:", self.lbl_pil_ver)
+        form.addRow("ONNX Runtime 버전:", self.lbl_ort_ver)
         root.addWidget(meta_box)
 
         # DS-11 55-case self-check
@@ -1486,13 +1851,25 @@ class EnvironmentTab(QWidget):
         self._db_path = Path(db_path)
         self.lbl_db_path.setText(str(self._db_path))
 
+    def set_unet_model_info(self, model_path: str, model_sha: str) -> None:
+        """Update displayed U-Net ONNX path and SHA-256 metadata."""
+        self._unet_model_path = model_path
+        self._unet_model_sha = model_sha
+        self._refresh_model_sha_label()
+
     def set_active_engine(self, engine_name: str) -> None:
         self._active_engine = engine_name
         self.lbl_engine.setText(engine_name)
-        if engine_name == "python_rule":
-            self.lbl_model_sha.setText("None (규칙 엔진 / Phase 4 모델 미사용)")
+        self._refresh_model_sha_label()
+
+    def _refresh_model_sha_label(self) -> None:
+        if self._unet_model_sha:
+            name = Path(self._unet_model_path).name if self._unet_model_path else "unet.onnx"
+            self.lbl_model_sha.setText(f"{self._unet_model_sha[:16]} ({name})")
+        elif self._active_engine == "python_rule":
+            self.lbl_model_sha.setText("None (규칙 엔진 / 모델 미로드)")
         else:
-            self.lbl_model_sha.setText("None (Phase 4 연결 예정)")
+            self.lbl_model_sha.setText("None (Phase 4 .onnx 모델 미선택)")
 
     @Slot()
     def run_self_check(self) -> DS11CheckSummary:

@@ -114,6 +114,7 @@ class LeafTraceMainWindow(QMainWindow):
         self,
         db_path: str | Path | None = None,
         profile: RuleProfile | None = None,
+        unet_model_path: str | Path | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -136,11 +137,18 @@ class LeafTraceMainWindow(QMainWindow):
 
         self.tabs = QTabWidget(central)
         self.input_tab = InputTab(self._profile, self._db_path, self.tabs)
-        self.analysis_tab = AnalysisTab(self._profile, self._db_path, self.tabs)
+        self.analysis_tab = AnalysisTab(
+            self._profile, self._db_path, unet_model_path=unet_model_path, parent=self.tabs
+        )
         self.history_tab = HistoryTab(self._db_path, self.tabs)
         self.environment_tab = EnvironmentTab(
             self._profile, self._db_path, active_engine="python_rule", parent=self.tabs
         )
+        if self.analysis_tab.unet_model_sha:
+            self.environment_tab.set_unet_model_info(
+                str(self.analysis_tab.unet_model_path or ""),
+                self.analysis_tab.unet_model_sha,
+            )
 
         self.tabs.addTab(self.input_tab, "1. 입력")
         self.tabs.addTab(self.analysis_tab, "2. 분석")
@@ -170,6 +178,7 @@ class LeafTraceMainWindow(QMainWindow):
 
         self.analysis_tab.record_saved.connect(self.history_tab.reload)
         self.analysis_tab.engine_changed.connect(self.environment_tab.set_active_engine)
+        self.analysis_tab.model_changed.connect(self.environment_tab.set_unet_model_info)
         self.analysis_tab.leaf_method_changed.connect(self.input_tab.set_leaf_method)
 
     @Slot(object, object, str)
@@ -221,6 +230,12 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         default=None,
         help="Optional calibration profile JSON path (defaults to profiles/tomato_v1.json).",
     )
+    parser.add_argument(
+        "--unet-model",
+        type=Path,
+        default=None,
+        help="Optional Phase 4 U-Net ONNX model path.",
+    )
     return parser.parse_args(argv)
 
 
@@ -232,7 +247,9 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv[:1])
-    window = LeafTraceMainWindow(db_path=args.db, profile=profile)
+    window = LeafTraceMainWindow(
+        db_path=args.db, profile=profile, unet_model_path=args.unet_model
+    )
     window.show()
     return int(app.exec())
 

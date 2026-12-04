@@ -22,10 +22,12 @@ from leaftrace.gui.overlays import (
     apply_lighting_mode,
     build_engine_runner,
     render_accessible_overlay,
+    render_confidence_map,
     render_diff_map,
 )
 from leaftrace.record.csv_io import read_csv
 from leaftrace.record.sqlite_io import fetch_results, insert_results
+from leaftrace.unet.ort_runner import UnetOnnxRunner
 
 
 @pytest.fixture(scope="module")
@@ -137,8 +139,17 @@ def test_analyze_with_masks_and_engine_seam() -> None:
     r2, _ = runner(src, file_path="synth_leaf.png")
     assert r2.ratio_pct == res_masks.ratio_pct
 
-    with pytest.raises(NotImplementedError, match="Phase 4"):
-        build_engine_runner("python_unet", profile)
+    with pytest.raises(FileNotFoundError, match="Phase 4"):
+        build_engine_runner("python_unet", profile, model_path="nonexistent_model_for_test.onnx")
+
+    conf = np.linspace(0.2, 0.99, src.shape[0] * src.shape[1], dtype=np.float32).reshape(
+        src.shape[:2]
+    )
+    conf_rgb = render_confidence_map(src, conf, opacity=0.6)
+    assert conf_rgb.shape == src.shape
+    assert conf_rgb.dtype == np.uint8
+    assert conf_rgb.flags["C_CONTIGUOUS"]
+    assert not np.array_equal(conf_rgb, src)
 
 
 def test_main_window_4_tabs_end_to_end(qapp: QApplication, tmp_path: Path) -> None:
@@ -288,6 +299,82 @@ def test_batch_qthread_worker_persists_records(qapp: QApplication, tmp_path: Pat
         assert len(rows) == 2
         statuses = {str(r["status"]) for r in rows}
         assert statuses == {"ok", "error"}
+    finally:
+        win.close()
+        qapp.processEvents()
+
+
+class _FakeOrtSession:
+    """Deterministic fake ORT session producing a leaf + central lesion logits tensor."""
+
+    def get_inputs(self) -> list[object]:
+        return [type("IO", (), {"name": "input"})()]
+
+    def get_outputs(self) -> list[object]:
+        return [type("IO", (), {"name": "logits"})()]
+
+    def run(self, _outputs: list[str], _feeds: dict[str, np.ndarray]) -> list[np.ndarray]:
+        logits = np.full((1, 3, 256, 256), -4.0, dtype=np.float32)
+        logits[0, 0, :, :] = 4.0
+        yy, xx = np.ogrid[:256, :256]
+        leaf = ((xx - 128.0) ** 2) / (72.0**2) + ((yy - 128.0) ** 2) / (86.0**2) <= 1.0
+        lesion = leaf & (((xx - 124.0) ** 2 + (yy - 128.0) ** 2) <= 28.0**2)
+        logits[0, 0, leaf] = -4.0
+        logits[0, 1, leaf] = 4.0
+        logits[0, 1, lesion] = -3.0
+        logits[0, 2, lesion] = 5.0
+        return [logits]
+
+
+def test_gui_unet_engine_compare_both_and_confidence_map(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    db_path = tmp_path / "gui_unet.sqlite"
+    fake_sha = "a1b2c3d4" * 8
+    profile = load_profile()
+    fake_runner = UnetOnnxRunner(
+        tmp_path / "leaftrace_unet.onnx",
+        profile,
+        session=_FakeOrtSession(),
+        model_sha=fake_sha,
+    )
+
+    win = LeafTraceMainWindow(db_path=db_path, profile=profile)
+    try:
+        src = _make_synthetic_leaf_rgb(lesion_radius=20.0)
+        win.analysis_tab.load_image_rgb(src, file_path="demo_leaf.png")
+        win.analysis_tab.set_unet_runner(fake_runner)
+
+        assert fake_sha[:16] in win.environment_tab.lbl_model_sha.text()
+
+        # Pure U-Net mode + confidence map toggle
+        win.analysis_tab.set_engine("python_unet")
+        assert win.analysis_tab.current_result is not None
+        assert win.analysis_tab.current_result.engine == "python_unet"
+        assert win.analysis_tab.current_result.model_sha == fake_sha
+        assert win.analysis_tab.current_confidence is not None
+        win.analysis_tab.set_right_view("confidence")
+        assert "확신도" in win.analysis_tab.canvas_diff.title_label.text()
+
+        # Side-by-side Rule vs U-Net comparison mode + lighting switch + dual DB persist
+        win.analysis_tab.set_engine("compare_both")
+        win.analysis_tab.set_right_view("diff")
+        assert win.analysis_tab.current_result is not None
+        assert win.analysis_tab.current_result.engine == "python_rule"
+        assert win.analysis_tab.compare_result is not None
+        assert win.analysis_tab.compare_result.engine == "python_unet"
+        assert "U-Net − 규칙" in win.analysis_tab.lbl_delta.text()
+        assert "규칙 vs U-Net" in win.analysis_tab.canvas_diff.title_label.text()
+
+        win.analysis_tab.set_lighting_mode("purple_led")
+        assert win.analysis_tab.compare_result is not None
+        assert win.analysis_tab.compare_result.condition == "purple_led"
+
+        assert win.analysis_tab.save_current_result() is True
+        saved_rows = fetch_results(db_path)
+        assert {str(r["engine"]) for r in saved_rows} == {"python_rule", "python_unet"}
+
+        qapp.processEvents()
     finally:
         win.close()
         qapp.processEvents()

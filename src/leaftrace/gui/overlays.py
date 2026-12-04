@@ -51,8 +51,21 @@ LIGHTING_LABELS: dict[str, str] = {
 
 ENGINE_LABELS: dict[str, str] = {
     "python_rule": "규칙 엔진 (python_rule)",
-    "python_unet": "U-Net 비교 (Phase 4 연결 예정)",
+    "python_unet": "U-Net 엔진 (python_unet)",
+    "compare_both": "규칙 ↔ U-Net 나란히 비교",
 }
+
+RIGHT_VIEW_MODES: tuple[str, ...] = ("diff", "confidence")
+
+RIGHT_VIEW_LABELS: dict[str, str] = {
+    "diff": "불일치 맵",
+    "confidence": "U-Net 확신도 맵",
+}
+
+DEFAULT_UNET_MODEL_CANDIDATES: tuple[Path, ...] = (
+    Path("D:/LeafTrace_work/phase4/kaggle_out/leaftrace_unet.onnx"),
+    Path("D:/LeafTrace_work/phase4/leaftrace_unet.onnx"),
+)
 
 QC_FLAG_DESCRIPTIONS: dict[str, str] = {
     "BLUR": "초점 흐림 의심 (Laplacian 분산 기준 미만)",
@@ -266,6 +279,40 @@ def render_diff_map(
     return np.ascontiguousarray(out)
 
 
+def render_confidence_map(
+    rgb: np.ndarray,
+    confidence: np.ndarray,
+    opacity: float = 0.60,
+) -> np.ndarray:
+    """Render a colorblind-safe Viridis confidence heatmap blended over the RGB image."""
+    src = _validate_rgb(rgb)
+    h, w = src.shape[:2]
+    conf = np.asarray(confidence, dtype=np.float32)
+    if conf.ndim != 2:
+        raise ValueError(f"Expected 2D confidence map, got shape {conf.shape}")
+    if conf.shape != (h, w):
+        conf = cv2.resize(
+            np.ascontiguousarray(conf), (w, h), interpolation=cv2.INTER_LINEAR
+        )
+    conf_u8 = np.clip(np.rint(np.clip(conf, 0.0, 1.0) * 255.0), 0, 255).astype(np.uint8)
+    heat_bgr = cv2.applyColorMap(conf_u8, cv2.COLORMAP_VIRIDIS)
+    heat_rgb = cv2.cvtColor(heat_bgr, cv2.COLOR_BGR2RGB).astype(np.float32)
+
+    alpha = float(np.clip(opacity, 0.0, 1.0))
+    blended = src.astype(np.float32) * (1.0 - alpha) + heat_rgb * alpha
+    return np.ascontiguousarray(np.clip(np.rint(blended), 0, 255).astype(np.uint8))
+
+
+def resolve_default_unet_model(explicit_path: str | Path | None = None) -> Path | None:
+    """Return an explicit ONNX path or the first existing default Phase 4 model path."""
+    if explicit_path is not None:
+        return Path(explicit_path)
+    for candidate in DEFAULT_UNET_MODEL_CANDIDATES:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def analyze_with_masks(
     rgb: np.ndarray,
     profile: RuleProfile,
@@ -314,7 +361,7 @@ def analyze_with_masks(
         leaf_id=leaf_id,
         condition=condition,
         leaf_method=leaf_seg.method_used,
-        lesion_method=f"mahal_q{profile.q_index}",
+        lesion_method=f"{profile.lesion_mode}_q{profile.q_index}",
         params_hash=profile.params_hash,
         image_w=orig_w,
         image_h=orig_h,
@@ -348,20 +395,42 @@ def analyze_with_masks(
     )
 
 
-def build_engine_runner(engine_name: str, profile: RuleProfile) -> EngineRunner:
-    """Return an engine runner callable or raise a clear placeholder error for Phase 4 engines."""
+def build_engine_runner(
+    engine_name: str,
+    profile: RuleProfile,
+    *,
+    model_path: str | Path | None = None,
+    unet_runner: object | None = None,
+) -> EngineRunner:
+    """Return an engine runner callable for python_rule or Phase 4 python_unet."""
     if engine_name == "python_rule":
 
-        def _run(rgb: np.ndarray, **kwargs: object) -> tuple[AnalysisResult, MaskTriplet]:
+        def _run_rule(rgb: np.ndarray, **kwargs: object) -> tuple[AnalysisResult, MaskTriplet]:
             return analyze_with_masks(rgb, profile, **kwargs)  # type: ignore[arg-type]
 
-        return _run
+        return _run_rule
 
     if engine_name == "python_unet":
-        raise NotImplementedError(
-            "U-Net 엔진(python_unet)은 Phase 4에서 ONNX 모델과 함께 연결될 예정입니다. "
-            "현재는 규칙 엔진(python_rule)을 사용해 주세요."
-        )
+        active_runner = unet_runner
+        if active_runner is None:
+            resolved = resolve_default_unet_model(model_path)
+            if resolved is None or not resolved.is_file():
+                target_hint = str(resolved) if resolved is not None else str(
+                    DEFAULT_UNET_MODEL_CANDIDATES[0]
+                )
+                raise FileNotFoundError(
+                    "U-Net ONNX 모델 파일을 찾을 수 없습니다 "
+                    f"(Phase 4 학습 후 .onnx 선택 필요, 기본 경로: {target_hint})."
+                )
+            from leaftrace.unet.ort_runner import UnetOnnxRunner
+
+            active_runner = UnetOnnxRunner(resolved, profile)
+
+        def _run_unet(rgb: np.ndarray, **kwargs: object) -> tuple[AnalysisResult, MaskTriplet]:
+            clean_kwargs = {k: v for k, v in kwargs.items() if k != "leaf_method"}
+            return active_runner.analyze_with_masks(rgb, **clean_kwargs)  # type: ignore[attr-defined,return-value]
+
+        return _run_unet
 
     raise ValueError(f"Unsupported engine '{engine_name}'.")
 
