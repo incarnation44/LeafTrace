@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """LeafTrace Phase 4 3-class U-Net trainer for Kaggle T4 / Colab T4.
 
 This file is standalone and copy-and-run ready: it imports only the standard

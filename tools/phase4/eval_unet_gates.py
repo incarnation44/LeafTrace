@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """LeafTrace Phase 4 local gate evaluation (Gate C) and CPU INT8 benchmark CLI.
 
 Modes
