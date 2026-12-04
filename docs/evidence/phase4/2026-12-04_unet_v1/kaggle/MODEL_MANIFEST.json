@@ -1,0 +1,170 @@
+{
+  "model": "leaftrace_unet.onnx",
+  "encoder": "tu-tf_mobilenetv3_small_100",
+  "encoder_weights": true,
+  "input_size": 256,
+  "input_name": "input",
+  "output_name": "logits",
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "classes": [
+    "background",
+    "healthy_leaf",
+    "lesion"
+  ],
+  "class_weights": [
+    1.0,
+    1.0,
+    4.0
+  ],
+  "opset_version": 17,
+  "sha256": "781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac",
+  "size_bytes": 14446537,
+  "size_mb": 13.7773,
+  "gate_b": {
+    "stage": "gate_b",
+    "ts_utc": "2026-12-04T04:46:02+00:00",
+    "n_samples": 32,
+    "steps": 120,
+    "lr": 0.001,
+    "optimizer": "AdamW",
+    "final_loss": 0.151978,
+    "loss_limit": 0.1,
+    "lesion_dice": 0.748298,
+    "lesion_dice_min": 0.85,
+    "leaf_dice": 0.978082,
+    "n_lesion": 32,
+    "healthy_fp_rate": 0.0,
+    "passed": false
+  },
+  "gate_d": {
+    "n_images": 20,
+    "max_abs_diff": 6.819e-05,
+    "argmax_match_rate": 1.0,
+    "max_abs_diff_limit": 0.0001,
+    "passed": true,
+    "per_image": [
+      {
+        "key": "ds16/images/ds16_04.png",
+        "max_abs_diff": 2.861e-05
+      },
+      {
+        "key": "ds16/images/ds16_06.png",
+        "max_abs_diff": 3.815e-05
+      },
+      {
+        "key": "ds16/images/ds16_09.png",
+        "max_abs_diff": 2.861e-05
+      },
+      {
+        "key": "ds16/images/ds16_15.png",
+        "max_abs_diff": 6.819e-05
+      },
+      {
+        "key": "ds16/images/ds16_19.png",
+        "max_abs_diff": 3.672e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1399.png",
+        "max_abs_diff": 5.436e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1400.png",
+        "max_abs_diff": 4.292e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1401.png",
+        "max_abs_diff": 4.53e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1402.png",
+        "max_abs_diff": 3.91e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1403.png",
+        "max_abs_diff": 2.956e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1404.png",
+        "max_abs_diff": 4.154e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1405.png",
+        "max_abs_diff": 2.813e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1406.png",
+        "max_abs_diff": 4.482e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1407.png",
+        "max_abs_diff": 4.292e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1408.png",
+        "max_abs_diff": 3.815e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1409.png",
+        "max_abs_diff": 6.104e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1410.png",
+        "max_abs_diff": 3.433e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1411.png",
+        "max_abs_diff": 2.575e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1412.png",
+        "max_abs_diff": 3.624e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1413.png",
+        "max_abs_diff": 3.386e-05
+      }
+    ],
+    "stage": "gate_d",
+    "ts_utc": "2026-12-04T05:06:52+00:00",
+    "onnx_file": "leaftrace_unet.onnx"
+  },
+  "bench_fp32": {
+    "model": "leaftrace_unet.onnx",
+    "size_bytes": 14446537,
+    "size_mb": 13.7773,
+    "p50_ms": 30.726,
+    "p95_ms": 32.251,
+    "mean_ms": 30.683,
+    "repeats": 50
+  },
+  "int8": {
+    "file": "leaftrace_unet_int8.onnx",
+    "sha256": "e61485a4a16cdc82b68fdebf2f6d4624848cf7852254dca93c1c3e1518d6ec1b",
+    "quantization": "onnxruntime.quantization.quantize_dynamic (QInt8, default op types)",
+    "bench": {
+      "model": "leaftrace_unet_int8.onnx",
+      "size_bytes": 3908971,
+      "size_mb": 3.7279,
+      "p50_ms": 284.609,
+      "p95_ms": 302.941,
+      "mean_ms": 286.912,
+      "repeats": 50
+    },
+    "speedup_p50": 0.108,
+    "size_ratio": 0.2706
+  },
+  "pip_freeze": "pip_freeze.txt",
+  "hf_upload": null,
+  "best_devval_lesion_dice": 0.7514417413546987,
+  "seed": 20261127,
+  "ts_utc": "2026-12-04T05:07:13+00:00"
+}

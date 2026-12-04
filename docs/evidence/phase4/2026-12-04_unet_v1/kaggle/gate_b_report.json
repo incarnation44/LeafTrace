@@ -1,0 +1,16 @@
+{
+  "stage": "gate_b",
+  "ts_utc": "2026-12-04T04:46:02+00:00",
+  "n_samples": 32,
+  "steps": 120,
+  "lr": 0.001,
+  "optimizer": "AdamW",
+  "final_loss": 0.151978,
+  "loss_limit": 0.1,
+  "lesion_dice": 0.748298,
+  "lesion_dice_min": 0.85,
+  "leaf_dice": 0.978082,
+  "n_lesion": 32,
+  "healthy_fp_rate": 0.0,
+  "passed": false
+}

@@ -675,3 +675,37 @@ def test_run_gate_c_writes_json_and_markdown(
     assert "Gate C report" in markdown
     assert "| python_rule |" in markdown
     assert "healthy FP rate" in markdown
+
+
+def test_bench_quant_runs_without_image(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """bench-quant must build its synthetic 256x256 RGB input when --image is omitted."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_unet_gates_bench")
+    seen: list[tuple[int, ...]] = []
+
+    def fake_bench(label: str, path: Path, feed: np.ndarray, warmup: int, repeats: int) -> dict:
+        seen.append(tuple(feed.shape))
+        ms = 10.0 if label == "fp32" else 20.0
+        return {
+            "tag": label,
+            "model": path.name,
+            "size_mb": 4.0,
+            "p50_ms": ms,
+            "p95_ms": ms,
+            "mean_ms": ms,
+        }
+
+    monkeypatch.setattr(module, "_bench_model", fake_bench)
+    out_json = tmp_path / "bench.json"
+    args = SimpleNamespace(
+        fp32=str(tmp_path / "fp32.onnx"),
+        int8=str(tmp_path / "int8.onnx"),
+        image=None,
+        warmup=1,
+        repeats=1,
+        out_json=str(out_json),
+    )
+
+    assert module.run_bench_quant(args) == 0
+    assert seen == [(1, 3, 256, 256), (1, 3, 256, 256)]
+    report = json.loads(out_json.read_text(encoding="utf-8"))
+    assert report["input_shape"] == [1, 3, 256, 256]

@@ -1,0 +1,378 @@
+[{"stream_name":"stderr","time":8.099684493,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.09976087,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.099768726,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.099773676,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.721110456,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.721139479,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.721144591,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.721148272,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.891648108,"data":"GPU 0: Tesla T4 (UUID: GPU-b6242d2c-f0d9-b59e-6c25-e433badd354c)\r\n"}
+,{"stream_name":"stdout","time":9.89170667,"data":"GPU 1: Tesla T4 (UUID: GPU-f5a00639-2d5a-7e42-dae1-0dc4c1a6f28f)\r\n"}
+,{"stream_name":"stdout","time":16.46356182,"data":"Cloning into 'LeafTrace'...\r\n"}
+,{"stream_name":"stdout","time":17.072808738,"data":"remote: Enumerating objects: 88, done.\u001b[K\r\n"}
+,{"stream_name":"stdout","time":17.072845752,"data":"remote: Counting objects:   1% (1/88)\u001b[K\rremote: Counting objects:   2% (2/88)\u001b[K\rremote: Counting objects:   3% (3/88)\u001b[K\rremote: Counting objects:   4% (4/88)\u001b[K\rremote: Counting objects:   5% (5/88)\u001b[K\rremote: Counting objects:   6% (6/88)\u001b[K\rremote: Counting objects:   7% (7/88)\u001b[K\rremote: Counting objects:   9% (8/88)\u001b[K\rremote: Counting objects:  10% (9/88)\u001b[K\rremote: Counting objects:  11% (10/88)\u001b[K\rremote: Counting objects:  12% (11/88)\u001b[K\rremote: Counting objects:  13% (12/88)\u001b[K\rremote: Counting objects:  14% (13/88)\u001b[K\rremote: Counting objects:  15% (14/88)\u001b[K\rremote: Counting objects:  17% (15/88)\u001b[K\rremote: Counting objects:  18% (16/88)\u001b[K\rremote: Counting objects:  19% (17/88)\u001b[K\rremote: Counting objects:  20% (18/88)\u001b[K\rremote: Counting objects:  21% (19/88)\u001b[K\rremote: Counting objects:  22% (20/88)\u001b[K\rremote: Counting objects:  23% (21/88)\u001b[K\rremote: Counting objects:  25% (22/88)\u001b[K\rremote: Counting objects:  26% (23/88)\u001b[K\rremote: Counting objects:  27% (24/88)\u001b[K\rremote: Counting objects:  28% (25/88)\u001b[K\rremote: Counting objects:  29% (26/88)\u001b[K\rremote: Counting objects:  30% (27/88)\u001b[K\rremote: Counting objects:  31% (28/88)\u001b[K\rremote: Counting objects:  32% (29/88)\u001b[K\rremote: Counting objects:  34% (30/88)\u001b[K\rremote: Counting objects:  35% (31/88)\u001b[K\rremote: Counting objects:  36% (32/88)\u001b[K\rremote: Counting objects:  37% (33/88)\u001b[K\rremote: Counting objects:  38% (34/88)\u001b[K\rremote: Counting objects:  39% (35/88)\u001b[K\rremote: Counting objects:  40% (36/88)\u001b[K\rremote: Counting objects:  42% (37/88)\u001b[K\rremote: Counting objects:  43% (38/88)\u001b[K\rremote: Counting objects:  44% (39/88)\u001b[K\rremote: Counting objects:  45% (40/88)\u001b[K\rremote: Counting objects:  46% (41/88)\u001b[K\rremote: Counting objects:  47% (42/88)\u001b[K\rremote: Counting objects:  48% (43/88)\u001b[K\rremote: Counting objects:  50% (44/88)\u001b[K\rremote: Counting objects:  51% (45/88)\u001b[K\rremote: Counting objects:  52% (46/88)\u001b[K\rremote: Counting objects:  53% (47/88)\u001b[K\rremote: Counting objects:  54% (48/88)\u001b[K\rremote: Counting objects:  55% (49/88)\u001b[K\rremote: Counting objects:  56% (50/88)\u001b[K\rremote: Counting objects:  57% (51/88)\u001b[K\rremote: Counting objects:  59% (52/88)\u001b[K\rremote: Counting objects:  60% (53/88)\u001b[K\rremote: Counting objects:  61% (54/88)\u001b[K\rremote: Counting objects:  62% (55/88)\u001b[K\rremote: Counting objects:  63% (56/88)\u001b[K\rremote: Counting objects:  64% (57/88)\u001b[K\rremote: Counting objects:  65% (58/88)\u001b[K\rremote: Counting objects:  67% (59/88)\u001b[K\rremote: Counting objects:  68% (60/88)\u001b[K\rremote: Counting objects:  69% (61/88)\u001b[K\rremote: Counting objects:  70% (62/88)\u001b[K\rremote: Counting objects:  71% (63/88)\u001b[K\rremote: Counting objects:  72% (64/88)\u001b[K\rremote: Counting objects:  73% (65/88)\u001b[K\rremote: Counting objects:  75% (66/88)\u001b[K\rremote: Counting objects:  76% (67/88)\u001b[K\rremote: Counting objects:  77% (68/88)\u001b[K\rremote: Counting objects:  78% (69/88)\u001b[K\rremote: Counting objects:  79% (70/88)\u001b[K\rremote: Counting objects:  80% (71/88)\u001b[K\rremote: Counting objects:  81% (72/88)\u001b[K\rremote: Counting objects:  82% (73/88)\u001b[K\rremote: Counting objects:  84% (74/88)\u001b[K\rremote: Counting objects:  85% (75/88)\u001b[K\rremote: Counting objects:  86% (76/88)\u001b[K\rremote: Counting objects:  87% (77/88)\u001b[K\rremote: Counting objects:  88% (78/88)\u001b[K\rremote: Counting objects:  89% (79/88)\u001b[K\rremote: Counting objects:  90% (80/88)\u001b[K\rremote: Counting objects:  92% (81/88)\u001b[K\rremote: Counting objects:  93% (82/88)\u001b[K\rremote: Counting objects:  94% (83/88)\u001b[K\rremote: Counting objects:  95% (84/88)\u001b[K\rremote: Counting objects:  96% (85/88)\u001b[K\rremote: Counting objects:  97% (86/88)\u001b[K\rremote: Counting objects:  98% (87/88)\u001b[K\rremote: Counting objects: 100% (88/88)\u001b[K\rremote: Counting objects: 100% (88/88), done.\u001b[K\r\n"}
+,{"stream_name":"stdout","time":17.072887201,"data":"remote: Compressing objects:   1% (1/81)\u001b[K\rremote: Compressing objects:   2% (2/81)\u001b[K\rremote: Compressing objects:   3% (3/81)\u001b[K\rremote: Compressing objects:   4% (4/81)\u001b[K\rremote: Compressing objects:   6% (5/81)\u001b[K\rremote: Compressing objects:   7% (6/81)\u001b[K\rremote: Compressing objects:   8% (7/81)\u001b[K\rremote: Compressing objects:   9% (8/81)\u001b[K\rremote: Compressing objects:  11% (9/81)\u001b[K\rremote: Compressing objects:  12% (10/81)\u001b[K\rremote: Compressing objects:  13% (11/81)\u001b[K\rremote: Compressing objects:  14% (12/81)\u001b[K\rremote: Compressing objects:  16% (13/81)\u001b[K\rremote: Compressing objects:  17% (14/81)\u001b[K\rremote: Compressing objects:  18% (15/81)\u001b[K\rremote: Compressing objects:  19% (16/81)\u001b[K\rremote: Compressing objects:  20% (17/81)\u001b[K\rremote: Compressing objects:  22% (18/81)\u001b[K\rremote: Compressing objects:  23% (19/81)\u001b[K\rremote: Compressing objects:  24% (20/81)\u001b[K\rremote: Compressing objects:  25% (21/81)\u001b[K\rremote: Compressing objects:  27% (22/81)\u001b[K\rremote: Compressing objects:  28% (23/81)\u001b[K\rremote: Compressing objects:  29% (24/81)\u001b[K\rremote: Compressing objects:  30% (25/81)\u001b[K\rremote: Compressing objects:  32% (26/81)\u001b[K\rremote: Compressing objects:  33% (27/81)\u001b[K\rremote: Compressing objects:  34% (28/81)\u001b[K\rremote: Compressing objects:  35% (29/81)\u001b[K\rremote: Compressing objects:  37% (30/81)\u001b[K\rremote: Compressing objects:  38% (31/81)\u001b[K\rremote: Compressing objects:  39% (32/81)\u001b[K\rremote: Compressing objects:  40% (33/81)\u001b[K\rremote: Compressing objects:  41% (34/81)\u001b[K\rremote: Compressing objects:  43% (35/81)\u001b[K\rremote: Compressing objects:  44% (36/81)\u001b[K\rremote: Compressing objects:  45% (37/81)\u001b[K\rremote: Compressing objects:  46% (38/81)\u001b[K\rremote: Compressing objects:  48% (39/81)\u001b[K\rremote: Compressing objects:  49% (40/81)\u001b[K\rremote: Compressing objects:  50% (41/81)\u001b[K\rremote: Compressing objects:  51% (42/81)\u001b[K\rremote: Compressing objects:  53% (43/81)\u001b[K\rremote: Compressing objects:  54% (44/81)\u001b[K\rremote: Compressing objects:  55% (45/81)\u001b[K\rremote: Compressing objects:  56% (46/81)\u001b[K\rremote: Compressing objects:  58% (47/81)\u001b[K\rremote: Compressing objects:  59% (48/81)\u001b[K\rremote: Compressing objects:  60% (49/81)\u001b[K\rremote: Compressing objects:  61% (50/81)\u001b[K\rremote: Compressing objects:  62% (51/81)\u001b[K\rremote: Compressing objects:  64% (52/81)\u001b[K\rremote: Compressing objects:  65% (53/81)\u001b[K\rremote: Compressing objects:  66% (54/81)\u001b[K\rremote: Compressing objects:  67% (55/81)\u001b[K\rremote: Compressing objects:  69% (56/81)\u001b[K\rremote: Compressing objects:  70% (57/81)\u001b[K\rremote: Compressing objects:  71% (58/81)\u001b[K\rremote: Compressing objects:  72% (59/81)\u001b[K\rremote: Compressing objects:  74% (60/81)\u001b[K\rremote: Compressing objects:  75% (61/81)\u001b[K\rremote: Compressing objects:  76% (62/81)\u001b[K\rremote: Compressing objects:  77% (63/81)\u001b[K\rremote: Compressing objects:  79% (64/81)\u001b[K\rremote: Compressing objects:  80% (65/81)\u001b[K\rremote: Compressing objects:  81% (66/81)\u001b[K\rremote: Compressing objects:  82% (67/81)\u001b[K\rremote: Compressing objects:  83% (68/81)\u001b[K\rremote: Compressing objects:  85% (69/81)\u001b[K\rremote: Compressing objects:  86% (70/81)\u001b[K\rremote: Compressing objects:  87% (71/81)\u001b[K\rremote: Compressing objects:  88% (72/81)\u001b[K\rremote: Compressing objects:  90% (73/81)\u001b[K\rremote: Compressing objects:  91% (74/81)\u001b[K\rremote: Compressing objects:  92% (75/81)\u001b[K\rremote: Compressing objects:  93% (76/81)\u001b[K\rremote: Compressing objects:  95% (77/81)\u001b[K\rremote: Compressing objects:  96% (78/81)\u001b[K\rremote: Compressing objects:  97% (79/81)\u001b[K\rremote: Compressing objects:  98% (80/81)\u001b[K\rremote: Compressing objects: 100% (81/81)\u001b[K\rremote: Compressing objects: 100% (81/81), done.\u001b[K\r\n"}
+,{"stream_name":"stdout","time":17.170523455,"data":"Receiving objects:   1% (1/88)\rReceiving objects:   2% (2/88)\rReceiving objects:   3% (3/88)\rReceiving objects:   4% (4/88)\rReceiving objects:   5% (5/88)\rReceiving objects:   6% (6/88)\rReceiving objects:   7% (7/88)\rReceiving objects:   9% (8/88)\rReceiving objects:  10% (9/88)\rReceiving objects:  11% (10/88)\rReceiving objects:  12% (11/88)\rReceiving objects:  13% (12/88)\rReceiving objects:  14% (13/88)\rReceiving objects:  15% (14/88)\rReceiving objects:  17% (15/88)\rReceiving objects:  18% (16/88)\rReceiving objects:  19% (17/88)\rReceiving objects:  20% (18/88)\rReceiving objects:  21% (19/88)\rReceiving objects:  22% (20/88)\rReceiving objects:  23% (21/88)\rReceiving objects:  25% (22/88)\rReceiving objects:  26% (23/88)\rReceiving objects:  27% (24/88)\rReceiving objects:  28% (25/88)\rReceiving objects:  29% (26/88)\rReceiving objects:  30% (27/88)\rReceiving objects:  31% (28/88)\rReceiving objects:  32% (29/88)\rReceiving objects:  34% (30/88)\rReceiving objects:  35% (31/88)\rReceiving objects:  36% (32/88)\rReceiving objects:  37% (33/88)\rReceiving objects:  38% (34/88)\rReceiving objects:  39% (35/88)\rReceiving objects:  40% (36/88)\rReceiving objects:  42% (37/88)\rReceiving objects:  43% (38/88)\rReceiving objects:  44% (39/88)\rReceiving objects:  45% (40/88)\rReceiving objects:  46% (41/88)\rReceiving objects:  47% (42/88)\rReceiving objects:  48% (43/88)\rReceiving objects:  50% (44/88)\rReceiving objects:  51% (45/88)\rReceiving objects:  52% (46/88)\rReceiving objects:  53% (47/88)\rReceiving objects:  54% (48/88)\rReceiving objects:  55% (49/88)\rReceiving objects:  56% (50/88)\rReceiving objects:  57% (51/88)\rReceiving objects:  59% (52/88)\rReceiving objects:  60% (53/88)\rReceiving objects:  61% (54/88)\rReceiving objects:  62% (55/88)\rReceiving objects:  63% (56/88)\rReceiving objects:  64% (57/88)\rReceiving objects:  65% (58/88)\rReceiving objects:  67% (59/88)\rReceiving objects:  68% (60/88)\rReceiving objects:  69% (61/88)\rReceiving objects:  70% (62/88)\rReceiving objects:  71% (63/88)\rReceiving objects:  72% (64/88)\rReceiving objects:  73% (65/88)\rReceiving objects:  75% (66/88)\rReceiving objects:  76% (67/88)\rReceiving objects:  77% (68/88)\rReceiving objects:  78% (69/88)\rReceiving objects:  79% (70/88)\rReceiving objects:  80% (71/88)\rReceiving objects:  81% (72/88)\rReceiving objects:  82% (73/88)\rReceiving objects:  84% (74/88)\rReceiving objects:  85% (75/88)\rReceiving objects:  86% (76/88)\rReceiving objects:  87% (77/88)\rReceiving objects:  88% (78/88)\rReceiving objects:  89% (79/88)\rReceiving objects:  90% (80/88)\rReceiving objects:  92% (81/88)\rReceiving objects:  93% (82/88)\rReceiving objects:  94% (83/88)\rremote: Total 88 (delta 0), reused 66 (delta 0), pack-reused 0 (from 0)\u001b[K\r\n"}
+,{"stream_name":"stdout","time":17.1706026,"data":"Receiving objects:  95% (84/88)\rReceiving objects:  96% (85/88)\rReceiving objects:  97% (86/88)\rReceiving objects:  98% (87/88)\rReceiving objects: 100% (88/88)\rReceiving objects: 100% (88/88), 202.72 KiB | 2.28 MiB/s, done.\r\n"}
+,{"stream_name":"stdout","time":17.430785768,"data":"DATA_ROOT=/kaggle/input/datasets/berber44/leaftrace-train\r\n"}
+,{"stream_name":"stdout","time":17.687080805,"data":"=== stage: smoke ===\r\n"}
+,{"stream_name":"stdout","time":33.730828337,"data":"/kaggle/working/LeafTrace/tools/phase4/train_unet_kaggle.py:592: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html\r\n"}
+,{"stream_name":"stdout","time":33.730860355,"data":"  torch.onnx.export(\r\n"}
+,{"stream_name":"stdout","time":35.407279972,"data":"{\r\n"}
+,{"stream_name":"stdout","time":35.407328835,"data":"  \"stage\": \"smoke\",\r\n"}
+,{"stream_name":"stdout","time":35.407333014,"data":"  \"ts_utc\": \"2026-12-04T04:43:51+00:00\",\r\n"}
+,{"stream_name":"stdout","time":35.407335823,"data":"  \"encoder\": \"tu-tf_mobilenetv3_small_100\",\r\n"}
+,{"stream_name":"stdout","time":35.407338402,"data":"  \"encoder_weights\": null,\r\n"}
+,{"stream_name":"stdout","time":35.407340767,"data":"  \"opset_version\": 17,\r\n"}
+,{"stream_name":"stdout","time":35.407343177,"data":"  \"export_dynamo\": false,\r\n"}
+,{"stream_name":"stdout","time":35.407350587,"data":"  \"onnx_file\": \"smoke_unet.onnx\",\r\n"}
+,{"stream_name":"stdout","time":35.407352971,"data":"  \"size_bytes\": 14418422,\r\n"}
+,{"stream_name":"stdout","time":35.407355348,"data":"  \"size_mb\": 13.7505,\r\n"}
+,{"stream_name":"stdout","time":35.407357639,"data":"  \"sha256\": \"fcc557eb700704bdb62b8332115955b7f13644517734c9de32312bb144a7d792\",\r\n"}
+,{"stream_name":"stdout","time":35.407360407,"data":"  \"max_abs_diff\": 0.0,\r\n"}
+,{"stream_name":"stdout","time":35.40736268,"data":"  \"mask_same\": true,\r\n"}
+,{"stream_name":"stdout","time":35.407364917,"data":"  \"passed\": true\r\n"}
+,{"stream_name":"stdout","time":35.407367168,"data":"}\r\n"}
+,{"stream_name":"stdout","time":35.407369407,"data":"=== stage: gate_b ===\r\n"}
+,{"stream_name":"stdout","time":166.506960782,"data":"{\r\n"}
+,{"stream_name":"stdout","time":166.507009004,"data":"  \"stage\": \"gate_b\",\r\n"}
+,{"stream_name":"stdout","time":166.507017122,"data":"  \"ts_utc\": \"2026-12-04T04:46:02+00:00\",\r\n"}
+,{"stream_name":"stdout","time":166.507023389,"data":"  \"n_samples\": 32,\r\n"}
+,{"stream_name":"stdout","time":166.507029405,"data":"  \"steps\": 120,\r\n"}
+,{"stream_name":"stdout","time":166.507035296,"data":"  \"lr\": 0.001,\r\n"}
+,{"stream_name":"stdout","time":166.507051697,"data":"  \"optimizer\": \"AdamW\",\r\n"}
+,{"stream_name":"stdout","time":166.507056825,"data":"  \"final_loss\": 0.151978,\r\n"}
+,{"stream_name":"stdout","time":166.507061536,"data":"  \"loss_limit\": 0.1,\r\n"}
+,{"stream_name":"stdout","time":166.507066109,"data":"  \"lesion_dice\": 0.748298,\r\n"}
+,{"stream_name":"stdout","time":166.507070757,"data":"  \"lesion_dice_min\": 0.85,\r\n"}
+,{"stream_name":"stdout","time":166.507075374,"data":"  \"leaf_dice\": 0.978082,\r\n"}
+,{"stream_name":"stdout","time":166.507079933,"data":"  \"n_lesion\": 32,\r\n"}
+,{"stream_name":"stdout","time":166.507084821,"data":"  \"healthy_fp_rate\": 0.0,\r\n"}
+,{"stream_name":"stdout","time":166.50708953,"data":"  \"passed\": false\r\n"}
+,{"stream_name":"stdout","time":166.50709416,"data":"}\r\n"}
+,{"stream_name":"stdout","time":166.55602036,"data":"=== stage: train ===\r\n"}
+,{"stream_name":"stdout","time":167.975595707,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\r\n"}
+,{"stream_name":"stdout","time":168.07701846,"data":"\r\n"}
+,{"stream_name":"stdout","time":168.992930675,"data":"\rmodel.safetensors: reconstructing file:   0%|      |  0.00B / 10.2MB            \u001b[A\rmodel.safetensors: downloading bytes:                       |  0.00B            \rmodel.safetensors: downloading bytes: ██████████            | 4.66MB            \rmodel.safetensors: downloading bytes: ████████████████████▏ | 9.38MB,  457kB/s  \r\n"}
+,{"stream_name":"stdout","time":168.992973042,"data":"\rmodel.safetensors: reconstructing file: 100%|██████| 10.2MB / 10.2MB            \u001b[A\rmodel.safetensors: downloading bytes: ██████████████████████| 9.78MB,  950kB/s  \rmodel.safetensors: downloading bytes: ██████████████████████| 9.78MB,  950kB/s  \r\n"}
+,{"stream_name":"stdout","time":168.992980711,"data":"\rmodel.safetensors: reconstructing file: 100%|██████| 10.2MB / 10.2MB,  999kB/s  \r\n"}
+,{"stream_name":"stdout","time":169.044855205,"data":"Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.\r\n"}
+,{"stream_name":"stdout","time":446.695749894,"data":"{\"epoch\": 1, \"train_loss\": 0.210665, \"val_lesion_dice\": 0.564062, \"best\": 0.564062, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":464.445149507,"data":"{\"epoch\": 2, \"train_loss\": 0.095332, \"val_lesion_dice\": 0.649481, \"best\": 0.649481, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":482.293798575,"data":"{\"epoch\": 3, \"train_loss\": 0.083394, \"val_lesion_dice\": 0.648278, \"best\": 0.649481, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":499.919776965,"data":"{\"epoch\": 4, \"train_loss\": 0.078414, \"val_lesion_dice\": 0.669922, \"best\": 0.669922, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":517.429995403,"data":"{\"epoch\": 5, \"train_loss\": 0.072819, \"val_lesion_dice\": 0.682062, \"best\": 0.682062, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":534.771333824,"data":"{\"epoch\": 6, \"train_loss\": 0.072361, \"val_lesion_dice\": 0.682288, \"best\": 0.682288, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":552.525294202,"data":"{\"epoch\": 7, \"train_loss\": 0.070053, \"val_lesion_dice\": 0.685647, \"best\": 0.685647, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":570.224300946,"data":"{\"epoch\": 8, \"train_loss\": 0.067549, \"val_lesion_dice\": 0.697095, \"best\": 0.697095, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":587.926943672,"data":"{\"epoch\": 9, \"train_loss\": 0.066183, \"val_lesion_dice\": 0.709925, \"best\": 0.709925, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":605.553419163,"data":"{\"epoch\": 10, \"train_loss\": 0.065099, \"val_lesion_dice\": 0.699317, \"best\": 0.709925, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":622.73858356,"data":"{\"epoch\": 11, \"train_loss\": 0.063437, \"val_lesion_dice\": 0.706865, \"best\": 0.709925, \"bad_epochs\": 2}\r\n"}
+,{"stream_name":"stdout","time":640.102754251,"data":"{\"epoch\": 12, \"train_loss\": 0.064789, \"val_lesion_dice\": 0.68458, \"best\": 0.709925, \"bad_epochs\": 3}\r\n"}
+,{"stream_name":"stdout","time":657.34819551,"data":"{\"epoch\": 13, \"train_loss\": 0.062459, \"val_lesion_dice\": 0.702018, \"best\": 0.709925, \"bad_epochs\": 4}\r\n"}
+,{"stream_name":"stdout","time":674.693395902,"data":"{\"epoch\": 14, \"train_loss\": 0.061961, \"val_lesion_dice\": 0.702029, \"best\": 0.709925, \"bad_epochs\": 5}\r\n"}
+,{"stream_name":"stdout","time":692.717411025,"data":"{\"epoch\": 15, \"train_loss\": 0.061217, \"val_lesion_dice\": 0.712327, \"best\": 0.712327, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":710.744291951,"data":"{\"epoch\": 16, \"train_loss\": 0.060701, \"val_lesion_dice\": 0.727427, \"best\": 0.727427, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":729.430312762,"data":"{\"epoch\": 17, \"train_loss\": 0.059618, \"val_lesion_dice\": 0.724066, \"best\": 0.727427, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":748.475240393,"data":"{\"epoch\": 18, \"train_loss\": 0.059062, \"val_lesion_dice\": 0.724421, \"best\": 0.727427, \"bad_epochs\": 2}\r\n"}
+,{"stream_name":"stdout","time":767.484247262,"data":"{\"epoch\": 19, \"train_loss\": 0.059052, \"val_lesion_dice\": 0.734794, \"best\": 0.734794, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":786.492736626,"data":"{\"epoch\": 20, \"train_loss\": 0.057017, \"val_lesion_dice\": 0.72867, \"best\": 0.734794, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":805.600352885,"data":"{\"epoch\": 21, \"train_loss\": 0.056217, \"val_lesion_dice\": 0.722474, \"best\": 0.734794, \"bad_epochs\": 2}\r\n"}
+,{"stream_name":"stdout","time":824.476726962,"data":"{\"epoch\": 22, \"train_loss\": 0.056243, \"val_lesion_dice\": 0.733087, \"best\": 0.734794, \"bad_epochs\": 3}\r\n"}
+,{"stream_name":"stdout","time":843.331906357,"data":"{\"epoch\": 23, \"train_loss\": 0.056073, \"val_lesion_dice\": 0.730353, \"best\": 0.734794, \"bad_epochs\": 4}\r\n"}
+,{"stream_name":"stdout","time":862.17487004,"data":"{\"epoch\": 24, \"train_loss\": 0.055834, \"val_lesion_dice\": 0.736561, \"best\": 0.736561, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":881.028570462,"data":"{\"epoch\": 25, \"train_loss\": 0.056586, \"val_lesion_dice\": 0.732041, \"best\": 0.736561, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":899.97169794,"data":"{\"epoch\": 26, \"train_loss\": 0.055536, \"val_lesion_dice\": 0.7269, \"best\": 0.736561, \"bad_epochs\": 2}\r\n"}
+,{"stream_name":"stdout","time":918.769407562,"data":"{\"epoch\": 27, \"train_loss\": 0.056891, \"val_lesion_dice\": 0.73607, \"best\": 0.736561, \"bad_epochs\": 3}\r\n"}
+,{"stream_name":"stdout","time":937.694490185,"data":"{\"epoch\": 28, \"train_loss\": 0.053799, \"val_lesion_dice\": 0.740116, \"best\": 0.740116, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":956.698295056,"data":"{\"epoch\": 29, \"train_loss\": 0.053418, \"val_lesion_dice\": 0.732511, \"best\": 0.740116, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":975.706097284,"data":"{\"epoch\": 30, \"train_loss\": 0.053636, \"val_lesion_dice\": 0.725421, \"best\": 0.740116, \"bad_epochs\": 2}\r\n"}
+,{"stream_name":"stdout","time":994.366074809,"data":"{\"epoch\": 31, \"train_loss\": 0.053384, \"val_lesion_dice\": 0.733724, \"best\": 0.740116, \"bad_epochs\": 3}\r\n"}
+,{"stream_name":"stdout","time":1013.450970051,"data":"{\"epoch\": 32, \"train_loss\": 0.053357, \"val_lesion_dice\": 0.740929, \"best\": 0.740929, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":1032.443152595,"data":"{\"epoch\": 33, \"train_loss\": 0.053255, \"val_lesion_dice\": 0.741584, \"best\": 0.741584, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":1050.809085567,"data":"{\"epoch\": 34, \"train_loss\": 0.052128, \"val_lesion_dice\": 0.738516, \"best\": 0.741584, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":1069.194352779,"data":"{\"epoch\": 35, \"train_loss\": 0.05199, \"val_lesion_dice\": 0.737277, \"best\": 0.741584, \"bad_epochs\": 2}\r\n"}
+,{"stream_name":"stdout","time":1087.266709021,"data":"{\"epoch\": 36, \"train_loss\": 0.052277, \"val_lesion_dice\": 0.73398, \"best\": 0.741584, \"bad_epochs\": 3}\r\n"}
+,{"stream_name":"stdout","time":1105.270834348,"data":"{\"epoch\": 37, \"train_loss\": 0.053354, \"val_lesion_dice\": 0.744233, \"best\": 0.744233, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":1123.401287681,"data":"{\"epoch\": 38, \"train_loss\": 0.051565, \"val_lesion_dice\": 0.743044, \"best\": 0.744233, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":1141.791488353,"data":"{\"epoch\": 39, \"train_loss\": 0.051672, \"val_lesion_dice\": 0.748569, \"best\": 0.748569, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":1159.895296336,"data":"{\"epoch\": 40, \"train_loss\": 0.050837, \"val_lesion_dice\": 0.744463, \"best\": 0.748569, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":1178.011222418,"data":"{\"epoch\": 41, \"train_loss\": 0.05116, \"val_lesion_dice\": 0.742625, \"best\": 0.748569, \"bad_epochs\": 2}\r\n"}
+,{"stream_name":"stdout","time":1196.239620123,"data":"{\"epoch\": 42, \"train_loss\": 0.050814, \"val_lesion_dice\": 0.746259, \"best\": 0.748569, \"bad_epochs\": 3}\r\n"}
+,{"stream_name":"stdout","time":1214.252895132,"data":"{\"epoch\": 43, \"train_loss\": 0.049966, \"val_lesion_dice\": 0.744442, \"best\": 0.748569, \"bad_epochs\": 4}\r\n"}
+,{"stream_name":"stdout","time":1232.324370584,"data":"{\"epoch\": 44, \"train_loss\": 0.05038, \"val_lesion_dice\": 0.751442, \"best\": 0.751442, \"bad_epochs\": 0}\r\n"}
+,{"stream_name":"stdout","time":1250.265743455,"data":"{\"epoch\": 45, \"train_loss\": 0.050003, \"val_lesion_dice\": 0.747953, \"best\": 0.751442, \"bad_epochs\": 1}\r\n"}
+,{"stream_name":"stdout","time":1267.970855505,"data":"{\"epoch\": 46, \"train_loss\": 0.04978, \"val_lesion_dice\": 0.745963, \"best\": 0.751442, \"bad_epochs\": 2}\r\n"}
+,{"stream_name":"stdout","time":1285.840928319,"data":"{\"epoch\": 47, \"train_loss\": 0.049912, \"val_lesion_dice\": 0.74418, \"best\": 0.751442, \"bad_epochs\": 3}\r\n"}
+,{"stream_name":"stdout","time":1303.754169726,"data":"{\"epoch\": 48, \"train_loss\": 0.049785, \"val_lesion_dice\": 0.742412, \"best\": 0.751442, \"bad_epochs\": 4}\r\n"}
+,{"stream_name":"stdout","time":1321.710211116,"data":"{\"epoch\": 49, \"train_loss\": 0.049389, \"val_lesion_dice\": 0.746193, \"best\": 0.751442, \"bad_epochs\": 5}\r\n"}
+,{"stream_name":"stdout","time":1339.660951383,"data":"{\"epoch\": 50, \"train_loss\": 0.049368, \"val_lesion_dice\": 0.742075, \"best\": 0.751442, \"bad_epochs\": 6}\r\n"}
+,{"stream_name":"stdout","time":1357.544743809,"data":"{\"epoch\": 51, \"train_loss\": 0.049264, \"val_lesion_dice\": 0.74848, \"best\": 0.751442, \"bad_epochs\": 7}\r\n"}
+,{"stream_name":"stdout","time":1375.553243959,"data":"{\"epoch\": 52, \"train_loss\": 0.049267, \"val_lesion_dice\": 0.745828, \"best\": 0.751442, \"bad_epochs\": 8}\r\n"}
+,{"stream_name":"stdout","time":1393.610289849,"data":"{\"epoch\": 53, \"train_loss\": 0.05011, \"val_lesion_dice\": 0.746646, \"best\": 0.751442, \"bad_epochs\": 9}\r\n"}
+,{"stream_name":"stdout","time":1411.684975824,"data":"{\"epoch\": 54, \"train_loss\": 0.048792, \"val_lesion_dice\": 0.747455, \"best\": 0.751442, \"bad_epochs\": 10}\r\n"}
+,{"stream_name":"stdout","time":1411.685013193,"data":"Early stopping at epoch 54 (patience=10)\r\n"}
+,{"stream_name":"stdout","time":1411.685018253,"data":"{\r\n"}
+,{"stream_name":"stdout","time":1411.685024649,"data":"  \"stage\": \"train\",\r\n"}
+,{"stream_name":"stdout","time":1411.685029182,"data":"  \"best_devval_lesion_dice\": 0.751442,\r\n"}
+,{"stream_name":"stdout","time":1411.685034269,"data":"  \"devval_full1_count\": 258,\r\n"}
+,{"stream_name":"stdout","time":1411.68505506,"data":"  \"train_count\": 2562,\r\n"}
+,{"stream_name":"stdout","time":1411.685059301,"data":"  \"epochs_run\": 60,\r\n"}
+,{"stream_name":"stdout","time":1411.685063133,"data":"  \"history_csv\": \"/kaggle/working/phase4/train_history.csv\",\r\n"}
+,{"stream_name":"stdout","time":1411.685066924,"data":"  \"best_pt\": \"/kaggle/working/phase4/best.pt\"\r\n"}
+,{"stream_name":"stdout","time":1411.685070829,"data":"}\r\n"}
+,{"stream_name":"stdout","time":1411.685074754,"data":"=== stage: export ===\r\n"}
+,{"stream_name":"stdout","time":1418.850467949,"data":"WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md \r\n"}
+,{"stream_name":"stdout","time":1418.900782086,"data":"WARNING:root:Inference failed or unsupported type to quantize for tensor '/encoder/model/conv_stem/Slice_output_0', type is tensor_type {\r\n"}
+,{"stream_name":"stdout","time":1418.900822991,"data":"  elem_type: 7\r\n"}
+,{"stream_name":"stdout","time":1418.900828662,"data":"  shape {\r\n"}
+,{"stream_name":"stdout","time":1418.900832217,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1418.900836213,"data":"      dim_param: \"unk__3\"\r\n"}
+,{"stream_name":"stdout","time":1418.900840869,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1418.900845147,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1418.900849185,"data":"      dim_value: 2\r\n"}
+,{"stream_name":"stdout","time":1418.900853284,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1418.90085707,"data":"  }\r\n"}
+,{"stream_name":"stdout","time":1418.900860924,"data":"}\r\n"}
+,{"stream_name":"stdout","time":1418.900865241,"data":".\r\n"}
+,{"stream_name":"stdout","time":1418.900869423,"data":"WARNING:root:Inference failed or unsupported type to quantize for tensor '/encoder/model/blocks.0/blocks.0.0/conv_dw/Slice_output_0', type is tensor_type {\r\n"}
+,{"stream_name":"stdout","time":1418.900874248,"data":"  elem_type: 7\r\n"}
+,{"stream_name":"stdout","time":1418.900877941,"data":"  shape {\r\n"}
+,{"stream_name":"stdout","time":1418.900881591,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1418.900885201,"data":"      dim_param: \"unk__14\"\r\n"}
+,{"stream_name":"stdout","time":1418.900889113,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1418.900892698,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1418.900898234,"data":"      dim_value: 2\r\n"}
+,{"stream_name":"stdout","time":1418.900918246,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1418.900921691,"data":"  }\r\n"}
+,{"stream_name":"stdout","time":1418.900945806,"data":"}\r\n"}
+,{"stream_name":"stdout","time":1418.900950226,"data":".\r\n"}
+,{"stream_name":"stdout","time":1418.951799389,"data":"WARNING:root:Inference failed or unsupported type to quantize for tensor '/encoder/model/blocks.1/blocks.1.0/conv_dw/Slice_output_0', type is tensor_type {\r\n"}
+,{"stream_name":"stdout","time":1418.951857269,"data":"  elem_type: 7\r\n"}
+,{"stream_name":"stdout","time":1418.951863261,"data":"  shape {\r\n"}
+,{"stream_name":"stdout","time":1418.951867305,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1418.95187232,"data":"      dim_param: \"unk__29\"\r\n"}
+,{"stream_name":"stdout","time":1418.951877009,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1418.951880925,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1418.951885597,"data":"      dim_value: 2\r\n"}
+,{"stream_name":"stdout","time":1418.951890544,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1418.951894922,"data":"  }\r\n"}
+,{"stream_name":"stdout","time":1418.951899082,"data":"}\r\n"}
+,{"stream_name":"stdout","time":1418.951903153,"data":".\r\n"}
+,{"stream_name":"stdout","time":1418.951906776,"data":"WARNING:root:Inference failed or unsupported type to quantize for tensor '/encoder/model/blocks.2/blocks.2.0/conv_dw/Slice_output_0', type is tensor_type {\r\n"}
+,{"stream_name":"stdout","time":1418.951910926,"data":"  elem_type: 7\r\n"}
+,{"stream_name":"stdout","time":1418.951914652,"data":"  shape {\r\n"}
+,{"stream_name":"stdout","time":1418.951918295,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1418.951921867,"data":"      dim_param: \"unk__52\"\r\n"}
+,{"stream_name":"stdout","time":1418.951925661,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1418.951929164,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1418.951932888,"data":"      dim_value: 2\r\n"}
+,{"stream_name":"stdout","time":1418.951936597,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1418.951940184,"data":"  }\r\n"}
+,{"stream_name":"stdout","time":1418.951943895,"data":"}\r\n"}
+,{"stream_name":"stdout","time":1418.951947503,"data":".\r\n"}
+,{"stream_name":"stdout","time":1419.003137331,"data":"WARNING:root:Inference failed or unsupported type to quantize for tensor '/encoder/model/blocks.4/blocks.4.0/conv_dw/Slice_output_0', type is tensor_type {\r\n"}
+,{"stream_name":"stdout","time":1419.003180519,"data":"  elem_type: 7\r\n"}
+,{"stream_name":"stdout","time":1419.003188853,"data":"  shape {\r\n"}
+,{"stream_name":"stdout","time":1419.003193115,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1419.003198912,"data":"      dim_param: \"unk__97\"\r\n"}
+,{"stream_name":"stdout","time":1419.003202928,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1419.003206981,"data":"    dim {\r\n"}
+,{"stream_name":"stdout","time":1419.003211391,"data":"      dim_value: 2\r\n"}
+,{"stream_name":"stdout","time":1419.003215825,"data":"    }\r\n"}
+,{"stream_name":"stdout","time":1419.003220062,"data":"  }\r\n"}
+,{"stream_name":"stdout","time":1419.003223693,"data":"}\r\n"}
+,{"stream_name":"stdout","time":1419.003227685,"data":".\r\n"}
+,{"stream_name":"stdout","time":1437.523176108,"data":"{\r\n"}
+,{"stream_name":"stdout","time":1437.523240794,"data":"  \"model\": \"leaftrace_unet.onnx\",\r\n"}
+,{"stream_name":"stdout","time":1437.523249469,"data":"  \"encoder\": \"tu-tf_mobilenetv3_small_100\",\r\n"}
+,{"stream_name":"stdout","time":1437.523254999,"data":"  \"encoder_weights\": true,\r\n"}
+,{"stream_name":"stdout","time":1437.523264932,"data":"  \"input_size\": 256,\r\n"}
+,{"stream_name":"stdout","time":1437.523269881,"data":"  \"input_name\": \"input\",\r\n"}
+,{"stream_name":"stdout","time":1437.523274765,"data":"  \"output_name\": \"logits\",\r\n"}
+,{"stream_name":"stdout","time":1437.523279686,"data":"  \"mean\": [\r\n"}
+,{"stream_name":"stdout","time":1437.523284433,"data":"    0.485,\r\n"}
+,{"stream_name":"stdout","time":1437.523304677,"data":"    0.456,\r\n"}
+,{"stream_name":"stdout","time":1437.523307775,"data":"    0.406\r\n"}
+,{"stream_name":"stdout","time":1437.523311071,"data":"  ],\r\n"}
+,{"stream_name":"stdout","time":1437.523330177,"data":"  \"std\": [\r\n"}
+,{"stream_name":"stdout","time":1437.523334524,"data":"    0.229,\r\n"}
+,{"stream_name":"stdout","time":1437.523338675,"data":"    0.224,\r\n"}
+,{"stream_name":"stdout","time":1437.523342125,"data":"    0.225\r\n"}
+,{"stream_name":"stdout","time":1437.523346449,"data":"  ],\r\n"}
+,{"stream_name":"stdout","time":1437.523350509,"data":"  \"classes\": [\r\n"}
+,{"stream_name":"stdout","time":1437.523354477,"data":"    \"background\",\r\n"}
+,{"stream_name":"stdout","time":1437.523359067,"data":"    \"healthy_leaf\",\r\n"}
+,{"stream_name":"stdout","time":1437.52336295,"data":"    \"lesion\"\r\n"}
+,{"stream_name":"stdout","time":1437.52336645,"data":"  ],\r\n"}
+,{"stream_name":"stdout","time":1437.523369783,"data":"  \"class_weights\": [\r\n"}
+,{"stream_name":"stdout","time":1437.52337325,"data":"    1.0,\r\n"}
+,{"stream_name":"stdout","time":1437.52337735,"data":"    1.0,\r\n"}
+,{"stream_name":"stdout","time":1437.523380852,"data":"    4.0\r\n"}
+,{"stream_name":"stdout","time":1437.523384732,"data":"  ],\r\n"}
+,{"stream_name":"stdout","time":1437.523388494,"data":"  \"opset_version\": 17,\r\n"}
+,{"stream_name":"stdout","time":1437.523393337,"data":"  \"sha256\": \"781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac\",\r\n"}
+,{"stream_name":"stdout","time":1437.523397407,"data":"  \"size_bytes\": 14446537,\r\n"}
+,{"stream_name":"stdout","time":1437.523401265,"data":"  \"size_mb\": 13.7773,\r\n"}
+,{"stream_name":"stdout","time":1437.523404503,"data":"  \"gate_b\": {\r\n"}
+,{"stream_name":"stdout","time":1437.523409115,"data":"    \"stage\": \"gate_b\",\r\n"}
+,{"stream_name":"stdout","time":1437.523412617,"data":"    \"ts_utc\": \"2026-12-04T04:46:02+00:00\",\r\n"}
+,{"stream_name":"stdout","time":1437.523416672,"data":"    \"n_samples\": 32,\r\n"}
+,{"stream_name":"stdout","time":1437.523420102,"data":"    \"steps\": 120,\r\n"}
+,{"stream_name":"stdout","time":1437.52342349,"data":"    \"lr\": 0.001,\r\n"}
+,{"stream_name":"stdout","time":1437.523427515,"data":"    \"optimizer\": \"AdamW\",\r\n"}
+,{"stream_name":"stdout","time":1437.523432082,"data":"    \"final_loss\": 0.151978,\r\n"}
+,{"stream_name":"stdout","time":1437.523435844,"data":"    \"loss_limit\": 0.1,\r\n"}
+,{"stream_name":"stdout","time":1437.523441123,"data":"    \"lesion_dice\": 0.748298,\r\n"}
+,{"stream_name":"stdout","time":1437.523445475,"data":"    \"lesion_dice_min\": 0.85,\r\n"}
+,{"stream_name":"stdout","time":1437.523449364,"data":"    \"leaf_dice\": 0.978082,\r\n"}
+,{"stream_name":"stdout","time":1437.523452988,"data":"    \"n_lesion\": 32,\r\n"}
+,{"stream_name":"stdout","time":1437.523456561,"data":"    \"healthy_fp_rate\": 0.0,\r\n"}
+,{"stream_name":"stdout","time":1437.523460357,"data":"    \"passed\": false\r\n"}
+,{"stream_name":"stdout","time":1437.52346406,"data":"  },\r\n"}
+,{"stream_name":"stdout","time":1437.523467653,"data":"  \"gate_d\": {\r\n"}
+,{"stream_name":"stdout","time":1437.523471365,"data":"    \"n_images\": 20,\r\n"}
+,{"stream_name":"stdout","time":1437.523474929,"data":"    \"max_abs_diff\": 6.819e-05,\r\n"}
+,{"stream_name":"stdout","time":1437.523478941,"data":"    \"argmax_match_rate\": 1.0,\r\n"}
+,{"stream_name":"stdout","time":1437.523483427,"data":"    \"max_abs_diff_limit\": 0.0001,\r\n"}
+,{"stream_name":"stdout","time":1437.52348748,"data":"    \"passed\": true,\r\n"}
+,{"stream_name":"stdout","time":1437.523497661,"data":"    \"per_image\": [\r\n"}
+,{"stream_name":"stdout","time":1437.523501827,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523505847,"data":"        \"key\": \"ds16/images/ds16_04.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.52351025,"data":"        \"max_abs_diff\": 2.861e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523514302,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.52351815,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523522025,"data":"        \"key\": \"ds16/images/ds16_06.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523526282,"data":"        \"max_abs_diff\": 3.815e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523530422,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523534295,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523538155,"data":"        \"key\": \"ds16/images/ds16_09.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.52354233,"data":"        \"max_abs_diff\": 2.861e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523546137,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.52354988,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523553881,"data":"        \"key\": \"ds16/images/ds16_15.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523557897,"data":"        \"max_abs_diff\": 6.819e-05\r\n"}
+,{"stream_name":"stdout","time":1437.5235619,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.5235657,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523569495,"data":"        \"key\": \"ds16/images/ds16_19.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523573952,"data":"        \"max_abs_diff\": 3.672e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523577945,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523581692,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523585548,"data":"        \"key\": \"ds18_diseased/images/ds18_1399.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523589762,"data":"        \"max_abs_diff\": 5.436e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523593805,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523597618,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523601367,"data":"        \"key\": \"ds18_diseased/images/ds18_1400.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523605536,"data":"        \"max_abs_diff\": 4.292e-05\r\n"}
+,{"stream_name":"stdout","time":1437.52360948,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523613204,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523616918,"data":"        \"key\": \"ds18_diseased/images/ds18_1401.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523621211,"data":"        \"max_abs_diff\": 4.53e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523625346,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523629154,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523632995,"data":"        \"key\": \"ds18_diseased/images/ds18_1402.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523639466,"data":"        \"max_abs_diff\": 3.91e-05\r\n"}
+,{"stream_name":"stdout","time":1437.52364369,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523647499,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523651562,"data":"        \"key\": \"ds18_diseased/images/ds18_1403.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523655864,"data":"        \"max_abs_diff\": 2.956e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523662937,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.52368157,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523690425,"data":"        \"key\": \"ds18_diseased/images/ds18_1404.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.52369541,"data":"        \"max_abs_diff\": 4.154e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523699519,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523703325,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523707094,"data":"        \"key\": \"ds18_diseased/images/ds18_1405.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523711276,"data":"        \"max_abs_diff\": 2.813e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523715295,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523719089,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523722917,"data":"        \"key\": \"ds18_diseased/images/ds18_1406.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523727377,"data":"        \"max_abs_diff\": 4.482e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523731423,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523735181,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.5237389,"data":"        \"key\": \"ds18_diseased/images/ds18_1407.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.52374296,"data":"        \"max_abs_diff\": 4.292e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523746883,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523750622,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.5237543,"data":"        \"key\": \"ds18_diseased/images/ds18_1408.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523758515,"data":"        \"max_abs_diff\": 3.815e-05\r\n"}
+,{"stream_name":"stdout","time":1437.52376248,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523765939,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523769899,"data":"        \"key\": \"ds18_diseased/images/ds18_1409.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523774416,"data":"        \"max_abs_diff\": 6.104e-05\r\n"}
+,{"stream_name":"stdout","time":1437.52377846,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523782127,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523785801,"data":"        \"key\": \"ds18_diseased/images/ds18_1410.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523789982,"data":"        \"max_abs_diff\": 3.433e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523794017,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.52379778,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523801645,"data":"        \"key\": \"ds18_diseased/images/ds18_1411.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523805852,"data":"        \"max_abs_diff\": 2.575e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523810202,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.523814082,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523818176,"data":"        \"key\": \"ds18_diseased/images/ds18_1412.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523822372,"data":"        \"max_abs_diff\": 3.624e-05\r\n"}
+,{"stream_name":"stdout","time":1437.523826343,"data":"      },\r\n"}
+,{"stream_name":"stdout","time":1437.52382997,"data":"      {\r\n"}
+,{"stream_name":"stdout","time":1437.523833686,"data":"        \"key\": \"ds18_diseased/images/ds18_1413.png\",\r\n"}
+,{"stream_name":"stdout","time":1437.523844635,"data":"        \"max_abs_diff\": 3.386e-05\r\n"}
+,{"stream_name":"stdout","time":1437.52384906,"data":"      }\r\n"}
+,{"stream_name":"stdout","time":1437.523852879,"data":"    ],\r\n"}
+,{"stream_name":"stdout","time":1437.523856725,"data":"    \"stage\": \"gate_d\",\r\n"}
+,{"stream_name":"stdout","time":1437.523864703,"data":"    \"ts_utc\": \"2026-12-04T05:06:52+00:00\",\r\n"}
+,{"stream_name":"stdout","time":1437.523869034,"data":"    \"onnx_file\": \"leaftrace_unet.onnx\"\r\n"}
+,{"stream_name":"stdout","time":1437.523873227,"data":"  },\r\n"}
+,{"stream_name":"stdout","time":1437.523876965,"data":"  \"bench_fp32\": {\r\n"}
+,{"stream_name":"stdout","time":1437.523880827,"data":"    \"model\": \"leaftrace_unet.onnx\",\r\n"}
+,{"stream_name":"stdout","time":1437.523885405,"data":"    \"size_bytes\": 14446537,\r\n"}
+,{"stream_name":"stdout","time":1437.523889477,"data":"    \"size_mb\": 13.7773,\r\n"}
+,{"stream_name":"stdout","time":1437.523893419,"data":"    \"p50_ms\": 30.726,\r\n"}
+,{"stream_name":"stdout","time":1437.523897349,"data":"    \"p95_ms\": 32.251,\r\n"}
+,{"stream_name":"stdout","time":1437.523901342,"data":"    \"mean_ms\": 30.683,\r\n"}
+,{"stream_name":"stdout","time":1437.523905362,"data":"    \"repeats\": 50\r\n"}
+,{"stream_name":"stdout","time":1437.523909247,"data":"  },\r\n"}
+,{"stream_name":"stdout","time":1437.523912852,"data":"  \"int8\": {\r\n"}
+,{"stream_name":"stdout","time":1437.523916862,"data":"    \"file\": \"leaftrace_unet_int8.onnx\",\r\n"}
+,{"stream_name":"stdout","time":1437.523921005,"data":"    \"sha256\": \"e61485a4a16cdc82b68fdebf2f6d4624848cf7852254dca93c1c3e1518d6ec1b\",\r\n"}
+,{"stream_name":"stdout","time":1437.523925366,"data":"    \"quantization\": \"onnxruntime.quantization.quantize_dynamic (QInt8, default op types)\",\r\n"}
+,{"stream_name":"stdout","time":1437.52392961,"data":"    \"bench\": {\r\n"}
+,{"stream_name":"stdout","time":1437.523933647,"data":"      \"model\": \"leaftrace_unet_int8.onnx\",\r\n"}
+,{"stream_name":"stdout","time":1437.523937917,"data":"      \"size_bytes\": 3908971,\r\n"}
+,{"stream_name":"stdout","time":1437.52394209,"data":"      \"size_mb\": 3.7279,\r\n"}
+,{"stream_name":"stdout","time":1437.523946027,"data":"      \"p50_ms\": 284.609,\r\n"}
+,{"stream_name":"stdout","time":1437.523950075,"data":"      \"p95_ms\": 302.941,\r\n"}
+,{"stream_name":"stdout","time":1437.523954027,"data":"      \"mean_ms\": 286.912,\r\n"}
+,{"stream_name":"stdout","time":1437.523958049,"data":"      \"repeats\": 50\r\n"}
+,{"stream_name":"stdout","time":1437.523961954,"data":"    },\r\n"}
+,{"stream_name":"stdout","time":1437.523965675,"data":"    \"speedup_p50\": 0.108,\r\n"}
+,{"stream_name":"stdout","time":1437.523969952,"data":"    \"size_ratio\": 0.2706\r\n"}
+,{"stream_name":"stdout","time":1437.523974267,"data":"  },\r\n"}
+,{"stream_name":"stdout","time":1437.523978816,"data":"  \"pip_freeze\": \"pip_freeze.txt\",\r\n"}
+,{"stream_name":"stdout","time":1437.523982857,"data":"  \"hf_upload\": null,\r\n"}
+,{"stream_name":"stdout","time":1437.52398635,"data":"  \"best_devval_lesion_dice\": 0.7514417413546987,\r\n"}
+,{"stream_name":"stdout","time":1437.52399052,"data":"  \"seed\": 20261127,\r\n"}
+,{"stream_name":"stdout","time":1437.523994652,"data":"  \"ts_utc\": \"2026-12-04T05:07:13+00:00\"\r\n"}
+,{"stream_name":"stdout","time":1437.523998872,"data":"}\r\n"}
+,{"stream_name":"stdout","time":1443.331475588,"data":"total 114M\r\n"}
+,{"stream_name":"stdout","time":1443.331536456,"data":"-rw-r--r-- 1 root root  42M Dec  4 05:03 best.pt\r\n"}
+,{"stream_name":"stdout","time":1443.331543359,"data":"-rw-r--r-- 1 root root  328 Dec  4 04:46 gate_b_report.json\r\n"}
+,{"stream_name":"stdout","time":1443.331547162,"data":"-rw-r--r-- 1 root root 2.1K Dec  4 05:06 gate_d_report.json\r\n"}
+,{"stream_name":"stdout","time":1443.331551985,"data":"-rw-r--r-- 1 root root  455 Dec  4 05:07 int8_bench.json\r\n"}
+,{"stream_name":"stdout","time":1443.331556522,"data":"-rw-r--r-- 1 root root  42M Dec  4 05:06 last.pt\r\n"}
+,{"stream_name":"stdout","time":1443.331571462,"data":"-rw-r--r-- 1 root root 3.8M Dec  4 05:06 leaftrace_unet_int8.onnx\r\n"}
+,{"stream_name":"stdout","time":1443.331575683,"data":"-rw-r--r-- 1 root root  14M Dec  4 05:06 leaftrace_unet.onnx\r\n"}
+,{"stream_name":"stdout","time":1443.331579473,"data":"-rw-r--r-- 1 root root 4.0K Dec  4 05:07 MODEL_MANIFEST.json\r\n"}
+,{"stream_name":"stdout","time":1443.331585198,"data":"-rw-r--r-- 1 root root  18K Dec  4 05:07 pip_freeze.txt\r\n"}
+,{"stream_name":"stdout","time":1443.331592414,"data":"-rw-r--r-- 1 root root  408 Dec  4 04:43 smoke_report.json\r\n"}
+,{"stream_name":"stdout","time":1443.331595011,"data":"-rw-r--r-- 1 root root  14M Dec  4 04:43 smoke_unet.onnx\r\n"}
+,{"stream_name":"stdout","time":1443.331597491,"data":"-rw-r--r-- 1 root root 3.1K Dec  4 05:06 train_history.csv\r\n"}
+,{"stream_name":"stdout","time":1443.331600047,"data":"-rw-r--r-- 1 root root  242 Dec  4 05:06 train_report.json\r\n"}
+,{"stream_name":"stderr","time":1446.200527631,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1446.200569847,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1446.371886945,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1446.37194425,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1447.204791103,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1447.293167854,"data":"[NbConvertApp] Writing 23675 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1449.935284457,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1450.460298529,"data":"[NbConvertApp] Writing 294722 bytes to __results__.html\n"}
+]

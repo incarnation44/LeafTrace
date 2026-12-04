@@ -543,7 +543,7 @@ def run_bench_quant(args: argparse.Namespace) -> int:
         _assert_safe_path(image_path)
         rgb = load_image_srgb(image_path).rgb
     else:
-        yy, xx = np.ogrid[:UNET_INPUT_SIZE, :UNET_INPUT_SIZE]
+        yy, xx = np.mgrid[:UNET_INPUT_SIZE, :UNET_INPUT_SIZE]
         base = np.stack([xx, yy, (xx + yy) // 2], axis=-1).astype(np.uint8)
         rgb = np.ascontiguousarray(base)
     feed = preprocess_unet_rgb(rgb, size=UNET_INPUT_SIZE)

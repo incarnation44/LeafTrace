@@ -1,0 +1,16 @@
+{
+  "file": "leaftrace_unet_int8.onnx",
+  "sha256": "e61485a4a16cdc82b68fdebf2f6d4624848cf7852254dca93c1c3e1518d6ec1b",
+  "quantization": "onnxruntime.quantization.quantize_dynamic (QInt8, default op types)",
+  "bench": {
+    "model": "leaftrace_unet_int8.onnx",
+    "size_bytes": 3908971,
+    "size_mb": 3.7279,
+    "p50_ms": 284.609,
+    "p95_ms": 302.941,
+    "mean_ms": 286.912,
+    "repeats": 50
+  },
+  "speedup_p50": 0.108,
+  "size_ratio": 0.2706
+}
