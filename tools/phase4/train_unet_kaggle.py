@@ -18,6 +18,10 @@ Stages (``--mode``):
   and ``last.pt`` the latest epoch.
 * ``export`` - checkpoint (``--export-ckpt``, default best.pt) -> ONNX,
   Gate D parity, optional INT8 + manifest with a ``selection`` block.
+  ``--export-sizes 256,384,512`` adds fixed-size ``leaftrace_unet_384.onnx`` /
+  ``leaftrace_unet_512.onnx`` (+ ``MODEL_MANIFEST_384.json`` ...) next to the
+  unchanged 256 file; ``--export-dynamic-hw`` adds one
+  ``leaftrace_unet_dynhw.onnx`` with symbolic H/W axes checked at every size.
 * ``all``    - smoke -> gate_b -> train -> export.
 
 Example::
@@ -59,6 +63,13 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 CLASS_WEIGHTS = (1.0, 1.0, 4.0)
 OPSET_VERSION = 17
+# MobileNetV3-Small downsamples by 32; U-Net skip connections need H, W % 32 == 0.
+EXPORT_SIZE_MULTIPLE = 32
+DYNAMIC_HW_TAG = "dynhw"
+DYNAMIC_HW_AXES = {
+    "input": {2: "height", 3: "width"},
+    "logits": {2: "height", 3: "width"},
+}
 DEFAULT_EPOCHS = 60
 DEFAULT_BATCH_SIZE = 16
 DEFAULT_PATIENCE = 10
@@ -742,12 +753,92 @@ def _write_json(path: Path, payload: dict[str, object]) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def export_onnx(model: object, out_path: Path) -> Path:
-    """Export a CPU eval-mode model to ONNX with the verified export settings."""
+def validate_export_size(size: object) -> int:
+    """Return ``size`` as int when it is a positive multiple of 32, else raise."""
+    if isinstance(size, bool):
+        raise TypeError(f"export size must be an integer, got {size!r}")
+    try:
+        value = int(str(size).strip())
+    except ValueError as exc:
+        raise ValueError(f"export size must be an integer, got {size!r}") from exc
+    if value <= 0 or value % EXPORT_SIZE_MULTIPLE != 0:
+        raise ValueError(
+            f"export size must be a positive multiple of {EXPORT_SIZE_MULTIPLE} "
+            f"(MobileNetV3-Small U-Net), got {value}"
+        )
+    return value
+
+
+def parse_export_sizes(text: str | None, default: int = INPUT_SIZE) -> tuple[int, ...]:
+    """Parse ``--export-sizes`` (``"256,384,512"``) into unique sizes, keeping order.
+
+    ``None`` or an empty string means just ``default`` (the checkpoint's
+    training ``input_size``), which reproduces the v1 single 256 export.
+    """
+    if text is None or not str(text).strip():
+        return (validate_export_size(default),)
+    sizes: list[int] = []
+    for token in str(text).split(","):
+        if not token.strip():
+            raise ValueError(f"empty entry in --export-sizes {text!r}")
+        value = validate_export_size(token)
+        if value not in sizes:
+            sizes.append(value)
+    return tuple(sizes)
+
+
+def export_size_artifact_names(
+    ckpt_role: str,
+    size: int,
+    *,
+    base_size: int = INPUT_SIZE,
+    dynamic_hw: bool = False,
+) -> dict[str, str]:
+    """File names for one exported resolution of a checkpoint role.
+
+    The training resolution (``base_size``, 256) keeps the v1 names from
+    :func:`export_artifact_names`; other fixed sizes get ``_<size>`` and the
+    dynamic-H/W export gets ``_dynhw`` (``leaftrace_unet_384.onnx``,
+    ``MODEL_MANIFEST_384.json``, ``gate_d_report_384.json`` ...).
+    """
+    names = export_artifact_names(ckpt_role)
+    if dynamic_hw:
+        tag = DYNAMIC_HW_TAG
+    else:
+        validate_export_size(size)
+        if int(size) == int(base_size):
+            return names
+        tag = str(int(size))
+    role = "" if ckpt_role == "best" else f"_{ckpt_role}"
+    full = f"{role}_{tag}"
+    return {
+        "checkpoint": names["checkpoint"],
+        "onnx": f"leaftrace_unet{full}.onnx",
+        "int8": f"leaftrace_unet{full}_int8.onnx",
+        "int8_bench": f"int8_bench{full}.json",
+        "gate_d": f"gate_d_report{full}.json",
+        "manifest": f"MODEL_MANIFEST{full}.json",
+    }
+
+
+def export_onnx(
+    model: object,
+    out_path: Path,
+    *,
+    input_size: int = INPUT_SIZE,
+    dynamic_hw: bool = False,
+) -> Path:
+    """Export a CPU eval-mode model to ONNX with the verified export settings.
+
+    Defaults reproduce the v1 export (fixed ``[1, 3, 256, 256]``, opset 17,
+    TorchScript exporter). ``input_size`` traces another fixed resolution and
+    ``dynamic_hw`` marks the input/logits H and W axes symbolic.
+    """
     torch = _torch()
+    size = validate_export_size(input_size)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     model.eval()
-    dummy = torch.zeros(1, 3, INPUT_SIZE, INPUT_SIZE, dtype=torch.float32)
+    dummy = torch.zeros(1, 3, size, size, dtype=torch.float32)
     torch.onnx.export(
         model,
         (dummy,),
@@ -757,8 +848,14 @@ def export_onnx(model: object, out_path: Path) -> Path:
         do_constant_folding=True,
         input_names=["input"],
         output_names=["logits"],
+        dynamic_axes=DYNAMIC_HW_AXES if dynamic_hw else None,
     )
     return out_path
+
+
+def onnx_input_shape(model_path: Path) -> list[object]:
+    """Declared ``input`` shape of an exported model as ORT reports it."""
+    return list(_ort_session(model_path).get_inputs()[0].shape)
 
 
 def _ort_session(model_path: Path, threads: int | None = None) -> object:
@@ -778,6 +875,7 @@ def gate_d_parity(
     samples: list[Sample],
     *,
     limit: int = GATE_D_IMAGES,
+    input_size: int = INPUT_SIZE,
 ) -> dict[str, object]:
     """Compare PyTorch eval logits against ONNX Runtime CPU logits on real images."""
     torch = _torch()
@@ -788,7 +886,7 @@ def gate_d_parity(
     total_px = 0
     match_px = 0
     for sample in samples[:limit]:
-        x = torch.from_numpy(normalize_rgb(load_rgb(sample.image), INPUT_SIZE))
+        x = torch.from_numpy(normalize_rgb(load_rgb(sample.image), input_size))
         with torch.no_grad():
             logits_torch = model(x[None, ...]).cpu().numpy()
         logits_ort = np.asarray(session.run(["logits"], {"input": x[None, ...].numpy()})[0])
@@ -800,6 +898,7 @@ def gate_d_parity(
         per_image.append({"key": sample.key, "max_abs_diff": round(diff, 8)})
     match_rate = float(match_px) / float(total_px) if total_px else 0.0
     return {
+        "input_size": int(input_size),
         "n_images": len(per_image),
         "max_abs_diff": round(max_abs, 8),
         "argmax_match_rate": round(match_rate, 8),
@@ -809,10 +908,16 @@ def gate_d_parity(
     }
 
 
-def benchmark_onnx(model_path: Path, *, warmup: int = 10, repeats: int = 50) -> dict[str, object]:
+def benchmark_onnx(
+    model_path: Path,
+    *,
+    warmup: int = 10,
+    repeats: int = 50,
+    input_size: int = INPUT_SIZE,
+) -> dict[str, object]:
     """Measure CPU latency percentiles and file size for an ONNX model."""
     session = _ort_session(model_path)
-    feed = {"input": np.zeros((1, 3, INPUT_SIZE, INPUT_SIZE), dtype=np.float32)}
+    feed = {"input": np.zeros((1, 3, input_size, input_size), dtype=np.float32)}
     for _ in range(max(0, warmup)):
         session.run(["logits"], feed)
     samples: list[float] = []
@@ -823,6 +928,7 @@ def benchmark_onnx(model_path: Path, *, warmup: int = 10, repeats: int = 50) -> 
     arr = np.asarray(samples, dtype=np.float64)
     return {
         "model": model_path.name,
+        "input_size": int(input_size),
         "size_bytes": model_path.stat().st_size,
         "size_mb": round(model_path.stat().st_size / (1024.0 * 1024.0), 4),
         "p50_ms": round(float(np.percentile(arr, 50)), 3),
@@ -1603,8 +1709,81 @@ def _load_selection(out_dir: Path, checkpoint: dict[str, object]) -> dict[str, o
     return selection if isinstance(selection, dict) else None
 
 
+def _export_artifact(
+    model: object,
+    *,
+    out_dir: Path,
+    names: dict[str, str],
+    input_size: int,
+    dynamic_hw: bool,
+    check_sizes: tuple[int, ...],
+    gate_d_samples: list[Sample],
+    quantize: bool,
+) -> dict[str, object]:
+    """Export one ONNX file, run Gate D / bench at ``check_sizes``, optional INT8."""
+    onnx_path = export_onnx(
+        model, out_dir / names["onnx"], input_size=input_size, dynamic_hw=dynamic_hw
+    )
+    per_size = {
+        str(size): gate_d_parity(
+            model, onnx_path, gate_d_samples, limit=GATE_D_IMAGES, input_size=size
+        )
+        for size in check_sizes
+    }
+    if len(per_size) == 1:
+        gate_d = dict(next(iter(per_size.values())))
+    else:
+        gate_d = {
+            "input_sizes": [int(size) for size in check_sizes],
+            "max_abs_diff": max(float(r["max_abs_diff"]) for r in per_size.values()),
+            "argmax_match_rate": min(float(r["argmax_match_rate"]) for r in per_size.values()),
+            "max_abs_diff_limit": GATE_D_MAX_ABS_DIFF,
+            "passed": all(bool(r["passed"]) for r in per_size.values()),
+            "per_size": per_size,
+        }
+    gate_d.update(
+        {
+            "stage": "gate_d",
+            "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+            "onnx_file": onnx_path.name,
+        }
+    )
+    if dynamic_hw or input_size != INPUT_SIZE:
+        gate_d["dynamic_hw"] = bool(dynamic_hw)
+    _write_json(out_dir / names["gate_d"], gate_d)
+
+    benches = {str(size): benchmark_onnx(onnx_path, input_size=size) for size in check_sizes}
+    fp32_bench = benches[str(check_sizes[0])]
+    int8_info: dict[str, object] | None = None
+    if quantize:
+        int8_path = quantize_int8(onnx_path, out_dir / names["int8"])
+        int8_bench = benchmark_onnx(int8_path, input_size=check_sizes[0])
+        int8_info = {
+            "file": int8_path.name,
+            "sha256": sha256_file(int8_path),
+            "quantization": "onnxruntime.quantization.quantize_dynamic (QInt8, default op types)",
+            "bench": int8_bench,
+            "speedup_p50": round(fp32_bench["p50_ms"] / max(1e-9, int8_bench["p50_ms"]), 4),
+            "size_ratio": round(int8_bench["size_mb"] / max(1e-9, fp32_bench["size_mb"]), 4),
+        }
+        _write_json(out_dir / names["int8_bench"], int8_info)
+    return {
+        "onnx_path": onnx_path,
+        "gate_d": gate_d,
+        "bench_fp32": fp32_bench,
+        "bench_by_size": benches,
+        "int8": int8_info,
+    }
+
+
 def run_export(args: argparse.Namespace) -> dict[str, object]:
-    """Checkpoint (default best.pt) -> ONNX -> Gate D parity, optional INT8, manifest."""
+    """Checkpoint (default best.pt) -> ONNX -> Gate D parity, optional INT8, manifest.
+
+    Without ``--export-sizes`` / ``--export-dynamic-hw`` this writes exactly the
+    v1 files (``leaftrace_unet.onnx``, ``gate_d_report.json``,
+    ``MODEL_MANIFEST.json`` ...). Each extra size adds its own ``_<size>`` set,
+    and the return value is the manifest of the first requested export.
+    """
     torch = _torch()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1615,11 +1794,14 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
         raise FileNotFoundError(f"{names['checkpoint']} not found: {ckpt_path}")
 
     checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    base_size = validate_export_size(checkpoint.get("input_size", INPUT_SIZE))
+    sizes = parse_export_sizes(getattr(args, "export_sizes", None), default=base_size)
+    dynamic_hw = bool(getattr(args, "export_dynamic_hw", False))
+
     model = build_model(pretrained=False)
     model.load_state_dict(checkpoint["model"])
     model.eval()
 
-    onnx_path = export_onnx(model, out_dir / names["onnx"])
     samples = discover_samples(args.data_root, exclude=tuple(args.exclude or ()))
     train_pool, dev_pool = split_train_dev(
         samples, dev_fraction=args.dev_fraction, seed=args.seed
@@ -1640,30 +1822,9 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
             f"none found under {args.data_root}"
         )
 
-    gate_d = gate_d_parity(model, onnx_path, ordered, limit=GATE_D_IMAGES)
-    gate_d.update(
-        {
-            "stage": "gate_d",
-            "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-            "onnx_file": onnx_path.name,
-        }
-    )
-    _write_json(out_dir / names["gate_d"], gate_d)
-
-    fp32_bench = benchmark_onnx(onnx_path)
-    int8_info: dict[str, object] | None = None
-    if args.quantize_int8:
-        int8_path = quantize_int8(onnx_path, out_dir / names["int8"])
-        int8_bench = benchmark_onnx(int8_path)
-        int8_info = {
-            "file": int8_path.name,
-            "sha256": sha256_file(int8_path),
-            "quantization": "onnxruntime.quantization.quantize_dynamic (QInt8, default op types)",
-            "bench": int8_bench,
-            "speedup_p50": round(fp32_bench["p50_ms"] / max(1e-9, int8_bench["p50_ms"]), 4),
-            "size_ratio": round(int8_bench["size_mb"] / max(1e-9, fp32_bench["size_mb"]), 4),
-        }
-        _write_json(out_dir / names["int8_bench"], int8_info)
+    plan: list[tuple[int, bool, tuple[int, ...]]] = [(size, False, (size,)) for size in sizes]
+    if dynamic_hw:
+        plan.append((base_size, True, sizes))
 
     gate_b_report = out_dir / "gate_b_report.json"
     gate_b = (
@@ -1673,46 +1834,114 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
     )
     pip_freeze = _write_pip_freeze(out_dir)
 
-    hf_info: dict[str, object] | None = None
-    if args.upload_hf_repo:
-        hf_info = _upload_to_hub(onnx_path, args.upload_hf_repo)
+    manifests: list[dict[str, object]] = []
+    index_rows: list[dict[str, object]] = []
+    for size, is_dynamic, check_sizes in plan:
+        size_names = export_size_artifact_names(
+            ckpt_role, size, base_size=base_size, dynamic_hw=is_dynamic
+        )
+        art = _export_artifact(
+            model,
+            out_dir=out_dir,
+            names=size_names,
+            input_size=size,
+            dynamic_hw=is_dynamic,
+            check_sizes=check_sizes,
+            gate_d_samples=ordered,
+            quantize=bool(args.quantize_int8),
+        )
+        onnx_path = _as_path(art["onnx_path"])
 
-    manifest: dict[str, object] = {
-        "model": onnx_path.name,
-        "encoder": ENCODER_NAME,
-        "encoder_weights": True,
-        "input_size": INPUT_SIZE,
-        "input_name": "input",
-        "output_name": "logits",
-        "mean": list(IMAGENET_MEAN),
-        "std": list(IMAGENET_STD),
-        "classes": ["background", "healthy_leaf", "lesion"],
-        "class_weights": list(CLASS_WEIGHTS),
-        "opset_version": OPSET_VERSION,
-        "sha256": sha256_file(onnx_path),
-        "size_bytes": onnx_path.stat().st_size,
-        "size_mb": round(onnx_path.stat().st_size / (1024.0 * 1024.0), 4),
-        "gate_b": gate_b,
-        "gate_d": gate_d,
-        "bench_fp32": fp32_bench,
-        "int8": int8_info,
-        "pip_freeze": pip_freeze.name,
-        "hf_upload": hf_info,
-        "best_devval_lesion_dice": checkpoint.get("val_lesion_dice", checkpoint.get("best")),
-        "checkpoint": {
-            "file": ckpt_path.name,
-            "role": ckpt_role,
-            "epoch": checkpoint.get("ep"),
-            "select_metric": checkpoint.get("select_metric"),
-            "epoch_metrics": checkpoint.get("epoch_metrics"),
-        },
-        "selection": _load_selection(out_dir, checkpoint),
-        "seed": args.seed,
-        "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-    }
-    _write_json(out_dir / names["manifest"], manifest)
-    print(json.dumps(manifest, ensure_ascii=False, indent=2))
-    return manifest
+        hf_info: dict[str, object] | None = None
+        if args.upload_hf_repo:
+            hf_info = _upload_to_hub(onnx_path, args.upload_hf_repo)
+
+        manifest: dict[str, object] = {
+            "model": onnx_path.name,
+            "encoder": ENCODER_NAME,
+            "encoder_weights": True,
+            "input_size": size,
+            "input_name": "input",
+            "output_name": "logits",
+            "mean": list(IMAGENET_MEAN),
+            "std": list(IMAGENET_STD),
+            "classes": ["background", "healthy_leaf", "lesion"],
+            "class_weights": list(CLASS_WEIGHTS),
+            "opset_version": OPSET_VERSION,
+            "sha256": sha256_file(onnx_path),
+            "size_bytes": onnx_path.stat().st_size,
+            "size_mb": round(onnx_path.stat().st_size / (1024.0 * 1024.0), 4),
+            "gate_b": gate_b,
+            "gate_d": art["gate_d"],
+            "bench_fp32": art["bench_fp32"],
+            "int8": art["int8"],
+            "pip_freeze": pip_freeze.name,
+            "hf_upload": hf_info,
+            "best_devval_lesion_dice": checkpoint.get("val_lesion_dice", checkpoint.get("best")),
+            "checkpoint": {
+                "file": ckpt_path.name,
+                "role": ckpt_role,
+                "epoch": checkpoint.get("ep"),
+                "select_metric": checkpoint.get("select_metric"),
+                "epoch_metrics": checkpoint.get("epoch_metrics"),
+            },
+            "selection": _load_selection(out_dir, checkpoint),
+            "seed": args.seed,
+            "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+        if is_dynamic or size != base_size:
+            # Extra keys only for non-v1 exports so MODEL_MANIFEST.json keeps its layout.
+            manifest.update(
+                {
+                    "trained_input_size": base_size,
+                    "dynamic_hw": is_dynamic,
+                    "input_shape": (
+                        [1, 3, "height", "width"] if is_dynamic else [1, 3, size, size]
+                    ),
+                    "checked_input_sizes": [int(v) for v in check_sizes],
+                    "bench_fp32_by_size": art["bench_by_size"],
+                }
+            )
+        _write_json(out_dir / size_names["manifest"], manifest)
+        print(json.dumps(manifest, ensure_ascii=False, indent=2))
+        manifests.append(manifest)
+        index_rows.append(
+            {
+                "model": onnx_path.name,
+                "manifest": size_names["manifest"],
+                "input_size": size,
+                "dynamic_hw": is_dynamic,
+                "sha256": manifest["sha256"],
+                "gate_d_passed": bool(_as_dict(art["gate_d"]).get("passed")),
+            }
+        )
+
+    if len(index_rows) > 1:
+        suffix = "" if ckpt_role == "best" else f"_{ckpt_role}"
+        _write_json(
+            out_dir / f"EXPORT_INDEX{suffix}.json",
+            {
+                "checkpoint": ckpt_path.name,
+                "trained_input_size": base_size,
+                "exports": index_rows,
+                "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+            },
+        )
+    return manifests[0]
+
+
+def _as_path(value: object) -> Path:
+    """Narrow an artifact dict value to ``Path``."""
+    if not isinstance(value, Path):
+        raise TypeError(f"expected Path, got {type(value).__name__}")
+    return value
+
+
+def _as_dict(value: object) -> dict[str, object]:
+    """Narrow an artifact dict value to ``dict``."""
+    if not isinstance(value, dict):
+        raise TypeError(f"expected dict, got {type(value).__name__}")
+    return value
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1777,6 +2006,25 @@ def build_parser() -> argparse.ArgumentParser:
         default="best",
         help="Checkpoint to export; non-best roles write *_<role> files",
     )
+    parser.add_argument(
+        "--export-sizes",
+        default=None,
+        metavar="N[,N...]",
+        help=(
+            "Comma-separated fixed ONNX input sizes, each a multiple of 32 "
+            "(e.g. 256,384,512). Default: the checkpoint input_size (256). "
+            "The training size keeps leaftrace_unet.onnx; others write "
+            "leaftrace_unet_<N>.onnx + MODEL_MANIFEST_<N>.json"
+        ),
+    )
+    parser.add_argument(
+        "--export-dynamic-hw",
+        action="store_true",
+        help=(
+            "Also export leaftrace_unet_dynhw.onnx with symbolic H/W axes, "
+            "Gate D-checked at every --export-sizes value"
+        ),
+    )
     parser.add_argument("--quantize-int8", action="store_true", help="Also export INT8 model")
     parser.add_argument("--upload-hf-repo", default=None, help="HF Hub repo id (needs HF_TOKEN)")
     return parser
@@ -1784,7 +2032,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     """Dispatch the requested stage(s)."""
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.export_sizes is not None:
+        # Fail before training starts instead of at the export stage.
+        try:
+            parse_export_sizes(args.export_sizes)
+        except (TypeError, ValueError) as exc:
+            parser.error(f"--export-sizes: {exc}")
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 

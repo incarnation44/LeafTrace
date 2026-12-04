@@ -1318,3 +1318,352 @@ def test_gate_c_reads_optional_manifest_selection(tmp_path: Path) -> None:
     del report["selection"]
     module._write_markdown(md, report)
     assert "checkpoint selection" not in md.read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Phase 5 preflight: 384/512 and dynamic H/W ONNX export + runner input shape
+# ---------------------------------------------------------------------------
+
+
+def test_export_sizes_parse_and_multiple_of_32() -> None:
+    """--export-sizes parses to unique multiples of 32; v1 default stays 256 only."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_export_sizes")
+
+    assert module.parse_export_sizes(None) == (256,)
+    assert module.parse_export_sizes("") == (256,)
+    assert module.parse_export_sizes(None, default=384) == (384,)
+    assert module.parse_export_sizes("256,384,512") == (256, 384, 512)
+    assert module.parse_export_sizes(" 512 , 384,512,256 ") == (512, 384, 256)
+    for bad in ("300", "0", "-32", "abc", "256,,384", "256,383"):
+        with pytest.raises(ValueError):
+            module.parse_export_sizes(bad)
+    with pytest.raises(TypeError):
+        module.validate_export_size(True)
+    assert module.validate_export_size(" 512") == 512
+
+    parser = module.build_parser()
+    legacy = parser.parse_args(["--mode", "export"])
+    assert legacy.export_sizes is None
+    assert legacy.export_dynamic_hw is False
+    multi = parser.parse_args(["--export-sizes", "256,384,512", "--export-dynamic-hw"])
+    assert module.parse_export_sizes(multi.export_sizes) == (256, 384, 512)
+    assert multi.export_dynamic_hw is True
+    with pytest.raises(SystemExit):
+        module.main(["--mode", "export", "--export-sizes", "256,300"])
+
+
+def test_export_size_artifact_names_keep_v1_for_256() -> None:
+    """256 keeps the v1 file names; 384/512/dynamic get their own suffixed set."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_export_names")
+
+    assert module.export_size_artifact_names("best", 256) == module.export_artifact_names("best")
+    n384 = module.export_size_artifact_names("best", 384)
+    assert n384["onnx"] == "leaftrace_unet_384.onnx"
+    assert n384["manifest"] == "MODEL_MANIFEST_384.json"
+    assert n384["gate_d"] == "gate_d_report_384.json"
+    assert n384["int8"] == "leaftrace_unet_384_int8.onnx"
+    assert n384["int8_bench"] == "int8_bench_384.json"
+    assert n384["checkpoint"] == "best.pt"
+    n512 = module.export_size_artifact_names("best", 512)
+    assert (n512["onnx"], n512["manifest"]) == (
+        "leaftrace_unet_512.onnx",
+        "MODEL_MANIFEST_512.json",
+    )
+    dyn = module.export_size_artifact_names("best", 256, dynamic_hw=True)
+    assert (dyn["onnx"], dyn["manifest"]) == (
+        "leaftrace_unet_dynhw.onnx",
+        "MODEL_MANIFEST_dynhw.json",
+    )
+    last = module.export_size_artifact_names("last", 512)
+    assert (last["checkpoint"], last["onnx"]) == ("last.pt", "leaftrace_unet_last_512.onnx")
+    assert module.export_size_artifact_names("best", 384, base_size=384)["onnx"] == (
+        "leaftrace_unet.onnx"
+    )
+    with pytest.raises(ValueError):
+        module.export_size_artifact_names("best", 300)
+
+
+class _FakeExportTorch:
+    """Records torch.onnx.export calls and writes a placeholder model file."""
+
+    float32 = "float32"
+
+    def __init__(self, checkpoint: dict[str, object] | None = None) -> None:
+        self.exports: list[dict[str, object]] = []
+        self.checkpoint = checkpoint or {"model": {}, "ep": 7, "input_size": 256}
+        self.onnx = SimpleNamespace(export=self._export)
+
+    def zeros(self, *shape: int, dtype: object = None) -> SimpleNamespace:
+        return SimpleNamespace(shape=tuple(shape), dtype=dtype)
+
+    def load(self, path: object, **_: object) -> dict[str, object]:
+        return dict(self.checkpoint)
+
+    def _export(self, model: object, args: tuple[object, ...], path: str, **kwargs: object) -> None:
+        self.exports.append({"shape": args[0].shape, "path": path, **kwargs})  # type: ignore[attr-defined]
+        Path(path).write_bytes(f"onnx-{len(self.exports)}-{args[0].shape}".encode())  # type: ignore[attr-defined]
+
+
+class _FakeModel:
+    def eval(self) -> _FakeModel:
+        return self
+
+    def load_state_dict(self, state: object) -> None:
+        return None
+
+
+def test_export_onnx_fixed_and_dynamic_axes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Default export is the v1 fixed 256 call; sizes/dynamic only change shape and axes."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_export_onnx")
+    fake = _FakeExportTorch()
+    monkeypatch.setattr(module, "_torch", lambda: fake)
+
+    module.export_onnx(_FakeModel(), tmp_path / "a.onnx")
+    module.export_onnx(_FakeModel(), tmp_path / "b.onnx", input_size=384)
+    module.export_onnx(_FakeModel(), tmp_path / "c.onnx", input_size=512, dynamic_hw=True)
+    v1, fixed384, dyn = fake.exports
+    for call in (v1, fixed384, dyn):
+        assert call["opset_version"] == 17
+        assert call["dynamo"] is False
+        assert call["do_constant_folding"] is True
+        assert call["input_names"] == ["input"]
+        assert call["output_names"] == ["logits"]
+    assert v1["shape"] == (1, 3, 256, 256) and v1["dynamic_axes"] is None
+    assert fixed384["shape"] == (1, 3, 384, 384) and fixed384["dynamic_axes"] is None
+    assert dyn["shape"] == (1, 3, 512, 512)
+    assert dyn["dynamic_axes"] == {
+        "input": {2: "height", 3: "width"},
+        "logits": {2: "height", 3: "width"},
+    }
+    with pytest.raises(ValueError):
+        module.export_onnx(_FakeModel(), tmp_path / "d.onnx", input_size=320 + 1)
+
+
+def _patch_export_pipeline(
+    module: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> tuple[_FakeExportTorch, list[int]]:
+    fake = _FakeExportTorch()
+    gate_sizes: list[int] = []
+    sample = module.Sample(
+        key="ds16/a.png", image=tmp_path / "a.png", mask=tmp_path / "a_mask.png",
+        split="train", full=1, source_type="ds16",
+    )
+
+    def fake_gate_d(model: object, onnx_path: Path, samples: list[Any], *, limit: int,
+                    input_size: int) -> dict[str, object]:
+        gate_sizes.append(input_size)
+        return {"input_size": input_size, "n_images": len(samples), "max_abs_diff": 1e-6,
+                "argmax_match_rate": 1.0, "passed": True, "per_image": []}
+
+    def fake_bench(path: Path, *, input_size: int = 256, **_: object) -> dict[str, object]:
+        return {"model": path.name, "input_size": input_size, "p50_ms": 10.0, "size_mb": 1.0}
+
+    def fake_freeze(out_dir: Path) -> Path:
+        path = out_dir / "pip_freeze.txt"
+        path.write_text("", encoding="utf-8")
+        return path
+
+    monkeypatch.setattr(module, "_torch", lambda: fake)
+    monkeypatch.setattr(module, "build_model", lambda pretrained: _FakeModel())
+    monkeypatch.setattr(module, "discover_samples", lambda root, exclude=(): [sample])
+    monkeypatch.setattr(module, "split_train_dev", lambda s, **_: ([], list(s)))
+    monkeypatch.setattr(module, "gate_d_parity", fake_gate_d)
+    monkeypatch.setattr(module, "benchmark_onnx", fake_bench)
+    monkeypatch.setattr(module, "_write_pip_freeze", fake_freeze)
+    (tmp_path / "best.pt").write_bytes(b"ckpt")
+    return fake, gate_sizes
+
+
+def _export_args(module: Any, tmp_path: Path, *extra: str) -> Any:
+    return module.build_parser().parse_args(
+        ["--mode", "export", "--out-dir", str(tmp_path), "--data-root", str(tmp_path), *extra]
+    )
+
+
+def test_run_export_default_is_v1_single_256(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Without the new flags export writes only the v1 256 file set and manifest layout."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_export_v1")
+    fake, gate_sizes = _patch_export_pipeline(module, monkeypatch, tmp_path)
+
+    manifest = module.run_export(_export_args(module, tmp_path))
+    assert [c["shape"] for c in fake.exports] == [(1, 3, 256, 256)]
+    assert fake.exports[0]["dynamic_axes"] is None
+    assert gate_sizes == [256]
+    assert manifest["model"] == "leaftrace_unet.onnx"
+    assert manifest["input_size"] == 256
+    for key in ("dynamic_hw", "trained_input_size", "input_shape", "bench_fp32_by_size"):
+        assert key not in manifest
+    produced = sorted(p.name for p in tmp_path.iterdir())
+    assert produced == sorted(
+        ["best.pt", "gate_d_report.json", "leaftrace_unet.onnx", "MODEL_MANIFEST.json",
+         "pip_freeze.txt"]
+    )
+
+
+def test_run_export_multi_size_and_dynamic(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """256,384,512 + dynamic H/W writes one manifest per file and Gate D per size."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_export_multi")
+    fake, gate_sizes = _patch_export_pipeline(module, monkeypatch, tmp_path)
+
+    first = module.run_export(
+        _export_args(module, tmp_path, "--export-sizes", "256,384,512", "--export-dynamic-hw")
+    )
+    assert first["model"] == "leaftrace_unet.onnx"
+    assert [c["shape"] for c in fake.exports] == [
+        (1, 3, 256, 256), (1, 3, 384, 384), (1, 3, 512, 512), (1, 3, 256, 256)
+    ]
+    assert [c["dynamic_axes"] is not None for c in fake.exports] == [False, False, False, True]
+    assert gate_sizes == [256, 384, 512, 256, 384, 512]
+
+    m384 = json.loads((tmp_path / "MODEL_MANIFEST_384.json").read_text(encoding="utf-8"))
+    assert m384["model"] == "leaftrace_unet_384.onnx"
+    assert m384["input_size"] == 384
+    assert m384["input_shape"] == [1, 3, 384, 384]
+    assert m384["trained_input_size"] == 256 and m384["dynamic_hw"] is False
+    assert m384["opset_version"] == 17
+    m512 = json.loads((tmp_path / "MODEL_MANIFEST_512.json").read_text(encoding="utf-8"))
+    assert (m512["model"], m512["gate_d"]["input_size"]) == ("leaftrace_unet_512.onnx", 512)
+    dyn = json.loads((tmp_path / "MODEL_MANIFEST_dynhw.json").read_text(encoding="utf-8"))
+    assert dyn["dynamic_hw"] is True
+    assert dyn["input_shape"] == [1, 3, "height", "width"]
+    assert sorted(dyn["gate_d"]["per_size"]) == ["256", "384", "512"]
+    assert dyn["gate_d"]["passed"] is True
+    v1 = json.loads((tmp_path / "MODEL_MANIFEST.json").read_text(encoding="utf-8"))
+    assert "dynamic_hw" not in v1 and v1["input_size"] == 256
+
+    index = json.loads((tmp_path / "EXPORT_INDEX.json").read_text(encoding="utf-8"))
+    assert [row["model"] for row in index["exports"]] == [
+        "leaftrace_unet.onnx", "leaftrace_unet_384.onnx", "leaftrace_unet_512.onnx",
+        "leaftrace_unet_dynhw.onnx",
+    ]
+    assert len({row["sha256"] for row in index["exports"]}) == 4
+    for name in ("gate_d_report_384.json", "gate_d_report_512.json", "gate_d_report_dynhw.json"):
+        assert (tmp_path / name).is_file()
+
+
+class ShapedOrtSession(FakeOrtSession):
+    """FakeOrtSession that also reports an ONNX input shape (fixed or symbolic)."""
+
+    def __init__(self, logits: np.ndarray, shape: list[object]) -> None:
+        super().__init__(logits)
+        self.shape = shape
+
+    def get_inputs(self) -> list[SimpleNamespace]:
+        return [SimpleNamespace(name="input", shape=self.shape)]
+
+
+def _square_logits(size: int) -> np.ndarray:
+    yy, xx = np.ogrid[:size, :size]
+    c = size // 2
+    leaf = (xx - c) ** 2 + (yy - c) ** 2 <= (size * 90 // 256) ** 2
+    logits = np.zeros((1, 3, size, size), dtype=np.float32)
+    logits[0, 0] = 2.0
+    logits[0, 0][leaf] = -2.0
+    logits[0, 1][leaf] = 3.0
+    box = np.zeros_like(leaf)
+    box[c - size // 14 : c + size // 14, c - size // 10 : c + size // 10] = True
+    logits[0, 1][box] = -3.0
+    logits[0, 2][box] = 5.0
+    return logits
+
+
+@pytest.mark.parametrize(
+    ("shape", "input_size", "expected"),
+    [
+        ([1, 3, 256, 256], None, (256, 256)),
+        ([1, 3, 384, 384], None, (384, 384)),
+        ([1, 3, 512, 512], None, (512, 512)),
+        ([1, 3, "height", "width"], None, (256, 256)),
+        ([1, 3, "height", "width"], 384, (384, 384)),
+        (["batch", 3, None, None], 512, (512, 512)),
+        ([1, 3, 384, 384], 384, (384, 384)),
+    ],
+)
+def test_resolve_unet_input_hw_fixed_and_dynamic(
+    shape: list[object], input_size: int | None, expected: tuple[int, int]
+) -> None:
+    """Fixed model inputs win; symbolic H/W use input_size (default 256)."""
+    from leaftrace.unet import resolve_unet_input_hw
+
+    session = ShapedOrtSession(np.zeros(1), shape)
+    assert resolve_unet_input_hw(session, input_size) == expected
+
+
+def test_resolve_unet_input_hw_rejects_bad_requests() -> None:
+    """Non-multiples of 32, conflicting fixed sizes and bad ranks are rejected."""
+    from leaftrace.unet import UNET_SIZE_MULTIPLE, resolve_unet_input_hw
+
+    assert UNET_SIZE_MULTIPLE == 32
+    dyn = ShapedOrtSession(np.zeros(1), [1, 3, "height", "width"])
+    with pytest.raises(ValueError, match="multiple of 32"):
+        resolve_unet_input_hw(dyn, 300)
+    with pytest.raises(ValueError, match="conflicts"):
+        resolve_unet_input_hw(ShapedOrtSession(np.zeros(1), [1, 3, 384, 384]), 512)
+    with pytest.raises(ValueError, match="4-D"):
+        resolve_unet_input_hw(ShapedOrtSession(np.zeros(1), [3, 256, 256]))
+    with pytest.raises(ValueError, match="channels"):
+        resolve_unet_input_hw(ShapedOrtSession(np.zeros(1), [1, 1, 256, 256]))
+    # v1 sessions without shape metadata keep the fixed 256 input.
+    assert resolve_unet_input_hw(FakeOrtSession(np.zeros(1))) == (256, 256)
+
+
+@pytest.mark.parametrize(
+    ("shape", "input_size", "side"),
+    [
+        ([1, 3, 384, 384], None, 384),
+        ([1, 3, 512, 512], None, 512),
+        ([1, 3, "height", "width"], None, 256),
+        ([1, 3, "height", "width"], 384, 384),
+    ],
+)
+def test_unet_runner_feeds_model_input_size(
+    shape: list[object], input_size: int | None, side: int
+) -> None:
+    """The runner resizes to the detected ONNX input size and keeps the 32-col record."""
+    session = ShapedOrtSession(_square_logits(side), shape)
+    runner = UnetOnnxRunner(
+        "fake_model.onnx", load_profile(), session=session, model_sha=MODEL_SHA,
+        input_size=input_size,
+    )
+    assert runner.input_hw == (side, side)
+    rgb = _leaf_rgb(600, 800)
+    result, triplet = runner.analyze_with_masks(rgb)
+
+    assert session.last_feed is not None
+    fed = session.last_feed["input"]
+    assert fed.shape == (1, 3, side, side) and fed.dtype == np.float32
+    record = result.to_record_dict()
+    validate_record(record)
+    assert record["status"] == "ok" and record["lesion_px"] > 0
+    assert (record["work_w"], record["work_h"]) == (800, 600)
+    assert triplet[1].shape == (600, 800)
+    extra = json.loads(str(record["extra_json"]))
+    if side == UNET_INPUT_SIZE:
+        assert "unet_input_hw" not in extra
+    else:
+        assert extra["unet_input_hw"] == [side, side]
+
+
+def test_unet_runner_v1_session_keeps_256_and_extra_layout() -> None:
+    """A shape-less (v1) session is still fed 256x256 with the original extra keys."""
+    runner = _runner()
+    assert runner.input_hw == (UNET_INPUT_SIZE, UNET_INPUT_SIZE)
+    result, _ = runner.analyze_with_masks(_leaf_rgb())
+    session = runner._session
+    assert isinstance(session, FakeOrtSession) and session.last_feed is not None
+    assert session.last_feed["input"].shape == (1, 3, 256, 256)
+    extra = json.loads(str(result.to_record_dict()["extra_json"]))
+    assert "unet_input_hw" not in extra
+
+
+def test_preprocess_unet_rgb_accepts_height_width_pair() -> None:
+    """(h, w) sizes resize non-square; int sizes keep the square v1 behaviour."""
+    rgb = np.full((600, 800, 3), 90, dtype=np.uint8)
+    assert preprocess_unet_rgb(rgb, size=(384, 512)).shape == (1, 3, 384, 512)
+    assert preprocess_unet_rgb(rgb, size=512).shape == (1, 3, 512, 512)
+    small = np.full((100, 120, 3), 90, dtype=np.uint8)
+    assert preprocess_unet_rgb(small, size=(384, 384)).shape == (1, 3, 384, 384)
+    with pytest.raises(ValueError):
+        preprocess_unet_rgb(rgb, size=0)
+    with pytest.raises(ValueError):
+        preprocess_unet_rgb(rgb, size=(0, 256))

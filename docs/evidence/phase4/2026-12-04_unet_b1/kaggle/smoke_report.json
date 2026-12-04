@@ -1,0 +1,15 @@
+{
+  "stage": "smoke",
+  "ts_utc": "2026-12-04T07:10:31+00:00",
+  "encoder": "tu-tf_mobilenetv3_small_100",
+  "encoder_weights": null,
+  "opset_version": 17,
+  "export_dynamo": false,
+  "onnx_file": "smoke_unet.onnx",
+  "size_bytes": 14418422,
+  "size_mb": 13.7505,
+  "sha256": "fcc557eb700704bdb62b8332115955b7f13644517734c9de32312bb144a7d792",
+  "max_abs_diff": 0.0,
+  "mask_same": true,
+  "passed": true
+}

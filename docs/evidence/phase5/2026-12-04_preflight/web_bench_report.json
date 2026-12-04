@@ -1,0 +1,549 @@
+{
+  "date": "2026-12-04",
+  "kind": "phase5_preflight_web_onnx_bench",
+  "model": {
+    "file": "D:/LeafTrace_work/phase4/kaggle_out/phase4/leaftrace_unet.onnx",
+    "sha256": "781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac",
+    "bytes": 14446537,
+    "precision": "fp32",
+    "input": "input [1,3,256,256] float32",
+    "output": "logits [1,3,256,256]"
+  },
+  "environment": {
+    "browser": "Google Chrome 158.0.8127.37 (--headless=new)",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "os": "Windows 11 Pro 10.0.26300",
+    "cpu": "12th Gen Intel Core i5-12400 (hardwareConcurrency=12)",
+    "gpu": "Intel UHD Graphics 730",
+    "onnxruntime_web": "1.31.1",
+    "cross_origin_isolated": true,
+    "chrome_flags": [
+      "--headless=new",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--enable-unsafe-webgpu",
+      "--ignore-gpu-blocklist",
+      "--disable-extensions"
+    ],
+    "harness_dir": "D:/LeafTrace_work/phase5/web_bench (outside git)",
+    "node_windows": "v24.19.0"
+  },
+  "method": {
+    "inputs": "four deterministic synthetic 256x256 RGB images (two drawn leaves, noise, gradient); no dataset files read",
+    "preprocess": "(rgb/255 - mean)/std, NCHW, mean/std from MODEL_MANIFEST.json",
+    "timing": "performance.now(); 10 warmup then 50 timed session.run on synth_leaf_a; end_to_end = preprocess + run + argmax, separate loop (10 warmup + 50)",
+    "reference": "Python onnxruntime 1.32.0 CPUExecutionProvider, 1 intra-op thread",
+    "runs": 2,
+    "caveat": "machine was shared with other running jobs; background load not controlled; run2 was slower than run1"
+  },
+  "python_reference": {
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.5",
+    "cpu_1thread_run_ms": {
+      "p50": 46.22,
+      "p95": 49.13,
+      "mean": 46.87,
+      "n": 30
+    },
+    "inputs": [
+      {
+        "name": "synth_leaf_a",
+        "rgb_sha256": "5e2367a4f2eba7920b3a0062eb45b60180e467c051c9d60d993a8e1e96cb742b",
+        "class_hist": [
+          51774,
+          13267,
+          495
+        ]
+      },
+      {
+        "name": "synth_leaf_b",
+        "rgb_sha256": "d5f67e768ec34dcfcb3236a180f1f04781bff44279d0067b205d2a42cd9b4016",
+        "class_hist": [
+          46788,
+          17593,
+          1155
+        ]
+      },
+      {
+        "name": "synth_noise",
+        "rgb_sha256": "79baf11a40a870a9b5b2c7a46b4fc5ecea2d916947b0de4674e55de5bfb11d00",
+        "class_hist": [
+          9115,
+          43140,
+          13281
+        ]
+      },
+      {
+        "name": "synth_gradient",
+        "rgb_sha256": "799b52dd134661f335864edda86cb7c3a69c3a682c2a36972cf184fd6c7dd2e7",
+        "class_hist": [
+          65376,
+          0,
+          160
+        ]
+      }
+    ]
+  },
+  "configs": {
+    "A_wasm_1t": {
+      "requested_ep": "wasm",
+      "wasm_num_threads": 1,
+      "runs": {
+        "run1": {
+          "ep_used": "wasm",
+          "fallback": null,
+          "create_error": null,
+          "crossOriginIsolated": true,
+          "webgpu_adapter": null,
+          "model_fetch_ms": 27.82,
+          "session_create_ms": 646.08,
+          "warmup": 10,
+          "runs": 50,
+          "session_run_ms": {
+            "p50": 148.63,
+            "p95": 160.87,
+            "mean": 150.31,
+            "min": 139.76,
+            "max": 177.68,
+            "n": 50
+          },
+          "end_to_end_ms": {
+            "p50": 148.41,
+            "p95": 159.77,
+            "mean": 150.25,
+            "min": 141.34,
+            "max": 169.96,
+            "n": 50
+          },
+          "preprocess_ms_p50": 0.5,
+          "argmax_ms_p50": 0.18,
+          "parity_max_abs_diff": 0.0000400543212890625,
+          "parity_min_argmax_match_rate": 1,
+          "parity": [
+            {
+              "name": "synth_leaf_a",
+              "max_abs_diff": 0.0000286102294921875,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_leaf_b",
+              "max_abs_diff": 0.0000400543212890625,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_noise",
+              "max_abs_diff": 0.000019073486328125,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_gradient",
+              "max_abs_diff": 0.00002574920654296875,
+              "argmax_match_rate": 1
+            }
+          ]
+        },
+        "run2": {
+          "ep_used": "wasm",
+          "fallback": null,
+          "create_error": null,
+          "crossOriginIsolated": true,
+          "webgpu_adapter": null,
+          "model_fetch_ms": 62.57,
+          "session_create_ms": 847.01,
+          "warmup": 10,
+          "runs": 50,
+          "session_run_ms": {
+            "p50": 184.17,
+            "p95": 219.87,
+            "mean": 188.22,
+            "min": 147.46,
+            "max": 223.25,
+            "n": 50
+          },
+          "end_to_end_ms": {
+            "p50": 163.29,
+            "p95": 222.56,
+            "mean": 177.16,
+            "min": 147.17,
+            "max": 233.79,
+            "n": 50
+          },
+          "preprocess_ms_p50": 0.57,
+          "argmax_ms_p50": 0.2,
+          "parity_max_abs_diff": 0.0000400543212890625,
+          "parity_min_argmax_match_rate": 1,
+          "parity": [
+            {
+              "name": "synth_leaf_a",
+              "max_abs_diff": 0.0000286102294921875,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_leaf_b",
+              "max_abs_diff": 0.0000400543212890625,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_noise",
+              "max_abs_diff": 0.000019073486328125,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_gradient",
+              "max_abs_diff": 0.00002574920654296875,
+              "argmax_match_rate": 1
+            }
+          ]
+        }
+      }
+    },
+    "B_wasm_4t": {
+      "requested_ep": "wasm",
+      "wasm_num_threads": 4,
+      "runs": {
+        "run1": {
+          "ep_used": "wasm",
+          "fallback": null,
+          "create_error": null,
+          "crossOriginIsolated": true,
+          "webgpu_adapter": null,
+          "model_fetch_ms": 41.66,
+          "session_create_ms": 698.2,
+          "warmup": 10,
+          "runs": 50,
+          "session_run_ms": {
+            "p50": 57.41,
+            "p95": 67.12,
+            "mean": 57.27,
+            "min": 41.43,
+            "max": 72.79,
+            "n": 50
+          },
+          "end_to_end_ms": {
+            "p50": 54.83,
+            "p95": 67.65,
+            "mean": 55.72,
+            "min": 43.8,
+            "max": 72.31,
+            "n": 50
+          },
+          "preprocess_ms_p50": 0.51,
+          "argmax_ms_p50": 0.2,
+          "parity_max_abs_diff": 0.000035762786865234375,
+          "parity_min_argmax_match_rate": 1,
+          "parity": [
+            {
+              "name": "synth_leaf_a",
+              "max_abs_diff": 0.000030517578125,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_leaf_b",
+              "max_abs_diff": 0.000035762786865234375,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_noise",
+              "max_abs_diff": 0.0000286102294921875,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_gradient",
+              "max_abs_diff": 0.0000209808349609375,
+              "argmax_match_rate": 1
+            }
+          ]
+        },
+        "run2": {
+          "ep_used": "wasm",
+          "fallback": null,
+          "create_error": null,
+          "crossOriginIsolated": true,
+          "webgpu_adapter": null,
+          "model_fetch_ms": 43.07,
+          "session_create_ms": 787.24,
+          "warmup": 10,
+          "runs": 50,
+          "session_run_ms": {
+            "p50": 73.35,
+            "p95": 86.88,
+            "mean": 73.99,
+            "min": 56.59,
+            "max": 90.01,
+            "n": 50
+          },
+          "end_to_end_ms": {
+            "p50": 75.19,
+            "p95": 82.42,
+            "mean": 74.55,
+            "min": 60.52,
+            "max": 90.62,
+            "n": 50
+          },
+          "preprocess_ms_p50": 0.94,
+          "argmax_ms_p50": 0.41,
+          "parity_max_abs_diff": 0.000035762786865234375,
+          "parity_min_argmax_match_rate": 1,
+          "parity": [
+            {
+              "name": "synth_leaf_a",
+              "max_abs_diff": 0.000030517578125,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_leaf_b",
+              "max_abs_diff": 0.000035762786865234375,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_noise",
+              "max_abs_diff": 0.0000286102294921875,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_gradient",
+              "max_abs_diff": 0.0000209808349609375,
+              "argmax_match_rate": 1
+            }
+          ]
+        }
+      }
+    },
+    "B_wasm_6t": {
+      "requested_ep": "wasm",
+      "wasm_num_threads": 6,
+      "runs": {
+        "run1": {
+          "ep_used": "wasm",
+          "fallback": null,
+          "create_error": null,
+          "crossOriginIsolated": true,
+          "webgpu_adapter": null,
+          "model_fetch_ms": 31.38,
+          "session_create_ms": 731.22,
+          "warmup": 10,
+          "runs": 50,
+          "session_run_ms": {
+            "p50": 50.39,
+            "p95": 55.37,
+            "mean": 49.46,
+            "min": 37.03,
+            "max": 61.43,
+            "n": 50
+          },
+          "end_to_end_ms": {
+            "p50": 53.02,
+            "p95": 55.98,
+            "mean": 52.7,
+            "min": 42.56,
+            "max": 56.98,
+            "n": 50
+          },
+          "preprocess_ms_p50": 0.74,
+          "argmax_ms_p50": 0.3,
+          "parity_max_abs_diff": 0.000035762786865234375,
+          "parity_min_argmax_match_rate": 1,
+          "parity": [
+            {
+              "name": "synth_leaf_a",
+              "max_abs_diff": 0.0000286102294921875,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_leaf_b",
+              "max_abs_diff": 0.000035762786865234375,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_noise",
+              "max_abs_diff": 0.00002765655517578125,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_gradient",
+              "max_abs_diff": 0.00002002716064453125,
+              "argmax_match_rate": 1
+            }
+          ]
+        },
+        "run2": {
+          "ep_used": "wasm",
+          "fallback": null,
+          "create_error": null,
+          "crossOriginIsolated": true,
+          "webgpu_adapter": null,
+          "model_fetch_ms": 94.72,
+          "session_create_ms": 823.68,
+          "warmup": 10,
+          "runs": 50,
+          "session_run_ms": {
+            "p50": 55.33,
+            "p95": 66.21,
+            "mean": 56.54,
+            "min": 49.53,
+            "max": 72.05,
+            "n": 50
+          },
+          "end_to_end_ms": {
+            "p50": 52.36,
+            "p95": 55.32,
+            "mean": 52.53,
+            "min": 48.76,
+            "max": 58.09,
+            "n": 50
+          },
+          "preprocess_ms_p50": 1.23,
+          "argmax_ms_p50": 0.51,
+          "parity_max_abs_diff": 0.000035762786865234375,
+          "parity_min_argmax_match_rate": 1,
+          "parity": [
+            {
+              "name": "synth_leaf_a",
+              "max_abs_diff": 0.0000286102294921875,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_leaf_b",
+              "max_abs_diff": 0.000035762786865234375,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_noise",
+              "max_abs_diff": 0.00002765655517578125,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_gradient",
+              "max_abs_diff": 0.00002002716064453125,
+              "argmax_match_rate": 1
+            }
+          ]
+        }
+      }
+    },
+    "C_webgpu_headless": {
+      "requested_ep": "webgpu",
+      "wasm_num_threads": 4,
+      "runs": {
+        "run1": {
+          "ep_used": "webgpu",
+          "fallback": null,
+          "create_error": null,
+          "crossOriginIsolated": true,
+          "webgpu_adapter": {
+            "vendor": "intel",
+            "architecture": "gen-12lp",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": false
+          },
+          "model_fetch_ms": 34.57,
+          "session_create_ms": 858.39,
+          "warmup": 10,
+          "runs": 50,
+          "session_run_ms": {
+            "p50": 69.38,
+            "p95": 77.37,
+            "mean": 69.95,
+            "min": 61.04,
+            "max": 79.35,
+            "n": 50
+          },
+          "end_to_end_ms": {
+            "p50": 70.35,
+            "p95": 77.77,
+            "mean": 71.22,
+            "min": 66.64,
+            "max": 80.63,
+            "n": 50
+          },
+          "preprocess_ms_p50": 0.75,
+          "argmax_ms_p50": 0.29,
+          "parity_max_abs_diff": 0.0000438690185546875,
+          "parity_min_argmax_match_rate": 1,
+          "parity": [
+            {
+              "name": "synth_leaf_a",
+              "max_abs_diff": 0.00003361701965332031,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_leaf_b",
+              "max_abs_diff": 0.0000438690185546875,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_noise",
+              "max_abs_diff": 0.00003647804260253906,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_gradient",
+              "max_abs_diff": 0.00003337860107421875,
+              "argmax_match_rate": 1
+            }
+          ]
+        },
+        "run2": {
+          "ep_used": "webgpu",
+          "fallback": null,
+          "create_error": null,
+          "crossOriginIsolated": true,
+          "webgpu_adapter": {
+            "vendor": "intel",
+            "architecture": "gen-12lp",
+            "device": "",
+            "description": "",
+            "isFallbackAdapter": false
+          },
+          "model_fetch_ms": 66.75,
+          "session_create_ms": 1208.5,
+          "warmup": 10,
+          "runs": 50,
+          "session_run_ms": {
+            "p50": 76.54,
+            "p95": 100.73,
+            "mean": 79.84,
+            "min": 59.57,
+            "max": 107.48,
+            "n": 50
+          },
+          "end_to_end_ms": {
+            "p50": 78.83,
+            "p95": 103.57,
+            "mean": 82.7,
+            "min": 63.9,
+            "max": 121.59,
+            "n": 50
+          },
+          "preprocess_ms_p50": 0.94,
+          "argmax_ms_p50": 0.34,
+          "parity_max_abs_diff": 0.0000438690185546875,
+          "parity_min_argmax_match_rate": 1,
+          "parity": [
+            {
+              "name": "synth_leaf_a",
+              "max_abs_diff": 0.00003361701965332031,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_leaf_b",
+              "max_abs_diff": 0.0000438690185546875,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_noise",
+              "max_abs_diff": 0.00003647804260253906,
+              "argmax_match_rate": 1
+            },
+            {
+              "name": "synth_gradient",
+              "max_abs_diff": 0.00003337860107421875,
+              "argmax_match_rate": 1
+            }
+          ]
+        }
+      }
+    }
+  }
+}

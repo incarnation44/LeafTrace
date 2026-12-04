@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-04",
+  "kind": "phase5_preflight_wsl_toolchain",
+  "distro": "Ubuntu-24.04 (Ubuntu 24.04.4 LTS, WSL2, kernel 6.18.33.2-microsoft-standard-WSL2)",
+  "user": "<USER>",
+  "host": "REDACTED",
+  "sudo_used": false,
+  "install_scope": "user home only (~/.cargo, ~/.rustup, ~/.nvm)",
+  "preexisting": {
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python3": "Python 3.12.3",
+    "curl": "/usr/bin/curl",
+    "xz": "/usr/bin/xz",
+    "tar": "/usr/bin/tar"
+  },
+  "installed": {
+    "rustup": {
+      "method": "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal",
+      "version": "rustup 1.29.3 (edbc831ce 2026-11-02)"
+    },
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "clippy": "clippy 0.1.100 (20ddd01716 2026-11-25)",
+    "rustfmt": "rustfmt 1.11.0-stable (20ddd01716 2026-11-25)",
+    "rustup_target_list_installed": ["wasm32-unknown-unknown", "x86_64-unknown-linux-gnu"],
+    "rustup_component_list_installed": [
+      "cargo-x86_64-unknown-linux-gnu",
+      "clippy-x86_64-unknown-linux-gnu",
+      "rust-std-wasm32-unknown-unknown",
+      "rust-std-x86_64-unknown-linux-gnu",
+      "rustc-x86_64-unknown-linux-gnu",
+      "rustfmt-x86_64-unknown-linux-gnu"
+    ],
+    "wasm_pack": {
+      "method": "official prebuilt release tarball wasm-pack-v0.15.1-x86_64-unknown-linux-musl.tar.gz, copied to ~/.cargo/bin",
+      "tarball_sha256": "410101009739b9d01c7d5affaaad6e9c9a24b4cba6791a4805db8e89b9bf7af2",
+      "version": "wasm-pack 0.15.1"
+    },
+    "node": {
+      "method": "nvm v0.40.3 (install.sh with PROFILE=/dev/null), nvm install 24, nvm alias default 24",
+      "which_node": "/home/<USER>/.nvm/versions/node/v24.23.0/bin/node",
+      "node_version": "v24.23.0",
+      "which_npm": "/home/<USER>/.nvm/versions/node/v24.23.0/bin/npm",
+      "npm_version": "11.21.3",
+      "is_windows_mount_path": false
+    }
+  },
+  "shell_profile_changes": [
+    "rustup installer added '. \"$HOME/.cargo/env\"' to ~/.profile and ~/.bashrc",
+    "nvm init lines (NVM_DIR + source nvm.sh) appended to ~/.profile and ~/.bashrc"
+  ],
+  "smoke_test": {
+    "what": "wasm-bindgen cdylib (one exported fn) built with 'wasm-pack build --target web --release' in ~/lt_wasm_smoke",
+    "result": "ok",
+    "notes": "wasm-pack downloaded wasm-bindgen CLI and wasm-opt into its own cache; optimization step ran",
+    "output_wasm_bytes": 1261
+  },
+  "missing_needs_root": {
+    "pkg-config": "not installed (would need apt); not required for wasm-pack smoke build",
+    "unzip": "not installed; fnm installer refused to run because of it, so nvm was used instead",
+    "binaryen_system_package": "not installed system-wide; wasm-pack fetched its own wasm-opt, so the build path works without it"
+  },
+  "fallbacks_taken": [
+    "fnm install aborted (unzip missing) -> switched to nvm; partial fnm dir removed"
+  ]
+}

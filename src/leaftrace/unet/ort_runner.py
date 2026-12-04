@@ -37,6 +37,8 @@ from leaftrace.core.types import (
 )
 
 UNET_INPUT_SIZE = 256
+# MobileNetV3-Small encoder downsamples by 32, so dynamic H/W must be a multiple of 32.
+UNET_SIZE_MULTIPLE = 32
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
@@ -59,21 +61,35 @@ def _as_rgb_uint8(rgb: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(arr)
 
 
-def preprocess_unet_rgb(rgb: np.ndarray, size: int = UNET_INPUT_SIZE) -> np.ndarray:
+def _normalize_hw(size: int | tuple[int, int]) -> tuple[int, int]:
+    """Return ``(height, width)`` from a square ``int`` or an ``(h, w)`` pair."""
+    if isinstance(size, tuple):
+        if len(size) != 2:
+            raise ValueError(f"size must be an int or (height, width), got {size!r}")
+        out_h, out_w = int(size[0]), int(size[1])
+    else:
+        out_h = out_w = int(size)
+    if out_h <= 0 or out_w <= 0:
+        raise ValueError(f"size must be positive, got {size!r}")
+    return out_h, out_w
+
+
+def preprocess_unet_rgb(rgb: np.ndarray, size: int | tuple[int, int] = UNET_INPUT_SIZE) -> np.ndarray:
     """Resize/normalize sRGB uint8 into contiguous float32 NCHW ImageNet input.
 
-    Downscaling uses the shared integer area kernel (``resize_area_int``) so the
-    cloud-trained model sees exactly the same pixels as the rule pipeline's
-    working image; upscaling falls back to bilinear ``cv2.resize``.
+    ``size`` is a square side or an ``(height, width)`` pair taken from the
+    ONNX input shape. Downscaling uses the shared integer area kernel
+    (``resize_area_int``) so the cloud-trained model sees exactly the same
+    pixels as the rule pipeline's working image; upscaling falls back to
+    bilinear ``cv2.resize``.
     """
-    if size <= 0:
-        raise ValueError(f"size must be positive, got {size}")
+    out_h, out_w = _normalize_hw(size)
     src = _as_rgb_uint8(rgb)
     src_h, src_w = src.shape[:2]
-    if size <= src_w and size <= src_h:
-        resized = resize_area_int(src, size, size)
+    if out_w <= src_w and out_h <= src_h:
+        resized = resize_area_int(src, out_w, out_h)
     else:
-        resized = cv2.resize(src, (size, size), interpolation=cv2.INTER_LINEAR)
+        resized = cv2.resize(src, (out_w, out_h), interpolation=cv2.INTER_LINEAR)
 
     mean = np.asarray(IMAGENET_MEAN, dtype=np.float32)
     std = np.asarray(IMAGENET_STD, dtype=np.float32)
@@ -185,6 +201,80 @@ def _io_name(session: object, getter: str, fallback: str) -> str:
     return str(name) if name else fallback
 
 
+def _session_input_shape(session: object) -> tuple[object, ...] | None:
+    """Return the first input's declared shape, or ``None`` when unavailable."""
+    fn = getattr(session, "get_inputs", None)
+    if not callable(fn):
+        return None
+    try:
+        items = list(cast("Any", fn)())
+    except (AttributeError, TypeError, ValueError, RuntimeError):
+        return None
+    if not items:
+        return None
+    shape = getattr(items[0], "shape", None)
+    if shape is None:
+        return None
+    try:
+        return tuple(shape)
+    except TypeError:
+        return None
+
+
+def _static_dim(value: object) -> int | None:
+    """A positive integer axis length, or ``None`` for symbolic/unknown axes."""
+    if isinstance(value, bool) or not isinstance(value, (int, np.integer)):
+        return None
+    dim = int(value)
+    return dim if dim > 0 else None
+
+
+def resolve_unet_input_hw(
+    session: object,
+    input_size: int | None = None,
+) -> tuple[int, int]:
+    """Pick the ``(height, width)`` fed to the ONNX model.
+
+    Fixed ``[1, 3, H, W]`` inputs (256/384/512 exports) are used as declared.
+    Symbolic axes (``'height'``/``'width'`` or ``None`` from a dynamic-H/W
+    export) take ``input_size`` (default ``UNET_INPUT_SIZE``), which must be
+    a multiple of ``UNET_SIZE_MULTIPLE``. Sessions without shape metadata keep
+    the v1 256x256 behaviour.
+    """
+    if input_size is not None:
+        requested = int(input_size)
+        if requested <= 0 or requested % UNET_SIZE_MULTIPLE != 0:
+            raise ValueError(
+                f"input_size must be a positive multiple of {UNET_SIZE_MULTIPLE}, "
+                f"got {input_size!r}"
+            )
+    else:
+        requested = None
+
+    shape = _session_input_shape(session)
+    if shape is None:
+        side = UNET_INPUT_SIZE if requested is None else requested
+        return side, side
+    if len(shape) != 4:
+        raise ValueError(f"Expected a 4-D [N, 3, H, W] model input, got shape {list(shape)}")
+    channels = _static_dim(shape[1])
+    if channels is not None and channels != 3:
+        raise ValueError(f"Expected 3 input channels, got shape {list(shape)}")
+
+    fixed_h, fixed_w = _static_dim(shape[2]), _static_dim(shape[3])
+    fallback = UNET_INPUT_SIZE if requested is None else requested
+    if requested is not None:
+        for fixed in (fixed_h, fixed_w):
+            if fixed is not None and fixed != requested:
+                raise ValueError(
+                    f"input_size={requested} conflicts with fixed model input {list(shape)}"
+                )
+    return (
+        fixed_h if fixed_h is not None else fallback,
+        fixed_w if fixed_w is not None else fallback,
+    )
+
+
 def _multi_leaf_count(leaf_mask: np.ndarray) -> int:
     """Count 8-connected leaf components covering at least 5% of total leaf area."""
     leaf_px = int(np.sum(leaf_mask))
@@ -220,6 +310,7 @@ class UnetOnnxRunner:
         intra_op_num_threads: int | None = None,
         session: object | None = None,
         model_sha: str | None = None,
+        input_size: int | None = None,
     ) -> None:
         self.model_path = Path(model_path)
         self.profile = profile if profile is not None else load_profile()
@@ -240,6 +331,7 @@ class UnetOnnxRunner:
         self._session = session if session is not None else self._build_session()
         self._input_name = _io_name(self._session, "get_inputs", "input")
         self._output_name = _io_name(self._session, "get_outputs", "logits")
+        self.input_hw = resolve_unet_input_hw(self._session, input_size)
 
     def _build_session(self) -> object:
         """Create the CPU-only ORT session (``onnxruntime`` imported lazily)."""
@@ -288,7 +380,7 @@ class UnetOnnxRunner:
         resize_ms = (time.perf_counter() - t_resize0) * 1000.0
 
         t0 = time.perf_counter()
-        tensor = preprocess_unet_rgb(work_rgb, size=UNET_INPUT_SIZE)
+        tensor = preprocess_unet_rgb(work_rgb, size=self.input_hw)
         t_infer0 = time.perf_counter()
         logits = self._run_session(tensor)
         ort_infer_ms = (time.perf_counter() - t_infer0) * 1000.0
@@ -321,6 +413,22 @@ class UnetOnnxRunner:
             float(np.mean(confidence[leaf_mask])) if leaf_any else float(np.mean(confidence))
         )
 
+        extra: dict[str, object] = {
+            "decode_resize_ms": round(decode_resize_ms + resize_ms, 3),
+            "ort_infer_ms": round(ort_infer_ms, 3),
+            "mean_confidence": round(mean_confidence, 4),
+            "model_filename": self.model_path.name,
+            "model_sha16": self.model_sha16,
+            "profile_version": self.profile.version,
+            "specular_ratio": round(specular_ratio, 4),
+            "multi_leaf_count": leaf_seg.multi_leaf_count,
+            "intra_op_num_threads": self.intra_op_num_threads,
+        }
+        if self.input_hw != (UNET_INPUT_SIZE, UNET_INPUT_SIZE):
+            # Only non-default (384/512/dynamic) models add this key, so v1 256
+            # records keep their exact extra_json layout.
+            extra["unet_input_hw"] = [self.input_hw[0], self.input_hw[1]]
+
         result = AnalysisResult(
             result_id=uuid.uuid4().hex[:16],
             run_id=run_id or uuid.uuid4().hex[:12],
@@ -350,17 +458,7 @@ class UnetOnnxRunner:
             analyze_ms=analyze_ms,
             engine=UNET_ENGINE,
             model_sha=self.model_sha,
-            extra={
-                "decode_resize_ms": round(decode_resize_ms + resize_ms, 3),
-                "ort_infer_ms": round(ort_infer_ms, 3),
-                "mean_confidence": round(mean_confidence, 4),
-                "model_filename": self.model_path.name,
-                "model_sha16": self.model_sha16,
-                "profile_version": self.profile.version,
-                "specular_ratio": round(specular_ratio, 4),
-                "multi_leaf_count": leaf_seg.multi_leaf_count,
-                "intra_op_num_threads": self.intra_op_num_threads,
-            },
+            extra=extra,
         )
         triplet = (
             np.ascontiguousarray(work_rgb),

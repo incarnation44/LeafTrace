@@ -1,0 +1,221 @@
+{
+  "onnxruntime": "1.32.0",
+  "cases": [
+    {
+      "case": "fixed_256",
+      "declared_input_shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "input_size_arg": null,
+      "runner_input_hw": [
+        256,
+        256
+      ],
+      "fed_tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "status": "ok",
+      "work_wh": [
+        800,
+        600
+      ],
+      "mask_shape": [
+        600,
+        800
+      ],
+      "extra_unet_input_hw": null,
+      "error": null
+    },
+    {
+      "case": "fixed_384",
+      "declared_input_shape": [
+        1,
+        3,
+        384,
+        384
+      ],
+      "input_size_arg": null,
+      "runner_input_hw": [
+        384,
+        384
+      ],
+      "fed_tensor_shape": [
+        1,
+        3,
+        384,
+        384
+      ],
+      "status": "ok",
+      "work_wh": [
+        800,
+        600
+      ],
+      "mask_shape": [
+        600,
+        800
+      ],
+      "extra_unet_input_hw": [
+        384,
+        384
+      ],
+      "error": null
+    },
+    {
+      "case": "fixed_512",
+      "declared_input_shape": [
+        1,
+        3,
+        512,
+        512
+      ],
+      "input_size_arg": null,
+      "runner_input_hw": [
+        512,
+        512
+      ],
+      "fed_tensor_shape": [
+        1,
+        3,
+        512,
+        512
+      ],
+      "status": "ok",
+      "work_wh": [
+        800,
+        600
+      ],
+      "mask_shape": [
+        600,
+        800
+      ],
+      "extra_unet_input_hw": [
+        512,
+        512
+      ],
+      "error": null
+    },
+    {
+      "case": "dynamic_hw_default",
+      "declared_input_shape": [
+        1,
+        3,
+        "height",
+        "width"
+      ],
+      "input_size_arg": null,
+      "runner_input_hw": [
+        256,
+        256
+      ],
+      "fed_tensor_shape": [
+        1,
+        3,
+        256,
+        256
+      ],
+      "status": "ok",
+      "work_wh": [
+        800,
+        600
+      ],
+      "mask_shape": [
+        600,
+        800
+      ],
+      "extra_unet_input_hw": null,
+      "error": null
+    },
+    {
+      "case": "dynamic_hw_384",
+      "declared_input_shape": [
+        1,
+        3,
+        "height",
+        "width"
+      ],
+      "input_size_arg": 384,
+      "runner_input_hw": [
+        384,
+        384
+      ],
+      "fed_tensor_shape": [
+        1,
+        3,
+        384,
+        384
+      ],
+      "status": "ok",
+      "work_wh": [
+        800,
+        600
+      ],
+      "mask_shape": [
+        600,
+        800
+      ],
+      "extra_unet_input_hw": [
+        384,
+        384
+      ],
+      "error": null
+    },
+    {
+      "case": "dynamic_hw_512",
+      "declared_input_shape": [
+        1,
+        3,
+        "height",
+        "width"
+      ],
+      "input_size_arg": 512,
+      "runner_input_hw": [
+        512,
+        512
+      ],
+      "fed_tensor_shape": [
+        1,
+        3,
+        512,
+        512
+      ],
+      "status": "ok",
+      "work_wh": [
+        800,
+        600
+      ],
+      "mask_shape": [
+        600,
+        800
+      ],
+      "extra_unet_input_hw": [
+        512,
+        512
+      ],
+      "error": null
+    }
+  ],
+  "fixed256_fed_384_error": "InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices",
+  "v1_model_run": {
+    "model": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\leaftrace_unet.onnx",
+    "available": true,
+    "sha256": "781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac",
+    "declared_input_shape": [
+      1,
+      3,
+      256,
+      256
+    ],
+    "runner_input_hw": [
+      256,
+      256
+    ],
+    "status": "ok",
+    "extra_has_unet_input_hw": false
+  }
+}

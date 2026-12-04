@@ -8,9 +8,11 @@ from leaftrace.unet.ort_runner import (
     UNET_ENGINE,
     UNET_INPUT_SIZE,
     UNET_METHOD,
+    UNET_SIZE_MULTIPLE,
     UnetOnnxRunner,
     decode_unet_masks,
     preprocess_unet_rgb,
+    resolve_unet_input_hw,
     softmax_logits,
 )
 
@@ -21,8 +23,10 @@ __all__ = [
     "UNET_ENGINE",
     "UNET_INPUT_SIZE",
     "UNET_METHOD",
+    "UNET_SIZE_MULTIPLE",
     "UnetOnnxRunner",
     "decode_unet_masks",
     "preprocess_unet_rgb",
+    "resolve_unet_input_hw",
     "softmax_logits",
 ]
