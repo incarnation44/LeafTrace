@@ -363,6 +363,48 @@ def _eval_healthy_fp(runner: UnetOnnxRunner, paths: list[Path]) -> dict[str, Any
     }
 
 
+def _load_manifest_selection(model_path: Path) -> dict[str, Any] | None:
+    """Return checkpoint-selection metadata from a ``MODEL_MANIFEST*.json`` beside the model.
+
+    The manifest whose ``model`` field names this ONNX file wins; otherwise
+    ``MODEL_MANIFEST.json`` is used. Missing, unreadable or older manifests
+    without a ``selection`` block return ``None`` so Gate C never fails on them.
+    """
+    folder = Path(model_path).parent
+    try:
+        candidates = sorted(folder.glob("MODEL_MANIFEST*.json"))
+    except OSError:
+        return None
+    chosen: dict[str, Any] | None = None
+    fallback: dict[str, Any] | None = None
+    for path in candidates:
+        _assert_safe_path(path)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        if data.get("model") == Path(model_path).name:
+            chosen = data
+            break
+        if path.name == "MODEL_MANIFEST.json":
+            fallback = data
+    manifest = chosen or fallback
+    if manifest is None:
+        return None
+    selection = manifest.get("selection")
+    if not isinstance(selection, dict):
+        return None
+    checkpoint = manifest.get("checkpoint")
+    return {
+        "manifest_model": manifest.get("model"),
+        "manifest_sha256": manifest.get("sha256"),
+        "checkpoint": checkpoint if isinstance(checkpoint, dict) else None,
+        **selection,
+    }
+
+
 def _write_markdown(path: Path, report: dict[str, Any]) -> None:
     """Render a compact Markdown comparison table next to the JSON report."""
     lines = [
@@ -396,6 +438,19 @@ def _write_markdown(path: Path, report: dict[str, Any]) -> None:
         ),
         "",
     ]
+    selection = report.get("selection")
+    if isinstance(selection, dict):
+        lines += [
+            (
+                f"- checkpoint selection: metric={selection.get('metric')} "
+                f"best_epoch={selection.get('best_epoch')} real_n={selection.get('real_n')} "
+                f"real Dice={selection.get('best_real_lesion_dice')} "
+                f"devval Dice={selection.get('best_devval_lesion_dice')} "
+                f"devval healthy FP={selection.get('devval_healthy_fp_rate')}"
+            ),
+            f"- manifest sha256 matches model: {selection.get('manifest_sha_match')}",
+            "",
+        ]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -456,6 +511,10 @@ def run_gate_c(args: argparse.Namespace) -> int:
         "paired_diffs": metrics["paired_diffs"],
         "verdict": verdict,
     }
+    selection = _load_manifest_selection(runner.model_path)
+    if selection is not None:
+        selection["manifest_sha_match"] = selection.get("manifest_sha256") == runner.model_sha
+        report["selection"] = selection
 
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(

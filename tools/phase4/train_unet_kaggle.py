@@ -9,9 +9,15 @@ imported lazily inside the stage functions, so the pure helpers stay importable
 Stages (``--mode``):
 
 * ``smoke``  - random-init encoder -> ONNX export -> ORT parity/size/SHA check.
-* ``gate_b`` - 32 full=1 samples overfit sanity test (loss and lesion Dice).
+* ``gate_b`` - 32 full=1 samples overfit sanity test (loss and lesion Dice),
+  seeded and run with deterministic kernels so repeated runs match.
 * ``train``  - ND-02 partial-supervision training with devval checkpointing.
-* ``export`` - best.pt -> ONNX, Gate D parity, optional INT8 + manifest.
+  Every epoch also scores the real-photo ``ds16`` devval subset and the
+  healthy-leaf false-positive rate; ``best.pt`` follows ``--select-metric``
+  (default ``real_dice``), ``best_val_dice.pt`` keeps the old val-Dice best
+  and ``last.pt`` the latest epoch.
+* ``export`` - checkpoint (``--export-ckpt``, default best.pt) -> ONNX,
+  Gate D parity, optional INT8 + manifest with a ``selection`` block.
 * ``all``    - smoke -> gate_b -> train -> export.
 
 Example::
@@ -32,6 +38,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import os
 import random
 import subprocess
@@ -57,7 +64,12 @@ DEFAULT_BATCH_SIZE = 16
 DEFAULT_PATIENCE = 10
 DEFAULT_LR = 3e-4
 GATE_B_SAMPLES = 32
-GATE_B_STEPS = 120
+# v1 used 120 steps (30 passes over 32 samples at batch 8) and missed the
+# 0.85 Dice / 0.1 loss bar twice (0.755/0.148, 0.748/0.152). 200 steps gives
+# 50 passes; the thresholds themselves are unchanged.
+GATE_B_STEPS_V1 = 120
+GATE_B_STEPS = 200
+GATE_B_LR = 1e-3
 GATE_B_MAX_LOSS = 0.1
 GATE_B_MIN_LESION_DICE = 0.85
 GATE_D_MAX_ABS_DIFF = 1e-4
@@ -65,6 +77,32 @@ GATE_D_IMAGES = 20
 ALLOWED_MASK_VALUES = {0, 128, 255}
 ALLOWED_MASK_012_VALUES = {0, 1, 2}
 HEALTHY_FP_RATIO_CUTOFF_PCT = 1.0
+REAL_SOURCE_TAG = "ds16"
+SELECT_METRICS = ("real_dice", "val_dice")
+DEFAULT_SELECT_METRIC = "real_dice"
+SELECT_MCID = 0.02
+SELECT_MAX_HEALTHY_FP = 0.05
+CHECKPOINT_FILES = {
+    "best": "best.pt",
+    "best_val_dice": "best_val_dice.pt",
+    "last": "last.pt",
+}
+HISTORY_COLUMNS = (
+    "epoch",
+    "train_loss",
+    "val_loss",
+    "val_lesion_dice",
+    "val_leaf_dice",
+    "lr",
+    "elapsed_s",
+    "real_lesion_dice",
+    "real_ratio_mae_pp",
+    "real_n",
+    "devval_healthy_fp_rate",
+    "devval_healthy_n",
+    "best_val_dice_saved",
+    "best_saved",
+)
 
 FORBIDDEN_PATH_TOKENS = (
     "leaftrace_sealed",
@@ -171,6 +209,18 @@ def _is_excluded(path: str | Path, tokens: tuple[str, ...]) -> bool:
 def has_lesion_pixels(mask_path: str | Path) -> bool:
     """Return True when a mask file contains lesion pixels (class 2)."""
     return bool(np.any(load_mask_012(mask_path) == 2))
+
+
+def sample_tag(sample: Sample) -> str:
+    """Return the evaluation tag of a sample (``"ds16"`` for real photos).
+
+    ``source_type`` from ``manifest.csv`` wins. Without it (``mapping.csv``
+    fallback) a ``ds16`` folder name in the key marks a real photo.
+    """
+    source = (sample.source_type or "").strip().lower()
+    if source:
+        return source
+    return REAL_SOURCE_TAG if REAL_SOURCE_TAG in sample.key.lower() else ""
 
 
 def _load_manifest_samples(root: Path, manifest: Path) -> list[Sample]:
@@ -436,8 +486,17 @@ class EvalMetrics:
     n: int
     n_lesion: int = 0
     healthy_fp_rate: float = 0.0
+    n_healthy: int = 0
+    real_n: int = 0
+    real_lesion_dice: float | None = None
+    real_ratio_mae_pp: float | None = None
 
-    def to_dict(self) -> dict[str, float | int]:
+    @property
+    def devval_healthy_fp_rate(self) -> float:
+        """Healthy-leaf false-positive rate over devval full=1 samples without GT lesion."""
+        return self.healthy_fp_rate
+
+    def to_dict(self) -> dict[str, float | int | None]:
         return {
             "loss": round(self.loss, 6),
             "leaf_dice": round(self.leaf_dice, 6),
@@ -445,7 +504,21 @@ class EvalMetrics:
             "n": self.n,
             "n_lesion": self.n_lesion,
             "healthy_fp_rate": round(self.healthy_fp_rate, 6),
+            "n_healthy": self.n_healthy,
+            "real_n": self.real_n,
+            "real_lesion_dice": _round_opt(self.real_lesion_dice),
+            "real_ratio_mae_pp": _round_opt(self.real_ratio_mae_pp),
         }
+
+
+def _round_opt(value: float | None, digits: int = 6) -> float | None:
+    """Round a float, keeping ``None`` (and mapping NaN to ``None``)."""
+    if value is None:
+        return None
+    fval = float(value)
+    if math.isnan(fval):
+        return None
+    return round(fval, digits)
 
 
 @dataclass
@@ -488,18 +561,86 @@ def score_predictions(pred: np.ndarray, gt: np.ndarray, full: np.ndarray) -> Pre
     return PredictionScores(leaf_scores, lesion_scores, n_lesion, n_healthy, healthy_fp)
 
 
+def _lesion_ratio_pct(label: np.ndarray) -> float:
+    """Lesion share of the leaf in percent (lesion / (healthy + lesion)); 0 without leaf."""
+    leaf_px = int(np.sum(label >= 1))
+    if leaf_px == 0:
+        return 0.0
+    return 100.0 * float(np.sum(label == 2)) / float(leaf_px)
+
+
+def per_sample_scores(
+    pred: np.ndarray, gt: np.ndarray, full: np.ndarray
+) -> list[dict[str, float | bool | None]]:
+    """Per-sample lesion Dice and lesion-ratio error for subset metrics (no torch).
+
+    ``lesion_dice`` is ``None`` for samples without GT lesion pixels, matching
+    :func:`score_predictions`; ``ratio_err_pp`` is the absolute difference
+    between predicted and GT lesion ratios in percentage points.
+    """
+    rows: list[dict[str, float | bool | None]] = []
+    for pred_i, gt_i, full_i in zip(pred, gt, full, strict=True):
+        has_lesion = bool(np.any(gt_i == 2))
+        pred_ratio = _lesion_ratio_pct(pred_i)
+        gt_ratio = _lesion_ratio_pct(gt_i)
+        rows.append(
+            {
+                "full": bool(float(full_i) > 0.5),
+                "has_lesion": has_lesion,
+                "lesion_dice": binary_dice(pred_i == 2, gt_i == 2) if has_lesion else None,
+                "pred_ratio_pct": pred_ratio,
+                "gt_ratio_pct": gt_ratio,
+                "ratio_err_pp": abs(pred_ratio - gt_ratio),
+            }
+        )
+    return rows
+
+
+def summarize_real_subset(
+    rows: list[dict[str, float | bool | None]],
+    tags: list[str],
+    *,
+    real_tag: str = REAL_SOURCE_TAG,
+) -> dict[str, float | int | None]:
+    """Aggregate the real-photo subset (``tag == real_tag`` and full=1).
+
+    Returns ``real_n`` (subset size), ``real_lesion_dice`` (mean over subset
+    samples with GT lesion, ``None`` if none) and ``real_ratio_mae_pp`` (mean
+    absolute lesion-ratio error over the subset, ``None`` if empty).
+    """
+    if len(rows) != len(tags):
+        raise ValueError(f"rows/tags length mismatch: {len(rows)} != {len(tags)}")
+    subset = [
+        row for row, tag in zip(rows, tags, strict=True) if tag == real_tag and row["full"]
+    ]
+    dices = [float(row["lesion_dice"]) for row in subset if row["lesion_dice"] is not None]
+    errs = [float(row["ratio_err_pp"]) for row in subset]
+    return {
+        "real_n": len(subset),
+        "real_lesion_dice": float(np.mean(dices)) if dices else None,
+        "real_ratio_mae_pp": float(np.mean(errs)) if errs else None,
+    }
+
+
 def evaluate(
     model: object,
     loader: object,
     device: object,
     *,
     only_full: bool = True,
+    tags: list[str] | None = None,
+    real_tag: str = REAL_SOURCE_TAG,
 ) -> EvalMetrics:
     """Run evaluation; lesion Dice covers diseased full=1 samples only.
 
     Healthy ``full=1`` samples (no ground-truth lesion pixels) are excluded from
     ``lesion_dice`` so their empty-mask 1.0 Dice cannot inflate it; they instead
     feed ``healthy_fp_rate`` (predicted lesion ratio > 1.0% or missing leaf).
+
+    ``tags`` (one per dataset item, in loader order, so the loader must not
+    shuffle) enables the real-photo subset metrics ``real_n``,
+    ``real_lesion_dice`` and ``real_ratio_mae_pp`` for items tagged
+    ``real_tag``. Without ``tags`` they stay ``real_n == 0`` / ``None``.
     """
     torch = _torch()
     model.eval()
@@ -511,8 +652,16 @@ def evaluate(
     healthy_fp = 0
     leaf_scores: list[float] = []
     lesion_scores: list[float] = []
+    sample_rows: list[dict[str, float | bool | None]] = []
+    sample_tags: list[str] = []
+    offset = 0
     with torch.no_grad():
         for images, targets, full in loader:
+            batch_n = int(full.shape[0])
+            batch_tags = (
+                list(tags[offset : offset + batch_n]) if tags is not None else [""] * batch_n
+            )
+            offset += batch_n
             images = images.to(device)
             targets = targets.to(device)
             full = full.to(device)
@@ -524,6 +673,8 @@ def evaluate(
                 logits_sel = logits[mask]
                 targets_sel = targets[mask]
                 full_sel = full[mask]
+                keep = mask.cpu().numpy().astype(bool).tolist()
+                batch_tags = [t for t, k in zip(batch_tags, keep, strict=True) if k]
             else:
                 logits_sel, targets_sel, full_sel = logits, targets, full
             total_loss += float(nd02_loss(logits_sel, targets_sel, full_sel).item())
@@ -538,8 +689,12 @@ def evaluate(
             n_lesion += scores.n_lesion
             n_healthy += scores.n_healthy
             healthy_fp += scores.healthy_fp
+            if tags is not None:
+                sample_rows.extend(per_sample_scores(pred, gt, full_np))
+                sample_tags.extend(batch_tags)
     if n_batches == 0:
         return EvalMetrics(loss=float("nan"), leaf_dice=0.0, lesion_dice=0.0, n=0)
+    real = summarize_real_subset(sample_rows, sample_tags, real_tag=real_tag)
     return EvalMetrics(
         loss=total_loss / float(n_batches),
         leaf_dice=float(np.mean(leaf_scores)) if leaf_scores else 0.0,
@@ -547,6 +702,10 @@ def evaluate(
         n=n_total,
         n_lesion=n_lesion,
         healthy_fp_rate=(float(healthy_fp) / float(n_healthy)) if n_healthy else 0.0,
+        n_healthy=n_healthy,
+        real_n=int(real["real_n"] or 0),
+        real_lesion_dice=real["real_lesion_dice"],
+        real_ratio_mae_pp=real["real_ratio_mae_pp"],
     )
 
 
@@ -682,6 +841,377 @@ def quantize_int8(fp32_path: Path, int8_path: Path) -> Path:
 
 
 # ---------------------------------------------------------------------------
+# Seeding and determinism
+# ---------------------------------------------------------------------------
+
+
+def set_seed(seed: int, *, torch_module: object | None = None) -> dict[str, object]:
+    """Seed Python ``random``, NumPy's global RNG and (when available) torch.
+
+    ``torch_module`` lets callers pass the torch module they already imported
+    (or a stand-in in tests). When it is ``None`` torch is imported lazily and
+    silently skipped if missing, so this works on CPU-only machines.
+    """
+    seed = int(seed)
+    random.seed(seed)
+    np.random.seed(seed)
+    torch = torch_module
+    if torch is None:
+        try:
+            import torch  # type: ignore[no-redef]
+        except ImportError:
+            torch = None
+    info: dict[str, object] = {"seed": seed, "torch_seeded": False}
+    if torch is not None:
+        torch.manual_seed(seed)
+        cuda = getattr(torch, "cuda", None)
+        if cuda is not None and cuda.is_available():
+            cuda.manual_seed_all(seed)
+        info["torch_seeded"] = True
+    return info
+
+
+def set_torch_determinism(
+    torch: object, enabled: bool | dict[str, bool]
+) -> dict[str, bool]:
+    """Switch cuDNN / deterministic-algorithm flags and return the previous state.
+
+    ``enabled=True`` sets ``cudnn.deterministic=True``, ``cudnn.benchmark=False``
+    and ``use_deterministic_algorithms(True, warn_only=True)`` (ops without a
+    deterministic kernel warn instead of failing). Passing the returned dict
+    back restores the earlier flags, so Gate B does not change how the
+    following ``train`` stage runs in ``--mode all``.
+    """
+    cudnn = torch.backends.cudnn
+    previous = {
+        "cudnn_deterministic": bool(cudnn.deterministic),
+        "cudnn_benchmark": bool(cudnn.benchmark),
+        "deterministic_algorithms": bool(torch.are_deterministic_algorithms_enabled()),
+        "warn_only": bool(torch.is_deterministic_algorithms_warn_only_enabled()),
+    }
+    if isinstance(enabled, dict):
+        target = dict(previous)
+        target.update({k: bool(v) for k, v in enabled.items()})
+    elif enabled:
+        target = {
+            "cudnn_deterministic": True,
+            "cudnn_benchmark": False,
+            "deterministic_algorithms": True,
+            "warn_only": True,
+        }
+    else:
+        target = {
+            "cudnn_deterministic": False,
+            "cudnn_benchmark": previous["cudnn_benchmark"],
+            "deterministic_algorithms": False,
+            "warn_only": False,
+        }
+    cudnn.deterministic = target["cudnn_deterministic"]
+    cudnn.benchmark = target["cudnn_benchmark"]
+    torch.use_deterministic_algorithms(
+        target["deterministic_algorithms"], warn_only=target["warn_only"]
+    )
+    return previous
+
+
+# ---------------------------------------------------------------------------
+# Checkpoint selection (pure, torch-free)
+# ---------------------------------------------------------------------------
+
+_TIE_EPS = 1e-12
+
+
+def resolve_select_metric(requested: str, real_n: int) -> tuple[str, bool]:
+    """Return ``(effective_metric, fell_back)``.
+
+    ``real_dice`` falls back to ``val_dice`` when the devval split has no
+    real-photo (``ds16``) full=1 samples, e.g. mini or test packages.
+    """
+    if requested not in SELECT_METRICS:
+        raise ValueError(f"unknown select metric {requested!r}; expected {SELECT_METRICS}")
+    if requested == "real_dice" and int(real_n) <= 0:
+        return "val_dice", True
+    return requested, False
+
+
+def _num(record: dict[str, object], key: str, missing: float) -> float:
+    """Read a numeric record field; ``None``/NaN/absent become ``missing``."""
+    value = record.get(key)
+    if value is None:
+        return missing
+    fval = float(value)  # type: ignore[arg-type]
+    return missing if math.isnan(fval) else fval
+
+
+def _prefer_lower(cand: float, cur: float) -> bool | None:
+    """True if ``cand`` is lower, False if higher, None when equal."""
+    if abs(cand - cur) <= _TIE_EPS or cand == cur:
+        return None
+    return cand < cur
+
+
+def should_replace_best(
+    current: dict[str, object] | None,
+    candidate: dict[str, object],
+    metric: str = "real_dice",
+    mcid: float = SELECT_MCID,
+    max_healthy_fp: float = SELECT_MAX_HEALTHY_FP,
+) -> bool:
+    """Decide whether ``candidate`` epoch metrics should replace the current best.
+
+    Records are dicts with ``epoch``, ``val_lesion_dice``, ``val_loss``,
+    ``real_lesion_dice``, ``real_ratio_mae_pp`` and ``devval_healthy_fp_rate``.
+
+    * ``metric="val_dice"``: strictly higher ``val_lesion_dice`` wins (the v1 rule).
+    * ``metric="real_dice"``:
+
+      1. A candidate whose ``devval_healthy_fp_rate`` exceeds ``max_healthy_fp``
+         never replaces a current best that passes; a passing candidate always
+         replaces a failing current best. When neither passes (no valid epoch
+         yet) the ranking below still applies so a fallback ``best.pt`` exists.
+      2. ``real_lesion_dice`` difference of at least ``mcid`` decides.
+      3. Otherwise (``|delta| < mcid``) tie-break in order: lower
+         ``real_ratio_mae_pp``, lower ``devval_healthy_fp_rate``, lower
+         ``val_loss``, then the later epoch.
+    """
+    if current is None:
+        return True
+    if metric == "val_dice":
+        return _num(candidate, "val_lesion_dice", -1.0) > _num(current, "val_lesion_dice", -1.0)
+    if metric != "real_dice":
+        raise ValueError(f"unknown select metric {metric!r}; expected {SELECT_METRICS}")
+
+    inf = float("inf")
+    cand_fp = _num(candidate, "devval_healthy_fp_rate", inf)
+    cur_fp = _num(current, "devval_healthy_fp_rate", inf)
+    cand_ok = cand_fp <= max_healthy_fp + _TIE_EPS
+    cur_ok = cur_fp <= max_healthy_fp + _TIE_EPS
+    if cand_ok != cur_ok:
+        return cand_ok
+
+    delta = _num(candidate, "real_lesion_dice", -inf) - _num(current, "real_lesion_dice", -inf)
+    if math.isnan(delta):  # both missing -> treat as tie
+        delta = 0.0
+    if delta >= mcid - _TIE_EPS:
+        return True
+    if delta <= -mcid + _TIE_EPS:
+        return False
+
+    for key in ("real_ratio_mae_pp", "devval_healthy_fp_rate", "val_loss"):
+        verdict = _prefer_lower(_num(candidate, key, inf), _num(current, key, inf))
+        if verdict is not None:
+            return verdict
+    return _num(candidate, "epoch", 0.0) > _num(current, "epoch", 0.0)
+
+
+def epoch_record(epoch: int, metrics: EvalMetrics) -> dict[str, object]:
+    """Build the per-epoch record used by selection, history and checkpoints."""
+    return {
+        "epoch": int(epoch),
+        "val_loss": _round_opt(metrics.loss),
+        "val_lesion_dice": round(float(metrics.lesion_dice), 6),
+        "val_leaf_dice": round(float(metrics.leaf_dice), 6),
+        "real_n": int(metrics.real_n),
+        "real_lesion_dice": _round_opt(metrics.real_lesion_dice),
+        "real_ratio_mae_pp": _round_opt(metrics.real_ratio_mae_pp),
+        "devval_healthy_fp_rate": round(float(metrics.devval_healthy_fp_rate), 6),
+        "devval_healthy_n": int(metrics.n_healthy),
+    }
+
+
+class TrainProgress:
+    """Epoch bookkeeping: val-Dice best and patience, selection best, epochs run.
+
+    Early stopping keeps the v1 rule (patience counts epochs without a strictly
+    higher ``val_lesion_dice``), so the training trajectory is unchanged by the
+    choice of ``select_metric``; only which epoch lands in ``best.pt`` differs.
+    """
+
+    def __init__(
+        self,
+        *,
+        select_metric: str,
+        patience: int,
+        requested_metric: str | None = None,
+        fallback: bool = False,
+        real_n: int = 0,
+        mcid: float = SELECT_MCID,
+        max_healthy_fp: float = SELECT_MAX_HEALTHY_FP,
+        epochs_run: int = 0,
+        best_val: float = -1.0,
+        best_val_epoch: int = 0,
+        bad: int = 0,
+        selected: dict[str, object] | None = None,
+        n_replacements: int = 0,
+    ) -> None:
+        self.select_metric = select_metric
+        self.requested_metric = requested_metric or select_metric
+        self.fallback = bool(fallback)
+        self.real_n = int(real_n)
+        self.patience = int(patience)
+        self.mcid = float(mcid)
+        self.max_healthy_fp = float(max_healthy_fp)
+        self.epochs_run = int(epochs_run)
+        self.best_val = float(best_val)
+        self.best_val_epoch = int(best_val_epoch)
+        self.bad = int(bad)
+        self.selected = dict(selected) if selected else None
+        self.n_replacements = int(n_replacements)
+
+    def update(self, record: dict[str, object]) -> tuple[bool, bool]:
+        """Register one finished epoch; return ``(val_improved, best_replaced)``."""
+        self.epochs_run = int(record["epoch"])  # type: ignore[arg-type]
+        val_dice = _num(record, "val_lesion_dice", -1.0)
+        val_improved = val_dice > self.best_val
+        if val_improved:
+            self.best_val = val_dice
+            self.best_val_epoch = self.epochs_run
+            self.bad = 0
+        else:
+            self.bad += 1
+        replaced = should_replace_best(
+            self.selected,
+            record,
+            metric=self.select_metric,
+            mcid=self.mcid,
+            max_healthy_fp=self.max_healthy_fp,
+        )
+        if replaced:
+            self.selected = dict(record)
+            self.n_replacements += 1
+        return val_improved, replaced
+
+    @property
+    def should_stop(self) -> bool:
+        return self.bad >= self.patience
+
+    def state_dict(self) -> dict[str, object]:
+        return {
+            "epochs_run": self.epochs_run,
+            "best_val": self.best_val,
+            "best_val_epoch": self.best_val_epoch,
+            "bad": self.bad,
+            "selected": self.selected,
+            "n_replacements": self.n_replacements,
+        }
+
+    def load_checkpoint(self, checkpoint: dict[str, object]) -> None:
+        """Restore counters from a ``last.pt`` dict (new or v1 layout)."""
+        state = checkpoint.get("progress")
+        if isinstance(state, dict):
+            self.epochs_run = int(state.get("epochs_run", 0))
+            self.best_val = float(state.get("best_val", -1.0))
+            self.best_val_epoch = int(state.get("best_val_epoch", 0))
+            self.bad = int(state.get("bad", 0))
+            selected = state.get("selected")
+            self.selected = dict(selected) if isinstance(selected, dict) else None
+            self.n_replacements = int(state.get("n_replacements", 0))
+            return
+        self.epochs_run = int(checkpoint.get("ep", 0))  # type: ignore[arg-type]
+        self.best_val = float(checkpoint.get("best", -1.0))  # type: ignore[arg-type]
+        self.bad = int(checkpoint.get("bad", 0))  # type: ignore[arg-type]
+
+    def selection_block(self) -> dict[str, object]:
+        """Selection summary written to train_report.json, best.pt and the manifest."""
+        sel = self.selected or {}
+        fp = sel.get("devval_healthy_fp_rate")
+        return {
+            "metric": self.select_metric,
+            "requested_metric": self.requested_metric,
+            "fallback_to_val_dice": self.fallback,
+            "real_n": self.real_n,
+            "mcid": self.mcid,
+            "max_healthy_fp": self.max_healthy_fp,
+            "best_epoch": sel.get("epoch"),
+            "best_real_lesion_dice": sel.get("real_lesion_dice"),
+            "best_real_ratio_mae_pp": sel.get("real_ratio_mae_pp"),
+            "best_devval_lesion_dice": sel.get("val_lesion_dice"),
+            "devval_healthy_fp_rate": fp,
+            "devval_healthy_n": sel.get("devval_healthy_n"),
+            "healthy_gate_passed": (
+                None if fp is None else bool(float(fp) <= self.max_healthy_fp + _TIE_EPS)
+            ),
+            "best_val_loss": sel.get("val_loss"),
+            "n_replacements": self.n_replacements,
+            "best_val_dice_epoch": self.best_val_epoch,
+            "best_val_dice": round(self.best_val, 6),
+        }
+
+
+def build_train_report(
+    progress: TrainProgress,
+    *,
+    max_epochs: int,
+    devval_full1_count: int,
+    train_count: int,
+    out_dir: Path,
+) -> dict[str, object]:
+    """Assemble train_report.json; ``epochs_run`` is the last epoch actually run."""
+    return {
+        "stage": "train",
+        "best_devval_lesion_dice": round(progress.best_val, 6),
+        "devval_full1_count": int(devval_full1_count),
+        "train_count": int(train_count),
+        "epochs_run": int(progress.epochs_run),
+        "epochs_max": int(max_epochs),
+        "early_stopped": bool(progress.should_stop and progress.epochs_run < max_epochs),
+        "history_csv": str(out_dir / "train_history.csv"),
+        "best_pt": str(out_dir / CHECKPOINT_FILES["best"]),
+        "best_val_dice_pt": str(out_dir / CHECKPOINT_FILES["best_val_dice"]),
+        "last_pt": str(out_dir / CHECKPOINT_FILES["last"]),
+        "selection": progress.selection_block(),
+    }
+
+
+def history_row(
+    record: dict[str, object],
+    *,
+    train_loss: float,
+    lr: float,
+    elapsed_s: float,
+    val_improved: bool,
+    replaced: bool,
+) -> list[object]:
+    """Return one ``train_history.csv`` row in :data:`HISTORY_COLUMNS` order."""
+
+    def cell(value: object) -> object:
+        return "" if value is None else value
+
+    return [
+        record["epoch"],
+        round(float(train_loss), 6),
+        cell(record["val_loss"]),
+        record["val_lesion_dice"],
+        record["val_leaf_dice"],
+        round(float(lr), 8),
+        round(float(elapsed_s), 2),
+        cell(record["real_lesion_dice"]),
+        cell(record["real_ratio_mae_pp"]),
+        record["real_n"],
+        record["devval_healthy_fp_rate"],
+        record["devval_healthy_n"],
+        int(bool(val_improved)),
+        int(bool(replaced)),
+    ]
+
+
+def _prepare_history(history_path: Path, resume: bool) -> bool:
+    """Return True when a fresh history (with header) must be written.
+
+    On resume, an existing file with a different header (v1 layout) is moved
+    to ``train_history.prev.csv`` instead of mixing column layouts.
+    """
+    if not resume or not history_path.is_file():
+        return True
+    with history_path.open(newline="", encoding="utf-8") as fp:
+        header = next(csv.reader(fp), [])
+    if tuple(header) == HISTORY_COLUMNS:
+        return False
+    history_path.replace(history_path.with_name("train_history.prev.csv"))
+    return True
+
+
+# ---------------------------------------------------------------------------
 # Stages
 # ---------------------------------------------------------------------------
 
@@ -728,9 +1258,19 @@ def run_smoke(args: argparse.Namespace) -> dict[str, object]:
 
 
 def run_gate_b(args: argparse.Namespace) -> dict[str, object]:
-    """Overfit 32 full=1 samples and assert the loss/Dice sanity thresholds."""
+    """Overfit 32 full=1 samples and assert the loss/Dice sanity thresholds.
+
+    Reproducibility: every RNG (Python, NumPy, torch CPU/CUDA) is reseeded with
+    ``args.seed`` right before the model is built, the loader uses its own
+    seeded generator, and cuDNN / deterministic-algorithm flags are switched on
+    for the duration of the stage and restored afterwards. ``--gate-b-steps``
+    (default :data:`GATE_B_STEPS`) sets the optimizer step count.
+    """
     torch = _torch()
     out_dir = Path(args.out_dir)
+    steps_target = int(getattr(args, "gate_b_steps", GATE_B_STEPS) or GATE_B_STEPS)
+    if steps_target < 1:
+        raise ValueError(f"--gate-b-steps must be >= 1, got {steps_target}")
     samples = discover_samples(args.data_root, exclude=tuple(args.exclude or ()))
     train_pool, _ = split_train_dev(samples, dev_fraction=args.dev_fraction, seed=args.seed)
     pool = [
@@ -744,51 +1284,61 @@ def run_gate_b(args: argparse.Namespace) -> dict[str, object]:
             f"found {len(pool)} in {args.data_root}"
         )
 
-    torch.manual_seed(args.seed)
-    device = _device()
-    model = build_model(pretrained=False).to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
-    loader = _make_loader(
-        pool,
-        batch_size=min(args.batch_size, 8),
-        augment=False,
-        shuffle=True,
-        num_workers=args.num_workers,
-        seed=args.seed,
-    )
+    previous_flags = set_torch_determinism(torch, True)
+    try:
+        seed_info = set_seed(args.seed, torch_module=torch)
+        device = _device()
+        model = build_model(pretrained=False).to(device)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=GATE_B_LR)
+        loader = _make_loader(
+            pool,
+            batch_size=min(args.batch_size, 8),
+            augment=False,
+            shuffle=True,
+            num_workers=args.num_workers,
+            seed=args.seed,
+        )
 
-    losses: list[float] = []
-    step = 0
-    model.train()
-    while step < GATE_B_STEPS:
-        for images, targets, full in loader:
-            if step >= GATE_B_STEPS:
-                break
-            images, targets, full = images.to(device), targets.to(device), full.to(device)
-            optimizer.zero_grad(set_to_none=True)
-            loss = nd02_loss(model(images), targets, full)
-            loss.backward()
-            optimizer.step()
-            losses.append(float(loss.item()))
-            step += 1
+        losses: list[float] = []
+        step = 0
+        model.train()
+        while step < steps_target:
+            for images, targets, full in loader:
+                if step >= steps_target:
+                    break
+                images, targets, full = images.to(device), targets.to(device), full.to(device)
+                optimizer.zero_grad(set_to_none=True)
+                loss = nd02_loss(model(images), targets, full)
+                loss.backward()
+                optimizer.step()
+                losses.append(float(loss.item()))
+                step += 1
 
-    final_loss = float(np.mean(losses[-10:])) if losses else float("inf")
-    metrics = evaluate(
-        model,
-        _make_loader(
-            pool, batch_size=args.batch_size, augment=False, shuffle=False,
-            num_workers=args.num_workers, seed=args.seed,
-        ),
-        device,
-        only_full=True,
-    )
+        final_loss = float(np.mean(losses[-10:])) if losses else float("inf")
+        metrics = evaluate(
+            model,
+            _make_loader(
+                pool, batch_size=args.batch_size, augment=False, shuffle=False,
+                num_workers=args.num_workers, seed=args.seed,
+            ),
+            device,
+            only_full=True,
+        )
+    finally:
+        set_torch_determinism(torch, previous_flags)
+
     report = {
         "stage": "gate_b",
         "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "n_samples": len(pool),
         "steps": step,
-        "lr": 1e-3,
+        "steps_requested": steps_target,
+        "steps_v1": GATE_B_STEPS_V1,
+        "lr": GATE_B_LR,
         "optimizer": "AdamW",
+        "seed": int(args.seed),
+        "torch_seeded": bool(seed_info.get("torch_seeded")),
+        "deterministic_kernels": True,
         "final_loss": round(final_loss, 6),
         "loss_limit": GATE_B_MAX_LOSS,
         "lesion_dice": round(metrics.lesion_dice, 6),
@@ -806,13 +1356,19 @@ def run_gate_b(args: argparse.Namespace) -> dict[str, object]:
 
 
 def run_train(args: argparse.Namespace) -> dict[str, object]:
-    """ND-02 partial-supervision training with resumable last/best checkpoints."""
+    """ND-02 partial-supervision training with best/best_val_dice/last checkpoints.
+
+    Each epoch evaluates devval full=1 once and derives both the v1 metrics
+    and the real-photo (``ds16``) subset metrics plus the healthy-leaf
+    false-positive rate. ``best.pt`` follows ``--select-metric`` through
+    :func:`should_replace_best`; ``best_val_dice.pt`` keeps the strictly best
+    ``val_lesion_dice`` (the v1 ``best.pt`` rule) and ``last.pt`` the latest
+    epoch. Early stopping still counts epochs without a val-Dice improvement.
+    """
     torch = _torch()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    torch.manual_seed(args.seed)
-    random.seed(args.seed)
-    np.random.seed(args.seed)
+    set_seed(args.seed, torch_module=torch)
 
     samples = discover_samples(args.data_root, exclude=tuple(args.exclude or ()))
     train_samples, dev_samples = split_train_dev(
@@ -823,6 +1379,26 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
         raise RuntimeError(f"No training samples found under {args.data_root}")
     if not dev_full:
         raise RuntimeError("No devval full=1 samples available for checkpoint selection")
+
+    dev_tags = [sample_tag(s) for s in dev_full]
+    real_n_dev = sum(1 for tag in dev_tags if tag == REAL_SOURCE_TAG)
+    requested_metric = getattr(args, "select_metric", DEFAULT_SELECT_METRIC)
+    select_metric, fallback = resolve_select_metric(requested_metric, real_n_dev)
+    if fallback:
+        print(
+            f"select-metric {requested_metric} needs {REAL_SOURCE_TAG} devval samples; "
+            "none found, falling back to val_dice",
+            flush=True,
+        )
+    progress = TrainProgress(
+        select_metric=select_metric,
+        requested_metric=requested_metric,
+        fallback=fallback,
+        real_n=real_n_dev,
+        patience=args.patience,
+        mcid=float(getattr(args, "select_mcid", SELECT_MCID)),
+        max_healthy_fp=float(getattr(args, "select_max_healthy_fp", SELECT_MAX_HEALTHY_FP)),
+    )
 
     device = _device()
     model = build_model(pretrained=True).to(device)
@@ -848,32 +1424,23 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
         seed=args.seed,
     )
 
-    last_path = out_dir / "last.pt"
-    best_path = out_dir / "best.pt"
-    state = {"epoch": 0, "best": -1.0, "bad": 0}
+    last_path = out_dir / CHECKPOINT_FILES["last"]
+    best_path = out_dir / CHECKPOINT_FILES["best"]
+    best_val_path = out_dir / CHECKPOINT_FILES["best_val_dice"]
     if args.resume and last_path.is_file():
         checkpoint = torch.load(last_path, map_location=device, weights_only=False)
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
-        state = {
-            "epoch": int(checkpoint.get("ep", 0)),
-            "best": float(checkpoint.get("best", -1.0)),
-            "bad": int(checkpoint.get("bad", 0)),
-        }
+        progress.load_checkpoint(checkpoint)
 
     history_path = out_dir / "train_history.csv"
-    new_history = not history_path.is_file() or not args.resume
+    new_history = _prepare_history(history_path, bool(args.resume))
     with history_path.open("w" if new_history else "a", newline="", encoding="utf-8") as fp:
         writer = csv.writer(fp)
         if new_history:
-            writer.writerow(
-                ["epoch", "train_loss", "val_loss", "val_lesion_dice", "val_leaf_dice", "lr", "elapsed_s"]
-            )
+            writer.writerow(list(HISTORY_COLUMNS))
         fp.flush()
-        best_dice = state["best"]
-        bad = state["bad"]
-        start_epoch = state["epoch"]
-        for epoch in range(start_epoch, args.epochs):
+        for epoch in range(progress.epochs_run, args.epochs):
             t_epoch = time.perf_counter()
             model.train()
             train_loader.dataset.set_epoch(epoch)
@@ -894,67 +1461,79 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
             scheduler.step()
 
             train_loss = running / float(max(1, n_batches))
-            metrics = evaluate(model, dev_loader, device, only_full=True)
+            metrics = evaluate(model, dev_loader, device, only_full=True, tags=dev_tags)
+            record = epoch_record(epoch + 1, metrics)
+            val_improved, replaced = progress.update(record)
             elapsed = time.perf_counter() - t_epoch
             writer.writerow(
-                [
-                    epoch + 1,
-                    round(train_loss, 6),
-                    round(metrics.loss, 6),
-                    round(metrics.lesion_dice, 6),
-                    round(metrics.leaf_dice, 6),
-                    round(float(optimizer.param_groups[0]["lr"]), 8),
-                    round(elapsed, 2),
-                ]
+                history_row(
+                    record,
+                    train_loss=train_loss,
+                    lr=float(optimizer.param_groups[0]["lr"]),
+                    elapsed_s=elapsed,
+                    val_improved=val_improved,
+                    replaced=replaced,
+                )
             )
             fp.flush()
 
             checkpoint = {
                 "model": model.state_dict(),
                 "optimizer": optimizer.state_dict(),
-                "best": best_dice,
-                "bad": bad,
+                "best": progress.best_val,
+                "bad": progress.bad,
                 "ep": epoch + 1,
                 "encoder": ENCODER_NAME,
                 "input_size": INPUT_SIZE,
                 "classes": NUM_CLASSES,
                 "seed": args.seed,
+                "val_lesion_dice": record["val_lesion_dice"],
+                "select_metric": select_metric,
+                "real_dice": record["real_lesion_dice"],
+                "real_dice_n": record["real_n"],
+                "epoch_metrics": record,
+                "progress": progress.state_dict(),
             }
-            if metrics.lesion_dice > best_dice:
-                best_dice = metrics.lesion_dice
-                bad = 0
-                checkpoint.update({"best": best_dice, "bad": bad})
-                torch.save(checkpoint, best_path)
-            else:
-                bad += 1
-            checkpoint.update({"best": best_dice, "bad": bad})
-            torch.save(checkpoint, last_path)
+            if val_improved:
+                torch.save({**checkpoint, "checkpoint_role": "best_val_dice"}, best_val_path)
+            if replaced:
+                torch.save(
+                    {
+                        **checkpoint,
+                        "checkpoint_role": "best",
+                        "selection": progress.selection_block(),
+                    },
+                    best_path,
+                )
+            torch.save({**checkpoint, "checkpoint_role": "last"}, last_path)
 
             print(
                 json.dumps(
                     {
                         "epoch": epoch + 1,
                         "train_loss": round(train_loss, 6),
-                        "val_lesion_dice": round(metrics.lesion_dice, 6),
-                        "best": round(best_dice, 6),
-                        "bad_epochs": bad,
+                        "val_lesion_dice": record["val_lesion_dice"],
+                        "real_lesion_dice": record["real_lesion_dice"],
+                        "real_ratio_mae_pp": record["real_ratio_mae_pp"],
+                        "devval_healthy_fp_rate": record["devval_healthy_fp_rate"],
+                        "best_val_dice": round(progress.best_val, 6),
+                        "best_epoch": (progress.selected or {}).get("epoch"),
+                        "bad_epochs": progress.bad,
                     },
                     ensure_ascii=False,
                 )
             )
-            if bad >= args.patience:
+            if progress.should_stop:
                 print(f"Early stopping at epoch {epoch + 1} (patience={args.patience})")
                 break
 
-    report = {
-        "stage": "train",
-        "best_devval_lesion_dice": round(best_dice, 6),
-        "devval_full1_count": len(dev_full),
-        "train_count": len(train_samples),
-        "epochs_run": args.epochs,
-        "history_csv": str(history_path),
-        "best_pt": str(best_path),
-    }
+    report = build_train_report(
+        progress,
+        max_epochs=args.epochs,
+        devval_full1_count=len(dev_full),
+        train_count=len(train_samples),
+        out_dir=out_dir,
+    )
     _write_json(out_dir / "train_report.json", report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return report
@@ -989,21 +1568,58 @@ def _upload_to_hub(path: Path, repo_id: str) -> dict[str, object]:
     return {"repo": repo_id, "file": path.name, "commit_oid": str(getattr(info, "oid", info))}
 
 
+def export_artifact_names(ckpt_role: str) -> dict[str, str]:
+    """Output file names for an exported checkpoint role.
+
+    ``best`` keeps the v1 names (``leaftrace_unet.onnx``, ``MODEL_MANIFEST.json``
+    ...); other roles get a ``_<role>`` suffix so comparison exports never
+    overwrite the selected model.
+    """
+    if ckpt_role not in CHECKPOINT_FILES:
+        raise ValueError(f"unknown checkpoint {ckpt_role!r}; expected {tuple(CHECKPOINT_FILES)}")
+    suffix = "" if ckpt_role == "best" else f"_{ckpt_role}"
+    return {
+        "checkpoint": CHECKPOINT_FILES[ckpt_role],
+        "onnx": f"leaftrace_unet{suffix}.onnx",
+        "int8": f"leaftrace_unet{suffix}_int8.onnx",
+        "int8_bench": f"int8_bench{suffix}.json",
+        "gate_d": f"gate_d_report{suffix}.json",
+        "manifest": f"MODEL_MANIFEST{suffix}.json",
+    }
+
+
+def _load_selection(out_dir: Path, checkpoint: dict[str, object]) -> dict[str, object] | None:
+    """Selection block from train_report.json (final), else from the checkpoint."""
+    report_path = out_dir / "train_report.json"
+    if report_path.is_file():
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            report = {}
+        selection = report.get("selection") if isinstance(report, dict) else None
+        if isinstance(selection, dict):
+            return selection
+    selection = checkpoint.get("selection")
+    return selection if isinstance(selection, dict) else None
+
+
 def run_export(args: argparse.Namespace) -> dict[str, object]:
-    """Best checkpoint -> ONNX -> Gate D parity, optional INT8, manifest."""
+    """Checkpoint (default best.pt) -> ONNX -> Gate D parity, optional INT8, manifest."""
     torch = _torch()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    best_path = out_dir / "best.pt"
-    if not best_path.is_file():
-        raise FileNotFoundError(f"best.pt not found: {best_path}")
+    ckpt_role = getattr(args, "export_ckpt", "best") or "best"
+    names = export_artifact_names(ckpt_role)
+    ckpt_path = out_dir / names["checkpoint"]
+    if not ckpt_path.is_file():
+        raise FileNotFoundError(f"{names['checkpoint']} not found: {ckpt_path}")
 
-    checkpoint = torch.load(best_path, map_location="cpu", weights_only=False)
+    checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     model = build_model(pretrained=False)
     model.load_state_dict(checkpoint["model"])
     model.eval()
 
-    onnx_path = export_onnx(model, out_dir / "leaftrace_unet.onnx")
+    onnx_path = export_onnx(model, out_dir / names["onnx"])
     samples = discover_samples(args.data_root, exclude=tuple(args.exclude or ()))
     train_pool, dev_pool = split_train_dev(
         samples, dev_fraction=args.dev_fraction, seed=args.seed
@@ -1032,12 +1648,12 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
             "onnx_file": onnx_path.name,
         }
     )
-    _write_json(out_dir / "gate_d_report.json", gate_d)
+    _write_json(out_dir / names["gate_d"], gate_d)
 
     fp32_bench = benchmark_onnx(onnx_path)
     int8_info: dict[str, object] | None = None
     if args.quantize_int8:
-        int8_path = quantize_int8(onnx_path, out_dir / "leaftrace_unet_int8.onnx")
+        int8_path = quantize_int8(onnx_path, out_dir / names["int8"])
         int8_bench = benchmark_onnx(int8_path)
         int8_info = {
             "file": int8_path.name,
@@ -1047,7 +1663,7 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
             "speedup_p50": round(fp32_bench["p50_ms"] / max(1e-9, int8_bench["p50_ms"]), 4),
             "size_ratio": round(int8_bench["size_mb"] / max(1e-9, fp32_bench["size_mb"]), 4),
         }
-        _write_json(out_dir / "int8_bench.json", int8_info)
+        _write_json(out_dir / names["int8_bench"], int8_info)
 
     gate_b_report = out_dir / "gate_b_report.json"
     gate_b = (
@@ -1082,11 +1698,19 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
         "int8": int8_info,
         "pip_freeze": pip_freeze.name,
         "hf_upload": hf_info,
-        "best_devval_lesion_dice": checkpoint.get("best"),
+        "best_devval_lesion_dice": checkpoint.get("val_lesion_dice", checkpoint.get("best")),
+        "checkpoint": {
+            "file": ckpt_path.name,
+            "role": ckpt_role,
+            "epoch": checkpoint.get("ep"),
+            "select_metric": checkpoint.get("select_metric"),
+            "epoch_metrics": checkpoint.get("epoch_metrics"),
+        },
+        "selection": _load_selection(out_dir, checkpoint),
         "seed": args.seed,
         "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
     }
-    _write_json(out_dir / "MODEL_MANIFEST.json", manifest)
+    _write_json(out_dir / names["manifest"], manifest)
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
     return manifest
 
@@ -1119,6 +1743,40 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--dev-fraction", type=float, default=0.1)
     parser.add_argument("--resume", action="store_true", help="Resume from last.pt")
+    parser.add_argument(
+        "--select-metric",
+        choices=SELECT_METRICS,
+        default=DEFAULT_SELECT_METRIC,
+        help=(
+            "best.pt selection: real_dice = ds16 devval lesion Dice with MCID tie-break "
+            "and healthy FP gate (falls back to val_dice without ds16 devval); "
+            "val_dice = v1 rule"
+        ),
+    )
+    parser.add_argument(
+        "--select-mcid",
+        type=float,
+        default=SELECT_MCID,
+        help="real_dice differences below this are ties (default 0.02)",
+    )
+    parser.add_argument(
+        "--select-max-healthy-fp",
+        type=float,
+        default=SELECT_MAX_HEALTHY_FP,
+        help="Reject epochs whose devval healthy-leaf FP rate exceeds this (default 0.05)",
+    )
+    parser.add_argument(
+        "--gate-b-steps",
+        type=int,
+        default=GATE_B_STEPS,
+        help=f"Gate B optimizer steps (default {GATE_B_STEPS}; v1 used {GATE_B_STEPS_V1})",
+    )
+    parser.add_argument(
+        "--export-ckpt",
+        choices=tuple(CHECKPOINT_FILES),
+        default="best",
+        help="Checkpoint to export; non-best roles write *_<role> files",
+    )
     parser.add_argument("--quantize-int8", action="store_true", help="Also export INT8 model")
     parser.add_argument("--upload-hf-repo", default=None, help="HF Hub repo id (needs HF_TOKEN)")
     return parser

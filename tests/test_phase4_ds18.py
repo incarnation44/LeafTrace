@@ -9,22 +9,29 @@ import random
 import zipfile
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
 from PIL import Image
 
 from tools.phase4.build_ds18_package import (
+    COLOR_PROFILE_B1,
+    COLOR_PROFILE_V1,
+    COLOR_PROFILES,
     MANIFEST_COLUMNS,
     BuildConfig,
     Ds16Sample,
     LesionPatch,
     _assert_safe_path,
+    _chlorotic_halo_color,
     _collect_lesion_patches,
     _fill_mask_holes,
     _necrotic_color,
     _paint_lesions,
+    _parse_args,
     _transplant_lesion,
     build_package,
+    synthesize_sample,
 )
 
 SIZE = 256
@@ -406,20 +413,23 @@ def test_fill_mask_holes_closes_interior_hole() -> None:
     assert np.array_equal(_fill_mask_holes(leaf), leaf)
 
 
-def test_paint_lesions_are_warm_necrotic() -> None:
+@pytest.mark.parametrize("profile", COLOR_PROFILES)
+def test_paint_lesions_are_warm_necrotic(profile: str) -> None:
     yy, xx = np.mgrid[0:SIZE, 0:SIZE]
     lesion = (yy - 128) ** 2 + (xx - 128) ** 2 <= 28**2
     halo = ((yy - 128) ** 2 + (xx - 128) ** 2 <= 38**2) & ~lesion
     base = np.full((SIZE, SIZE, 3), (80, 170, 90), dtype=np.uint8)
 
-    palette = np.array([_necrotic_color(random.Random(seed)) for seed in range(200)])
+    palette = np.array(
+        [_necrotic_color(random.Random(seed), profile) for seed in range(200)]
+    )
     assert np.all(palette[:, 0] >= palette[:, 1])
     assert np.all(palette[:, 1] >= palette[:, 2])
 
     core = (yy - 128) ** 2 + (xx - 128) ** 2 <= 22**2
     for seed in range(6):
         painted = _paint_lesions(
-            random.Random(seed), np.random.default_rng(seed), base, lesion, halo
+            random.Random(seed), np.random.default_rng(seed), base, lesion, halo, profile
         )
         mean = painted[core].mean(axis=0)
         assert mean[0] > mean[1] > mean[2], f"seed {seed} produced {mean}"
@@ -481,3 +491,202 @@ def test_collect_lesion_patches_skips_green_donors() -> None:
     assert patches[0].donor_luma == pytest.approx(float(image[mask == 1].mean()))
     core = patches[0].rgb[patches[0].alpha > 0.9]
     assert core.mean(axis=0)[0] > core.mean(axis=0)[1]
+
+
+# ---------------------------------------------------------------------------
+# B1 policy: halo labelling and real-matched lesion colour
+# ---------------------------------------------------------------------------
+
+
+def _textured_leaf(seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """A leaf near the image edge, coloured like a PlantVillage healthy leaf (L* ~49, a* ~-15)."""
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE]
+    leaf = ((yy - 120) / 100.0) ** 2 + ((xx - 140) / 70.0) ** 2 <= 1.0
+    rng = np.random.default_rng(seed)
+    rgb = np.full((SIZE, SIZE, 3), 228.0, dtype=np.float32)
+    green = np.array([92.0, 128.0, 80.0], dtype=np.float32)
+    rgb[leaf] = green + rng.normal(0.0, 6.0, (int(leaf.sum()), 3))
+    return np.clip(rgb, 0, 255).astype(np.uint8), leaf
+
+
+def _synth_pair(seed: int, profile: str, **kwargs):
+    """Synthesize the same sample with and without halo labelling (identical RNG streams)."""
+    rgb, leaf = _textured_leaf(seed)
+    with_halo = synthesize_sample(
+        random.Random(seed),
+        np.random.default_rng(seed),
+        rgb,
+        leaf,
+        diseased=True,
+        halo_as_lesion=True,
+        color_profile=profile,
+        **kwargs,
+    )
+    without = synthesize_sample(
+        random.Random(seed),
+        np.random.default_rng(seed),
+        rgb,
+        leaf,
+        diseased=True,
+        halo_as_lesion=False,
+        color_profile=profile,
+        **kwargs,
+    )
+    return leaf, with_halo, without
+
+
+def _lab(rgb: np.ndarray) -> np.ndarray:
+    lab = cv2.cvtColor(np.ascontiguousarray(rgb, dtype=np.uint8), cv2.COLOR_RGB2LAB)
+    lab = lab.astype(np.float32)
+    lab[..., 0] *= 100.0 / 255.0
+    lab[..., 1:] -= 128.0
+    return lab
+
+
+def test_halo_as_lesion_is_the_default() -> None:
+    assert BuildConfig().halo_as_lesion is True
+    assert BuildConfig().color_profile == COLOR_PROFILE_B1
+    assert _parse_args([]).halo_as_lesion is True
+    assert _parse_args([]).color_profile == COLOR_PROFILE_B1
+    legacy = _parse_args(["--no-halo-as-lesion", "--color-profile", COLOR_PROFILE_V1])
+    assert legacy.halo_as_lesion is False
+    assert legacy.color_profile == COLOR_PROFILE_V1
+    with pytest.raises(ValueError):
+        synthesize_sample(
+            random.Random(0),
+            np.random.default_rng(0),
+            *_textured_leaf(),
+            diseased=True,
+            color_profile="unknown",
+        )
+
+
+@pytest.mark.parametrize("profile", COLOR_PROFILES)
+def test_halo_pixels_become_lesion_inside_leaf_only(profile: str) -> None:
+    halo_moved = 0
+    for seed in range(24):
+        leaf, with_halo, without = _synth_pair(seed, profile)
+        # Labelling never changes the pixels, only the mask.
+        assert np.array_equal(with_halo.image, without.image)
+        lesion_on = with_halo.mask == 2
+        lesion_off = without.mask == 2
+        assert not (lesion_on & ~leaf).any()
+        assert not (lesion_off & ~leaf).any()
+        assert np.array_equal(with_halo.mask > 0, leaf)
+        # The lesion only grows: every v1 lesion pixel stays lesion.
+        assert not (lesion_off & ~lesion_on).any()
+        moved = lesion_on & (without.mask == 1)
+        assert int(moved.sum()) == int(with_halo.stats["halo_labelled_px"])
+        if int(with_halo.stats["halo_px"]) > 0:
+            assert int(moved.sum()) >= int(with_halo.stats["halo_px"])
+        halo_moved += int(moved.sum())
+    assert halo_moved > 0
+
+
+@pytest.mark.parametrize("profile", COLOR_PROFILES)
+def test_no_halo_as_lesion_keeps_halo_as_leaf(profile: str) -> None:
+    saw_halo = False
+    for seed in range(24):
+        leaf, _, without = _synth_pair(seed, profile)
+        assert int(without.stats["halo_labelled_px"]) == 0
+        assert int((without.mask == 2).sum()) == int(without.stats["lesion_px"])
+        if int(without.stats["halo_px"]) > 0:
+            saw_halo = True
+        assert set(np.unique(without.mask).tolist()) <= {0, 1, 2}
+        assert not ((without.mask == 2) & ~leaf).any()
+    assert saw_halo
+
+
+def test_healthy_samples_stay_lesion_free_under_b1() -> None:
+    rgb, leaf = _textured_leaf()
+    for seed in range(20):
+        synth = synthesize_sample(
+            random.Random(seed),
+            np.random.default_rng(seed),
+            rgb,
+            leaf,
+            diseased=False,
+            halo_as_lesion=True,
+            color_profile=COLOR_PROFILE_B1,
+        )
+        assert int((synth.mask == 2).sum()) == 0
+        assert int(synth.stats["halo_px"]) == 0
+        assert np.array_equal(synth.mask == 1, leaf)
+
+
+def _lesion_lab(profile: str, halo_as_lesion: bool, n: int = 48) -> np.ndarray:
+    rgb, leaf = _textured_leaf()
+    pix = []
+    for seed in range(n):
+        synth = synthesize_sample(
+            random.Random(1000 + seed),
+            np.random.default_rng(1000 + seed),
+            rgb,
+            leaf,
+            diseased=True,
+            halo_as_lesion=halo_as_lesion,
+            color_profile=profile,
+        )
+        pix.append(_lab(synth.image)[synth.mask == 2])
+    return np.concatenate(pix)
+
+
+def test_b1_lesion_colour_moves_toward_real_labels_without_greening() -> None:
+    v1 = _lesion_lab(COLOR_PROFILE_V1, halo_as_lesion=False)
+    b1 = _lesion_lab(COLOR_PROFILE_B1, halo_as_lesion=True)
+    v1_mean, b1_mean = v1.mean(axis=0), b1.mean(axis=0)
+    # DS-16 train labels: L* ~40, a* ~-2.4, b* ~19, L*<35 share ~0.39 (ADR-006 section 5-3).
+    assert 34.0 <= b1_mean[0] <= 46.0, b1_mean
+    assert -6.0 <= b1_mean[1] <= 1.0, b1_mean
+    assert 12.0 <= b1_mean[2] <= 28.0, b1_mean
+    assert 0.20 <= float((b1[:, 0] < 35).mean()) <= 0.50
+    # B1 is lighter and less red than v1.
+    assert b1_mean[0] > v1_mean[0]
+    assert b1_mean[1] < v1_mean[1]
+    assert float((b1[:, 0] < 35).mean()) < float((v1[:, 0] < 35).mean())
+    # No green smudges: almost no labelled pixel is as green as the healthy leaf itself.
+    assert float((b1[:, 1] < -15).mean()) < 0.05
+    leaf_rgb, leaf = _textured_leaf()
+    assert b1_mean[1] > float(_lab(leaf_rgb)[leaf][:, 1].mean()) + 8.0
+
+
+def test_b1_halo_tint_is_warm_olive() -> None:
+    tints = np.array([_chlorotic_halo_color(random.Random(seed)) for seed in range(200)])
+    assert np.all(tints[:, 0] >= tints[:, 1])
+    assert np.all(tints[:, 1] > tints[:, 2])
+    assert float(tints[:, 1].max()) < 190.0
+
+
+def test_build_records_synthesis_policy(mini_package) -> None:
+    cfg, report, _, _, _ = mini_package
+    policy = report["synthesis_policy"]
+    assert policy["policy_id"] == "b1"
+    assert policy["halo_as_lesion"] is True
+    assert policy["color_profile"] == COLOR_PROFILE_B1
+    saved = json.loads((cfg.out_dir / "gate_a" / "gate_a_report.json").read_text(encoding="utf-8"))
+    assert saved["synthesis_policy"] == policy
+    halo = report["ds18"]["halo_px"]
+    assert halo["labelled_lesion"] > 0
+    assert halo["labelled_lesion"] <= halo["lesion_total"]
+
+
+def test_legacy_build_records_v1_policy(tmp_path: Path) -> None:
+    cfg, _ = _make_inputs(tmp_path)
+    legacy = BuildConfig(
+        split_csv=cfg.split_csv,
+        ds16_dir=cfg.ds16_dir,
+        ds17_val_dir=cfg.ds17_val_dir,
+        pv_root=cfg.pv_root,
+        out_dir=cfg.out_dir,
+        ds18_count=cfg.ds18_count,
+        seg_train_count=cfg.seg_train_count,
+        seg_devval_count=cfg.seg_devval_count,
+        halo_as_lesion=False,
+        color_profile=COLOR_PROFILE_V1,
+    )
+    report = build_package(legacy)
+    assert report["gate_a_automated_pass"] is True
+    assert report["synthesis_policy"]["policy_id"] == "v1"
+    assert report["synthesis_policy"]["halo_as_lesion"] is False
+    assert report["ds18"]["halo_px"]["labelled_lesion"] == 0
+    assert report["mask_integrity"]["lesion_outside_leaf"] == 0

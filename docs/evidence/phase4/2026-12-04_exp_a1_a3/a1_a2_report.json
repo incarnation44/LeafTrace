@@ -1,0 +1,4711 @@
+{
+  "experiment": "phase4_a1_a2_local",
+  "ts_utc": "2026-12-04T06:25:14+00:00",
+  "seed": 20261127,
+  "healthy_sample_seed": 20261127,
+  "onnx_threads": 4,
+  "run_wall_s": 7.6,
+  "machine": {
+    "hostname": "REDACTED",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 12,
+    "python_version": "3.12.14",
+    "python_executable": "D:\\LeafTrace\\.venv\\Scripts\\python.exe",
+    "onnxruntime_version": "1.32.0",
+    "numpy_version": "2.5.5"
+  },
+  "inputs": {
+    "onnx": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\leaftrace_unet.onnx",
+    "best_pt": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\best.pt",
+    "last_pt": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\last.pt",
+    "history_csv": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\train_history.csv",
+    "manifest_csv": "D:\\LeafTrace_work\\phase4\\package\\leaftrace-train\\manifest.csv",
+    "thresholds": [
+      "0.02",
+      "0.05",
+      "0.08",
+      "0.10",
+      "0.15",
+      "0.20",
+      "0.25",
+      "0.30",
+      "0.40",
+      "0.50",
+      "argmax"
+    ]
+  },
+  "safety": {
+    "checks": [
+      "D:/LeafTrace 저장소 파일 생성·수정·삭제 없음(git status before/after 비교)",
+      "D:/LeafTrace_sealed, test_manifest_pending_seal, 03_ds17_val_20, 04_ds17_relabel 미접근(모든 입력 경로에 대해 assert_safe_path 선행)",
+      "split=='val'/'test' 이미지 미사용: 건강 표본은 split=='train' & Tomato___healthy 100장, DS-18 건강은 devval 51장",
+      "패키지 설치·git commit/push·Notion 쓰기 없음(uv 기존 .venv 그대로 사용)"
+    ],
+    "repo_files_modified": 0,
+    "git_status_before": "",
+    "git_status_after": ""
+  },
+  "a1": {
+    "checkpoints": {
+      "best.pt": {
+        "file": "best.pt",
+        "size_bytes": 43309457,
+        "sha256": "082665d9c4bed5b9db45fae4cd84a30ca592c3805a9f5dcf99c21780bc3474ac",
+        "n_zip_entries": 818,
+        "storage_prefix": "best",
+        "encoder": 1,
+        "best": 0.7514417413546987,
+        "bad": 0,
+        "ep": 44,
+        "input_size": 256,
+        "classes": 3,
+        "seed": 20261127
+      },
+      "last.pt": {
+        "file": "last.pt",
+        "size_bytes": 43309457,
+        "sha256": "3b200cd7d83d04940122b0f45ea188294b8cdf01984ec5ae9bc2073b43fcca03",
+        "n_zip_entries": 818,
+        "storage_prefix": "last",
+        "encoder": 1,
+        "best": 0.7514417413546987,
+        "bad": 10,
+        "ep": 54,
+        "input_size": 256,
+        "classes": 3,
+        "seed": 20261127
+      }
+    },
+    "history": {
+      "n_epochs_logged": 54,
+      "first_epoch": 1,
+      "last_epoch": 54,
+      "best_epoch": 44,
+      "best_val_lesion_dice": 0.751442,
+      "last_val_lesion_dice": 0.747455,
+      "delta_best_minus_last": 0.003987,
+      "best_val_loss": 0.154357,
+      "last_val_loss": 0.161304,
+      "best_train_loss": 0.05038,
+      "last_train_loss": 0.048792,
+      "plateau_epochs_ge_30": 25,
+      "plateau_val_dice_std": 0.00567,
+      "plateau_val_dice_mean": 0.742948,
+      "plateau_val_dice_min": 0.725421,
+      "plateau_val_dice_max": 0.751442,
+      "argmax_selection_inflation_est": 0.016015,
+      "epochs_within_0.005_of_best": [
+        39,
+        44,
+        45,
+        51,
+        53,
+        54
+      ],
+      "epochs_within_1sigma_of_best": [
+        39,
+        42,
+        44,
+        45,
+        46,
+        49,
+        51,
+        52,
+        53,
+        54
+      ]
+    },
+    "onnx": {
+      "file": "leaftrace_unet.onnx",
+      "sha256": "781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac",
+      "size_bytes": 14446537,
+      "exported_from": "best.pt (Gate D parity ran on best.pt in run_export)",
+      "manifest_best_devval_lesion_dice": 0.7514417413546987,
+      "manifest_seed": 20261127,
+      "manifest_gate_b_passed": false,
+      "encoder": "tu-tf_mobilenetv3_small_100"
+    },
+    "checkpoints_identical": false,
+    "torch_interpreters_found": [
+      {
+        "python": "3.14.6",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\python.exe"
+      },
+      {
+        "python": "3.10.21",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\cvteam310\\python.exe"
+      },
+      {
+        "python": "3.9.25",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\cvteam\\python.exe"
+      },
+      {
+        "python": "3.10.21",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\dataenv\\python.exe"
+      },
+      {
+        "python": "3.10.22",
+        "torch": true,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\deqml\\python.exe"
+      },
+      {
+        "python": "3.12.15",
+        "torch": true,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\dl312\\python.exe"
+      },
+      {
+        "python": "3.12.16",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\gui\\python.exe"
+      },
+      {
+        "python": "3.12.14",
+        "torch": true,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\metro-insight\\python.exe"
+      },
+      {
+        "python": "3.10.21",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\ml310\\python.exe"
+      },
+      {
+        "python": "3.12.16",
+        "torch": true,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\mv\\python.exe"
+      },
+      {
+        "python": "3.10.21",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\npenv\\python.exe"
+      },
+      {
+        "python": "3.9.25",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\opencv_ten\\python.exe"
+      },
+      {
+        "python": "3.10.22",
+        "torch": true,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\pose10\\python.exe"
+      },
+      {
+        "python": "3.11.16",
+        "torch": true,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\pytest\\python.exe"
+      },
+      {
+        "python": "3.12.15",
+        "torch": false,
+        "smp": false,
+        "numpy": true,
+        "executable": "<USER_HOME>\\anaconda3\\envs\\vgauge\\python.exe"
+      }
+    ],
+    "torch_available": true,
+    "smp_available": false,
+    "torch_probe_attempts": [
+      {
+        "executable": "<USER_HOME>\\anaconda3\\envs\\deqml\\python.exe",
+        "ok": false,
+        "error": "probe produced no json (rc=1)",
+        "stderr_tail": null
+      },
+      {
+        "executable": "<USER_HOME>\\anaconda3\\envs\\dl312\\python.exe",
+        "ok": true,
+        "error": null,
+        "stderr_tail": null
+      }
+    ],
+    "torch_probe": {
+      "interpreter": "<USER_HOME>\\anaconda3\\envs\\dl312\\python.exe",
+      "python_version": "3.12.15",
+      "torch_version": "2.14.1+cpu",
+      "has_smp": false,
+      "checkpoints": {
+        "best.pt": {
+          "ep": 44,
+          "best": 0.7514417413546987,
+          "bad": 0,
+          "encoder": "tu-tf_mobilenetv3_small_100",
+          "input_size": 256,
+          "classes": 3,
+          "seed": 20261127
+        },
+        "last.pt": {
+          "ep": 54,
+          "best": 0.7514417413546987,
+          "bad": 10,
+          "encoder": "tu-tf_mobilenetv3_small_100",
+          "input_size": 256,
+          "classes": 3,
+          "seed": 20261127
+        }
+      },
+      "weight_delta": {
+        "n_float_tensors": 258,
+        "changed_tensors": 251,
+        "mean_abs_delta": 0.33539338,
+        "max_abs_delta": 391.03271484,
+        "median_rel_delta": 0.00585932,
+        "mean_rel_delta": 0.014477,
+        "max_rel_delta": 0.24772225,
+        "min_cosine": 0.97824681,
+        "mean_cosine": 0.99970235,
+        "keys_match": true
+      },
+      "error": null,
+      "probe_returncode": 0
+    },
+    "best_vs_last_real_unique_check": {
+      "direct_last_pt_inference_done": false,
+      "reason": "로컬 PyTorch(+segmentation_models_pytorch) 미설치로 last.pt 직접 추론 미확인 - torch 인터프리터는 있으나 smp가 없고 설치 금지라 순전파 미실행",
+      "metadata_source": "torch.load"
+    },
+    "design": {
+      "primary_metric": "real_devval_lesion_dice (DS-16 devval 5장, argmax decode, 평균)",
+      "tie_break_rules": [
+        "ΔDice(최고 후보 − 차순위) < 0.02이면 동률로 간주한다: n=5 평균의 표준오차가 0.01~0.03 수준이라 이보다 작은 차이는 순위를 뒤집을 수 있다.",
+        "동률이면 `real_devval_ratio_mae_pp`(실사진 면적비 MAE, 작을수록 좋음)가 낮은 체크포인트.",
+        "그다음 `real_healthy_fp_rate`(DS-18 devval 건강 51장, ≤0.05)가 낮은 쪽.",
+        "그다음 val_loss가 낮은 쪽, 마지막으로 더 늦은 epoch(가중치 이동이 안정적이고 early stopping 직전이 학습이 덜 끝난 상태를 피함)."
+      ],
+      "gates": [
+        "건강 잎 과검률(DS-18 devval 건강 51장, DS-16 계열 아님) ≤ 5% — 후보에서 탈락시킨다.",
+        "Gate D(ONNX parity max_abs_diff ≤ 1e-4, argmax 일치율 1.0)는 선택 후 export 단계에서 재확인.",
+        "DS-17 val과 split=='val'/'test'는 선택·게이트 어디에도 쓰지 않는다(현행 유지)."
+      ],
+      "variance_mitigations": [
+        {
+          "name": "MCID tie 규칙",
+          "detail": "0.02 미만 차이는 동률 처리(위 tie-break). 5장 평균의 승자 편향을 없애지는 않지만 순위 과신을 막는다.",
+          "tradeoff": "구현 1줄 수준, 비용 없음"
+        },
+        {
+          "name": "top-k 에폭 가중 평균(SWA)",
+          "detail": "real Dice 상위 k=3 에폭(예: 44·45·48) state_dict를 단순 평균해 후보 체크포인트로 추가 평가한다. 순수 가중치 평균이라 재학습이 필요 없고 예측 분산을 줄인다.",
+          "tradeoff": "평가 1회 추가, 학습 비용 변화 없음"
+        },
+        {
+          "name": "다중 디코드 평균",
+          "detail": "t∈{0.30, 0.40}와 4방향 회전(D4) 평균 Dice로 예측측 변동을 줄인다. 표본(n=5) 분산은 줄지 않는다는 점을 명시한다.",
+          "tradeoff": "추론 8배, devval 5장이라 비용 무시 가능"
+        },
+        {
+          "name": "표본 확대(라벨링 선행)",
+          "detail": "DS-16 held-out을 5장 → 10~15장으로 늘리면 표준오차가 약 1/√2~1/√3로 줄어든다. 라벨링이 선행 조건이며, 늘어난 장은 학습에서 계속 제외한다.",
+          "tradeoff": "라벨링 공수 필요, 가장 확실한 분산 감소"
+        },
+        {
+          "name": "이동평균 스무딩",
+          "detail": "에폭별 real Dice를 3에폭 이동평균으로 안정화한 뒤 그 최댓값 시점을 고른다(단일 에폭 스파이크 선택 방지).",
+          "tradeoff": "구현 소규모, 스파이크 과신 완화"
+        }
+      ],
+      "code_changes": [
+        {
+          "file": "tools/phase4/train_unet_kaggle.py",
+          "target": "evaluate",
+          "change": "`tags: list[str] | None` 인자를 추가해 샘플별 source_type을 받고, `full=1` 전체 지표와 함께 `source_type=='ds16'` 부분집합 지표(dice/ratio_mae_pp)를 별도 키로 반환한다."
+        },
+        {
+          "file": "tools/phase4/train_unet_kaggle.py",
+          "target": "run_train (에폭 루프)",
+          "change": "devval full=1 로더에서 ds16 5장을 골라 매 에폭 `real_lesion_dice`, `real_ratio_mae_pp`를 계산하고 train_history.csv에 컬럼 2개를 추가한다. 동시에 DS-18 devval 건강 51장으로 `real_healthy_fp_rate`를 기록한다."
+        },
+        {
+          "file": "tools/phase4/train_unet_kaggle.py",
+          "target": "run_train (체크포인트 저장)",
+          "change": "`--select-metric {val_dice,real_dice}` 옵션 추가(기본 real_dice). 선택 점수는 위 tie-break 규칙을 함수 `should_replace_best(current, candidate)`로 분리해 단위 테스트 가능하게 한다. best.pt에는 `select_metric`, `real_dice`, `real_dice_n`을 함께 저장한다."
+        },
+        {
+          "file": "tools/phase4/train_unet_kaggle.py",
+          "target": "run_export / MODEL_MANIFEST.json",
+          "change": "`selection` 블록(사용 지표, n, 후보 수, ΔDice, tie-break 발동 여부)을 manifest에 기록하고, export가 best.pt를 쓰는지 명시적으로 검증한다."
+        },
+        {
+          "file": "tools/phase4/eval_unet_gates.py",
+          "target": "새 서브커맨드 pick-ckpt",
+          "change": "best.pt/last.pt/SWA 후보를 DS-16 devval 5장에서 일괄 평가해 표로 출력하는 읽기 전용 CLI. 선택 로직을 학습 스크립트와 같은 함수로 공유한다."
+        }
+      ],
+      "current_flaws": [
+        "선택이 val Dice(argmax, 258장 devval) 단일 지표라 실사진 적합도와 무관하다: 이번 실험에서 ONNX(=best.pt)는 GT 1.5~1.7% 장에서 24% 수준으로 과대예측했다.",
+        "에폭 30 이후 val Dice 변동폭이 best−last 차이보다 커, 54개 에폭 최댓값 선택은 승자 편향을 포함한다(1.2절 추정치 참조).",
+        "last.pt가 best.pt와 같은 지표로 비교된 적이 없어, '덜 학습된 모델을 export했을 가능성'을 배제할 근거가 없다(이 환경에서 smp가 없어 직접 확인 불가).",
+        "patience가 best 기준으로 누적되어 last.pt가 best 이후 10에폭 뒤에 저장된다 — 두 후보의 실사진 성능 차이를 매번 측정하지 않으면 어느 쪽이 나은지 알 수 없다."
+      ]
+    }
+  },
+  "a2": {
+    "ds16": {
+      "n_cases": 5,
+      "per_case": [
+        {
+          "key": "images/ds16_04.png",
+          "source_relpath": "Tomato___Bacterial_spot/44ddc088-1234-4cc8-aa29-e695104a7d1b___GCREC_Bact.Sp 6162.JPG",
+          "image_hw": [
+            256,
+            256
+          ],
+          "eval_hw": [
+            256,
+            256
+          ],
+          "gt_lesion_px": 10210,
+          "gt_leaf_px": 31028,
+          "gt_ratio_pct": 32.9058,
+          "leaf_dice": 0.9692,
+          "p2_mean_in_gt_lesion": 0.5545,
+          "p2_mean_in_gt_healthy_leaf": 0.0233,
+          "p2_mean_in_background": 0.0001,
+          "pixel_auc": 0.9435,
+          "by_t": {
+            "0.02": {
+              "dice": 0.7815,
+              "pred_ratio_pct": 33.9075,
+              "pred_ratio_gt_leaf_pct": 32.2902,
+              "lesion_px": 10020,
+              "missed_gt_frac": 0.2258
+            },
+            "0.05": {
+              "dice": 0.7946,
+              "pred_ratio_pct": 30.2866,
+              "pred_ratio_gt_leaf_pct": 28.8449,
+              "lesion_px": 8950,
+              "missed_gt_frac": 0.2545
+            },
+            "0.08": {
+              "dice": 0.7893,
+              "pred_ratio_pct": 28.4424,
+              "pred_ratio_gt_leaf_pct": 27.0884,
+              "lesion_px": 8405,
+              "missed_gt_frac": 0.2805
+            },
+            "0.10": {
+              "dice": 0.7822,
+              "pred_ratio_pct": 27.4644,
+              "pred_ratio_gt_leaf_pct": 26.157,
+              "lesion_px": 8116,
+              "missed_gt_frac": 0.298
+            },
+            "0.15": {
+              "dice": 0.7666,
+              "pred_ratio_pct": 25.681,
+              "pred_ratio_gt_leaf_pct": 24.4586,
+              "lesion_px": 7589,
+              "missed_gt_frac": 0.3318
+            },
+            "0.20": {
+              "dice": 0.7533,
+              "pred_ratio_pct": 24.4256,
+              "pred_ratio_gt_leaf_pct": 23.2629,
+              "lesion_px": 7218,
+              "missed_gt_frac": 0.3571
+            },
+            "0.25": {
+              "dice": 0.7455,
+              "pred_ratio_pct": 23.566,
+              "pred_ratio_gt_leaf_pct": 22.4442,
+              "lesion_px": 6964,
+              "missed_gt_frac": 0.373
+            },
+            "0.30": {
+              "dice": 0.7393,
+              "pred_ratio_pct": 22.9197,
+              "pred_ratio_gt_leaf_pct": 21.8287,
+              "lesion_px": 6773,
+              "missed_gt_frac": 0.3851
+            },
+            "0.40": {
+              "dice": 0.7261,
+              "pred_ratio_pct": 21.9079,
+              "pred_ratio_gt_leaf_pct": 20.865,
+              "lesion_px": 6474,
+              "missed_gt_frac": 0.4068
+            },
+            "0.50": {
+              "dice": 0.7107,
+              "pred_ratio_pct": 20.8792,
+              "pred_ratio_gt_leaf_pct": 19.8853,
+              "lesion_px": 6170,
+              "missed_gt_frac": 0.4299
+            },
+            "argmax": {
+              "dice": 0.7165,
+              "pred_ratio_pct": 21.1262,
+              "pred_ratio_gt_leaf_pct": 20.1205,
+              "lesion_px": 6243,
+              "missed_gt_frac": 0.4227
+            }
+          }
+        },
+        {
+          "key": "images/ds16_06.png",
+          "source_relpath": "Tomato___Early_blight/3d8e1f90-be34-4da7-b124-a98eddb346d1___RS_Erly.B 7414.JPG",
+          "image_hw": [
+            256,
+            256
+          ],
+          "eval_hw": [
+            256,
+            256
+          ],
+          "gt_lesion_px": 7331,
+          "gt_leaf_px": 28806,
+          "gt_ratio_pct": 25.4496,
+          "leaf_dice": 0.9127,
+          "p2_mean_in_gt_lesion": 0.2536,
+          "p2_mean_in_gt_healthy_leaf": 0.003,
+          "p2_mean_in_background": 0.0005,
+          "pixel_auc": 0.8915,
+          "by_t": {
+            "0.02": {
+              "dice": 0.5186,
+              "pred_ratio_pct": 13.1321,
+              "pred_ratio_gt_leaf_pct": 11.1817,
+              "lesion_px": 3293,
+              "missed_gt_frac": 0.6242
+            },
+            "0.05": {
+              "dice": 0.507,
+              "pred_ratio_pct": 11.4931,
+              "pred_ratio_gt_leaf_pct": 9.8452,
+              "lesion_px": 2882,
+              "missed_gt_frac": 0.6468
+            },
+            "0.08": {
+              "dice": 0.4888,
+              "pred_ratio_pct": 10.6397,
+              "pred_ratio_gt_leaf_pct": 9.1335,
+              "lesion_px": 2668,
+              "missed_gt_frac": 0.6666
+            },
+            "0.10": {
+              "dice": 0.4815,
+              "pred_ratio_pct": 10.2409,
+              "pred_ratio_gt_leaf_pct": 8.8176,
+              "lesion_px": 2568,
+              "missed_gt_frac": 0.6749
+            },
+            "0.15": {
+              "dice": 0.4634,
+              "pred_ratio_pct": 9.4194,
+              "pred_ratio_gt_leaf_pct": 8.1337,
+              "lesion_px": 2362,
+              "missed_gt_frac": 0.6936
+            },
+            "0.20": {
+              "dice": 0.4495,
+              "pred_ratio_pct": 8.881,
+              "pred_ratio_gt_leaf_pct": 7.679,
+              "lesion_px": 2227,
+              "missed_gt_frac": 0.707
+            },
+            "0.25": {
+              "dice": 0.4408,
+              "pred_ratio_pct": 8.6019,
+              "pred_ratio_gt_leaf_pct": 7.4464,
+              "lesion_px": 2157,
+              "missed_gt_frac": 0.7148
+            },
+            "0.30": {
+              "dice": 0.4349,
+              "pred_ratio_pct": 8.3985,
+              "pred_ratio_gt_leaf_pct": 7.2832,
+              "lesion_px": 2106,
+              "missed_gt_frac": 0.7201
+            },
+            "0.40": {
+              "dice": 0.4194,
+              "pred_ratio_pct": 7.9399,
+              "pred_ratio_gt_leaf_pct": 6.8944,
+              "lesion_px": 1991,
+              "missed_gt_frac": 0.7333
+            },
+            "0.50": {
+              "dice": 0.3947,
+              "pred_ratio_pct": 7.3018,
+              "pred_ratio_gt_leaf_pct": 6.3528,
+              "lesion_px": 1831,
+              "missed_gt_frac": 0.7534
+            },
+            "argmax": {
+              "dice": 0.4167,
+              "pred_ratio_pct": 7.8362,
+              "pred_ratio_gt_leaf_pct": 6.8076,
+              "lesion_px": 1965,
+              "missed_gt_frac": 0.7358
+            }
+          }
+        },
+        {
+          "key": "images/ds16_09.png",
+          "source_relpath": "Tomato___Late_blight/335da0b8-a52f-4a2a-8bce-cf98b53b2596___RS_Late.B 6220.JPG",
+          "image_hw": [
+            256,
+            256
+          ],
+          "eval_hw": [
+            256,
+            256
+          ],
+          "gt_lesion_px": 9258,
+          "gt_leaf_px": 23292,
+          "gt_ratio_pct": 39.7476,
+          "leaf_dice": 0.9759,
+          "p2_mean_in_gt_lesion": 0.1789,
+          "p2_mean_in_gt_healthy_leaf": 0.0145,
+          "p2_mean_in_background": 0.0034,
+          "pixel_auc": 0.7443,
+          "by_t": {
+            "0.02": {
+              "dice": 0.377,
+              "pred_ratio_pct": 13.3732,
+              "pred_ratio_gt_leaf_pct": 12.764,
+              "lesion_px": 3086,
+              "missed_gt_frac": 0.7486
+            },
+            "0.05": {
+              "dice": 0.3668,
+              "pred_ratio_pct": 11.8435,
+              "pred_ratio_gt_leaf_pct": 11.2614,
+              "lesion_px": 2733,
+              "missed_gt_frac": 0.7625
+            },
+            "0.08": {
+              "dice": 0.3591,
+              "pred_ratio_pct": 11.2411,
+              "pred_ratio_gt_leaf_pct": 10.6646,
+              "lesion_px": 2594,
+              "missed_gt_frac": 0.7701
+            },
+            "0.10": {
+              "dice": 0.3544,
+              "pred_ratio_pct": 10.9161,
+              "pred_ratio_gt_leaf_pct": 10.3469,
+              "lesion_px": 2519,
+              "missed_gt_frac": 0.7746
+            },
+            "0.15": {
+              "dice": 0.349,
+              "pred_ratio_pct": 10.5911,
+              "pred_ratio_gt_leaf_pct": 10.0292,
+              "lesion_px": 2444,
+              "missed_gt_frac": 0.7794
+            },
+            "0.20": {
+              "dice": 0.3419,
+              "pred_ratio_pct": 10.2487,
+              "pred_ratio_gt_leaf_pct": 9.6943,
+              "lesion_px": 2365,
+              "missed_gt_frac": 0.7854
+            },
+            "0.25": {
+              "dice": 0.3379,
+              "pred_ratio_pct": 9.9931,
+              "pred_ratio_gt_leaf_pct": 9.4453,
+              "lesion_px": 2306,
+              "missed_gt_frac": 0.7889
+            },
+            "0.30": {
+              "dice": 0.3331,
+              "pred_ratio_pct": 9.7634,
+              "pred_ratio_gt_leaf_pct": 9.2221,
+              "lesion_px": 2253,
+              "missed_gt_frac": 0.7929
+            },
+            "0.40": {
+              "dice": 0.3245,
+              "pred_ratio_pct": 9.3777,
+              "pred_ratio_gt_leaf_pct": 8.8399,
+              "lesion_px": 2164,
+              "missed_gt_frac": 0.7998
+            },
+            "0.50": {
+              "dice": 0.3137,
+              "pred_ratio_pct": 8.836,
+              "pred_ratio_gt_leaf_pct": 8.3677,
+              "lesion_px": 2039,
+              "missed_gt_frac": 0.8086
+            },
+            "argmax": {
+              "dice": 0.3133,
+              "pred_ratio_pct": 8.927,
+              "pred_ratio_gt_leaf_pct": 8.3934,
+              "lesion_px": 2060,
+              "missed_gt_frac": 0.8085
+            }
+          }
+        },
+        {
+          "key": "images/ds16_15.png",
+          "source_relpath": "Tomato___Septoria_leaf_spot/22e12bfe-129c-4afe-bfd3-6cb467b1dd7f___Matt.S_CG 0794.JPG",
+          "image_hw": [
+            256,
+            256
+          ],
+          "eval_hw": [
+            256,
+            256
+          ],
+          "gt_lesion_px": 376,
+          "gt_leaf_px": 22404,
+          "gt_ratio_pct": 1.6783,
+          "leaf_dice": 0.889,
+          "p2_mean_in_gt_lesion": 0.3205,
+          "p2_mean_in_gt_healthy_leaf": 0.2128,
+          "p2_mean_in_background": 0.001,
+          "pixel_auc": 0.4879,
+          "by_t": {
+            "0.02": {
+              "dice": 0.0337,
+              "pred_ratio_pct": 53.2744,
+              "pred_ratio_gt_leaf_pct": 44.6036,
+              "lesion_px": 10120,
+              "missed_gt_frac": 0.5293
+            },
+            "0.05": {
+              "dice": 0.0351,
+              "pred_ratio_pct": 46.5572,
+              "pred_ratio_gt_leaf_pct": 39.2296,
+              "lesion_px": 8844,
+              "missed_gt_frac": 0.5691
+            },
+            "0.08": {
+              "dice": 0.0368,
+              "pred_ratio_pct": 43.5302,
+              "pred_ratio_gt_leaf_pct": 36.7167,
+              "lesion_px": 8269,
+              "missed_gt_frac": 0.5771
+            },
+            "0.10": {
+              "dice": 0.0374,
+              "pred_ratio_pct": 42.2089,
+              "pred_ratio_gt_leaf_pct": 35.6276,
+              "lesion_px": 8018,
+              "missed_gt_frac": 0.5824
+            },
+            "0.15": {
+              "dice": 0.0396,
+              "pred_ratio_pct": 39.4767,
+              "pred_ratio_gt_leaf_pct": 33.3735,
+              "lesion_px": 7499,
+              "missed_gt_frac": 0.5851
+            },
+            "0.20": {
+              "dice": 0.0413,
+              "pred_ratio_pct": 36.7498,
+              "pred_ratio_gt_leaf_pct": 31.0927,
+              "lesion_px": 6981,
+              "missed_gt_frac": 0.5957
+            },
+            "0.25": {
+              "dice": 0.043,
+              "pred_ratio_pct": 34.0124,
+              "pred_ratio_gt_leaf_pct": 28.7984,
+              "lesion_px": 6461,
+              "missed_gt_frac": 0.609
+            },
+            "0.30": {
+              "dice": 0.0442,
+              "pred_ratio_pct": 31.4066,
+              "pred_ratio_gt_leaf_pct": 26.5935,
+              "lesion_px": 5966,
+              "missed_gt_frac": 0.6277
+            },
+            "0.40": {
+              "dice": 0.0474,
+              "pred_ratio_pct": 26.9057,
+              "pred_ratio_gt_leaf_pct": 22.7816,
+              "lesion_px": 5111,
+              "missed_gt_frac": 0.6543
+            },
+            "0.50": {
+              "dice": 0.0511,
+              "pred_ratio_pct": 22.3363,
+              "pred_ratio_gt_leaf_pct": 18.9252,
+              "lesion_px": 4243,
+              "missed_gt_frac": 0.6862
+            },
+            "argmax": {
+              "dice": 0.0475,
+              "pred_ratio_pct": 24.1577,
+              "pred_ratio_gt_leaf_pct": 20.4472,
+              "lesion_px": 4589,
+              "missed_gt_frac": 0.6862
+            }
+          }
+        },
+        {
+          "key": "images/ds16_19.png",
+          "source_relpath": "Tomato___Target_Spot/18af92e6-44af-4996-a624-75d49c1ce3bb___Com.G_TgS_FL 0764.JPG",
+          "image_hw": [
+            256,
+            256
+          ],
+          "eval_hw": [
+            256,
+            256
+          ],
+          "gt_lesion_px": 496,
+          "gt_leaf_px": 32388,
+          "gt_ratio_pct": 1.5314,
+          "leaf_dice": 0.9721,
+          "p2_mean_in_gt_lesion": 0.4418,
+          "p2_mean_in_gt_healthy_leaf": 0.0082,
+          "p2_mean_in_background": 0.0014,
+          "pixel_auc": 0.9026,
+          "by_t": {
+            "0.02": {
+              "dice": 0.3596,
+              "pred_ratio_pct": 3.9481,
+              "pred_ratio_gt_leaf_pct": 3.7792,
+              "lesion_px": 1345,
+              "missed_gt_frac": 0.3327
+            },
+            "0.05": {
+              "dice": 0.4082,
+              "pred_ratio_pct": 2.8444,
+              "pred_ratio_gt_leaf_pct": 2.7109,
+              "lesion_px": 969,
+              "missed_gt_frac": 0.3972
+            },
+            "0.08": {
+              "dice": 0.4183,
+              "pred_ratio_pct": 2.5156,
+              "pred_ratio_gt_leaf_pct": 2.3898,
+              "lesion_px": 857,
+              "missed_gt_frac": 0.4294
+            },
+            "0.10": {
+              "dice": 0.4246,
+              "pred_ratio_pct": 2.3601,
+              "pred_ratio_gt_leaf_pct": 2.2416,
+              "lesion_px": 804,
+              "missed_gt_frac": 0.4435
+            },
+            "0.15": {
+              "dice": 0.4327,
+              "pred_ratio_pct": 2.0577,
+              "pred_ratio_gt_leaf_pct": 1.9544,
+              "lesion_px": 701,
+              "missed_gt_frac": 0.4778
+            },
+            "0.20": {
+              "dice": 0.4413,
+              "pred_ratio_pct": 1.8698,
+              "pred_ratio_gt_leaf_pct": 1.7939,
+              "lesion_px": 637,
+              "missed_gt_frac": 0.496
+            },
+            "0.25": {
+              "dice": 0.4551,
+              "pred_ratio_pct": 1.7172,
+              "pred_ratio_gt_leaf_pct": 1.6611,
+              "lesion_px": 585,
+              "missed_gt_frac": 0.504
+            },
+            "0.30": {
+              "dice": 0.4601,
+              "pred_ratio_pct": 1.5939,
+              "pred_ratio_gt_leaf_pct": 1.5469,
+              "lesion_px": 543,
+              "missed_gt_frac": 0.5181
+            },
+            "0.40": {
+              "dice": 0.4601,
+              "pred_ratio_pct": 1.3767,
+              "pred_ratio_gt_leaf_pct": 1.3462,
+              "lesion_px": 469,
+              "missed_gt_frac": 0.5524
+            },
+            "0.50": {
+              "dice": 0.4662,
+              "pred_ratio_pct": 1.2387,
+              "pred_ratio_gt_leaf_pct": 1.2196,
+              "lesion_px": 422,
+              "missed_gt_frac": 0.5685
+            },
+            "argmax": {
+              "dice": 0.4617,
+              "pred_ratio_pct": 1.2652,
+              "pred_ratio_gt_leaf_pct": 1.2258,
+              "lesion_px": 431,
+              "missed_gt_frac": 0.5685
+            }
+          }
+        }
+      ],
+      "sweep": [
+        {
+          "t": "0.02",
+          "dice_mean": 0.4141,
+          "dice_min": 0.0337,
+          "dice_per_case": [
+            0.7815,
+            0.5186,
+            0.377,
+            0.0337,
+            0.3596
+          ],
+          "mae_pp": 18.7413,
+          "median_ae_pp": 12.3175,
+          "lins_ccc": -0.2112,
+          "missed_gt_frac_mean": 0.4921,
+          "over_pred_cases": 3,
+          "under_pred_cases": 2,
+          "pred_ratio_mean": 23.5271,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.05",
+          "dice_mean": 0.4223,
+          "dice_min": 0.0351,
+          "dice_per_case": [
+            0.7946,
+            0.507,
+            0.3668,
+            0.0351,
+            0.4082
+          ],
+          "mae_pp": 18.1343,
+          "median_ae_pp": 13.9565,
+          "lins_ccc": -0.1957,
+          "missed_gt_frac_mean": 0.526,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 20.605,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.08",
+          "dice_mean": 0.4185,
+          "dice_min": 0.0368,
+          "dice_per_case": [
+            0.7893,
+            0.4888,
+            0.3591,
+            0.0368,
+            0.4183
+          ],
+          "mae_pp": 18.1232,
+          "median_ae_pp": 14.8099,
+          "lins_ccc": -0.1884,
+          "missed_gt_frac_mean": 0.5447,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 19.2738,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.10",
+          "dice_mean": 0.416,
+          "dice_min": 0.0374,
+          "dice_per_case": [
+            0.7822,
+            0.4815,
+            0.3544,
+            0.0374,
+            0.4246
+          ],
+          "mae_pp": 18.1682,
+          "median_ae_pp": 15.2087,
+          "lins_ccc": -0.1871,
+          "missed_gt_frac_mean": 0.5547,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 18.6381,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.15",
+          "dice_mean": 0.4103,
+          "dice_min": 0.0396,
+          "dice_per_case": [
+            0.7666,
+            0.4634,
+            0.349,
+            0.0396,
+            0.4327
+          ],
+          "mae_pp": 18.1472,
+          "median_ae_pp": 16.0302,
+          "lins_ccc": -0.1745,
+          "missed_gt_frac_mean": 0.5735,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 17.4452,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.20",
+          "dice_mean": 0.4055,
+          "dice_min": 0.0413,
+          "dice_per_case": [
+            0.7533,
+            0.4495,
+            0.3419,
+            0.0413,
+            0.4413
+          ],
+          "mae_pp": 17.9915,
+          "median_ae_pp": 16.5686,
+          "lins_ccc": -0.1542,
+          "missed_gt_frac_mean": 0.5882,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 16.435,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.25",
+          "dice_mean": 0.4045,
+          "dice_min": 0.043,
+          "dice_per_case": [
+            0.7455,
+            0.4408,
+            0.3379,
+            0.043,
+            0.4551
+          ],
+          "mae_pp": 17.6924,
+          "median_ae_pp": 16.8477,
+          "lins_ccc": -0.124,
+          "missed_gt_frac_mean": 0.5979,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 15.5781,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.30",
+          "dice_mean": 0.4023,
+          "dice_min": 0.0442,
+          "dice_per_case": [
+            0.7393,
+            0.4349,
+            0.3331,
+            0.0442,
+            0.4601
+          ],
+          "mae_pp": 17.3624,
+          "median_ae_pp": 17.0511,
+          "lins_ccc": -0.0902,
+          "missed_gt_frac_mean": 0.6088,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 14.8164,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.40",
+          "dice_mean": 0.3955,
+          "dice_min": 0.0474,
+          "dice_per_case": [
+            0.7261,
+            0.4194,
+            0.3245,
+            0.0474,
+            0.4601
+          ],
+          "mae_pp": 16.8519,
+          "median_ae_pp": 17.5097,
+          "lins_ccc": -0.0257,
+          "missed_gt_frac_mean": 0.6293,
+          "over_pred_cases": 1,
+          "under_pred_cases": 4,
+          "pred_ratio_mean": 13.5016,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "0.50",
+          "dice_mean": 0.3873,
+          "dice_min": 0.0511,
+          "dice_per_case": [
+            0.7107,
+            0.3947,
+            0.3137,
+            0.0511,
+            0.4662
+          ],
+          "mae_pp": 16.4073,
+          "median_ae_pp": 18.1478,
+          "lins_ccc": 0.0371,
+          "missed_gt_frac_mean": 0.6493,
+          "over_pred_cases": 1,
+          "under_pred_cases": 4,
+          "pred_ratio_mean": 12.1184,
+          "gt_ratio_mean": 20.2625
+        },
+        {
+          "t": "argmax",
+          "dice_mean": 0.3911,
+          "dice_min": 0.0475,
+          "dice_per_case": [
+            0.7165,
+            0.4167,
+            0.3133,
+            0.0475,
+            0.4617
+          ],
+          "mae_pp": 16.5918,
+          "median_ae_pp": 17.6134,
+          "lins_ccc": 0.0094,
+          "missed_gt_frac_mean": 0.6443,
+          "over_pred_cases": 1,
+          "under_pred_cases": 4,
+          "pred_ratio_mean": 12.6625,
+          "gt_ratio_mean": 20.2625
+        }
+      ],
+      "pixel_auc_mean": 0.794
+    },
+    "healthy": {
+      "per_image": [
+        {
+          "key": "images/ds18_1348.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3968,
+          "by_t": {
+            "0.02": 0.0885,
+            "0.05": 0.0577,
+            "0.08": 0.0385,
+            "0.10": 0.0308,
+            "0.15": 0.0231,
+            "0.20": 0.0038,
+            "0.25": 0.0038,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1349.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4206,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1350.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.5459,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1351.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3313,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1352.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4069,
+          "by_t": {
+            "0.02": 0.0338,
+            "0.05": 0.015,
+            "0.08": 0.0075,
+            "0.10": 0.0038,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1353.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2348,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1354.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4819,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1355.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4322,
+          "by_t": {
+            "0.02": 0.2083,
+            "0.05": 0.1836,
+            "0.08": 0.1765,
+            "0.10": 0.1659,
+            "0.15": 0.1624,
+            "0.20": 0.1589,
+            "0.25": 0.1553,
+            "0.30": 0.1518,
+            "0.40": 0.1447,
+            "0.50": 0.1306,
+            "argmax": 0.1306
+          }
+        },
+        {
+          "key": "images/ds18_1356.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.515,
+          "by_t": {
+            "0.02": 0.1956,
+            "0.05": 0.1482,
+            "0.08": 0.1245,
+            "0.10": 0.1156,
+            "0.15": 0.1067,
+            "0.20": 0.0978,
+            "0.25": 0.0919,
+            "0.30": 0.08,
+            "0.40": 0.0652,
+            "0.50": 0.0563,
+            "argmax": 0.0563
+          }
+        },
+        {
+          "key": "images/ds18_1357.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4137,
+          "by_t": {
+            "0.02": 0.0184,
+            "0.05": 0.0037,
+            "0.08": 0.0037,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1358.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2647,
+          "by_t": {
+            "0.02": 0.0115,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1359.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4268,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1360.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4236,
+          "by_t": {
+            "0.02": 0.1333,
+            "0.05": 0.1009,
+            "0.08": 0.0901,
+            "0.10": 0.0901,
+            "0.15": 0.0828,
+            "0.20": 0.0756,
+            "0.25": 0.0612,
+            "0.30": 0.0576,
+            "0.40": 0.0504,
+            "0.50": 0.0432,
+            "argmax": 0.0432
+          }
+        },
+        {
+          "key": "images/ds18_1361.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3544,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1362.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.307,
+          "by_t": {
+            "0.02": 0.0348,
+            "0.05": 0.0099,
+            "0.08": 0.005,
+            "0.10": 0.005,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1363.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4271,
+          "by_t": {
+            "0.02": 0.1215,
+            "0.05": 0.0929,
+            "0.08": 0.0786,
+            "0.10": 0.0643,
+            "0.15": 0.0464,
+            "0.20": 0.0429,
+            "0.25": 0.0322,
+            "0.30": 0.0214,
+            "0.40": 0.0214,
+            "0.50": 0.0214,
+            "argmax": 0.0214
+          }
+        },
+        {
+          "key": "images/ds18_1364.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.1732,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1365.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4799,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1366.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2578,
+          "by_t": {
+            "0.02": 0.1184,
+            "0.05": 0.0888,
+            "0.08": 0.0592,
+            "0.10": 0.0296,
+            "0.15": 0.0118,
+            "0.20": 0.0118,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1367.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4557,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1368.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.303,
+          "by_t": {
+            "0.02": 0.1158,
+            "0.05": 0.1058,
+            "0.08": 0.0806,
+            "0.10": 0.0755,
+            "0.15": 0.0604,
+            "0.20": 0.0504,
+            "0.25": 0.0353,
+            "0.30": 0.0252,
+            "0.40": 0.0252,
+            "0.50": 0.0201,
+            "argmax": 0.0252
+          }
+        },
+        {
+          "key": "images/ds18_1369.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4476,
+          "by_t": {
+            "0.02": 0.0068,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1370.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3287,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1371.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3872,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1372.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4771,
+          "by_t": {
+            "0.02": 0.0544,
+            "0.05": 0.0448,
+            "0.08": 0.0448,
+            "0.10": 0.0448,
+            "0.15": 0.0416,
+            "0.20": 0.0384,
+            "0.25": 0.0384,
+            "0.30": 0.0384,
+            "0.40": 0.032,
+            "0.50": 0.032,
+            "argmax": 0.032
+          }
+        },
+        {
+          "key": "images/ds18_1373.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4195,
+          "by_t": {
+            "0.02": 0.1891,
+            "0.05": 0.1782,
+            "0.08": 0.1637,
+            "0.10": 0.16,
+            "0.15": 0.1491,
+            "0.20": 0.1455,
+            "0.25": 0.1418,
+            "0.30": 0.1346,
+            "0.40": 0.1164,
+            "0.50": 0.1055,
+            "argmax": 0.1055
+          }
+        },
+        {
+          "key": "images/ds18_1374.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4308,
+          "by_t": {
+            "0.02": 0.1204,
+            "0.05": 0.085,
+            "0.08": 0.0779,
+            "0.10": 0.0779,
+            "0.15": 0.0708,
+            "0.20": 0.0673,
+            "0.25": 0.0673,
+            "0.30": 0.0638,
+            "0.40": 0.0602,
+            "0.50": 0.0567,
+            "argmax": 0.0567
+          }
+        },
+        {
+          "key": "images/ds18_1375.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3836,
+          "by_t": {
+            "0.02": 0.0835,
+            "0.05": 0.0676,
+            "0.08": 0.0597,
+            "0.10": 0.0557,
+            "0.15": 0.0477,
+            "0.20": 0.0477,
+            "0.25": 0.0477,
+            "0.30": 0.0477,
+            "0.40": 0.0398,
+            "0.50": 0.0358,
+            "argmax": 0.0358
+          }
+        },
+        {
+          "key": "images/ds18_1376.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3954,
+          "by_t": {
+            "0.02": 0.3126,
+            "0.05": 0.2624,
+            "0.08": 0.2547,
+            "0.10": 0.2316,
+            "0.15": 0.2084,
+            "0.20": 0.1853,
+            "0.25": 0.1737,
+            "0.30": 0.1737,
+            "0.40": 0.166,
+            "0.50": 0.1582,
+            "argmax": 0.1582
+          }
+        },
+        {
+          "key": "images/ds18_1377.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.265,
+          "by_t": {
+            "0.02": 0.0576,
+            "0.05": 0.0403,
+            "0.08": 0.0403,
+            "0.10": 0.0345,
+            "0.15": 0.0345,
+            "0.20": 0.0345,
+            "0.25": 0.0345,
+            "0.30": 0.0288,
+            "0.40": 0.023,
+            "0.50": 0.0173,
+            "argmax": 0.0173
+          }
+        },
+        {
+          "key": "images/ds18_1378.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2578,
+          "by_t": {
+            "0.02": 0.1716,
+            "0.05": 0.1361,
+            "0.08": 0.1302,
+            "0.10": 0.1243,
+            "0.15": 0.1184,
+            "0.20": 0.1125,
+            "0.25": 0.1065,
+            "0.30": 0.1006,
+            "0.40": 0.0947,
+            "0.50": 0.0947,
+            "argmax": 0.0947
+          }
+        },
+        {
+          "key": "images/ds18_1379.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3633,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1380.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4458,
+          "by_t": {
+            "0.02": 0.558,
+            "0.05": 0.4827,
+            "0.08": 0.445,
+            "0.10": 0.4279,
+            "0.15": 0.4074,
+            "0.20": 0.3765,
+            "0.25": 0.3594,
+            "0.30": 0.3526,
+            "0.40": 0.3355,
+            "0.50": 0.3081,
+            "argmax": 0.3081
+          }
+        },
+        {
+          "key": "images/ds18_1381.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3923,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1382.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3886,
+          "by_t": {
+            "0.02": 0.4437,
+            "0.05": 0.377,
+            "0.08": 0.3456,
+            "0.10": 0.3338,
+            "0.15": 0.2827,
+            "0.20": 0.2749,
+            "0.25": 0.2631,
+            "0.30": 0.2435,
+            "0.40": 0.216,
+            "0.50": 0.2003,
+            "argmax": 0.2003
+          }
+        },
+        {
+          "key": "images/ds18_1383.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4619,
+          "by_t": {
+            "0.02": 0.0165,
+            "0.05": 0.0099,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1384.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.46,
+          "by_t": {
+            "0.02": 0.2488,
+            "0.05": 0.1625,
+            "0.08": 0.136,
+            "0.10": 0.1294,
+            "0.15": 0.1128,
+            "0.20": 0.0962,
+            "0.25": 0.0862,
+            "0.30": 0.0763,
+            "0.40": 0.073,
+            "0.50": 0.0697,
+            "argmax": 0.0697
+          }
+        },
+        {
+          "key": "images/ds18_1385.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4206,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1386.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3901,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1387.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3921,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1388.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3859,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1389.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4057,
+          "by_t": {
+            "0.02": 0.1542,
+            "0.05": 0.1316,
+            "0.08": 0.1204,
+            "0.10": 0.1128,
+            "0.15": 0.1128,
+            "0.20": 0.1091,
+            "0.25": 0.1053,
+            "0.30": 0.1016,
+            "0.40": 0.0978,
+            "0.50": 0.094,
+            "argmax": 0.094
+          }
+        },
+        {
+          "key": "images/ds18_1390.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4102,
+          "by_t": {
+            "0.02": 0.1376,
+            "0.05": 0.119,
+            "0.08": 0.1042,
+            "0.10": 0.0967,
+            "0.15": 0.0781,
+            "0.20": 0.0744,
+            "0.25": 0.067,
+            "0.30": 0.067,
+            "0.40": 0.0595,
+            "0.50": 0.0521,
+            "argmax": 0.0521
+          }
+        },
+        {
+          "key": "images/ds18_1391.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4437,
+          "by_t": {
+            "0.02": 0.0034,
+            "0.05": 0.0034,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1392.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4675,
+          "by_t": {
+            "0.02": 0.2448,
+            "0.05": 0.1958,
+            "0.08": 0.1763,
+            "0.10": 0.1697,
+            "0.15": 0.1567,
+            "0.20": 0.1436,
+            "0.25": 0.1273,
+            "0.30": 0.1273,
+            "0.40": 0.111,
+            "0.50": 0.1012,
+            "argmax": 0.1012
+          }
+        },
+        {
+          "key": "images/ds18_1393.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4773,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1394.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3322,
+          "by_t": {
+            "0.02": 0.1424,
+            "0.05": 0.0138,
+            "0.08": 0.0046,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1395.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.1718,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "images/ds18_1396.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2958,
+          "by_t": {
+            "0.02": 0.3869,
+            "0.05": 0.3095,
+            "0.08": 0.2837,
+            "0.10": 0.2528,
+            "0.15": 0.2115,
+            "0.20": 0.2063,
+            "0.25": 0.2063,
+            "0.30": 0.196,
+            "0.40": 0.1754,
+            "0.50": 0.1496,
+            "argmax": 0.1496
+          }
+        },
+        {
+          "key": "images/ds18_1397.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.504,
+          "by_t": {
+            "0.02": 0.0545,
+            "0.05": 0.0545,
+            "0.08": 0.0515,
+            "0.10": 0.0515,
+            "0.15": 0.0424,
+            "0.20": 0.0394,
+            "0.25": 0.0394,
+            "0.30": 0.0363,
+            "0.40": 0.0333,
+            "0.50": 0.0272,
+            "argmax": 0.0272
+          }
+        },
+        {
+          "key": "images/ds18_1398.png",
+          "set": "ds18_devval_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3952,
+          "by_t": {
+            "0.02": 0.0193,
+            "0.05": 0.0039,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/d5ccbb2a-258c-4963-bdd6-d7eb22f351a5___RS_HL 9946.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.452,
+          "by_t": {
+            "0.02": 0.0304,
+            "0.05": 0.0169,
+            "0.08": 0.0101,
+            "0.10": 0.0101,
+            "0.15": 0.0101,
+            "0.20": 0.0068,
+            "0.25": 0.0034,
+            "0.30": 0.0034,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/b1e628a8-b250-4ee7-9d3f-60f93a6a556b___RS_HL 0148.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.455,
+          "by_t": {
+            "0.02": 0.0905,
+            "0.05": 0.0872,
+            "0.08": 0.0805,
+            "0.10": 0.0771,
+            "0.15": 0.0671,
+            "0.20": 0.0604,
+            "0.25": 0.057,
+            "0.30": 0.0537,
+            "0.40": 0.0537,
+            "0.50": 0.0537,
+            "argmax": 0.0537
+          }
+        },
+        {
+          "key": "Tomato___healthy/bb0d7ad0-8374-41a1-85bd-699892bb8431___RS_HL 0176.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3533,
+          "by_t": {
+            "0.02": 0.2203,
+            "0.05": 0.0346,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/e969c25d-8cc4-4730-a65b-330cd4d38c9a___GH_HL Leaf 427.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4444,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/22ebd26e-0388-4b07-8f48-bffb1680f350___RS_HL 9826.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4188,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/c8ecc9a2-c12b-4350-8b3f-451c85d8e08b___RS_HL 0400.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.462,
+          "by_t": {
+            "0.02": 0.0099,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/c60749f0-0791-49ad-a144-503d5e968746___RS_HL 0483.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4576,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/ec768816-02c1-4726-9374-b6d0ccec49d2___RS_HL 0114.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4277,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/2a7e1698-9747-40e6-994e-5d4dc1d2b239___RS_HL 0279.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4637,
+          "by_t": {
+            "0.02": 0.0165,
+            "0.05": 0.0066,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/96d85e53-b980-42f7-8e3d-cd6f7ec9c287___GH_HL Leaf 520.5.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2227,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/399440f9-8e5f-4be7-805c-53c10636a9b2___GH_HL Leaf 332.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.372,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/59785876-4697-4cbe-881d-26133ccd21ec___RS_HL 9746.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3849,
+          "by_t": {
+            "0.02": 0.0119,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/438c4ac5-5409-4859-9fe4-3077af7425b2___RS_HL 0157.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3634,
+          "by_t": {
+            "0.02": 0.1092,
+            "0.05": 0.0546,
+            "0.08": 0.0336,
+            "0.10": 0.0252,
+            "0.15": 0.0084,
+            "0.20": 0.0084,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/886c81aa-0494-4dd7-adc5-301af73df1f7___GH_HL Leaf 215.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4201,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/a3ebf7f9-543d-4df9-a09f-013ef8dd7760___RS_HL 9662.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4332,
+          "by_t": {
+            "0.02": 0.3029,
+            "0.05": 0.2395,
+            "0.08": 0.2184,
+            "0.10": 0.2149,
+            "0.15": 0.1832,
+            "0.20": 0.1585,
+            "0.25": 0.155,
+            "0.30": 0.1479,
+            "0.40": 0.1303,
+            "0.50": 0.1268,
+            "argmax": 0.1268
+          }
+        },
+        {
+          "key": "Tomato___healthy/2fd78b0f-a307-4824-9e6c-ff4a3f27e3c8___GH_HL Leaf 403.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3223,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/9be696de-84ac-4275-b9b0-a6a54e8a1813___GH_HL Leaf 244.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3973,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/dc3a13dc-a628-433f-a038-a3f377bc608e___GH_HL Leaf 422.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3921,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/621419a1-09f2-4a22-a569-6d8103895d1c___RS_HL 0023.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4417,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/3005a6ed-8ede-4bc5-ab3c-a54f87c45716___GH_HL Leaf 353.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3775,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/753c3f29-c572-4765-8711-b5ac2cd0aaba___RS_HL 0310.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3675,
+          "by_t": {
+            "0.02": 0.0249,
+            "0.05": 0.0042,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/af409ada-072e-4b27-ab15-5cd00116f82e___RS_HL 9824.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4196,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/1971e05b-fc5e-40c1-a4ff-c6a4c746693f___GH_HL Leaf 237.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4851,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/01c1da17-8d9f-4d69-8a1e-58d37453d3c3___RS_HL 9641.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3424,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/c4a30e2a-f520-4cdc-a58d-7ea1eb7c22e6___GH_HL Leaf 454.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4538,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/a8070204-763a-47f2-9b83-445c17975cdf___RS_HL 0024.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4878,
+          "by_t": {
+            "0.02": 0.0782,
+            "0.05": 0.0626,
+            "0.08": 0.0563,
+            "0.10": 0.0532,
+            "0.15": 0.0469,
+            "0.20": 0.0469,
+            "0.25": 0.0438,
+            "0.30": 0.0438,
+            "0.40": 0.0344,
+            "0.50": 0.0313,
+            "argmax": 0.0313
+          }
+        },
+        {
+          "key": "Tomato___healthy/3f1beda2-534d-4970-b33e-99c43c1ee930___GH_HL Leaf 219.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4304,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/cc86c41e-9f5d-4b68-af29-a3e405edf69d___GH_HL Leaf 324.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.5117,
+          "by_t": {
+            "0.02": 0.1044,
+            "0.05": 0.0984,
+            "0.08": 0.0895,
+            "0.10": 0.0895,
+            "0.15": 0.0865,
+            "0.20": 0.0775,
+            "0.25": 0.0686,
+            "0.30": 0.0686,
+            "0.40": 0.0656,
+            "0.50": 0.0656,
+            "argmax": 0.0656
+          }
+        },
+        {
+          "key": "Tomato___healthy/666b3b4d-5510-4413-88cd-838fffe72003___RS_HL 0098.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4118,
+          "by_t": {
+            "0.02": 0.0148,
+            "0.05": 0.0074,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/9b2a3f9a-f450-471d-928c-270126c8602a___RS_HL 9758.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4184,
+          "by_t": {
+            "0.02": 0.1677,
+            "0.05": 0.1459,
+            "0.08": 0.1422,
+            "0.10": 0.1349,
+            "0.15": 0.1313,
+            "0.20": 0.1276,
+            "0.25": 0.1276,
+            "0.30": 0.1276,
+            "0.40": 0.124,
+            "0.50": 0.1203,
+            "argmax": 0.1203
+          }
+        },
+        {
+          "key": "Tomato___healthy/5df79085-2c00-41d6-ac0f-33a831a16d89___RS_HL 9634.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3667,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/cb602835-7f6d-4926-80b4-77fe22f7ff66___GH_HL Leaf 226.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4314,
+          "by_t": {
+            "0.02": 0.0389,
+            "0.05": 0.0248,
+            "0.08": 0.0248,
+            "0.10": 0.0177,
+            "0.15": 0.0106,
+            "0.20": 0.0035,
+            "0.25": 0.0035,
+            "0.30": 0.0035,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/0aacdad5-c9b9-4309-96e3-0797bbed1375___RS_HL 9836.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4,
+          "by_t": {
+            "0.02": 0.5417,
+            "0.05": 0.4578,
+            "0.08": 0.4158,
+            "0.10": 0.3929,
+            "0.15": 0.3662,
+            "0.20": 0.351,
+            "0.25": 0.309,
+            "0.30": 0.3014,
+            "0.40": 0.2747,
+            "0.50": 0.2594,
+            "argmax": 0.2594
+          }
+        },
+        {
+          "key": "Tomato___healthy/8e6025ac-c6d3-412a-9fec-946247f6ca08___GH_HL Leaf 461.3.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3699,
+          "by_t": {
+            "0.02": 0.0041,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/0d70d565-520e-474c-85c1-ab478c9f1d4b___GH_HL Leaf 203.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4451,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/cea3c7e9-94d8-4f97-bd50-e19a428c5162___RS_HL 0013.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3887,
+          "by_t": {
+            "0.02": 0.0118,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/e283f6ea-c756-47ca-ac84-57a38138b571___GH_HL Leaf 343.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4233,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/a20a5c58-38e3-4fe3-8bdb-1ce02169a6a3___RS_HL 0512.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4329,
+          "by_t": {
+            "0.02": 0.0634,
+            "0.05": 0.0282,
+            "0.08": 0.0211,
+            "0.10": 0.0211,
+            "0.15": 0.0141,
+            "0.20": 0.0141,
+            "0.25": 0.0141,
+            "0.30": 0.0106,
+            "0.40": 0.0035,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/a9c274c1-698c-4840-984b-8cb34e7ae97b___RS_HL 0224.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4764,
+          "by_t": {
+            "0.02": 0.0032,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/10a4a3bd-e4c3-4e1c-94bd-cd0cd4e2705b___GH_HL Leaf 526.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2963,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/bd7ec723-4020-4d73-96b4-8c57c94e93fe___GH_HL Leaf 382.2.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3878,
+          "by_t": {
+            "0.02": 0.0118,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/8d39c92d-db17-4a32-a350-1fa670fe2268___GH_HL Leaf 224.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4234,
+          "by_t": {
+            "0.02": 0.0144,
+            "0.05": 0.0036,
+            "0.08": 0.0036,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/711640b7-c013-4982-a5d9-c2d1d570048a___GH_HL Leaf 378.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3551,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/57b5d4cd-150b-4441-a535-8176fc1f97d7___GH_HL Leaf 197.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3787,
+          "by_t": {
+            "0.02": 0.004,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/79e298b2-32c5-40c6-abb7-67bb7f174751___GH_HL Leaf 391.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3592,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/6ce07d35-afb2-4290-9239-ef1dcb92acd8___GH_HL Leaf 492.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2749,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/3181ca61-aaa0-4263-a141-2760d164f84b___GH_HL Leaf 189.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3953,
+          "by_t": {
+            "0.02": 0.1428,
+            "0.05": 0.1004,
+            "0.08": 0.1004,
+            "0.10": 0.0888,
+            "0.15": 0.0733,
+            "0.20": 0.0733,
+            "0.25": 0.0618,
+            "0.30": 0.0618,
+            "0.40": 0.054,
+            "0.50": 0.0502,
+            "argmax": 0.0502
+          }
+        },
+        {
+          "key": "Tomato___healthy/d21a242e-a9a3-4c5e-8e65-6416f84bcaec___GH_HL Leaf 510.2.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2851,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/37203047-d8ba-43f7-b31e-d496c41c569c___GH_HL Leaf 389.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4311,
+          "by_t": {
+            "0.02": 0.0425,
+            "0.05": 0.0283,
+            "0.08": 0.0248,
+            "0.10": 0.0212,
+            "0.15": 0.0142,
+            "0.20": 0.0142,
+            "0.25": 0.0106,
+            "0.30": 0.0071,
+            "0.40": 0.0035,
+            "0.50": 0.0035,
+            "argmax": 0.0035
+          }
+        },
+        {
+          "key": "Tomato___healthy/0782c04b-2a91-4e10-89a7-cf3d3e48be82___RS_HL 9645.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3419,
+          "by_t": {
+            "0.02": 0.1383,
+            "0.05": 0.0848,
+            "0.08": 0.0669,
+            "0.10": 0.0312,
+            "0.15": 0.0179,
+            "0.20": 0.0045,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/058ade43-2361-4039-bbe5-0ac661828c01___GH_HL Leaf 325.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3493,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/34c81c57-e1fa-49dd-a49d-34fe8b2385fe___GH_HL Leaf 466.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3533,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/e531e3da-a55b-41a9-8700-3e163226bfb2___GH_HL Leaf 188.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.342,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/d88b90c0-2850-425d-af82-7bfb0f6a9dd4___GH_HL Leaf 361.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4173,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/6ddb8b0b-5d74-4381-8787-6229de8d51fc___GH_HL Leaf 378.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3907,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/c900278c-3216-4142-8a6c-797143fc9c95___RS_HL 0299.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4083,
+          "by_t": {
+            "0.02": 0.0897,
+            "0.05": 0.0486,
+            "0.08": 0.0262,
+            "0.10": 0.0262,
+            "0.15": 0.0112,
+            "0.20": 0.0075,
+            "0.25": 0.0037,
+            "0.30": 0.0037,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/e95c13d4-9ba6-452e-b53c-03007f575401___GH_HL Leaf 320.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3552,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/4ed0a372-fe3d-49a6-82a1-2e904e6c66e3___GH_HL Leaf 200.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4896,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/41c4774e-5193-47db-947c-27a724d0d993___RS_HL 0234.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4175,
+          "by_t": {
+            "0.02": 0.0183,
+            "0.05": 0.0146,
+            "0.08": 0.0073,
+            "0.10": 0.0073,
+            "0.15": 0.0037,
+            "0.20": 0.0037,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/3e98f24b-4c2e-4b4d-916f-fe48430cd94b___RS_HL 0129.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.405,
+          "by_t": {
+            "0.02": 0.3767,
+            "0.05": 0.324,
+            "0.08": 0.2938,
+            "0.10": 0.2788,
+            "0.15": 0.2486,
+            "0.20": 0.2373,
+            "0.25": 0.2336,
+            "0.30": 0.226,
+            "0.40": 0.2072,
+            "0.50": 0.1921,
+            "argmax": 0.1921
+          }
+        },
+        {
+          "key": "Tomato___healthy/0576ef4b-c843-4dfb-b148-c917f7d605b7___GH_HL Leaf 299.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4606,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/c6acee22-6c56-41a8-ae90-26c6064e0261___GH_HL Leaf 468.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4108,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/8328f7fb-5929-4920-921a-ae9a24db66c2___RS_HL 0597.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2825,
+          "by_t": {
+            "0.02": 0.0486,
+            "0.05": 0.0378,
+            "0.08": 0.0324,
+            "0.10": 0.0324,
+            "0.15": 0.0324,
+            "0.20": 0.0324,
+            "0.25": 0.0324,
+            "0.30": 0.027,
+            "0.40": 0.0162,
+            "0.50": 0.0162,
+            "argmax": 0.0162
+          }
+        },
+        {
+          "key": "Tomato___healthy/2d02a0d6-0734-4ac7-957f-44f2a011fdc3___RS_HL 0375.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.358,
+          "by_t": {
+            "0.02": 1.0358,
+            "0.05": 0.9122,
+            "0.08": 0.8483,
+            "0.10": 0.8057,
+            "0.15": 0.7204,
+            "0.20": 0.6778,
+            "0.25": 0.6565,
+            "0.30": 0.6053,
+            "0.40": 0.5073,
+            "0.50": 0.4433,
+            "argmax": 0.4732
+          }
+        },
+        {
+          "key": "Tomato___healthy/275d05cf-89de-45bc-9928-ac6f242c9dd7___RS_HL 0572.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4069,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/edd71d50-a50f-4f36-af69-6c9df7c040af___GH_HL Leaf 484.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.277,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/9dcb8870-47cb-4816-bb88-a435b5844cf6___GH_HL Leaf 207.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.5054,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/635f7ae3-1561-4006-9c23-f9150ca50b78___RS_HL 9967.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.5271,
+          "by_t": {
+            "0.02": 0.0318,
+            "0.05": 0.0058,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/da3e3bf7-80da-479b-99f1-f86f18d8a264___GH_HL Leaf 511.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2932,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/466832f0-bff9-4766-a597-dc89880a7b4a___RS_HL 0111.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4373,
+          "by_t": {
+            "0.02": 0.0384,
+            "0.05": 0.0349,
+            "0.08": 0.0279,
+            "0.10": 0.0174,
+            "0.15": 0.0105,
+            "0.20": 0.0105,
+            "0.25": 0.0035,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/5785f4a6-39d9-40d9-bf57-2d41ed94518b___GH_HL Leaf 309.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3859,
+          "by_t": {
+            "0.02": 0.0356,
+            "0.05": 0.0277,
+            "0.08": 0.0079,
+            "0.10": 0.0079,
+            "0.15": 0.004,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/19787f8b-a78e-4cf2-8fb2-3aae59b20c47___RS_HL 0456.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4307,
+          "by_t": {
+            "0.02": 0.0425,
+            "0.05": 0.0142,
+            "0.08": 0.0106,
+            "0.10": 0.0071,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/14d46dfe-5348-428c-af6b-82b6625ce6c3___GH_HL Leaf 483.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2428,
+          "by_t": {
+            "0.02": 0.0314,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/930bcd42-1c53-414c-94e5-8b270920ed68___RS_HL 0156.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3301,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/e2869c8b-aedf-4074-bb99-28e6ed2b4223___RS_HL 9673.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4361,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/bb06c1c7-3f4d-45d0-8882-b2eb8861b834___GH_HL Leaf 372.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4204,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/3f5047d4-f421-4313-9281-f333f60caadd___RS_HL 9659.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3118,
+          "by_t": {
+            "0.02": 0.0098,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/dc51f65e-d2d7-43f1-be27-063700a89eba___RS_HL 9951.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4953,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/6b53630d-c9df-4e67-a490-b1835772d9a0___GH_HL Leaf 450.2.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3737,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/4b9bc37a-a9af-4e3f-a4e4-1e6cfb79c673___RS_HL 0262.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4912,
+          "by_t": {
+            "0.02": 0.0031,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/cf4431f9-8b69-46dd-80fb-732f1a652027___RS_HL 0510.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3886,
+          "by_t": {
+            "0.02": 0.0079,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/fd31ab37-d2af-40c8-9292-e143807ec0f2___RS_HL 0507.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3499,
+          "by_t": {
+            "0.02": 0.3751,
+            "0.05": 0.1919,
+            "0.08": 0.1352,
+            "0.10": 0.0916,
+            "0.15": 0.0785,
+            "0.20": 0.0523,
+            "0.25": 0.0262,
+            "0.30": 0.0218,
+            "0.40": 0.0174,
+            "0.50": 0.0131,
+            "argmax": 0.0131
+          }
+        },
+        {
+          "key": "Tomato___healthy/851e1102-43d8-4bc7-8c41-28e5412b1863___RS_HL 9660.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3075,
+          "by_t": {
+            "0.02": 0.0794,
+            "0.05": 0.0447,
+            "0.08": 0.0149,
+            "0.10": 0.0099,
+            "0.15": 0.005,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/5300bf32-485d-4978-9099-3175fb666da8___GH_HL Leaf 475.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4321,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/79debbff-9c0f-4a5c-a4c7-4b2bc97406dc___RS_HL 0244.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4304,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/6270efe7-db0f-4953-a7c7-eb86bb8967dd___RS_HL 9761.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4135,
+          "by_t": {
+            "0.02": 0.0148,
+            "0.05": 0.0111,
+            "0.08": 0.0074,
+            "0.10": 0.0037,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/caa60224-1c60-455e-8b7c-e73626af84c1___GH_HL Leaf 214.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4594,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/1b6ac535-3a40-40c7-a626-d11181dfb5a4___GH_HL Leaf 304.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3736,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/afb36858-a9e4-45d0-8b7a-2e4a8e8bf72c___RS_HL 0286.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4348,
+          "by_t": {
+            "0.02": 0.0561,
+            "0.05": 0.0281,
+            "0.08": 0.0281,
+            "0.10": 0.0211,
+            "0.15": 0.0105,
+            "0.20": 0.0105,
+            "0.25": 0.0105,
+            "0.30": 0.007,
+            "0.40": 0.0035,
+            "0.50": 0.0035,
+            "argmax": 0.0035
+          }
+        },
+        {
+          "key": "Tomato___healthy/5546f7a3-67af-432a-9a09-35f02e6cc741___GH_HL Leaf 216.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.5398,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/1d8bb370-3c10-4806-b2ff-1621e21355ba___RS_HL 9882.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3866,
+          "by_t": {
+            "0.02": 0.0079,
+            "0.05": 0.0039,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/f7069452-9405-45a6-bfb3-f21ea42b9b02___RS_HL 9966.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4778,
+          "by_t": {
+            "0.02": 0.2139,
+            "0.05": 0.1756,
+            "0.08": 0.1629,
+            "0.10": 0.1565,
+            "0.15": 0.1405,
+            "0.20": 0.1277,
+            "0.25": 0.1213,
+            "0.30": 0.115,
+            "0.40": 0.1022,
+            "0.50": 0.0926,
+            "argmax": 0.0926
+          }
+        },
+        {
+          "key": "Tomato___healthy/846276ae-4ccd-45ba-9a46-f913d04a9456___RS_HL 0012.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.373,
+          "by_t": {
+            "0.02": 0.1309,
+            "0.05": 0.0777,
+            "0.08": 0.0573,
+            "0.10": 0.0491,
+            "0.15": 0.0409,
+            "0.20": 0.0327,
+            "0.25": 0.0245,
+            "0.30": 0.0205,
+            "0.40": 0.0123,
+            "0.50": 0.0082,
+            "argmax": 0.0082
+          }
+        },
+        {
+          "key": "Tomato___healthy/7853cc96-2ac8-479e-83f5-353b88a351a2___GH_HL Leaf 514.3.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2237,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/67fe557e-2e6e-4145-8d3f-468be8f7480e___RS_HL 9800.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4561,
+          "by_t": {
+            "0.02": 0.1004,
+            "0.05": 0.0736,
+            "0.08": 0.0636,
+            "0.10": 0.0636,
+            "0.15": 0.0535,
+            "0.20": 0.0435,
+            "0.25": 0.0435,
+            "0.30": 0.0335,
+            "0.40": 0.0268,
+            "0.50": 0.0201,
+            "argmax": 0.0201
+          }
+        },
+        {
+          "key": "Tomato___healthy/598606b2-3e32-4d1d-b86e-042a14cd24d0___GH_HL Leaf 504.2.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.2578,
+          "by_t": {
+            "0.02": 0.1184,
+            "0.05": 0.0888,
+            "0.08": 0.0592,
+            "0.10": 0.0296,
+            "0.15": 0.0118,
+            "0.20": 0.0118,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/5418b9ca-804d-4219-8272-805c0d78c28b___GH_HL Leaf 404.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3988,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/e0987875-8fe2-49ee-8f01-e29281c3d790___RS_HL 0239.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3398,
+          "by_t": {
+            "0.02": 1.527,
+            "0.05": 1.2036,
+            "0.08": 1.0644,
+            "0.10": 0.9881,
+            "0.15": 0.8848,
+            "0.20": 0.7725,
+            "0.25": 0.7006,
+            "0.30": 0.6422,
+            "0.40": 0.5255,
+            "0.50": 0.3413,
+            "argmax": 0.4985
+          }
+        },
+        {
+          "key": "Tomato___healthy/2f07c3a8-90db-4d61-b8e3-55b3c016c510___GH_HL Leaf 382.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.4532,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        },
+        {
+          "key": "Tomato___healthy/310d6f93-5075-44a2-80e4-57463adff105___GH_HL Leaf 449.1.JPG",
+          "set": "pv_train_healthy",
+          "failed": false,
+          "leaf_px_frac": 0.3893,
+          "by_t": {
+            "0.02": 0.0,
+            "0.05": 0.0,
+            "0.08": 0.0,
+            "0.10": 0.0,
+            "0.15": 0.0,
+            "0.20": 0.0,
+            "0.25": 0.0,
+            "0.30": 0.0,
+            "0.40": 0.0,
+            "0.50": 0.0,
+            "argmax": 0.0
+          }
+        }
+      ],
+      "errors": [],
+      "ds18_devval_healthy": {
+        "n": 51,
+        "n_evaluated": 51,
+        "failed": 0,
+        "by_t": {
+          "0.02": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.05": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.08": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.10": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.15": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.20": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.25": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.30": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.40": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.50": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "argmax": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          }
+        },
+        "worst_cases": [
+          {
+            "key": "images/ds18_1380.png",
+            "argmax_ratio_pct": 0.3081,
+            "ratio_at_0.30_pct": 0.3526
+          },
+          {
+            "key": "images/ds18_1382.png",
+            "argmax_ratio_pct": 0.2003,
+            "ratio_at_0.30_pct": 0.2435
+          },
+          {
+            "key": "images/ds18_1376.png",
+            "argmax_ratio_pct": 0.1582,
+            "ratio_at_0.30_pct": 0.1737
+          },
+          {
+            "key": "images/ds18_1396.png",
+            "argmax_ratio_pct": 0.1496,
+            "ratio_at_0.30_pct": 0.196
+          },
+          {
+            "key": "images/ds18_1355.png",
+            "argmax_ratio_pct": 0.1306,
+            "ratio_at_0.30_pct": 0.1518
+          }
+        ]
+      },
+      "pv_train_healthy": {
+        "n": 100,
+        "n_evaluated": 100,
+        "failed": 0,
+        "by_t": {
+          "0.02": {
+            "fp_count": 2,
+            "fp_rate": 0.02,
+            "wilson_lo": 0.0055,
+            "wilson_hi": 0.07,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.05": {
+            "fp_count": 1,
+            "fp_rate": 0.01,
+            "wilson_lo": 0.0018,
+            "wilson_hi": 0.0545,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.08": {
+            "fp_count": 1,
+            "fp_rate": 0.01,
+            "wilson_lo": 0.0018,
+            "wilson_hi": 0.0545,
+            "pass_point": true,
+            "pass_wilson_hi": false
+          },
+          "0.10": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.037,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.15": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.037,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.20": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.037,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.25": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.037,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.30": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.037,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.40": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.037,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.50": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.037,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "argmax": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.037,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          }
+        },
+        "worst_cases": [
+          {
+            "key": "Tomato___healthy/e0987875-8fe2-49ee-8f01-e29281c3d790___RS_HL 0239.JPG",
+            "argmax_ratio_pct": 0.4985,
+            "ratio_at_0.30_pct": 0.6422
+          },
+          {
+            "key": "Tomato___healthy/2d02a0d6-0734-4ac7-957f-44f2a011fdc3___RS_HL 0375.JPG",
+            "argmax_ratio_pct": 0.4732,
+            "ratio_at_0.30_pct": 0.6053
+          },
+          {
+            "key": "Tomato___healthy/0aacdad5-c9b9-4309-96e3-0797bbed1375___RS_HL 9836.JPG",
+            "argmax_ratio_pct": 0.2594,
+            "ratio_at_0.30_pct": 0.3014
+          },
+          {
+            "key": "Tomato___healthy/3e98f24b-4c2e-4b4d-916f-fe48430cd94b___RS_HL 0129.JPG",
+            "argmax_ratio_pct": 0.1921,
+            "ratio_at_0.30_pct": 0.226
+          },
+          {
+            "key": "Tomato___healthy/a3ebf7f9-543d-4df9-a09f-013ef8dd7760___RS_HL 9662.JPG",
+            "argmax_ratio_pct": 0.1268,
+            "ratio_at_0.30_pct": 0.1479
+          }
+        ]
+      },
+      "combined": {
+        "n": 151,
+        "n_evaluated": 151,
+        "failed": 0,
+        "by_t": {
+          "0.02": {
+            "fp_count": 2,
+            "fp_rate": 0.0132,
+            "wilson_lo": 0.0036,
+            "wilson_hi": 0.047,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.05": {
+            "fp_count": 1,
+            "fp_rate": 0.0066,
+            "wilson_lo": 0.0012,
+            "wilson_hi": 0.0366,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.08": {
+            "fp_count": 1,
+            "fp_rate": 0.0066,
+            "wilson_lo": 0.0012,
+            "wilson_hi": 0.0366,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.10": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0248,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.15": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0248,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.20": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0248,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.25": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0248,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.30": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0248,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.40": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0248,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "0.50": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0248,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          },
+          "argmax": {
+            "fp_count": 0,
+            "fp_rate": 0.0,
+            "wilson_lo": 0.0,
+            "wilson_hi": 0.0248,
+            "pass_point": true,
+            "pass_wilson_hi": true
+          }
+        }
+      },
+      "meta": {
+        "ds18_devval_healthy": {
+          "source": "D:\\LeafTrace_work\\phase4\\package\\leaftrace-train\\manifest.csv",
+          "filter": "source_type==ds18_healthy & split==devval & full==1",
+          "n": 51
+        },
+        "split_csv_used": "D:\\LeafTrace_work\\phase1\\split_v1_dev.csv",
+        "split_csv_missing_expected": [
+          "D:\\LeafTrace\\data\\split_v1_dev.csv"
+        ],
+        "pv_train_healthy": {
+          "source": "D:\\LeafTrace_work\\phase1\\split_v1_dev.csv",
+          "filter": "split==train & class==Tomato___healthy",
+          "pool_size": 1092,
+          "seed": 20261127,
+          "n": 100,
+          "images_root": "D:\\LeafTrace\\data\\raw\\ds01_plantvillage\\color"
+        }
+      }
+    },
+    "parity": {
+      "n_checked": 6,
+      "max_abs_diff": 3.77e-07,
+      "rows": [
+        {
+          "key": "images/ds18_1348.png",
+          "sweep_ratio_pct": 0.0,
+          "runner_ratio_pct": 0.0,
+          "runner_status": "ok"
+        },
+        {
+          "key": "images/ds18_1349.png",
+          "sweep_ratio_pct": 0.0,
+          "runner_ratio_pct": 0.0,
+          "runner_status": "ok"
+        },
+        {
+          "key": "images/ds18_1350.png",
+          "sweep_ratio_pct": 0.0,
+          "runner_ratio_pct": 0.0,
+          "runner_status": "ok"
+        },
+        {
+          "key": "images/ds16_04.png",
+          "sweep_ratio_pct": 21.126189,
+          "runner_ratio_pct": 21.126189,
+          "runner_status": "ok"
+        },
+        {
+          "key": "images/ds16_06.png",
+          "sweep_ratio_pct": 7.836178,
+          "runner_ratio_pct": 7.836178,
+          "runner_status": "ok"
+        },
+        {
+          "key": "images/ds16_09.png",
+          "sweep_ratio_pct": 8.927024,
+          "runner_ratio_pct": 8.927024,
+          "runner_status": "ok"
+        }
+      ],
+      "matches_shipped_runner": true
+    },
+    "recommendation": {
+      "table": [
+        {
+          "t": "0.02",
+          "dice_mean": 0.4141,
+          "dice_min": 0.0337,
+          "dice_per_case": [
+            0.7815,
+            0.5186,
+            0.377,
+            0.0337,
+            0.3596
+          ],
+          "mae_pp": 18.7413,
+          "median_ae_pp": 12.3175,
+          "lins_ccc": -0.2112,
+          "missed_gt_frac_mean": 0.4921,
+          "over_pred_cases": 3,
+          "under_pred_cases": 2,
+          "pred_ratio_mean": 23.5271,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0132,
+          "healthy_wilson_hi": 0.047,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.05",
+          "dice_mean": 0.4223,
+          "dice_min": 0.0351,
+          "dice_per_case": [
+            0.7946,
+            0.507,
+            0.3668,
+            0.0351,
+            0.4082
+          ],
+          "mae_pp": 18.1343,
+          "median_ae_pp": 13.9565,
+          "lins_ccc": -0.1957,
+          "missed_gt_frac_mean": 0.526,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 20.605,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0066,
+          "healthy_wilson_hi": 0.0366,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.08",
+          "dice_mean": 0.4185,
+          "dice_min": 0.0368,
+          "dice_per_case": [
+            0.7893,
+            0.4888,
+            0.3591,
+            0.0368,
+            0.4183
+          ],
+          "mae_pp": 18.1232,
+          "median_ae_pp": 14.8099,
+          "lins_ccc": -0.1884,
+          "missed_gt_frac_mean": 0.5447,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 19.2738,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0066,
+          "healthy_wilson_hi": 0.0366,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.10",
+          "dice_mean": 0.416,
+          "dice_min": 0.0374,
+          "dice_per_case": [
+            0.7822,
+            0.4815,
+            0.3544,
+            0.0374,
+            0.4246
+          ],
+          "mae_pp": 18.1682,
+          "median_ae_pp": 15.2087,
+          "lins_ccc": -0.1871,
+          "missed_gt_frac_mean": 0.5547,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 18.6381,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0,
+          "healthy_wilson_hi": 0.0248,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.15",
+          "dice_mean": 0.4103,
+          "dice_min": 0.0396,
+          "dice_per_case": [
+            0.7666,
+            0.4634,
+            0.349,
+            0.0396,
+            0.4327
+          ],
+          "mae_pp": 18.1472,
+          "median_ae_pp": 16.0302,
+          "lins_ccc": -0.1745,
+          "missed_gt_frac_mean": 0.5735,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 17.4452,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0,
+          "healthy_wilson_hi": 0.0248,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.20",
+          "dice_mean": 0.4055,
+          "dice_min": 0.0413,
+          "dice_per_case": [
+            0.7533,
+            0.4495,
+            0.3419,
+            0.0413,
+            0.4413
+          ],
+          "mae_pp": 17.9915,
+          "median_ae_pp": 16.5686,
+          "lins_ccc": -0.1542,
+          "missed_gt_frac_mean": 0.5882,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 16.435,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0,
+          "healthy_wilson_hi": 0.0248,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.25",
+          "dice_mean": 0.4045,
+          "dice_min": 0.043,
+          "dice_per_case": [
+            0.7455,
+            0.4408,
+            0.3379,
+            0.043,
+            0.4551
+          ],
+          "mae_pp": 17.6924,
+          "median_ae_pp": 16.8477,
+          "lins_ccc": -0.124,
+          "missed_gt_frac_mean": 0.5979,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 15.5781,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0,
+          "healthy_wilson_hi": 0.0248,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.30",
+          "dice_mean": 0.4023,
+          "dice_min": 0.0442,
+          "dice_per_case": [
+            0.7393,
+            0.4349,
+            0.3331,
+            0.0442,
+            0.4601
+          ],
+          "mae_pp": 17.3624,
+          "median_ae_pp": 17.0511,
+          "lins_ccc": -0.0902,
+          "missed_gt_frac_mean": 0.6088,
+          "over_pred_cases": 2,
+          "under_pred_cases": 3,
+          "pred_ratio_mean": 14.8164,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0,
+          "healthy_wilson_hi": 0.0248,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.40",
+          "dice_mean": 0.3955,
+          "dice_min": 0.0474,
+          "dice_per_case": [
+            0.7261,
+            0.4194,
+            0.3245,
+            0.0474,
+            0.4601
+          ],
+          "mae_pp": 16.8519,
+          "median_ae_pp": 17.5097,
+          "lins_ccc": -0.0257,
+          "missed_gt_frac_mean": 0.6293,
+          "over_pred_cases": 1,
+          "under_pred_cases": 4,
+          "pred_ratio_mean": 13.5016,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0,
+          "healthy_wilson_hi": 0.0248,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "0.50",
+          "dice_mean": 0.3873,
+          "dice_min": 0.0511,
+          "dice_per_case": [
+            0.7107,
+            0.3947,
+            0.3137,
+            0.0511,
+            0.4662
+          ],
+          "mae_pp": 16.4073,
+          "median_ae_pp": 18.1478,
+          "lins_ccc": 0.0371,
+          "missed_gt_frac_mean": 0.6493,
+          "over_pred_cases": 1,
+          "under_pred_cases": 4,
+          "pred_ratio_mean": 12.1184,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0,
+          "healthy_wilson_hi": 0.0248,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        },
+        {
+          "t": "argmax",
+          "dice_mean": 0.3911,
+          "dice_min": 0.0475,
+          "dice_per_case": [
+            0.7165,
+            0.4167,
+            0.3133,
+            0.0475,
+            0.4617
+          ],
+          "mae_pp": 16.5918,
+          "median_ae_pp": 17.6134,
+          "lins_ccc": 0.0094,
+          "missed_gt_frac_mean": 0.6443,
+          "over_pred_cases": 1,
+          "under_pred_cases": 4,
+          "pred_ratio_mean": 12.6625,
+          "gt_ratio_mean": 20.2625,
+          "healthy_fp_rate": 0.0,
+          "healthy_wilson_hi": 0.0248,
+          "healthy_pass_point": true,
+          "healthy_pass_wilson_hi": true
+        }
+      ],
+      "mcid": 0.02,
+      "dice_max_candidate": {
+        "t": "0.05",
+        "dice_mean": 0.4223,
+        "dice_min": 0.0351,
+        "mae_pp": 18.1343,
+        "median_ae_pp": 13.9565,
+        "lins_ccc": -0.1957,
+        "missed_gt_frac_mean": 0.526,
+        "over_pred_cases": 2,
+        "healthy_fp_rate": 0.0066,
+        "healthy_wilson_hi": 0.0366
+      },
+      "recommended": {
+        "t": "0.30",
+        "dice_mean": 0.4023,
+        "dice_min": 0.0442,
+        "mae_pp": 17.3624,
+        "median_ae_pp": 17.0511,
+        "lins_ccc": -0.0902,
+        "missed_gt_frac_mean": 0.6088,
+        "over_pred_cases": 2,
+        "healthy_fp_rate": 0.0,
+        "healthy_wilson_hi": 0.0248,
+        "tied_within_mcid": [
+          "0.02",
+          "0.05",
+          "0.08",
+          "0.10",
+          "0.15",
+          "0.20",
+          "0.25",
+          "0.30"
+        ]
+      },
+      "point_best": {
+        "t": "0.05",
+        "dice_mean": 0.4223,
+        "dice_min": 0.0351,
+        "mae_pp": 18.1343,
+        "median_ae_pp": 13.9565,
+        "lins_ccc": -0.1957,
+        "missed_gt_frac_mean": 0.526,
+        "over_pred_cases": 2,
+        "healthy_fp_rate": 0.0066,
+        "healthy_wilson_hi": 0.0366
+      },
+      "argmax_reference": {
+        "t": "argmax",
+        "dice_mean": 0.3911,
+        "dice_min": 0.0475,
+        "mae_pp": 16.5918,
+        "median_ae_pp": 17.6134,
+        "lins_ccc": 0.0094,
+        "missed_gt_frac_mean": 0.6443,
+        "over_pred_cases": 1,
+        "healthy_fp_rate": 0.0,
+        "healthy_wilson_hi": 0.0248
+      },
+      "selection_rule": "건강 잎 과검률 Wilson 95% 상한 <= 5% 인 t만 후보로 두고, 병반 Dice 평균이 최대값 대비 0.02 이내(동률)인 t 중 가장 높은 t를 고른다(n=5 Dice 차이는 잡음이므로 과검 억제 쪽으로 기운다).",
+      "n5_caveat": "병반 Dice는 DS-16 devval 5장 평균이라 표준오차가 커 순위 변동이 가능하다; t 선택은 5장 Dice가 아니라 151장 건강 표본(과검률)으로 게이트하고, Dice 차이가 0.02 미만인 t는 동률로 취급했다.",
+      "area_bias_note": "t를 바꿔도 면적비 오차는 거의 줄지 않는다(MAE 최소는 t=0.50, Dice 최대는 t=0.05). 즉 이 모델의 실사진 오차는 문턱값이 아니라 병반 확률 분포 자체(고면적 장에서 과소, 저면적 장에서 과대)에서 온다."
+    }
+  },
+  "unknowns": [
+    "last.pt(에폭 54)의 실사진 성능: 로컬에 segmentation_models_pytorch가 없고 설치가 금지되어 순전파를 실행하지 않았다. 가중치 메타데이터와 가중치 이동량만 확인했다.",
+    "DS-16 devval 5장 평균 Dice의 신뢰구간: n=5에서 부트스트랩 구간 폭이 커, t 간 0.01~0.02 차이는 순위 근거로 부족하다.",
+    "건강 과검률의 모집단 대표성: DS-18 devval 건강 51장은 합성 배경 계열이고, PlantVillage train 건강 100장은 실사진이지만 촬영 조건이 DS-16과 다르다.",
+    "병반 Dice·면적비는 라벨된 실사진 5장에만 근거한다 — 병변 유형별(세균·조기·후기·점무늬·과실점무늬) 일반화는 이 표본으로 판단할 수 없다.",
+    "t 스윕의 병반 마스크는 `leaf & (p_lesion>=t)`이고 배포 러너의 `mask_mid`는 argmax라, 권고 t를 제품 경로에 넣으려면 디코드 함수를 함께 바꿔야 한다.",
+    "문턱값 t는 이 CPU의 FP32 ONNX·bilinear 업샘플 기준이다. INT8 모델이나 다른 업샘플 방식에서는 재측정이 필요하다.",
+    "요청된 `D:/LeafTrace/data/split_v1_dev.csv`가 존재하지 않아 `D:/LeafTrace_work/phase1/split_v1_dev.csv`(test 행 0개 확인)로 대체했다."
+  ]
+}

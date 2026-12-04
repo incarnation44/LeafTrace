@@ -709,3 +709,612 @@ def test_bench_quant_runs_without_image(tmp_path: Path, monkeypatch: pytest.Monk
     assert seen == [(1, 3, 256, 256), (1, 3, 256, 256)]
     report = json.loads(out_json.read_text(encoding="utf-8"))
     assert report["input_shape"] == [1, 3, 256, 256]
+
+
+# ---------------------------------------------------------------------------
+# Phase 4 step 3-B: real-photo checkpoint selection, epochs_run, Gate B seeding
+# ---------------------------------------------------------------------------
+
+
+def _rec(epoch: int, **overrides: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "epoch": epoch,
+        "val_loss": 0.30,
+        "val_lesion_dice": 0.60,
+        "val_leaf_dice": 0.95,
+        "real_n": 5,
+        "real_lesion_dice": 0.40,
+        "real_ratio_mae_pp": 10.0,
+        "devval_healthy_fp_rate": 0.02,
+        "devval_healthy_n": 51,
+    }
+    base.update(overrides)
+    return base
+
+
+def test_should_replace_best_mcid_and_tiebreak_order() -> None:
+    """Real Dice decides at >= MCID 0.02; ties fall to MAE, healthy FP, val_loss, epoch."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_select_tie")
+    replace = module.should_replace_best
+    cur = _rec(10)
+
+    assert replace(None, cur) is True
+    # Clear wins and losses beyond the MCID.
+    assert replace(cur, _rec(11, real_lesion_dice=0.42)) is True
+    assert replace(cur, _rec(11, real_lesion_dice=0.38, real_ratio_mae_pp=1.0)) is False
+    assert replace(cur, _rec(11, real_lesion_dice=0.45, real_ratio_mae_pp=30.0)) is True
+
+    # |delta| < 0.02 -> tie: lower ratio MAE wins even with slightly lower Dice.
+    assert replace(cur, _rec(11, real_lesion_dice=0.39, real_ratio_mae_pp=8.0)) is True
+    assert replace(cur, _rec(11, real_lesion_dice=0.415, real_ratio_mae_pp=12.0)) is False
+    # Equal MAE -> lower healthy FP rate wins.
+    assert replace(cur, _rec(11, real_lesion_dice=0.41, devval_healthy_fp_rate=0.01)) is True
+    assert replace(cur, _rec(11, real_lesion_dice=0.41, devval_healthy_fp_rate=0.04)) is False
+    # Equal MAE and FP -> lower val_loss wins.
+    assert replace(cur, _rec(11, real_lesion_dice=0.405, val_loss=0.25)) is True
+    assert replace(cur, _rec(11, real_lesion_dice=0.405, val_loss=0.35)) is False
+    # Everything equal -> the later epoch wins, an earlier one does not.
+    assert replace(cur, _rec(11)) is True
+    assert replace(cur, _rec(9)) is False
+    # Higher val Dice alone does not matter in real_dice mode within a tie.
+    assert replace(cur, _rec(11, val_lesion_dice=0.9, val_loss=0.5)) is False
+
+
+def test_should_replace_best_healthy_fp_gate() -> None:
+    """Epochs above 5% healthy FP are rejected unless no valid epoch exists yet."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_select_fp")
+    replace = module.should_replace_best
+    valid = _rec(10, real_lesion_dice=0.40, devval_healthy_fp_rate=0.05)
+    noisy = _rec(11, real_lesion_dice=0.70, devval_healthy_fp_rate=0.0784)
+
+    assert replace(valid, noisy) is False
+    # A passing candidate replaces a failing fallback even with lower Dice.
+    assert replace(noisy, _rec(12, real_lesion_dice=0.10, devval_healthy_fp_rate=0.0)) is True
+    # No valid epoch yet: the first candidate is still kept as a safety fallback,
+    # and among failing ones the normal ranking applies.
+    assert replace(None, noisy) is True
+    assert replace(noisy, _rec(12, real_lesion_dice=0.80, devval_healthy_fp_rate=0.2)) is True
+    assert replace(noisy, _rec(12, real_lesion_dice=0.30, devval_healthy_fp_rate=0.2)) is False
+    # Custom thresholds are honoured.
+    assert replace(valid, noisy, max_healthy_fp=0.10) is True
+    # Within a widened MCID the +0.05 Dice is a tie and the worse MAE loses.
+    tie = _rec(11, real_lesion_dice=0.45, real_ratio_mae_pp=11.0, devval_healthy_fp_rate=0.05)
+    assert replace(valid, tie, mcid=0.10) is False
+    assert replace(valid, tie) is True
+
+
+def test_should_replace_best_val_dice_mode_and_metric_fallback() -> None:
+    """val_dice mode keeps the v1 strict rule; real_dice falls back without ds16 devval."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_select_val")
+    replace = module.should_replace_best
+    cur = _rec(10, val_lesion_dice=0.60)
+
+    assert replace(cur, _rec(11, val_lesion_dice=0.601), metric="val_dice") is True
+    assert replace(cur, _rec(11, val_lesion_dice=0.60), metric="val_dice") is False
+    # Health gate and real Dice are ignored in val_dice mode (v1 behaviour).
+    assert replace(
+        cur,
+        _rec(11, val_lesion_dice=0.61, real_lesion_dice=0.0, devval_healthy_fp_rate=0.9),
+        metric="val_dice",
+    ) is True
+    with pytest.raises(ValueError, match="select metric"):
+        replace(cur, _rec(11), metric="bogus")
+
+    assert module.resolve_select_metric("real_dice", 5) == ("real_dice", False)
+    assert module.resolve_select_metric("real_dice", 0) == ("val_dice", True)
+    assert module.resolve_select_metric("val_dice", 0) == ("val_dice", False)
+    with pytest.raises(ValueError):
+        module.resolve_select_metric("bogus", 5)
+
+
+def test_train_progress_records_actual_epochs_on_early_stop(tmp_path: Path) -> None:
+    """epochs_run must be the last epoch actually run (v1 bug wrote args.epochs)."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_epochs_run")
+    max_epochs = 60
+    patience = 3
+    progress = module.TrainProgress(
+        select_metric="real_dice", requested_metric="real_dice", real_n=5, patience=patience
+    )
+    val_curve = [0.50, 0.62, 0.61, 0.60, 0.59, 0.70, 0.71]
+    real_curve = [0.30, 0.31, 0.45, 0.44, 0.43, 0.20, 0.21]
+    # Epochs 4-5 tie with epoch 3 on real Dice (< 0.02) but have a worse MAE.
+    mae_curve = [10.0, 10.0, 8.0, 9.0, 9.5, 10.0, 10.0]
+    for epoch in range(max_epochs):
+        record = _rec(
+            epoch + 1,
+            val_lesion_dice=val_curve[epoch],
+            real_lesion_dice=real_curve[epoch],
+            real_ratio_mae_pp=mae_curve[epoch],
+        )
+        progress.update(record)
+        if progress.should_stop:
+            break
+
+    assert progress.epochs_run == 5
+    assert progress.best_val_epoch == 2
+    assert progress.selected is not None and progress.selected["epoch"] == 3
+
+    report = module.build_train_report(
+        progress, max_epochs=max_epochs, devval_full1_count=258, train_count=1000,
+        out_dir=tmp_path,
+    )
+    assert report["epochs_run"] == 5
+    assert report["epochs_run"] < max_epochs
+    assert report["epochs_max"] == max_epochs
+    assert report["early_stopped"] is True
+    assert report["best_devval_lesion_dice"] == pytest.approx(0.62)
+    selection = report["selection"]
+    assert selection["metric"] == "real_dice"
+    assert selection["real_n"] == 5
+    assert selection["best_epoch"] == 3
+    assert selection["best_real_lesion_dice"] == pytest.approx(0.45)
+    assert selection["best_devval_lesion_dice"] == pytest.approx(0.61)
+    assert selection["devval_healthy_fp_rate"] == pytest.approx(0.02)
+    assert selection["healthy_gate_passed"] is True
+    assert selection["best_val_dice_epoch"] == 2
+    assert report["best_val_dice_pt"].endswith("best_val_dice.pt")
+    assert report["last_pt"].endswith("last.pt")
+
+    # Full run without early stop records the real final epoch, not more.
+    full = module.TrainProgress(select_metric="val_dice", patience=100)
+    for epoch in range(4):
+        full.update(_rec(epoch + 1, val_lesion_dice=0.5 + 0.01 * epoch))
+    done = module.build_train_report(
+        full, max_epochs=4, devval_full1_count=1, train_count=1, out_dir=tmp_path
+    )
+    assert done["epochs_run"] == 4
+    assert done["early_stopped"] is False
+
+    source = TRAIN_SCRIPT.read_text(encoding="utf-8")
+    assert '"epochs_run": args.epochs' not in source
+    assert "build_train_report(" in source
+
+
+def test_train_progress_resume_state_roundtrip() -> None:
+    """Progress state survives last.pt and v1-layout checkpoints load too."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_resume")
+    progress = module.TrainProgress(select_metric="real_dice", real_n=5, patience=10)
+    progress.update(_rec(1, val_lesion_dice=0.5, real_lesion_dice=0.3))
+    progress.update(_rec(2, val_lesion_dice=0.4, real_lesion_dice=0.5))
+
+    restored = module.TrainProgress(select_metric="real_dice", real_n=5, patience=10)
+    restored.load_checkpoint({"progress": progress.state_dict(), "ep": 99, "best": 0.0})
+    assert restored.state_dict() == progress.state_dict()
+    assert restored.selected["epoch"] == 2
+
+    legacy = module.TrainProgress(select_metric="val_dice", patience=10)
+    legacy.load_checkpoint({"ep": 54, "best": 0.71, "bad": 10})
+    assert (legacy.epochs_run, legacy.best_val, legacy.bad) == (54, 0.71, 10)
+
+
+def test_real_subset_metrics_and_sample_tag(tmp_path: Path) -> None:
+    """Only ds16 full=1 items feed real Dice/MAE; healthy GT feeds MAE but not Dice."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_real_subset")
+
+    gt = np.zeros((4, 4, 10), dtype=np.uint8)
+    pred = np.zeros_like(gt)
+    full = np.ones(4, dtype=np.float32)
+    # 0: ds16 diseased, perfect (ratio 20% vs 20%).
+    gt[0, :, :] = 1
+    gt[0, :, 0:2] = 2
+    pred[0] = gt[0]
+    # 1: ds16 diseased, lesion missed (ratio 0% vs 50%).
+    gt[1, :, :] = 1
+    gt[1, :, 0:5] = 2
+    pred[1, :, :] = 1
+    # 2: ds16 healthy GT with 10% predicted lesion -> MAE only.
+    gt[2, :, :] = 1
+    pred[2, :, :] = 1
+    pred[2, :, 0:1] = 2
+    # 3: synthetic diseased, ignored by the real subset.
+    gt[3, :, :] = 1
+    gt[3, :, 0:3] = 2
+
+    rows = module.per_sample_scores(pred, gt, full)
+    assert rows[0]["lesion_dice"] == pytest.approx(1.0)
+    assert rows[1]["lesion_dice"] == pytest.approx(0.0)
+    assert rows[2]["lesion_dice"] is None
+    assert rows[1]["ratio_err_pp"] == pytest.approx(50.0)
+    assert rows[2]["ratio_err_pp"] == pytest.approx(10.0)
+
+    tags = ["ds16", "ds16", "ds16", "ds18_synth"]
+    real = module.summarize_real_subset(rows, tags)
+    assert real["real_n"] == 3
+    assert real["real_lesion_dice"] == pytest.approx(0.5)
+    assert real["real_ratio_mae_pp"] == pytest.approx(20.0)
+
+    none = module.summarize_real_subset(rows, ["ds18"] * 4)
+    assert none == {"real_n": 0, "real_lesion_dice": None, "real_ratio_mae_pp": None}
+    with pytest.raises(ValueError, match="mismatch"):
+        module.summarize_real_subset(rows, ["ds16"])
+
+    sample = module.Sample
+    assert module.sample_tag(sample("k", tmp_path, tmp_path, "devval", 1, "ds16")) == "ds16"
+    assert module.sample_tag(sample("k", tmp_path, tmp_path, "devval", 1, "DS18_healthy")) == (
+        "ds18_healthy"
+    )
+    assert module.sample_tag(sample("02_ds16_train_20/a.png", tmp_path, tmp_path, "devval", 1)) == (
+        "ds16"
+    )
+    assert module.sample_tag(sample("other/a.png", tmp_path, tmp_path, "devval", 1)) == ""
+
+
+class _FT:
+    """Tiny numpy-backed tensor stand-in for evaluate()."""
+
+    def __init__(self, arr: Any) -> None:
+        self.a = np.asarray(arr)
+
+    @property
+    def shape(self) -> tuple[int, ...]:
+        return self.a.shape
+
+    def to(self, *_args: object, **_kwargs: object) -> _FT:
+        return self
+
+    def cpu(self) -> _FT:
+        return self
+
+    def numpy(self) -> np.ndarray:
+        return self.a
+
+    def any(self) -> bool:
+        return bool(self.a.any())
+
+    def __gt__(self, other: float) -> _FT:
+        return _FT(self.a > other)
+
+    def __getitem__(self, mask: _FT) -> _FT:
+        return _FT(self.a[mask.a])
+
+
+def test_evaluate_aligns_real_tags_across_batches_and_full_mask(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """evaluate() must keep tags aligned when batches skip full=0 items."""
+    import contextlib
+
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_eval_tags")
+    fake_torch = SimpleNamespace(
+        no_grad=contextlib.nullcontext,
+        argmax=lambda x, dim: _FT(np.argmax(x.a, axis=dim)),
+    )
+    monkeypatch.setattr(module, "_torch", lambda: fake_torch)
+    monkeypatch.setattr(module, "nd02_loss", lambda *a: SimpleNamespace(item=lambda: 0.5))
+
+    def logits_for(label: np.ndarray) -> np.ndarray:
+        out = np.zeros((3, *label.shape), dtype=np.float32)
+        for cls in range(3):
+            out[cls][label == cls] = 5.0
+        return out
+
+    diseased = np.ones((4, 4), dtype=np.uint8)
+    diseased[0:2, 0:2] = 2
+    healthy = np.ones((4, 4), dtype=np.uint8)
+    leaf_only = np.ones((4, 4), dtype=np.uint8)
+    # items: 0 synth (full=0), 1 ds16 perfect, 2 ds16 missed | 3 ds18 healthy, 4 ds16 perfect
+    gts = [diseased, diseased, diseased, healthy, diseased]
+    preds = [diseased, diseased, leaf_only, healthy, diseased]
+    fulls = [0.0, 1.0, 1.0, 1.0, 1.0]
+    tags = ["ds18_synth", "ds16", "ds16", "ds18_healthy", "ds16"]
+    batches = []
+    for lo, hi in ((0, 3), (3, 5)):
+        batches.append(
+            (
+                _FT(np.stack([logits_for(p) for p in preds[lo:hi]])),
+                _FT(np.stack(gts[lo:hi]).astype(np.int64)),
+                _FT(np.asarray(fulls[lo:hi], dtype=np.float32)),
+            )
+        )
+
+    class _Model:
+        def eval(self) -> None:
+            return None
+
+        def __call__(self, images: _FT) -> _FT:
+            return images
+
+    metrics = module.evaluate(_Model(), batches, "cpu", only_full=True, tags=tags)
+    assert metrics.n == 4
+    assert metrics.real_n == 3
+    assert metrics.real_lesion_dice == pytest.approx(2.0 / 3.0)
+    assert metrics.real_ratio_mae_pp == pytest.approx(25.0 / 3.0)
+    assert metrics.n_healthy == 1
+    assert metrics.devval_healthy_fp_rate == pytest.approx(0.0)
+    record = module.epoch_record(7, metrics)
+    assert record["epoch"] == 7 and record["real_n"] == 3
+
+    plain = module.evaluate(_Model(), batches, "cpu", only_full=True)
+    assert plain.real_n == 0 and plain.real_lesion_dice is None
+    assert plain.lesion_dice == pytest.approx(metrics.lesion_dice)
+
+
+def test_set_seed_is_reproducible_without_torch() -> None:
+    """set_seed must reseed random/NumPy and seed an injected torch module."""
+    import random
+
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_set_seed")
+
+    def draw() -> tuple[float, float]:
+        return random.random(), float(np.random.random())
+
+    module.set_seed(123, torch_module=None)
+    first = draw()
+    random.seed(999)
+    np.random.seed(999)
+    module.set_seed(123, torch_module=None)
+    assert draw() == first
+
+    calls: list[tuple[str, int]] = []
+    fake = SimpleNamespace(
+        manual_seed=lambda s: calls.append(("manual_seed", s)),
+        cuda=SimpleNamespace(
+            is_available=lambda: True,
+            manual_seed_all=lambda s: calls.append(("cuda", s)),
+        ),
+    )
+    info = module.set_seed(7, torch_module=fake)
+    assert info == {"seed": 7, "torch_seeded": True}
+    assert calls == [("manual_seed", 7), ("cuda", 7)]
+
+
+class _FakeDetTorch:
+    """torch stand-in exposing the determinism flags Gate B toggles."""
+
+    def __init__(self) -> None:
+        self.backends = SimpleNamespace(cudnn=SimpleNamespace(deterministic=False, benchmark=True))
+        self._det = False
+        self._warn = False
+        self.seeds: list[int] = []
+        self.cuda = SimpleNamespace(is_available=lambda: False, manual_seed_all=lambda s: None)
+        self.optim = SimpleNamespace(AdamW=lambda params, lr: SimpleNamespace(
+            zero_grad=lambda set_to_none=True: None, step=lambda: None
+        ))
+
+    def manual_seed(self, seed: int) -> None:
+        self.seeds.append(seed)
+
+    def are_deterministic_algorithms_enabled(self) -> bool:
+        return self._det
+
+    def is_deterministic_algorithms_warn_only_enabled(self) -> bool:
+        return self._warn
+
+    def use_deterministic_algorithms(self, mode: bool, *, warn_only: bool = False) -> None:
+        self._det = bool(mode)
+        self._warn = bool(warn_only)
+
+
+def test_run_gate_b_is_seeded_deterministic_and_restores_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Gate B reseeds before building the model, honours --gate-b-steps and restores flags."""
+    import random
+
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_gate_b_seed")
+    fake_torch = _FakeDetTorch()
+    events: list[str] = []
+    seen_steps: list[int] = []
+
+    samples = [
+        module.Sample(key=f"s{i:02d}", image=tmp_path / "x.png", mask=tmp_path / "m.png",
+                      split="train", full=1)
+        for i in range(40)
+    ]
+    monkeypatch.setattr(module, "_torch", lambda: fake_torch)
+    monkeypatch.setattr(module, "discover_samples", lambda *a, **k: samples)
+    monkeypatch.setattr(module, "has_lesion_pixels", lambda path: True)
+    monkeypatch.setattr(module, "_device", lambda: "cpu")
+    original_set_seed = module.set_seed
+
+    def recording_set_seed(seed: int, **kwargs: object) -> dict[str, object]:
+        events.append("set_seed")
+        return original_set_seed(seed, **kwargs)
+
+    monkeypatch.setattr(module, "set_seed", recording_set_seed)
+
+    class _Model:
+        def to(self, device: object) -> _Model:
+            return self
+
+        def parameters(self) -> list[object]:
+            return []
+
+        def train(self) -> None:
+            return None
+
+        def __call__(self, images: object) -> object:
+            return images
+
+    def fake_build_model(*, pretrained: bool) -> _Model:
+        assert pretrained is False
+        assert fake_torch.backends.cudnn.deterministic is True
+        assert fake_torch.backends.cudnn.benchmark is False
+        assert fake_torch.are_deterministic_algorithms_enabled() is True
+        events.append("build_model")
+        return _Model()
+
+    monkeypatch.setattr(module, "build_model", fake_build_model)
+    batch = (_FT(np.zeros(1)), _FT(np.zeros(1)), _FT(np.ones(1)))
+    monkeypatch.setattr(module, "_make_loader", lambda pool, **kw: [batch] * 4)
+
+    def fake_loss(*_a: object) -> SimpleNamespace:
+        seen_steps.append(1)
+        value = random.random() * 0.01
+        return SimpleNamespace(backward=lambda: None, item=lambda: value)
+
+    monkeypatch.setattr(module, "nd02_loss", fake_loss)
+
+    def fake_evaluate(*_a: object, **_k: object) -> object:
+        return module.EvalMetrics(
+            loss=0.05, leaf_dice=0.99, lesion_dice=0.86 + float(np.random.random()) * 0.01,
+            n=32, n_lesion=32,
+        )
+
+    monkeypatch.setattr(module, "evaluate", fake_evaluate)
+
+    def args(seed: int, **extra: object) -> SimpleNamespace:
+        base: dict[str, object] = {
+            "out_dir": str(tmp_path / "out"),
+            "data_root": str(tmp_path),
+            "exclude": [],
+            "dev_fraction": 0.0,
+            "seed": seed,
+            "batch_size": 16,
+            "num_workers": 0,
+        }
+        base.update(extra)
+        return SimpleNamespace(**base)
+
+    first = module.run_gate_b(args(module.SEED, gate_b_steps=7))
+    random.seed(1)
+    np.random.seed(1)
+    second = module.run_gate_b(args(module.SEED, gate_b_steps=7))
+    other = module.run_gate_b(args(module.SEED + 1, gate_b_steps=7))
+
+    assert events.index("set_seed") < events.index("build_model")
+    assert events.count("set_seed") == events.count("build_model") == 3
+    assert fake_torch.seeds == [module.SEED, module.SEED, module.SEED + 1]
+    for key in ("final_loss", "lesion_dice", "steps", "passed"):
+        assert first[key] == second[key]
+    assert first["final_loss"] != other["final_loss"]
+    assert first["steps"] == first["steps_requested"] == 7
+    assert first["seed"] == module.SEED
+    assert first["deterministic_kernels"] is True
+    assert first["steps_v1"] == 120
+    # Flags are restored so a following train stage runs as before.
+    assert fake_torch.backends.cudnn.deterministic is False
+    assert fake_torch.backends.cudnn.benchmark is True
+    assert fake_torch.are_deterministic_algorithms_enabled() is False
+
+    # Callers without gate_b_steps (older Namespace) get the documented default.
+    seen_steps.clear()
+    default = module.run_gate_b(args(module.SEED))
+    assert default["steps"] == module.GATE_B_STEPS == 200
+    assert len(seen_steps) == 200
+    report = json.loads((tmp_path / "out" / "gate_b_report.json").read_text(encoding="utf-8"))
+    assert report["steps"] == 200
+
+    with pytest.raises(ValueError, match="gate-b-steps"):
+        module.run_gate_b(args(module.SEED, gate_b_steps=-1))
+
+
+def test_train_cli_new_options_and_history_layout(tmp_path: Path) -> None:
+    """New CLI options keep v1 calls valid; history rows match the header."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_cli_new")
+    parser = module.build_parser()
+
+    legacy = parser.parse_args(
+        ["--data-root", "d", "--out-dir", "o", "--mode", "all", "--quantize-int8"]
+    )
+    assert legacy.select_metric == "real_dice"
+    assert legacy.select_mcid == pytest.approx(0.02)
+    assert legacy.select_max_healthy_fp == pytest.approx(0.05)
+    assert legacy.gate_b_steps == 200
+    assert legacy.export_ckpt == "best"
+    custom = parser.parse_args(
+        ["--select-metric", "val_dice", "--gate-b-steps", "160", "--export-ckpt", "last"]
+    )
+    assert (custom.select_metric, custom.gate_b_steps, custom.export_ckpt) == (
+        "val_dice", 160, "last"
+    )
+    with pytest.raises(SystemExit):
+        parser.parse_args(["--select-metric", "loss"])
+
+    assert module.export_artifact_names("best")["onnx"] == "leaftrace_unet.onnx"
+    assert module.export_artifact_names("best")["manifest"] == "MODEL_MANIFEST.json"
+    alt = module.export_artifact_names("best_val_dice")
+    assert alt["checkpoint"] == "best_val_dice.pt"
+    assert alt["onnx"] == "leaftrace_unet_best_val_dice.onnx"
+    assert alt["manifest"] == "MODEL_MANIFEST_best_val_dice.json"
+
+    row = module.history_row(
+        _rec(3, real_lesion_dice=None, real_ratio_mae_pp=None, real_n=0),
+        train_loss=0.123456789, lr=1e-4, elapsed_s=1.234, val_improved=True, replaced=False,
+    )
+    assert len(row) == len(module.HISTORY_COLUMNS)
+    named = dict(zip(module.HISTORY_COLUMNS, row, strict=True))
+    assert named["real_lesion_dice"] == ""
+    assert named["best_val_dice_saved"] == 1 and named["best_saved"] == 0
+    assert list(module.HISTORY_COLUMNS[:7]) == [
+        "epoch", "train_loss", "val_loss", "val_lesion_dice", "val_leaf_dice", "lr", "elapsed_s"
+    ]
+
+    history = tmp_path / "train_history.csv"
+    assert module._prepare_history(history, resume=True) is True
+    history.write_text("epoch,train_loss,val_loss\n1,0.5,0.4\n", encoding="utf-8")
+    assert module._prepare_history(history, resume=False) is True
+    assert module._prepare_history(history, resume=True) is True
+    assert (tmp_path / "train_history.prev.csv").is_file()
+    history.write_text(",".join(module.HISTORY_COLUMNS) + "\n", encoding="utf-8")
+    assert module._prepare_history(history, resume=True) is False
+
+
+def test_gate_c_reads_optional_manifest_selection(tmp_path: Path) -> None:
+    """Gate C picks up a manifest selection block and tolerates manifests without one."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_selection")
+    model = tmp_path / "leaftrace_unet.onnx"
+
+    assert module._load_manifest_selection(model) is None
+    (tmp_path / "MODEL_MANIFEST.json").write_text(
+        json.dumps({"model": "leaftrace_unet.onnx", "sha256": MODEL_SHA}), encoding="utf-8"
+    )
+    assert module._load_manifest_selection(model) is None
+
+    selection = {
+        "metric": "real_dice",
+        "real_n": 5,
+        "best_epoch": 44,
+        "best_real_lesion_dice": 0.41,
+        "best_devval_lesion_dice": 0.70,
+        "devval_healthy_fp_rate": 0.02,
+    }
+    (tmp_path / "MODEL_MANIFEST.json").write_text(
+        json.dumps(
+            {
+                "model": "leaftrace_unet.onnx",
+                "sha256": MODEL_SHA,
+                "selection": selection,
+                "checkpoint": {"file": "best.pt", "epoch": 44},
+            }
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "MODEL_MANIFEST_last.json").write_text(
+        json.dumps(
+            {"model": "leaftrace_unet_last.onnx", "sha256": "f" * 64,
+             "selection": {**selection, "best_epoch": 54},
+             "checkpoint": {"file": "last.pt", "epoch": 54}}
+        ),
+        encoding="utf-8",
+    )
+    loaded = module._load_manifest_selection(model)
+    assert loaded is not None
+    assert loaded["best_epoch"] == 44
+    assert loaded["manifest_sha256"] == MODEL_SHA
+    assert loaded["checkpoint"]["file"] == "best.pt"
+    last = module._load_manifest_selection(tmp_path / "leaftrace_unet_last.onnx")
+    assert last is not None and last["checkpoint"]["file"] == "last.pt"
+
+    md = tmp_path / "gate_c_report.md"
+    report = {
+        "ts_utc": "t",
+        "model": {"file": model.name, "sha256": MODEL_SHA},
+        "val_cases": 0,
+        "healthy_val_count": 0,
+        "unet": {
+            "lesion_dice": {"point": 0.5, "ci_lo": 0.4, "ci_hi": 0.6},
+            "ratio_mae_pp": {"point": 3.0},
+            "lins_ccc": 0.8,
+        },
+        "comparison": {},
+        "verdict": {"passed": True, "diagnostic_flags": []},
+        "selection": {**loaded, "manifest_sha_match": True},
+    }
+    module._write_markdown(md, report)
+    text = md.read_text(encoding="utf-8")
+    assert "checkpoint selection: metric=real_dice best_epoch=44" in text
+    assert "manifest sha256 matches model: True" in text
+    del report["selection"]
+    module._write_markdown(md, report)
+    assert "checkpoint selection" not in md.read_text(encoding="utf-8")

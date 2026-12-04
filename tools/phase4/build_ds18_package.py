@@ -36,6 +36,21 @@ MIN_TRANSPLANT_PX = 16
 DONOR_GREEN_MARGIN = 8.0
 SPLITS = ("train", "devval")
 
+# Colour profiles for synthetic lesions. "v1" reproduces the first package byte for
+# byte (with halo_as_lesion=False). "b1_real_matched" moves lesion colour toward the
+# DS-16 train manual labels: lighter, less red necrosis plus olive/straw faded margins.
+COLOR_PROFILE_V1 = "v1"
+COLOR_PROFILE_B1 = "b1_real_matched"
+COLOR_PROFILES = (COLOR_PROFILE_V1, COLOR_PROFILE_B1)
+DEFAULT_COLOR_PROFILE = COLOR_PROFILE_B1
+DEFAULT_HALO_AS_LESION = True
+FADED_MARGIN_PROB = 0.55
+TRANSPLANT_HALO_PROB = 0.55
+# Donor-to-target brightness gain limits for transplanted DS-16 lesions. Measured v1
+# transplants were already brighter than the real labels (L* 43 vs 40), so B1 caps the
+# brightening lower and allows a little more darkening.
+TRANSPLANT_GAIN = {COLOR_PROFILE_V1: (0.80, 1.20), COLOR_PROFILE_B1: (0.75, 1.10)}
+
 MANIFEST_COLUMNS = (
     "split",
     "image",
@@ -578,8 +593,18 @@ def _procedural_lesions(
     return lesion, halo
 
 
-def _necrotic_color(rng: random.Random) -> np.ndarray:
+def _check_profile(profile: str) -> None:
+    if profile not in COLOR_PROFILES:
+        raise ValueError(f"Unknown colour profile {profile!r}; expected one of {COLOR_PROFILES}")
+
+
+def _necrotic_color(
+    rng: random.Random, profile: str = DEFAULT_COLOR_PROFILE
+) -> np.ndarray:
     """Sample a realistic necrotic tone; always R >= G >= B so necrosis never turns green."""
+    _check_profile(profile)
+    if profile == COLOR_PROFILE_B1:
+        return _necrotic_color_b1(rng)
     palette = rng.choices(
         ("dark_brown", "tan_necrosis", "charcoal"), weights=(5, 3, 2)
     )[0]
@@ -598,13 +623,125 @@ def _necrotic_color(rng: random.Random) -> np.ndarray:
     return np.array([red, green, blue], dtype=np.float32)
 
 
-def _paint_lesions(
+def _necrotic_color_b1(rng: random.Random) -> np.ndarray:
+    """B1 necrotic core: a wide spread from charcoal to tan/straw with olive browns between.
+
+    The spread mirrors the wide L* range of the DS-16 train labels (pixel L* std ~19).
+    The ratios keep R >= G >= B, so the core is never green; only the faded margin and
+    the chlorotic halo blend may end up with a slightly negative a*.
+    """
+    palette = rng.choices(
+        ("olive_brown", "tan_straw", "dark_brown", "charcoal"), weights=(3, 7, 3, 6)
+    )[0]
+    if palette == "olive_brown":
+        red = rng.uniform(70.0, 125.0)
+        green = red * rng.uniform(0.82, 0.96)
+        blue = green * rng.uniform(0.48, 0.72)
+    elif palette == "tan_straw":
+        red = rng.uniform(125.0, 180.0)
+        green = red * rng.uniform(0.84, 0.97)
+        blue = green * rng.uniform(0.50, 0.72)
+    elif palette == "dark_brown":
+        red = rng.uniform(48.0, 96.0)
+        green = red * rng.uniform(0.68, 0.84)
+        blue = green * rng.uniform(0.48, 0.74)
+    else:
+        red = rng.uniform(22.0, 48.0)
+        green = red * rng.uniform(0.84, 0.97)
+        blue = green * rng.uniform(0.74, 0.92)
+    return np.array([red, green, blue], dtype=np.float32)
+
+
+def _faded_margin_color(rng: random.Random) -> np.ndarray:
+    """Olive/straw tone for the faded outer part of a lesion (yellow-green, never leaf green)."""
+    red = rng.uniform(88.0, 135.0)
+    green = red * rng.uniform(0.94, 1.05)
+    blue = green * rng.uniform(0.45, 0.68)
+    return np.array([red, green, blue], dtype=np.float32)
+
+
+def _chlorotic_halo_color(rng: random.Random) -> np.ndarray:
+    """B1 halo tint: muted olive-yellow (R >= G) that reads yellow-green over a green leaf.
+
+    Darker and warmer than the bright v1 halo, so labelled halo pixels land near the
+    olive-green part of the real labels (ADR-006 section 5-2: L* ~42, a* ~-9 to -5).
+    """
+    red = rng.uniform(86.0, 128.0)
+    green = red * rng.uniform(0.81, 0.90)
+    blue = green * rng.uniform(0.45, 0.62)
+    return np.array([red, green, blue], dtype=np.float32)
+
+
+def _lesion_rim(lesion: np.ndarray) -> np.ndarray:
+    rim = cv2.dilate(lesion.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    return rim & ~lesion
+
+
+def _paint_halo_b1(
     rng: random.Random,
     nrng: np.random.Generator,
     rgb: np.ndarray,
     lesion: np.ndarray,
     halo: np.ndarray,
 ) -> np.ndarray:
+    out = np.asarray(rgb, dtype=np.float32)
+    if not halo.any():
+        return out
+    # Low-frequency mottling: real chlorotic margins range from dull olive to dark brown.
+    mottle = _blur(nrng.normal(0.0, 1.0, (SIZE, SIZE)).astype(np.float32), 2.0)
+    mottle = mottle / max(float(mottle.std()), 1e-6)
+    gain = np.clip(1.0 + rng.uniform(0.20, 0.32) * mottle, 0.45, 1.60)[..., None]
+    color = _chlorotic_halo_color(rng)[None, None, :] * gain
+    # Nearly uniform inside the labelled halo so labelled pixels are visibly chlorotic.
+    halo_alpha = np.clip(_blur(halo.astype(np.float32), 1.0) * 1.5, 0.0, 1.0)
+    halo_alpha = halo_alpha * rng.uniform(0.60, 0.85)
+    halo_alpha = halo_alpha * (1.0 - _blur(lesion.astype(np.float32), 0.8))
+    alpha = halo_alpha[..., None]
+    return out * (1.0 - alpha) + color * alpha
+
+
+def _paint_lesions_b1(
+    rng: random.Random,
+    nrng: np.random.Generator,
+    rgb: np.ndarray,
+    lesion: np.ndarray,
+    halo: np.ndarray,
+) -> np.ndarray:
+    out = _paint_halo_b1(rng, nrng, rgb, lesion, halo)
+    if not lesion.any():
+        return np.clip(out, 0.0, 255.0)
+    core = _necrotic_color_b1(rng)
+    alpha = np.clip(_blur(lesion.astype(np.float32), 0.8) * 1.8, 0.0, 1.0)[..., None]
+    texture = 1.0 + _noise(nrng, 0.12)
+    base = np.broadcast_to(core[None, None, :], (SIZE, SIZE, 3)).astype(np.float32)
+    if rng.random() < FADED_MARGIN_PROB:
+        # Dark centre fading to an olive/straw margin, as in the manual DS-16 labels.
+        fade = _faded_margin_color(rng)
+        dist = cv2.distanceTransform(lesion.astype(np.uint8), cv2.DIST_L2, 3)
+        width = rng.uniform(1.5, 4.5)
+        weight = np.clip(dist / width, 0.0, 1.0)[..., None]
+        base = core[None, None, :] * weight + fade[None, None, :] * (1.0 - weight)
+    layer = np.clip(base * texture, 0.0, 255.0)
+    flecks = (nrng.random((SIZE, SIZE)) < 0.18) & lesion
+    layer[flecks] = np.clip(layer[flecks] + np.array([30, 22, 14], np.float32), 0.0, 255.0)
+    out = out * (1.0 - alpha) + layer * alpha
+    rim = _lesion_rim(lesion)
+    if rim.any():
+        out[rim] = 0.7 * out[rim] + 0.3 * np.array([92, 72, 44], dtype=np.float32)
+    return np.clip(out, 0.0, 255.0)
+
+
+def _paint_lesions(
+    rng: random.Random,
+    nrng: np.random.Generator,
+    rgb: np.ndarray,
+    lesion: np.ndarray,
+    halo: np.ndarray,
+    profile: str = DEFAULT_COLOR_PROFILE,
+) -> np.ndarray:
+    _check_profile(profile)
+    if profile == COLOR_PROFILE_B1:
+        return _paint_lesions_b1(rng, nrng, rgb, lesion, halo)
     out = np.asarray(rgb, dtype=np.float32)
     if halo.any():
         halo_color = np.array(
@@ -616,7 +753,7 @@ def _paint_lesions(
         alpha = halo_alpha[..., None]
         out = out * (1.0 - alpha) + halo_color * alpha
     if lesion.any():
-        core = _necrotic_color(rng)
+        core = _necrotic_color(rng, COLOR_PROFILE_V1)
         # Saturate the interior so the necrotic RGB ratio survives the soft 1-2 px edge.
         alpha = np.clip(_blur(lesion.astype(np.float32), 0.8) * 1.8, 0.0, 1.0)[..., None]
         texture = 1.0 + _noise(nrng, 0.12)
@@ -683,7 +820,10 @@ def _transplant_lesion(
     rgb: np.ndarray,
     leaf: np.ndarray,
     patches: Sequence[LesionPatch],
+    profile: str = DEFAULT_COLOR_PROFILE,
 ) -> tuple[np.ndarray, np.ndarray]:
+    _check_profile(profile)
+    gain_lo, gain_hi = TRANSPLANT_GAIN[profile]
     empty = np.zeros_like(leaf, dtype=bool)
     if not patches:
         return rgb, empty
@@ -741,7 +881,7 @@ def _transplant_lesion(
             continue
 
         alpha_map = np.clip(alpha_map, 0.0, 1.0)
-        gain = float(np.clip(target_luma / max(patch.donor_luma, 1.0), 0.80, 1.20))
+        gain = float(np.clip(target_luma / max(patch.donor_luma, 1.0), gain_lo, gain_hi))
         placed = np.clip(placed * gain, 0.0, 255.0)
         strength = alpha_map * rng.uniform(0.90, 1.0)
         out = rgb * (1.0 - strength[..., None]) + placed * strength[..., None]
@@ -765,8 +905,16 @@ def synthesize_sample(
     *,
     diseased: bool,
     patches: Sequence[LesionPatch] = (),
+    halo_as_lesion: bool = DEFAULT_HALO_AS_LESION,
+    color_profile: str = DEFAULT_COLOR_PROFILE,
 ) -> Synthesized:
-    """Compose one DS-18 sample with procedural domain variation."""
+    """Compose one DS-18 sample with procedural domain variation.
+
+    With ``halo_as_lesion`` the painted chlorotic halo (and the 1 px darkened rim) is
+    labelled as lesion (class 2) instead of healthy leaf, always clipped to the leaf.
+    """
+    _check_profile(color_profile)
+    b1 = color_profile == COLOR_PROFILE_B1
     rgb = np.asarray(base_rgb, dtype=np.float32)
     stats: dict[str, object] = {
         "background": None,
@@ -775,6 +923,8 @@ def synthesize_sample(
         "jitter": False,
         "transplant": False,
         "procedural": False,
+        "halo_px": 0,
+        "halo_labelled_px": 0,
     }
     if rng.random() < 0.55:
         kind = rng.choices(("paper", "cloth", "bokeh"), weights=(4, 3, 3))[0]
@@ -785,11 +935,18 @@ def synthesize_sample(
         stats["fragment"] = True
 
     lesion = np.zeros_like(leaf, dtype=bool)
+    halo = np.zeros_like(leaf, dtype=bool)
+    rim = np.zeros_like(leaf, dtype=bool)
     if diseased:
         if patches and rng.random() < 0.45:
-            rgb, lesion = _transplant_lesion(rng, rgb, leaf, patches)
+            rgb, lesion = _transplant_lesion(rng, rgb, leaf, patches, color_profile)
             if int(lesion.sum()) >= MIN_TRANSPLANT_PX:
                 stats["transplant"] = True
+                if b1 and rng.random() < TRANSPLANT_HALO_PROB:
+                    size = rng.choice((5, 7, 9))
+                    ring = cv2.dilate(lesion.astype(np.uint8), np.ones((size, size), np.uint8)) > 0
+                    halo = ring & leaf & ~lesion
+                    rgb = _paint_halo_b1(rng, nrng, rgb, lesion, halo)
         if int(lesion.sum()) < MIN_TRANSPLANT_PX:
             lesion = np.zeros_like(leaf, dtype=bool)
             halo = np.zeros_like(leaf, dtype=bool)
@@ -801,8 +958,15 @@ def synthesize_sample(
             halo = halo & leaf & ~lesion
             if not lesion.any():
                 lesion, halo = _fallback_lesion(rng, leaf)
-            rgb = _paint_lesions(rng, nrng, rgb, lesion, halo)
+            rgb = _paint_lesions(rng, nrng, rgb, lesion, halo, color_profile)
             stats["procedural"] = True
+            rim = _lesion_rim(lesion) & leaf
+        halo = halo & leaf & ~lesion
+        stats["halo_px"] = int(halo.sum())
+        if halo_as_lesion:
+            extra = (halo | rim) & leaf & ~lesion
+            stats["halo_labelled_px"] = int(extra.sum())
+            lesion = lesion | extra
 
     if rng.random() < 0.45:
         rgb = _cast_shadow(rng, rgb)
@@ -836,6 +1000,30 @@ class BuildConfig:
     seg_train_count: int = 1200
     seg_devval_count: int = 150
     seed: int = SEED
+    halo_as_lesion: bool = DEFAULT_HALO_AS_LESION
+    color_profile: str = DEFAULT_COLOR_PROFILE
+
+
+def synthesis_policy(cfg: BuildConfig) -> dict[str, object]:
+    """Describe the synthetic-lesion label and colour policy recorded with every build."""
+    b1 = cfg.color_profile == COLOR_PROFILE_B1
+    return {
+        "policy_id": "b1" if (cfg.halo_as_lesion and b1) else (
+            "v1" if not cfg.halo_as_lesion and not b1 else "mixed"
+        ),
+        "halo_as_lesion": bool(cfg.halo_as_lesion),
+        "halo_label": "lesion(2), leaf-clipped" if cfg.halo_as_lesion else "healthy_leaf(1)",
+        "rim_label": "lesion(2), leaf-clipped" if cfg.halo_as_lesion else "healthy_leaf(1)",
+        "color_profile": cfg.color_profile,
+        "transplant_gain_clip": list(TRANSPLANT_GAIN[cfg.color_profile]),
+        "transplant_halo_prob": TRANSPLANT_HALO_PROB if b1 else 0.0,
+        "faded_margin_prob": FADED_MARGIN_PROB if b1 else 0.0,
+        "healthy_share_target": 0.20,
+        "reference": (
+            "DS-16 split=train manual labels only (ADR-006 section 5-3); "
+            "DS-17 val images/masks and test are never read"
+        ),
+    }
 
 
 @dataclass(frozen=True)
@@ -1103,6 +1291,7 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
         _assert_safe_path(path)
     if cfg.ds18_count < 2:
         raise ValueError("ds18_count must be at least 2 to populate both splits")
+    _check_profile(cfg.color_profile)
 
     rng = random.Random(cfg.seed)
     nrng = np.random.default_rng(cfg.seed)
@@ -1215,6 +1404,7 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
         "split": Counter(),
         "source_type": Counter(),
     }
+    ds18_halo_px: Counter[str] = Counter()
     lesion_outside_leaf = 0
     ds18_index = 0
     for split in SPLITS:
@@ -1232,6 +1422,8 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
                 base.leaf_mask,
                 diseased=diseased,
                 patches=patches[split],
+                halo_as_lesion=cfg.halo_as_lesion,
+                color_profile=cfg.color_profile,
             )
             lesion_outside_leaf += int(
                 (synth.mask == 2).sum()
@@ -1261,6 +1453,11 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
             for flag in ("shadow", "fragment", "jitter", "transplant", "procedural"):
                 if synth.stats[flag]:
                     ds18_stats["flags"][flag] += 1
+            if int(synth.stats["halo_px"]) > 0:
+                ds18_stats["flags"]["with_halo"] += 1
+            ds18_halo_px["painted"] += int(synth.stats["halo_px"])
+            ds18_halo_px["labelled_lesion"] += int(synth.stats["halo_labelled_px"])
+            ds18_halo_px["lesion_total"] += int(synth.stats["lesion_px"])
             ds18_stats["split"][split] += 1
             ds18_stats["source_type"][source_type] += 1
     if lesion_outside_leaf != 0:
@@ -1451,6 +1648,7 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
     report: dict[str, object] = {
         "schema": "leaftrace.phase4.gate_a.v1",
         "seed": cfg.seed,
+        "synthesis_policy": synthesis_policy(cfg),
         "out_dir": str(cfg.out_dir),
         "package_dir": str(package_dir),
         "manifest_path": str(manifest_path),
@@ -1479,6 +1677,11 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
             },
             "background_kinds": dict(sorted(ds18_stats["background"].items())),
             "flags": dict(sorted(ds18_stats["flags"].items())),
+            "halo_px": {
+                "painted": int(ds18_halo_px["painted"]),
+                "labelled_lesion": int(ds18_halo_px["labelled_lesion"]),
+                "lesion_total": int(ds18_halo_px["lesion_total"]),
+            },
         },
         "pv_seg_partial": {
             "requested_train": cfg.seg_train_count,
@@ -1523,6 +1726,24 @@ def _parse_args(argv: Sequence[str] | None = None) -> BuildConfig:
     parser.add_argument("--seg-train-count", type=int, default=1200)
     parser.add_argument("--seg-devval-count", type=int, default=150)
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument(
+        "--halo-as-lesion",
+        action=argparse.BooleanOptionalAction,
+        default=DEFAULT_HALO_AS_LESION,
+        help=(
+            "Label the chlorotic halo (and 1 px rim) around synthetic lesions as lesion "
+            "(class 2, leaf-clipped). --no-halo-as-lesion keeps the v1 rule (halo = leaf)."
+        ),
+    )
+    parser.add_argument(
+        "--color-profile",
+        choices=COLOR_PROFILES,
+        default=DEFAULT_COLOR_PROFILE,
+        help=(
+            "Synthetic lesion colour profile. Use 'v1' together with --no-halo-as-lesion "
+            "to reproduce the first package."
+        ),
+    )
     args = parser.parse_args(argv)
     return BuildConfig(
         split_csv=args.split_csv,
@@ -1534,6 +1755,8 @@ def _parse_args(argv: Sequence[str] | None = None) -> BuildConfig:
         seg_train_count=args.seg_train_count,
         seg_devval_count=args.seg_devval_count,
         seed=args.seed,
+        halo_as_lesion=args.halo_as_lesion,
+        color_profile=args.color_profile,
     )
 
 
@@ -1542,6 +1765,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = build_package(cfg)
     summary = {
         "gate_a_automated_pass": report["gate_a_automated_pass"],
+        "synthesis_policy": report["synthesis_policy"],
         "manifest_rows": report["counts"]["total"],
         "counts": report["counts"],
         "ds18_healthy_share": report["ds18"]["healthy_share"],

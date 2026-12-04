@@ -1,0 +1,411 @@
+{
+  "schema": "leaftrace.phase4.b1_prep.v1",
+  "date": "2026-12-04",
+  "stage": "Phase 4 stage 3-A: B1 synthetic label/colour policy + DS-18 repackaging + Gate A",
+  "changes": {
+    "files": [
+      "tools/phase4/build_ds18_package.py",
+      "tests/test_phase4_ds18.py"
+    ],
+    "halo_as_lesion": "new flag --halo-as-lesion (default True). Painted halo + 1 px darkened rim around synthetic lesions are labelled class 2, clipped to the leaf mask. --no-halo-as-lesion keeps the v1 rule (halo = class 1).",
+    "color_profile": "new flag --color-profile {v1,b1_real_matched} (default b1_real_matched). B1: necrotic palette olive/tan/dark/charcoal (R>=G>=B kept), 55% of procedural lesions fade to an olive/straw margin, halo tint muted olive-yellow with low-frequency mottling, 55% of transplanted lesions get a halo ring, transplant gain clip 0.75-1.10 (v1 0.80-1.20).",
+    "report_meta": "gate_a_report.json and the CLI summary carry synthesis_policy (policy_id, halo_as_lesion, color_profile, ...) and ds18.halo_px. manifest.csv columns are unchanged.",
+    "v1_reproduction": "--no-halo-as-lesion --color-profile v1 rebuilds the first package byte for byte"
+  },
+  "synthesis_policy": {
+    "policy_id": "b1",
+    "halo_as_lesion": true,
+    "halo_label": "lesion(2), leaf-clipped",
+    "rim_label": "lesion(2), leaf-clipped",
+    "color_profile": "b1_real_matched",
+    "transplant_gain_clip": [
+      0.75,
+      1.1
+    ],
+    "transplant_halo_prob": 0.55,
+    "faded_margin_prob": 0.55,
+    "healthy_share_target": 0.2,
+    "reference": "DS-16 split=train manual labels only (ADR-006 section 5-3); DS-17 val images/masks and test are never read"
+  },
+  "colour_comparison": {
+    "colour_space": "OpenCV sRGB->Lab, L*=L*100/255, a*,b* = value-128 (same as ADR-006 diagnosis)",
+    "pooling": "all lesion-class pixels pooled across images; area ratio = lesion px / leaf px per image",
+    "ds16_train15_gt": {
+      "n_images": 15,
+      "n_with_lesion": 15,
+      "n_lesion_free": 0,
+      "lesion_px": 65418,
+      "Lab_mean": [
+        40.24,
+        -2.39,
+        19.01
+      ],
+      "Lab_std": [
+        19.2,
+        8.55,
+        10.86
+      ],
+      "L_lt35_frac": 0.39,
+      "a_lt0_frac": 0.4838,
+      "a_lt_minus15_frac": 0.1099,
+      "yellowish_frac": 0.2437,
+      "L_quantiles_10_50_90": [
+        12.94,
+        40.78,
+        65.1
+      ],
+      "a_quantiles_10_50_90": [
+        -16.0,
+        0.0,
+        7.0
+      ],
+      "lesion_area_ratio_mean_pct": 13.998,
+      "lesion_area_ratio_median_pct": 12.234
+    },
+    "v1_ds18_diseased_all": {
+      "n_images": 1280,
+      "n_with_lesion": 1280,
+      "n_lesion_free": 0,
+      "lesion_px": 1357391,
+      "Lab_mean": [
+        34.62,
+        3.65,
+        19.81
+      ],
+      "Lab_std": [
+        16.2,
+        6.37,
+        9.78
+      ],
+      "L_lt35_frac": 0.5436,
+      "a_lt0_frac": 0.167,
+      "a_lt_minus15_frac": 0.0112,
+      "yellowish_frac": 0.2451,
+      "L_quantiles_10_50_90": [
+        14.9,
+        33.33,
+        56.08
+      ],
+      "a_quantiles_10_50_90": [
+        -4.0,
+        4.0,
+        11.0
+      ],
+      "lesion_area_ratio_mean_pct": 4.166,
+      "lesion_area_ratio_median_pct": 2.184
+    },
+    "b1_ds18_diseased_all": {
+      "n_images": 1280,
+      "n_with_lesion": 1280,
+      "n_lesion_free": 0,
+      "lesion_px": 2340960,
+      "Lab_mean": [
+        39.33,
+        -2.72,
+        20.81
+      ],
+      "Lab_std": [
+        14.81,
+        4.49,
+        8.63
+      ],
+      "L_lt35_frac": 0.3587,
+      "a_lt0_frac": 0.6911,
+      "a_lt_minus15_frac": 0.0084,
+      "yellowish_frac": 0.2805,
+      "L_quantiles_10_50_90": [
+        18.04,
+        40.0,
+        58.04
+      ],
+      "a_quantiles_10_50_90": [
+        -8.0,
+        -3.0,
+        3.0
+      ],
+      "lesion_area_ratio_mean_pct": 7.225,
+      "lesion_area_ratio_median_pct": 4.775
+    },
+    "v1_ds18_diseased_train": {
+      "n_images": 1078,
+      "n_with_lesion": 1078,
+      "n_lesion_free": 0,
+      "lesion_px": 1065211,
+      "Lab_mean": [
+        34.07,
+        4.32,
+        19.7
+      ],
+      "Lab_std": [
+        15.79,
+        5.76,
+        9.5
+      ],
+      "L_lt35_frac": 0.5443,
+      "a_lt0_frac": 0.116,
+      "a_lt_minus15_frac": 0.0092,
+      "yellowish_frac": 0.2547,
+      "L_quantiles_10_50_90": [
+        14.51,
+        32.94,
+        54.51
+      ],
+      "a_quantiles_10_50_90": [
+        -1.0,
+        4.0,
+        11.0
+      ],
+      "lesion_area_ratio_mean_pct": 3.91,
+      "lesion_area_ratio_median_pct": 2.143
+    },
+    "b1_ds18_diseased_train": {
+      "n_images": 1078,
+      "n_with_lesion": 1078,
+      "n_lesion_free": 0,
+      "lesion_px": 1933427,
+      "Lab_mean": [
+        39.43,
+        -2.68,
+        20.94
+      ],
+      "Lab_std": [
+        14.88,
+        4.43,
+        8.54
+      ],
+      "L_lt35_frac": 0.3554,
+      "a_lt0_frac": 0.6904,
+      "a_lt_minus15_frac": 0.0078,
+      "yellowish_frac": 0.2882,
+      "L_quantiles_10_50_90": [
+        18.04,
+        40.39,
+        58.04
+      ],
+      "a_quantiles_10_50_90": [
+        -8.0,
+        -3.0,
+        3.0
+      ],
+      "lesion_area_ratio_mean_pct": 7.045,
+      "lesion_area_ratio_median_pct": 4.548
+    },
+    "v1_ds18_healthy": {
+      "n": 320,
+      "with_lesion_px": 0
+    },
+    "b1_ds18_healthy": {
+      "n": 320,
+      "with_lesion_px": 0
+    }
+  },
+  "colour_targets": {
+    "L_mean": [
+      39,
+      41
+    ],
+    "a_mean": [
+      -3,
+      -1
+    ],
+    "L_lt35_frac_approx": 0.4,
+    "source": "task brief + ADR-006 section 5-3; reference measured on DS-16 split=train 15 only"
+  },
+  "gate_a": {
+    "checks": {
+      "manifest_columns": true,
+      "manifest_rows_expected": true,
+      "images_256_rgb": true,
+      "masks_256": true,
+      "masks_values_012": true,
+      "pv_masks_binary": true,
+      "no_missing_files": true,
+      "zero_lesion_outside_leaf": true,
+      "zero_val_leak": true,
+      "zero_excluded_leak": true,
+      "zero_ds17_val_leak": true,
+      "train_devval_disjoint": true,
+      "ds18_healthy_zero_lesion": true,
+      "ds18_diseased_have_lesion": true,
+      "ds18_healthy_share_ok": true,
+      "pv_full_zero": true,
+      "ds16_all_full": true,
+      "zip_root_layout": true
+    },
+    "n_checks": 18,
+    "n_pass": 18,
+    "automated_pass": true,
+    "leakage": {
+      "val": {
+        "relpaths": 0,
+        "sha256s": 0,
+        "seg_sha256s": 0,
+        "leaf_ids": 0,
+        "group_ids": 0
+      },
+      "excluded_near_dup": {
+        "relpaths": 0,
+        "sha256s": 0,
+        "seg_sha256s": 0,
+        "leaf_ids": 0,
+        "group_ids": 0
+      },
+      "ds17_val20": {
+        "relpaths": 0,
+        "sha256s": 0,
+        "seg_sha256s": 0,
+        "leaf_ids": 0,
+        "group_ids": 0
+      }
+    },
+    "train_vs_devval": {
+      "group_id": 0,
+      "leaf_id": 0,
+      "sha256": 0,
+      "relpath": 0
+    },
+    "mask_integrity": {
+      "n_images": 2970,
+      "n_masks": 2970,
+      "all_images_256_rgb": true,
+      "all_masks_256": true,
+      "all_masks_values_012": true,
+      "pv_masks_binary": true,
+      "missing_files": 0,
+      "lesion_outside_leaf": 0,
+      "manifest_columns_ok": true
+    },
+    "counts": {
+      "total": 2970,
+      "by_split": {
+        "train": 2562,
+        "devval": 408
+      },
+      "by_source_type": {
+        "ds16": 20,
+        "ds18_diseased": 1280,
+        "ds18_healthy": 320,
+        "pv_seg_partial": 1350
+      },
+      "by_split_source_type": {
+        "devval": {
+          "ds16": 5,
+          "ds18_diseased": 202,
+          "ds18_healthy": 51,
+          "pv_seg_partial": 150
+        },
+        "train": {
+          "ds16": 15,
+          "ds18_diseased": 1078,
+          "ds18_healthy": 269,
+          "pv_seg_partial": 1200
+        }
+      }
+    },
+    "ds18": {
+      "requested": 1600,
+      "total": 1600,
+      "plan": {
+        "train": 1347,
+        "devval": 253
+      },
+      "healthy": 320,
+      "diseased": 1280,
+      "healthy_share": 0.2,
+      "healthy_base_leaves": {
+        "train": 919,
+        "devval": 173,
+        "invalid_area_ratio": 0
+      },
+      "background_kinds": {
+        "None": 664,
+        "bokeh": 286,
+        "cloth": 314,
+        "paper": 336
+      },
+      "flags": {
+        "fragment": 254,
+        "jitter": 631,
+        "procedural": 695,
+        "shadow": 684,
+        "transplant": 585,
+        "with_halo": 1009
+      },
+      "halo_px": {
+        "painted": 963145,
+        "labelled_lesion": 1061018,
+        "lesion_total": 2340960
+      }
+    },
+    "pv_seg_partial": {
+      "requested_train": 1200,
+      "requested_devval": 150,
+      "train": 1200,
+      "devval": 150
+    },
+    "seg_area_filter_rejected": 1,
+    "blacklist_sizes": {
+      "val": {
+        "relpaths": 1488,
+        "sha256s": 1488,
+        "seg_sha256s": 1488,
+        "leaf_ids": 372,
+        "group_ids": 372
+      },
+      "excluded_near_dup": {
+        "relpaths": 5,
+        "sha256s": 5,
+        "seg_sha256s": 5,
+        "leaf_ids": 0,
+        "group_ids": 5
+      },
+      "ds17_val20": {
+        "relpaths": 20,
+        "sha256s": 20,
+        "seg_sha256s": 0,
+        "leaf_ids": 20,
+        "group_ids": 0
+      }
+    },
+    "ds17_val20_mapping_present": true,
+    "ds17_val20_access": "mapping.csv identifiers only (blacklist), read by the builder as in v1; no DS-17 val image or mask was opened"
+  },
+  "package": {
+    "zip_path": "D:/LeafTrace_work/phase4_b1/package/leaftrace-train.zip",
+    "zip_copy": "D:/LeafTrace_work/phase4_b1/leaftrace-train.zip",
+    "zip_bytes": 347324262,
+    "zip_size_mb": 331.234,
+    "zip_sha256": "e9aec57b12b16309caf296372e4742d3735d691b6ee24b3697240a0c443cee50",
+    "package_dir": "D:/LeafTrace_work/phase4_b1/package/leaftrace-train",
+    "gate_a_report": "D:/LeafTrace_work/phase4_b1/gate_a/gate_a_report.json",
+    "contact_sheets": {
+      "synth": "D:/LeafTrace_work/phase4_b1/gate_a/gate_a_synth_20.png",
+      "seg": "D:/LeafTrace_work/phase4_b1/gate_a/gate_a_seg_20.png",
+      "ds16": "D:/LeafTrace_work/phase4_b1/gate_a/gate_a_ds16_20.png"
+    },
+    "v1_untouched": {
+      "zip_path": "D:/LeafTrace_work/phase4/package/leaftrace-train.zip",
+      "zip_sha256": "b252c54ddfaa9bf9f77035a7dd2fb841088b59dd579c78db1d29eff50e316dc9"
+    },
+    "v1_reproduction_zip_sha256": "b252c54ddfaa9bf9f77035a7dd2fb841088b59dd579c78db1d29eff50e316dc9",
+    "v1_reproduction_match": true
+  },
+  "kaggle_upload_draft": [
+    "mkdir D:/LeafTrace_work/phase4_b1/kaggle_upload",
+    "copy D:/LeafTrace_work/phase4_b1/leaftrace-train.zip D:/LeafTrace_work/phase4_b1/kaggle_upload/",
+    "kaggle datasets init -p D:/LeafTrace_work/phase4_b1/kaggle_upload",
+    "edit dataset-metadata.json: title 'leaftrace-train-b1', id 'berber44/leaftrace-train-b1'",
+    "kaggle datasets create -p D:/LeafTrace_work/phase4_b1/kaggle_upload"
+  ],
+  "verification": {
+    "ruff": "uv run ruff check tools/phase4/build_ds18_package.py tests/test_phase4_ds18.py -> exit 0",
+    "pytest": "QT_QPA_PLATFORM=offscreen uv run pytest tests/test_phase4_ds18.py -q -> 25 passed, exit 0",
+    "build": "uv run python -m tools.phase4.build_ds18_package --out-dir D:/LeafTrace_work/phase4_b1 -> exit 0",
+    "compare": "uv run python docs/evidence/phase4/2026-12-04_b1_prep/compare_b1_color.py D:/LeafTrace_work/phase4/package/leaftrace-train D:/LeafTrace_work/phase4_b1/package/leaftrace-train <out.json>"
+  },
+  "unverified": [
+    "Kaggle upload command draft was not executed",
+    "Whether B1 improves real-photo lesion Dice needs a retrain (stage B1 training) and is not measured here",
+    "Whether the manual DS-16 labels actually include chlorotic halos is inferred from colour statistics, not from a per-pixel label audit"
+  ]
+}
