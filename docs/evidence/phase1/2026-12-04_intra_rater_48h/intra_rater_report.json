@@ -132,5 +132,52 @@
       "abs_diff_pp": 0.67,
       "signed_diff_pp": 0.67
     }
+  ],
+  "same10_comparison": [
+    {
+      "method": "human_48h_relabel",
+      "n": 10,
+      "mean_leaf_dice": 0.985,
+      "mean_lesion_dice": 0.6589,
+      "median_lesion_dice": 0.7602,
+      "ratio_mae_pp": 4.04,
+      "ratio_ccc": 0.8601
+    },
+    {
+      "method": "python_rule (tomato_v1)",
+      "n": 10,
+      "mean_leaf_dice": 0.9492,
+      "mean_lesion_dice": 0.4918,
+      "median_lesion_dice": 0.4999,
+      "ratio_mae_pp": 4.29,
+      "ratio_ccc": 0.9121
+    },
+    {
+      "method": "unet_v1 (val_dice ep44)",
+      "n": 10,
+      "mean_leaf_dice": 0.9562,
+      "mean_lesion_dice": 0.4323,
+      "median_lesion_dice": 0.4099,
+      "ratio_mae_pp": 10.69,
+      "ratio_ccc": 0.305
+    },
+    {
+      "method": "unet_b1 (val_dice ep34)",
+      "n": 10,
+      "mean_leaf_dice": 0.9523,
+      "mean_lesion_dice": 0.4489,
+      "median_lesion_dice": 0.5403,
+      "ratio_mae_pp": 8.31,
+      "ratio_ccc": 0.4943
+    },
+    {
+      "method": "unet_b1 (real_dice ep14)",
+      "n": 10,
+      "mean_leaf_dice": 0.9538,
+      "mean_lesion_dice": 0.4775,
+      "median_lesion_dice": 0.6003,
+      "ratio_mae_pp": 8.08,
+      "ratio_ccc": 0.5225
+    }
   ]
 }
