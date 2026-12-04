@@ -31,3 +31,11 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+# EXE001/EXE002 only run on Unix and are silently skipped on Windows;
+# shebang policy is enforced cross-platform in tests/test_ci_hygiene.py.
+ignore = ["EXE001", "EXE002"]
