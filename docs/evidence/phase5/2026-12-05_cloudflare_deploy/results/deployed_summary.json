@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-05",
+  "url": "https://leaftrace-web-bench.leaftrace.workers.dev",
+  "host": "Cloudflare Workers static assets (free plan)",
+  "browser": "Google Chrome headless (--headless=new)",
+  "cpu_logical_cores": 12,
+  "onnxruntime_web": "1.31.1 (ort.wasm.min.mjs)",
+  "model_sha256": "781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac",
+  "wasm_sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+  "crossOriginIsolated": true,
+  "headers_checked": {
+    "/": ["Cross-Origin-Opener-Policy: same-origin", "Cross-Origin-Embedder-Policy: require-corp", "Cross-Origin-Resource-Policy: same-origin", "X-Content-Type-Options: nosniff"],
+    "/ort/ort-wasm-simd-threaded.wasm": ["same as /", "Content-Type: application/wasm", "Cache-Control: public, max-age=31536000, immutable"]
+  },
+  "unit": "ms",
+  "runs": {
+    "wasm_1t": {"session_run_p50": [155.5, 179.5], "session_run_p95": [157.5, 210.3], "end_to_end_p95": [158.9, 194.0]},
+    "wasm_4t": {"session_run_p50": [43.6, 66.7], "session_run_p95": [48.7, 72.0], "end_to_end_p95": [49.8, 71.1]},
+    "wasm_6t": {"session_run_p50": [49.2, 50.4], "session_run_p95": [67.7, 53.9], "end_to_end_p95": [55.9, 55.2]}
+  },
+  "parity": {"max_abs_diff_max": 4.0e-5, "argmax_match_rate_min": 1.0, "n_runs": 6},
+  "raw_results": "<LEAFTRACE_WORK>/phase5/cf_deploy/results/cf_wasm_t{1,4,6}_run{1,2}.json (git 밖, 같은 폴더 SHA256SUMS.txt)"
+}

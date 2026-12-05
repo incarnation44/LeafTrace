@@ -1,0 +1,78 @@
+{
+  "NOHDR_wasm_4t": {
+    "env": {
+      "tag": "NOHDR_wasm_4t",
+      "requested_ep": "wasm",
+      "requested_threads": 4,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "hardwareConcurrency": 4,
+      "crossOriginIsolated": false,
+      "ort_version": "1.31.1",
+      "sharedArrayBuffer": false
+    },
+    "ep_used": "wasm",
+    "fallback": null,
+    "model_fetch_ms": 77.19999999998254,
+    "model_bytes": 14446537,
+    "session_create_ms": 435.4000000000233,
+    "parity": [
+      {
+        "name": "synth_leaf_a",
+        "max_abs_diff": 0.0000286102294921875,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_leaf_b",
+        "max_abs_diff": 0.0000400543212890625,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_noise",
+        "max_abs_diff": 0.000019073486328125,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_gradient",
+        "max_abs_diff": 0.00002574920654296875,
+        "argmax_match_rate": 1
+      }
+    ],
+    "parity_max_abs_diff": 0.0000400543212890625,
+    "parity_min_argmax_match": 1,
+    "warmup": 10,
+    "runs": 50,
+    "session_run_ms": {
+      "p50": 182.95000000001164,
+      "p95": 260.29500000000843,
+      "mean": 197.09599999999978,
+      "min": 174.39999999999418,
+      "max": 297.5999999999767,
+      "n": 50
+    },
+    "end_to_end_ms": {
+      "p50": 186.10000000000582,
+      "p95": 233.06000000000057,
+      "mean": 190.42599999999976,
+      "min": 171.79999999998836,
+      "max": 259.19999999998254,
+      "n": 50
+    },
+    "preprocess_ms": {
+      "p50": 0.7000000000116415,
+      "p95": 1.1999999999825377,
+      "mean": 0.7980000000010478,
+      "min": 0.5999999999767169,
+      "max": 1.400000000023283,
+      "n": 50
+    },
+    "argmax_ms": {
+      "p50": 0.20000000001164153,
+      "p95": 0.39999999999417923,
+      "mean": 0.27399999999965075,
+      "min": 0.10000000000582077,
+      "max": 1.3999999999941792,
+      "n": 50
+    },
+    "summary": "run p50=182.95 p95=260.30 e2e p50=186.10 p95=233.06"
+  }
+}
