@@ -53,7 +53,8 @@ from leaftrace.evalkit import (
     paired_cluster_bootstrap_diff,
     wilson_ci,
 )
-from leaftrace.paths import data_root, is_sealed_path, work_root
+from leaftrace.paths import assert_safe_path as _assert_safe_path
+from leaftrace.paths import data_root, work_root
 from leaftrace.unet import UnetOnnxRunner, preprocess_unet_rgb
 
 DEFAULT_DS17_VAL_DIR = work_root() / "phase1" / "gimp_labeling" / "03_ds17_val_20"
@@ -64,23 +65,8 @@ DEFAULT_BENCH_OUT = work_root() / "phase4" / "bench_quant.json"
 DEFAULT_HEALTHY_LIMIT = 100
 UNET_INPUT_SIZE = 256
 BASELINE_NAMES = ("always_zero", "fixed_mean", "a_star_otsu")
-FORBIDDEN_PATH_TOKENS = (
-    "leaftrace_sealed",
-    "test_manifest_pending_seal",
-    "04_ds17_relabel",
-)
 HEALTHY_FP_MAX = float(KPI["healthy_fp_max"])
 HEALTHY_FP_RATIO_CUTOFF_PCT = 1.0
-
-
-def _assert_safe_path(path: str | Path) -> None:
-    """Reject any path pointing to sealed test data or pending test manifests."""
-    norm = str(path).replace("\\", "/").lower()
-    for token in FORBIDDEN_PATH_TOKENS:
-        if token in norm:
-            raise PermissionError(f"Access to sealed path is forbidden: {path}")
-    if is_sealed_path(path):
-        raise PermissionError(f"Access to sealed path is forbidden: {path}")
 
 
 def _round_ci(triple: tuple[float, float, float], digits: int = 4) -> dict[str, float]:

@@ -15,17 +15,12 @@ from leaftrace.core.det_lab import rgb_to_lab
 from leaftrace.core.io import load_image_srgb
 from leaftrace.core.leaf_seg import LEAF_METHODS, segment_leaf
 from leaftrace.core.qc import background_lab_std_sum, laplacian_variance_256
+from leaftrace.evalkit import binary_dice
 from leaftrace.paths import data_root, work_root
 
 SPLIT_DEV_CSV = work_root() / "phase1" / "split_v1_dev.csv"
 RAW_COLOR_DIR = data_root() / "raw" / "ds01_plantvillage" / "color"
 RAW_SEG_DIR = data_root() / "raw" / "ds01_plantvillage" / "segmented"
-
-
-def _dice(pred: np.ndarray, truth: np.ndarray) -> float:
-    inter = int(np.sum(pred & truth))
-    total = int(np.sum(pred) + np.sum(truth))
-    return 1.0 if total == 0 else (2.0 * inter) / float(total)
 
 
 def _load_train_rows() -> list[dict[str, str]]:
@@ -152,7 +147,7 @@ def compare_leaf_methods(train_rows: list[dict[str, str]]) -> dict[str, object]:
         lab = rgb_to_lab(rgb)
         for method in LEAF_METHODS:
             res = segment_leaf(rgb, lab, method=method)
-            dice_scores[method].append(_dice(res.mask, truth))
+            dice_scores[method].append(binary_dice(res.mask, truth))
             if method == "border_mad16" and res.fallback_used:
                 fallbacks += 1
 
@@ -163,7 +158,7 @@ def compare_leaf_methods(train_rows: list[dict[str, str]]) -> dict[str, object]:
         res = segment_leaf(edge_rgb, edge_lab, method=method)
         recall = float(np.sum(res.mask & edge_lesion)) / float(np.sum(edge_lesion))
         edge_metrics[method] = {
-            "leaf_dice": round(_dice(res.mask, edge_leaf), 4),
+            "leaf_dice": round(binary_dice(res.mask, edge_leaf), 4),
             "edge_lesion_recall": round(recall, 4),
         }
 

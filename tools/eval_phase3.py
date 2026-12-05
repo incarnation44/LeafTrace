@@ -41,7 +41,8 @@ from leaftrace.evalkit import (
     paired_cluster_bootstrap_diff,
     wilson_ci,
 )
-from leaftrace.paths import data_root, is_sealed_path, work_root
+from leaftrace.paths import assert_safe_path as _assert_safe_path
+from leaftrace.paths import data_root, work_root
 
 DEFAULT_SPLIT_DEV_CSV = work_root() / "phase1" / "split_v1_dev.csv"
 DEFAULT_PV_COLOR_DIR = data_root() / "raw" / "ds01_plantvillage" / "color"
@@ -49,19 +50,6 @@ DEFAULT_DS19_INV_CSV = work_root() / "phase1" / "inventory" / "ds19_paper_bg_inv
 DEFAULT_DS19_DIR = data_root() / "raw" / "ds19_paper_bg"
 DEFAULT_E19_OUT = work_root() / "phase3" / "e19_benchmark.json"
 DEFAULT_VAL_SUITE_OUT = work_root() / "phase3" / "val_suite_report.json"
-
-_FORBIDDEN_PATH_TOKENS = ("leaftrace_sealed", "test_manifest_pending_seal")
-
-
-def _assert_safe_path(path: Path) -> None:
-    """Reject any path pointing to sealed test data or pending test manifests."""
-    norm = str(path).replace("\\", "/").lower()
-    for token in _FORBIDDEN_PATH_TOKENS:
-        if token in norm:
-            raise PermissionError(f"Access to sealed path is forbidden: {path}")
-    if is_sealed_path(path):
-        raise PermissionError(f"Access to sealed path is forbidden: {path}")
-
 
 def _round_ci(triple: tuple[float, float, float], digits: int = 4) -> dict[str, float]:
     return {

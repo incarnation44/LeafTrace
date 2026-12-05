@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import math
 import random
@@ -27,7 +26,9 @@ from PIL import Image
 from leaftrace.constants import SEED
 from leaftrace.core.int_area import resize_area_int
 from leaftrace.evalkit import load_manual_mask_012
-from leaftrace.paths import data_root, is_sealed_path, work_root
+from leaftrace.hashing import sha256_file
+from leaftrace.paths import assert_safe_path as _assert_safe_path
+from leaftrace.paths import data_root, work_root
 
 SIZE = 256
 HEALTHY_CLASS = "Tomato___healthy"
@@ -64,12 +65,6 @@ MANIFEST_COLUMNS = (
     "source_sha256",
 )
 
-FORBIDDEN_PATH_TOKENS = (
-    "leaftrace_sealed",
-    "test_manifest_pending_seal",
-    "04_ds17_relabel",
-)
-
 DEFAULT_SPLIT_CSV = work_root() / "phase1" / "split_v1_dev.csv"
 DEFAULT_DS16_DIR = work_root() / "phase1" / "gimp_labeling" / "02_ds16_train_20"
 DEFAULT_DS17_VAL_DIR = work_root() / "phase1" / "gimp_labeling" / "03_ds17_val_20"
@@ -90,28 +85,10 @@ _FIELD_KEYS = {
 # ---------------------------------------------------------------------------
 
 
-def _assert_safe_path(path: Path) -> None:
-    """Reject any path pointing at sealed evaluation data or pending test sets."""
-    norm = str(path).replace("\\", "/").lower()
-    for token in FORBIDDEN_PATH_TOKENS:
-        if token in norm:
-            raise PermissionError(f"Access to sealed path is forbidden: {path}")
-    if is_sealed_path(path):
-        raise PermissionError(f"Access to sealed path is forbidden: {path}")
-
-
 def _read_csv(path: Path) -> list[dict[str, str]]:
     _assert_safe_path(path)
     with path.open(newline="", encoding="utf-8-sig") as fp:
         return list(csv.DictReader(fp))
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fp:
-        for chunk in iter(lambda: fp.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _load_rgb(root: Path, rel: str) -> np.ndarray:
@@ -1512,7 +1489,7 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
 
     manifest_path = _write_manifest(package_dir, manifest_rows)
     _write_zip(package_dir, zip_path)
-    zip_digest = _sha256_file(zip_path)
+    zip_digest = sha256_file(zip_path)
     zip_bytes = zip_path.stat().st_size
 
     integrity = _verify_package(package_dir, manifest_rows)

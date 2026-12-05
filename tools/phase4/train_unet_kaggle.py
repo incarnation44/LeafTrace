@@ -115,6 +115,7 @@ HISTORY_COLUMNS = (
     "best_saved",
 )
 
+# Standalone Kaggle copy; tests/test_shared_helpers.py keeps it equal to leaftrace.paths.
 FORBIDDEN_PATH_TOKENS = (
     "leaftrace_sealed",
     "test_manifest_pending_seal",
@@ -130,6 +131,7 @@ def assert_safe_path(path: str | Path) -> None:
             raise PermissionError(f"Access to sealed path is forbidden: {path}")
 
 
+# Standalone Kaggle copy (no leaftrace import); parity checked in tests/test_shared_helpers.py.
 def sha256_file(path: str | Path) -> str:
     """Return the lowercase 64-char SHA-256 hex digest of a file."""
     digest = hashlib.sha256()
@@ -474,6 +476,7 @@ def nd02_loss(logits: object, target: object, full: object) -> object:
     return (w * full_per_sample + (1.0 - w) * partial_per_sample).mean()
 
 
+# Standalone Kaggle copy (no leaftrace import); parity checked in tests/test_shared_helpers.py.
 def binary_dice(pred: np.ndarray, target: np.ndarray) -> float:
     """Binary Dice with both-empty -> 1.0 and one-empty -> 0.0."""
     p = np.asarray(pred, dtype=bool)

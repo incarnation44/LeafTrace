@@ -35,6 +35,7 @@ from leaftrace.core.types import (
     LoadedImage,
     RuleProfile,
 )
+from leaftrace.hashing import sha256_file
 
 UNET_INPUT_SIZE = 256
 # MobileNetV3-Small encoder downsamples by 32, so dynamic H/W must be a multiple of 32.
@@ -176,15 +177,6 @@ def decode_unet_masks(
     )
 
 
-def _sha256_file(path: Path) -> str:
-    """Stream a file through SHA-256 and return the 64-char lowercase hex digest."""
-    digest = hashlib.sha256()
-    with path.open("rb") as fp:
-        for chunk in iter(lambda: fp.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def _io_name(session: object, getter: str, fallback: str) -> str:
     """Read the first input/output name from a session object, falling back safely."""
     fn = getattr(session, getter, None)
@@ -318,7 +310,7 @@ class UnetOnnxRunner:
         if model_sha is None:
             if not self.model_path.is_file():
                 raise FileNotFoundError(f"U-Net ONNX model not found: {self.model_path}")
-            model_sha = _sha256_file(self.model_path)
+            model_sha = sha256_file(self.model_path)
         digest = str(model_sha).strip().lower()
         if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
             raise ValueError(f"model_sha must be a 64-char SHA-256 hex digest, got {model_sha!r}")

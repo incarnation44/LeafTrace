@@ -22,6 +22,8 @@ ENV_DATA = "LEAFTRACE_DATA"
 ENV_SEALED = "LEAFTRACE_SEALED"
 
 SEALED_PATH_TOKENS: tuple[str, ...] = ("leaftrace_sealed", "test_manifest_pending_seal")
+# Tokens no tool may read: sealed data plus the 48h intra-rater relabel set.
+FORBIDDEN_PATH_TOKENS: tuple[str, ...] = (*SEALED_PATH_TOKENS, "04_ds17_relabel")
 
 _CHECKOUT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -63,3 +65,14 @@ def is_sealed_path(path: str | Path) -> bool:
     target = _norm(path)
     sealed = _norm(sealed_root())
     return target == sealed or target.startswith(sealed + "/")
+
+
+def assert_safe_path(path: str | Path) -> None:
+    """Raise PermissionError for sealed data, pending test manifests or relabel sets.
+
+    Matching is case-insensitive and ignores the path separator style, and any
+    path under ``sealed_root()`` is refused as well.
+    """
+    text = str(path).replace("\\", "/").lower()
+    if any(token in text for token in FORBIDDEN_PATH_TOKENS) or is_sealed_path(path):
+        raise PermissionError(f"Access to sealed path is forbidden: {path}")

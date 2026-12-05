@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import random
 import sys
@@ -13,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from leaftrace.hashing import sha256_file
 from leaftrace.paths import data_root, work_root
 from tools.data.leaf_id import canonical_stem, leaf_id, load_map
 
@@ -340,7 +340,7 @@ def _write_records_csv(path: Path, records: list[SplitRecord]) -> str:
                     "1" if rec.target_spot_fixed else "0",
                 ]
             )
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return sha256_file(path)
 
 
 def _pick_unique_leaves(
@@ -436,7 +436,7 @@ def _write_ds20_csv(path: Path, rows: list[dict[str, str]]) -> str:
         writer.writerow(fields)
         for row in rows:
             writer.writerow([row[f] for f in fields])
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return sha256_file(path)
 
 
 def _summarize_splits(records: list[SplitRecord]) -> dict[str, dict[str, dict[str, int]]]:

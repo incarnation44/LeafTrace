@@ -14,3 +14,9 @@ node_modules/
 target/
 web/dist/
 web/src/wasm/
+*.sqlite
+*.zip
+*.pth
+*.ckpt
+kaggle.json
+.ipynb_checkpoints/
