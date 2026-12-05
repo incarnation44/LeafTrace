@@ -1,6 +1,11 @@
 """Stage-by-stage golden dump of the Python core, used to check the Rust/WASM port.
 
-Two case sets:
+Case sets:
+- ``dir``: real photos from a folder (``--src``; e.g. DS-19). Files are decoded with the
+  app loader (``load_image_srgb``: EXIF orientation, sRGB uint8), so the decoder itself is
+  not part of the comparison; the Rust core starts from the decoded RGB. ``--start`` and
+  ``--count`` select a slice of the sorted file list so large sets can be checked in batches.
+  ``sources.tsv`` maps each case id to its relative path, byte size and SHA-256.
 - ``ds11``: the 55 DS-11 synthetic cases (``tools.synth.ds11_golden``).
 - ``ext``: extra synthetic inputs aimed at the places where a port can silently drift:
   sizes where Python ``round()`` (ties to even) differs from round-half-away
@@ -12,6 +17,7 @@ Two case sets:
 Usage (repository root):
     uv run python -m tools.phase5.dump_golden --set ds11 --out <dir>
     uv run python -m tools.phase5.dump_golden --set ext --out <dir>
+    uv run python -m tools.phase5.dump_golden --set dir --src <photo_dir> --out <dir> [--start 0 --count 8]
 
 Layout per case (<out>/<case_id>/):
     00_input_rgb.u8, 01_int_area_rgb.u8, 02_lab.f64le, 03_leaf_mask.u8,
@@ -37,6 +43,7 @@ import numpy as np
 from leaftrace.constants import WORK_LONG_SIDE_PX
 from leaftrace.core.det_lab import rgb_to_lab
 from leaftrace.core.int_area import resize_area_int, work_size
+from leaftrace.core.io import load_image_srgb
 from leaftrace.core.leaf_seg import segment_leaf
 from leaftrace.core.lesion_rule import detect_lesions
 from leaftrace.core.pipeline import analyze_rgb_array, load_profile
@@ -47,6 +54,7 @@ from tools.synth.ds11_golden import build_ds11_cases
 VOLATILE_COLS = ("result_id", "run_id", "ts_utc", "analyze_ms")
 VOLATILE_EXTRA = ("decode_resize_ms",)
 EXT_SEED = 20261205
+PHOTO_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp")
 
 
 @dataclass(frozen=True)
@@ -133,6 +141,29 @@ def ext_cases() -> list[DumpCase]:
     return out
 
 
+def list_photos(src: Path) -> list[Path]:
+    """Image files under ``src`` in a platform-independent order (POSIX relative path)."""
+    files = [p for p in src.rglob("*") if p.is_file() and p.suffix.lower() in PHOTO_EXTS]
+    return sorted(files, key=lambda p: p.relative_to(src).as_posix())
+
+
+def dir_cases(src: Path, start: int = 0, count: int | None = None) -> tuple[list[DumpCase], list[dict[str, object]]]:
+    files = list_photos(src)
+    end = len(files) if count is None else min(len(files), start + count)
+    cases: list[DumpCase] = []
+    sources: list[dict[str, object]] = []
+    for i in range(start, end):
+        f = files[i]
+        rel = f.relative_to(src).as_posix()
+        img = load_image_srgb(f, rel_display_path=rel)
+        cid = f"photo_{i:04d}"
+        category = rel.split("/")[0] if "/" in rel else "root"
+        cases.append(DumpCase(cid, category, img.rgb))
+        sources.append({"case_id": cid, "relpath": rel, "bytes": f.stat().st_size, "sha256": img.file_sha256,
+                        "w": img.image_w, "h": img.image_h, "exif_orientation": img.exif_orientation})
+    return cases, sources
+
+
 def dump_case(case: DumpCase, profiles: dict[str, object], out_dir: Path) -> dict[str, object]:
     cid = case.case_id
     profile = profiles[case.profile]
@@ -196,11 +227,21 @@ def dump_case(case: DumpCase, profiles: dict[str, object], out_dir: Path) -> dic
             "consistent": bool(consistent)}
 
 
-def run_dump(case_set: str, out_dir: Path) -> dict[str, object]:
+def run_dump(case_set: str, out_dir: Path, src: Path | None = None, start: int = 0,
+             count: int | None = None) -> dict[str, object]:
     out_dir.mkdir(parents=True, exist_ok=True)
     base = load_profile()
     profiles = {"tomato_v1": base, "maha": dataclasses.replace(base, lesion_mode="mahalanobis")}
-    cases = ds11_cases() if case_set == "ds11" else ext_cases()
+    if case_set == "dir":
+        if src is None:
+            raise SystemExit("--set dir needs --src")
+        cases, sources = dir_cases(src, start, count)
+        cols = ("case_id", "relpath", "bytes", "sha256", "w", "h", "exif_orientation")
+        (out_dir / "sources.tsv").write_text(
+            "\t".join(cols) + "\n" + "".join("\t".join(str(r[c]) for c in cols) + "\n" for r in sources),
+            encoding="utf-8", newline="\n")
+    else:
+        cases = ds11_cases() if case_set == "ds11" else ext_cases()
     rows = [dump_case(c, profiles, out_dir) for c in cases]
     ext_cols = case_set != "ds11"
     head = "case_id\tsrc_h\tsrc_w\twork_h\twork_w" + ("\tleaf_method\tprofile" if ext_cols else "") + "\n"
@@ -233,10 +274,13 @@ def run_dump(case_set: str, out_dir: Path) -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", choices=("ds11", "ext"), default="ds11")
+    ap.add_argument("--set", choices=("ds11", "ext", "dir"), default="ds11")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--src", type=Path, help="photo folder for --set dir")
+    ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--count", type=int)
     args = ap.parse_args(argv)
-    index = run_dump(args.set, args.out)
+    index = run_dump(args.set, args.out, args.src, args.start, args.count)
     print(json.dumps(index, indent=2))
     return 0 if index["all_records_consistent"] else 1
 
