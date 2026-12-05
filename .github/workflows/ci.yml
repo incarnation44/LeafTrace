@@ -49,10 +49,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Rust (stable, wasm32 target, clippy, rustfmt)
+      # 툴체인 고정: 기대 WASM 해시(ADR-010)가 rustc 1.97.0 기준이고, stable 갱신 때 새 clippy 규칙으로 깨지지 않게 함.
+      - name: Install Rust (1.97.0 pinned, wasm32 target, clippy, rustfmt)
         run: |
-          rustup toolchain install stable --profile minimal -c clippy -c rustfmt -t wasm32-unknown-unknown
-          rustup default stable
+          rustup toolchain install 1.97.0 --profile minimal -c clippy -c rustfmt -t wasm32-unknown-unknown
+          rustup default 1.97.0
           rustc --version
           cargo --version
 
