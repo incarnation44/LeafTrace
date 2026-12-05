@@ -53,7 +53,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 ENCODER_NAME = "tu-tf_mobilenetv3_small_100"
 INPUT_SIZE = 256
@@ -149,8 +149,13 @@ def read_mapping_rows(csv_path: str | Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fp))
 
 
+# The loaders below mirror leaftrace.core.io.load_oriented_array on purpose: this
+# script runs alone on Kaggle without the leaftrace package installed.
+# tests/test_phase4_unet.py checks that both give identical arrays.
+
+
 def load_mask_012(mask_path: str | Path) -> np.ndarray:
-    """Load a mask as a uint8 {0, 1, 2} label array.
+    """Load a mask as a uint8 {0, 1, 2} label array (EXIF orientation applied).
 
     Accepts both uint8 ``{0, 1, 2}`` label maps (DS-18 package) and raw manual
     masks using ``{0, 128, 255}`` (128 -> healthy leaf, 255 -> lesion). Any
@@ -159,7 +164,9 @@ def load_mask_012(mask_path: str | Path) -> np.ndarray:
     with Image.open(Path(mask_path)) as img:
         if img.mode != "L":
             raise ValueError(f"Expected grayscale ('L') mask, got '{img.mode}': {mask_path}")
-        raw = np.asarray(img, dtype=np.uint8)
+        oriented = ImageOps.exif_transpose(img)
+        oriented.load()
+        raw = np.array(oriented, dtype=np.uint8)
     values = {int(v) for v in np.unique(raw)}
     if values <= ALLOWED_MASK_012_VALUES:
         return np.ascontiguousarray(raw, dtype=np.uint8)
@@ -173,10 +180,36 @@ def load_mask_012(mask_path: str | Path) -> np.ndarray:
 
 
 def load_rgb(image_path: str | Path) -> np.ndarray:
-    """Load an image as a contiguous (H, W, 3) uint8 sRGB array."""
+    """Load an image as a contiguous (H, W, 3) uint8 sRGB array (EXIF orientation applied)."""
     with Image.open(Path(image_path)) as img:
-        rgb = np.asarray(img.convert("RGB"), dtype=np.uint8)
+        oriented = ImageOps.exif_transpose(img)
+        oriented.load()
+        rgb = np.array(oriented.convert("RGB"), dtype=np.uint8)
     return np.ascontiguousarray(rgb)
+
+
+ASPECT_RTOL = 0.01
+
+
+def check_same_aspect(
+    image_hw: tuple[int, ...], mask_hw: tuple[int, ...], *, what: str
+) -> None:
+    """Raise instead of stretching a mask onto an image with another aspect ratio."""
+    ih, iw = int(image_hw[0]), int(image_hw[1])
+    mh, mw = int(mask_hw[0]), int(mask_hw[1])
+    if min(ih, iw, mh, mw) <= 0:
+        raise ValueError(f"ERR_EMPTY_IMAGE: {what} image {iw}x{ih}, mask {mw}x{mh}")
+    image_ratio = iw / ih
+    if abs(image_ratio - mw / mh) > ASPECT_RTOL * image_ratio:
+        raise ValueError(f"ERR_ASPECT_MISMATCH: {what} image {iw}x{ih} vs mask {mw}x{mh}")
+
+
+def load_pair(image_path: str | Path, mask_path: str | Path) -> tuple[np.ndarray, np.ndarray]:
+    """Load an image and its {0, 1, 2} mask, refusing pairs with different aspect ratios."""
+    rgb = load_rgb(image_path)
+    label = load_mask_012(mask_path)
+    check_same_aspect(rgb.shape, label.shape, what=Path(image_path).name)
+    return rgb, label
 
 
 def infer_full_from_mask(mask012: np.ndarray) -> int:
@@ -406,8 +439,7 @@ class LeafMaskDataset:
         import torch
 
         sample = self.samples[index]
-        rgb = load_rgb(sample.image)
-        label = load_mask_012(sample.mask)
+        rgb, label = load_pair(sample.image, sample.mask)
         if self.augment:
             rng = np.random.default_rng([self.seed, self.epoch, index])
             rgb, label = d4_augment(rgb, label, rng)
