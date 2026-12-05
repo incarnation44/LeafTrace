@@ -368,11 +368,56 @@ def split_train_dev(
     return train, dev
 
 
+# Letterbox copy of leaftrace.core.letterbox (Kaggle runs this file without the
+# package). Non-square inputs are padded to a square, never stretched, exactly like
+# build_ds18_package and inference; tests/test_letterbox.py checks the copies match.
+
+
+def letterbox_box(height: int, width: int, out_h: int, out_w: int) -> tuple[int, int, int, int]:
+    """Return (pad_h, pad_w, top, left) of the centred ``out_h:out_w`` canvas."""
+    h, w, oh, ow = int(height), int(width), int(out_h), int(out_w)
+    if min(h, w, oh, ow) <= 0:
+        raise ValueError(f"letterbox sizes must be positive, got {(h, w)} -> {(oh, ow)}")
+    if w * oh > h * ow:
+        pad_w, pad_h = w, -(-w * oh // ow)
+    else:
+        pad_h, pad_w = h, -(-h * ow // oh)
+    return pad_h, pad_w, (pad_h - h) // 2, (pad_w - w) // 2
+
+
+def border_fill(rgb: np.ndarray) -> tuple[int, ...]:
+    """Per-channel lower median of the outermost pixel ring."""
+    arr = np.asarray(rgb)
+    if arr.ndim == 2:
+        arr = arr[..., None]
+    h, w = arr.shape[:2]
+    if h <= 2 or w <= 2:
+        ring = arr.reshape(-1, arr.shape[2])
+    else:
+        ring = np.concatenate([arr[0], arr[-1], arr[1:-1, 0], arr[1:-1, -1]], axis=0)
+    ordered = np.sort(ring, axis=0)
+    return tuple(int(v) for v in ordered[(ordered.shape[0] - 1) // 2])
+
+
+def letterbox_square(arr: np.ndarray, fill: int | tuple[int, ...] | None = None) -> np.ndarray:
+    """Pad to a centred square; ``fill=None`` uses the border colour (images)."""
+    src = np.asarray(arr)
+    h, w = src.shape[:2]
+    pad_h, pad_w, top, left = letterbox_box(h, w, 1, 1)
+    if (pad_h, pad_w) == (h, w):
+        return src
+    value = border_fill(src) if fill is None else fill
+    canvas = np.empty((pad_h, pad_w, *src.shape[2:]), dtype=src.dtype)
+    canvas[...] = np.asarray(value, dtype=src.dtype)
+    canvas[top : top + h, left : left + w] = src
+    return canvas
+
+
 def normalize_rgb(rgb: np.ndarray, size: int = INPUT_SIZE) -> np.ndarray:
-    """Resize to ``size`` square and normalize to float32 CHW ImageNet input."""
+    """Letterbox to a square, resize to ``size`` and normalize to float32 CHW input."""
     import cv2
 
-    src = np.asarray(rgb, dtype=np.uint8)
+    src = letterbox_square(np.asarray(rgb, dtype=np.uint8))
     if src.shape[0] != size or src.shape[1] != size:
         src = cv2.resize(src, (size, size), interpolation=cv2.INTER_LINEAR)
     x = src.astype(np.float32) / 255.0
@@ -383,10 +428,10 @@ def normalize_rgb(rgb: np.ndarray, size: int = INPUT_SIZE) -> np.ndarray:
 
 
 def resize_mask(mask012: np.ndarray, size: int = INPUT_SIZE) -> np.ndarray:
-    """Nearest-neighbour resize of a {0, 1, 2} label map to ``size`` square."""
+    """Letterbox with background (0), then nearest-neighbour resize to ``size`` square."""
     import cv2
 
-    arr = np.asarray(mask012, dtype=np.uint8)
+    arr = letterbox_square(np.asarray(mask012, dtype=np.uint8), fill=0)
     if arr.shape[0] != size or arr.shape[1] != size:
         arr = cv2.resize(arr, (size, size), interpolation=cv2.INTER_NEAREST)
     return np.ascontiguousarray(arr, dtype=np.uint8)

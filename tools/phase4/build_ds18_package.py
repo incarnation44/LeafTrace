@@ -26,6 +26,7 @@ from PIL import Image
 from leaftrace.constants import SEED
 from leaftrace.core.int_area import resize_area_int
 from leaftrace.core.io import check_same_aspect, load_oriented_array
+from leaftrace.core.letterbox import border_fill, letterbox_box, pad_to_box
 from leaftrace.evalkit import load_manual_mask_012
 from leaftrace.hashing import sha256_file
 from leaftrace.paths import assert_safe_path as _assert_safe_path
@@ -101,25 +102,16 @@ def _load_rgb(root: Path, rel: str) -> np.ndarray:
 def _pad_to_square(arr: np.ndarray, fill: int | Sequence[int]) -> np.ndarray:
     """Centre a non-square array on a square canvas instead of stretching it.
 
-    Odd leftovers go to the bottom/right. Padding keeps the leaf shape, so the
-    lesion-to-leaf area ratio is the same before and after the later resize.
+    Same geometry as inference (``core.letterbox``). Padding keeps the leaf shape,
+    so the lesion-to-leaf area ratio survives the later resize.
     """
     height, width = arr.shape[:2]
-    if height == width:
-        return arr
-    side = max(height, width)
-    top = (side - height) // 2
-    left = (side - width) // 2
-    canvas = np.empty((side, side, *arr.shape[2:]), dtype=arr.dtype)
-    canvas[...] = np.asarray(fill, dtype=arr.dtype)
-    canvas[top : top + height, left : left + width] = arr
-    return canvas
+    return pad_to_box(arr, letterbox_box(height, width, SIZE, SIZE), fill)
 
 
 def _border_fill(rgb: np.ndarray) -> tuple[int, ...]:
-    """Per-channel median of the outermost pixel ring (an estimate of the backdrop)."""
-    ring = np.concatenate([rgb[0], rgb[-1], rgb[1:-1, 0], rgb[1:-1, -1]], axis=0)
-    return tuple(int(v) for v in np.median(ring, axis=0).round())
+    """Backdrop estimate shared with inference: lower median of the border ring."""
+    return border_fill(rgb)
 
 
 def _fit_rgb(rgb: np.ndarray) -> np.ndarray:

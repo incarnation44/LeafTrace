@@ -148,7 +148,7 @@ from leaftrace.core.io import load_image_srgb
 from leaftrace.evalkit import binary_dice, lins_ccc, wilson_ci
 from leaftrace.hashing import sha256_file
 from leaftrace.paths import data_root, repo_root, work_root
-from leaftrace.unet import UnetOnnxRunner, preprocess_unet_rgb
+from leaftrace.unet import UnetOnnxRunner, preprocess_unet_rgb, upsample_probs
 from leaftrace.unet.ort_runner import softmax_logits
 from tools.phase4.eval_unet_gates import _assert_safe_path
 from tools.phase4.eval_unet_gates import _fit_mask as fit_mask_nearest
@@ -420,12 +420,7 @@ class Predictor:
         tensor = preprocess_unet_rgb(work, size=ONNX_INPUT_SIZE)
         logits = self.session.run([self.output_name], {self.input_name: tensor})[0]
         prob = softmax_logits(logits)
-        up = np.empty((3, th, tw), dtype=np.float32)
-        for cls in range(3):
-            up[cls] = cv2.resize(
-                np.ascontiguousarray(prob[cls]), (tw, th), interpolation=cv2.INTER_LINEAR
-            )
-        return up, (th, tw)
+        return upsample_probs(prob, th, tw), (th, tw)
 
 
 def t_label(t: float | str) -> str:

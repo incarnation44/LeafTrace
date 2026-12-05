@@ -44,7 +44,7 @@ from leaftrace.core.pipeline import load_profile
 from leaftrace.evalkit import binary_dice, lins_ccc, load_manual_mask_012, wilson_ci
 from leaftrace.hashing import sha256_file
 from leaftrace.paths import data_root, repo_root, work_root
-from leaftrace.unet import preprocess_unet_rgb
+from leaftrace.unet import preprocess_unet_rgb, upsample_probs
 from leaftrace.unet.ort_runner import softmax_logits
 from tools.phase4.eval_unet_gates import _assert_safe_path
 from tools.phase4.eval_unet_gates import _fit_mask as fit
@@ -123,8 +123,7 @@ class Engine:
         t0 = time.perf_counter()
         x = preprocess_unet_rgb(work)
         p = softmax_logits(self.sess.run(None, {self.inp: x})[0])
-        up = np.stack([cv2.resize(np.ascontiguousarray(p[k]), (tw, th), interpolation=cv2.INTER_LINEAR)
-                       for k in range(3)])
+        up = upsample_probs(p, th, tw)
         pred = up.argmax(0)
         leaf_u = pred >= 1
         les_u = pred == 2

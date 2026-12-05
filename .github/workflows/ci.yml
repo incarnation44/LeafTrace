@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 # wasm-gate 활성화 방법: 저장소 Settings > Secrets and variables > Actions > Variables 에
 # ENABLE_WASM=1 을 추가하면 켜집니다. (job 레벨 if 에서는 env 컨텍스트를 쓸 수 없어 vars 사용)

@@ -25,6 +25,7 @@ from leaftrace.constants import WORK_LONG_SIDE_PX
 from leaftrace.core.det_lab import rgb_to_lab
 from leaftrace.core.int_area import resize_area_int, work_size
 from leaftrace.core.io import decode_bytes_srgb, load_image_srgb, sanitize_display_path
+from leaftrace.core.letterbox import letterbox_box, letterbox_rgb
 from leaftrace.core.pipeline import load_profile
 from leaftrace.core.qc import compute_qc_flags
 from leaftrace.core.quantify import quantify_masks
@@ -83,9 +84,15 @@ def preprocess_unet_rgb(rgb: np.ndarray, size: int | tuple[int, int] = UNET_INPU
     (``resize_area_int``) so the cloud-trained model sees exactly the same
     pixels as the rule pipeline's working image; upscaling falls back to
     bilinear ``cv2.resize``.
+
+    A source whose aspect ratio differs from ``size`` is first padded to that
+    aspect with its border colour (``core.letterbox``), never stretched, which
+    matches how the DS-18 training package was built. ``decode_unet_masks``
+    undoes the padding.
     """
     out_h, out_w = _normalize_hw(size)
-    src = _as_rgb_uint8(rgb)
+    src, _box = letterbox_rgb(_as_rgb_uint8(rgb), out_h, out_w)
+    src = np.ascontiguousarray(src)
     src_h, src_w = src.shape[:2]
     if out_w <= src_w and out_h <= src_h:
         resized = resize_area_int(src, out_w, out_h)
@@ -118,6 +125,29 @@ def softmax_logits(logits: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray((exp / denom).astype(np.float32))
 
 
+def upsample_probs(probs: np.ndarray, out_h: int, out_w: int) -> np.ndarray:
+    """Map (C, h, w) model-resolution maps back onto an ``out_h x out_w`` image.
+
+    Inverse of the letterbox in ``preprocess_unet_rgb``: bilinear resize to the
+    padded canvas of the original image, then crop the original box. Without
+    padding this is a plain bilinear resize, exactly as before.
+    """
+    arr = np.asarray(probs, dtype=np.float32)
+    in_h, in_w = arr.shape[1:]
+    if (in_h, in_w) == (out_h, out_w):
+        return arr
+    box = letterbox_box(out_h, out_w, in_h, in_w)
+    up = np.empty((arr.shape[0], out_h, out_w), dtype=np.float32)
+    for cls in range(arr.shape[0]):
+        canvas = cv2.resize(
+            np.ascontiguousarray(arr[cls]),
+            (box.pad_w, box.pad_h),
+            interpolation=cv2.INTER_LINEAR,
+        )
+        up[cls] = canvas[box.top : box.top + out_h, box.left : box.left + out_w]
+    return up
+
+
 def decode_unet_masks(
     probs: np.ndarray,
     out_h: int,
@@ -148,16 +178,7 @@ def decode_unet_masks(
     if arr.shape[0] != NUM_CLASSES:
         raise ValueError(f"Expected {NUM_CLASSES} classes, got {arr.shape[0]}")
 
-    if arr.shape[1:] != (out_h, out_w):
-        up = np.empty((NUM_CLASSES, out_h, out_w), dtype=np.float32)
-        for cls in range(NUM_CLASSES):
-            up[cls] = cv2.resize(
-                np.ascontiguousarray(arr[cls]),
-                (out_w, out_h),
-                interpolation=cv2.INTER_LINEAR,
-            )
-    else:
-        up = arr
+    up = upsample_probs(arr, out_h, out_w)
 
     pred = np.argmax(up, axis=0)
     leaf_mask = (pred == 1) | (pred == 2)
