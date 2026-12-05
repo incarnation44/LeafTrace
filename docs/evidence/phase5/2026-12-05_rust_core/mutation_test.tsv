@@ -1,0 +1,17 @@
+id	주입한 변경	DS-11 55건	추가 221건	부품 대조(판정 항목: 이름,검사 수,불일치 수)
+M0	변경 없음(대조군)	DS11 fail=0	EXT fail=0	PRIM none
+M1	round() 짝수 반올림 → 0에서 먼 쪽 반올림	DS11 fail=0	EXT fail=4	PRIM "round_int",200000,26194 
+M2	hypot: sqrt(a*a+b*b) → f64::hypot(libm)	DS11 fail=0	EXT fail=0	PRIM none
+M3	atan2: 결정적 구현 → f64::atan2(libm)	DS11 fail=0	EXT fail=0	PRIM none
+M4	회색 변환 15비트 → 14비트 계수	DS11 fail=0	EXT fail=0	PRIM "lap_var",60,60 
+M5	np.var 쌍별 합 → 순차 합	DS11 fail=0	EXT fail=0	PRIM "stats1d",1071,71 "lap_var",60,56 
+M6	round(x,N) 십진 정확 반올림 → (x*10^N).round()/10^N	DS11 fail=0	EXT fail=0	PRIM "round_nd6",500001,97537 "round_nd4",150000,22248 "round_nd3",100000,24531 
+M7	연결 성분 라벨 순서: 2x2 블록 순 → 행 우선	DS11 fail=0	EXT fail=0	PRIM "cc8",400,164 
+M8	도 변환 x*(180/pi) → x*180/pi	DS11 fail=0	EXT fail=0	PRIM "degrees",220000,56343 
+M9	라플라시안 테두리 REFLECT_101 → REFLECT	DS11 fail=0	EXT fail=0	PRIM "lap_var",60,60 
+M10	Otsu FLT_EPSILON 조건 제거	DS11 fail=0	EXT fail=0	PRIM "otsu_u8",300,7 
+M11	std(axis=0) 행 순차 누적 → 쌍별 합	DS11 fail=0	EXT fail=0	PRIM "std_cols_sum",6,4 
+M12	백분위 보간 t>=0.5 분기 제거	DS11 fail=0	EXT fail=0	PRIM "stats1d",1071,14 
+M13	Python repr 17자리 정확 반올림 제거	DS11 fail=0	EXT fail=0	PRIM "py_repr",50007,11 
+M14	구멍 메우기 4연결 → 8연결	DS11 fail=0	EXT fail=52	PRIM "fill_holes",200,132 
+M15	타원 커널 행 폭 짝수 반올림 → 버림	DS11 fail=0	EXT fail=6	PRIM "morph",720,84 
