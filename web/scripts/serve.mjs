@@ -3,6 +3,7 @@
 import { createServer } from 'node:http';
 import { readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -58,7 +59,16 @@ export function startServer(dir, port = 8788) {
   return new Promise((ok) => server.listen(port, '127.0.0.1', () => ok(server)));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+/**
+ * 이 파일을 node로 직접 실행했는지. `file://${경로}`로 비교하면 Windows(C:\\…, 역슬래시)와
+ * 공백·한글이 든 경로에서 어긋나므로 pathToFileURL로 만든 주소끼리 비교한다.
+ */
+export function isMainModule(metaUrl, argv1, options = undefined) {
+  if (!argv1) return false;
+  return metaUrl === pathToFileURL(argv1, options).href;
+}
+
+if (isMainModule(import.meta.url, process.argv[1])) {
   const dir = process.argv[2] || 'dist';
   const port = Number(process.argv[3] || 8788);
   startServer(dir, port).then(() => console.log(`http://127.0.0.1:${port}/`));
