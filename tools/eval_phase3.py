@@ -33,12 +33,14 @@ from leaftrace.evalkit import (
     a_star_otsu_lesion,
     always_zero_ratio,
     cluster_bootstrap_ci,
+    defined_lesion_dice,
     evaluate_mask_pair,
     fixed_mean_ratio,
     four_tier_verdict,
     lins_ccc,
     load_manual_mask_012,
     paired_cluster_bootstrap_diff,
+    paired_defined_lesion_dice,
     wilson_ci,
 )
 from leaftrace.paths import data_root, is_sealed_path, work_root
@@ -61,6 +63,14 @@ def _assert_safe_path(path: Path) -> None:
             raise PermissionError(f"Access to sealed path is forbidden: {path}")
     if is_sealed_path(path):
         raise PermissionError(f"Access to sealed path is forbidden: {path}")
+
+
+def _lesion_dice_ci(
+    dices: list[float | None], group_ids: list[str], n_resamples: int
+) -> tuple[float, float, float]:
+    """Bootstrap CI of lesion Dice over images that actually have GT lesion pixels."""
+    vals, groups = defined_lesion_dice(dices, group_ids)
+    return cluster_bootstrap_ci(vals, groups, n_resamples=n_resamples, seed=SEED)
 
 
 def _round_ci(triple: tuple[float, float, float], digits: int = 4) -> dict[str, float]:
@@ -466,11 +476,11 @@ def run_val_suite(args: argparse.Namespace) -> int:
             "healthy_val": _eval_healthy_fp(healthy_cases, q_prof),
         }
         if cases:
-            e2e_dice: list[float] = []
+            e2e_dice: list[float | None] = []
             e2e_err: list[float] = []
             gt_ratios: list[float] = []
             pred_ratios: list[float] = []
-            inj_dice: list[float] = []
+            inj_dice: list[float | None] = []
             inj_err: list[float] = []
             inj_pred_ratios: list[float] = []
 
@@ -498,12 +508,10 @@ def run_val_suite(args: argparse.Namespace) -> int:
                     0.0 if ev_inj.pred_ratio_pct is None else ev_inj.pred_ratio_pct
                 )
 
-            dice_ci = cluster_bootstrap_ci(e2e_dice, group_ids, n_resamples=n_resamples, seed=SEED)
+            dice_ci = _lesion_dice_ci(e2e_dice, group_ids, n_resamples)
             mae_ci = cluster_bootstrap_ci(e2e_err, group_ids, n_resamples=n_resamples, seed=SEED)
             ccc_val = lins_ccc(gt_ratios, pred_ratios)
-            inj_dice_ci = cluster_bootstrap_ci(
-                inj_dice, group_ids, n_resamples=n_resamples, seed=SEED
-            )
+            inj_dice_ci = _lesion_dice_ci(inj_dice, group_ids, n_resamples)
             inj_mae_ci = cluster_bootstrap_ci(
                 inj_err, group_ids, n_resamples=n_resamples, seed=SEED
             )
@@ -547,7 +555,7 @@ def run_val_suite(args: argparse.Namespace) -> int:
                 ),
             }
             if cases:
-                dices: list[float] = []
+                dices: list[float | None] = []
                 errs: list[float] = []
                 gt_r: list[float] = []
                 pr_r: list[float] = []
@@ -574,7 +582,7 @@ def run_val_suite(args: argparse.Namespace) -> int:
                     pr_r.append(0.0 if ev.pred_ratio_pct is None else ev.pred_ratio_pct)
 
                 row_entry["lesion_dice"] = _round_ci(
-                    cluster_bootstrap_ci(dices, group_ids, n_resamples=n_resamples, seed=SEED),
+                    _lesion_dice_ci(dices, group_ids, n_resamples),
                     digits=4,
                 )
                 row_entry["ratio_mae_pp"] = _round_ci(
@@ -586,7 +594,7 @@ def run_val_suite(args: argparse.Namespace) -> int:
 
     baselines_report: dict[str, object] = {}
     if cases:
-        prop_dice: list[float] = []
+        prop_dice: list[float | None] = []
         prop_err: list[float] = []
         gt_ratios_all: list[float] = []
         prop_ratios: list[float] = []
@@ -613,7 +621,7 @@ def run_val_suite(args: argparse.Namespace) -> int:
         baseline_results: dict[str, object] = {
             "proposed_rule": {
                 "lesion_dice": _round_ci(
-                    cluster_bootstrap_ci(prop_dice, group_ids, n_resamples=n_resamples, seed=SEED),
+                    _lesion_dice_ci(prop_dice, group_ids, n_resamples),
                     digits=4,
                 ),
                 "ratio_mae_pp": _round_ci(
@@ -626,7 +634,7 @@ def run_val_suite(args: argparse.Namespace) -> int:
         }
 
         for bname in baseline_specs:
-            b_dice: list[float] = []
+            b_dice: list[float | None] = []
             b_err: list[float] = []
             b_ratios: list[float] = []
             for c, leaf_mask in zip(cases, e05_masks_border, strict=True):
@@ -653,15 +661,16 @@ def run_val_suite(args: argparse.Namespace) -> int:
                     b_err.append(ev.ratio_abs_err_pp)
                     b_ratios.append(0.0 if ev.pred_ratio_pct is None else ev.pred_ratio_pct)
 
+            pa, pb, pg = paired_defined_lesion_dice(prop_dice, b_dice, group_ids)
             dice_diff = paired_cluster_bootstrap_diff(
-                prop_dice, b_dice, group_ids, n_resamples=n_resamples, seed=SEED
+                pa, pb, pg, n_resamples=n_resamples, seed=SEED
             )
             mae_diff = paired_cluster_bootstrap_diff(
                 prop_err, b_err, group_ids, n_resamples=n_resamples, seed=SEED
             )
             baseline_results[bname] = {
                 "lesion_dice": _round_ci(
-                    cluster_bootstrap_ci(b_dice, group_ids, n_resamples=n_resamples, seed=SEED),
+                    _lesion_dice_ci(b_dice, group_ids, n_resamples),
                     digits=4,
                 ),
                 "ratio_mae_pp": _round_ci(

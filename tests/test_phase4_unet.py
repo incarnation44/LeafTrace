@@ -403,7 +403,9 @@ def test_summarize_method_builds_comparison_block() -> None:
         "ratio_mae_pp",
         "ratio_mae_verdict",
         "lins_ccc",
+        "lesion_dice_n",
     }
+    assert out["lesion_dice_n"] == 4
     assert out["lesion_dice"]["point"] == pytest.approx(0.65, abs=1e-4)
     assert out["ratio_mae_pp"]["point"] == pytest.approx(2.5, abs=1e-4)
     assert out["lesion_dice"]["ci_lo"] <= out["lesion_dice"]["point"] <= out["lesion_dice"]["ci_hi"]
@@ -417,6 +419,114 @@ def test_summarize_method_builds_comparison_block() -> None:
 
     with pytest.raises(ValueError, match="empty"):
         module.summarize_method([], [], [], [], [], n_resamples=10)
+
+
+def test_summarize_method_skips_undefined_lesion_dice_only() -> None:
+    """None Dice (no GT lesion) leaves the Dice CI but stays in MAE and CCC."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_unet_gates_summary_none")
+
+    out = module.summarize_method(
+        [0.6, None, 0.8],
+        [2.0, 4.0, 3.0],
+        [10.0, 0.0, 20.0],
+        [12.0, 4.0, 17.0],
+        ["a", "b", "c"],
+        n_resamples=50,
+    )
+    assert out["lesion_dice_n"] == 2
+    assert out["lesion_dice"]["point"] == pytest.approx(0.7, abs=1e-4)
+    assert out["ratio_mae_pp"]["point"] == pytest.approx(3.0, abs=1e-4)
+
+    with pytest.raises(ValueError, match="undefined"):
+        module.summarize_method([None], [0.0], [0.0], [0.0], ["a"], n_resamples=10)
+
+
+def test_rule_predictions_reports_quantify_status() -> None:
+    """The rule engine row must carry quantify_masks' status, like eval_phase3."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_rule_status")
+    profile = load_profile()
+
+    leafy = np.full((128, 128, 3), 200, dtype=np.uint8)
+    leafy[16:112, 16:112] = (80, 140, 60)
+    leaf, lesion, lab, status = module._rule_predictions(leafy, profile)
+    assert leaf.shape == lesion.shape == lab.shape[:2]
+    assert status == "ok"
+
+    blank = np.full((128, 128, 3), 200, dtype=np.uint8)
+    *_, blank_status = module._rule_predictions(blank, profile)
+    assert blank_status == "no_leaf"
+
+
+def test_eval_case_metrics_fair_failure_and_resolution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Rule failures count as failures, no-lesion GT leaves Dice, baselines use U-Net-res GT."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_case_metrics_fair")
+
+    # Case A: lesion on even rows of the left half. 25% at 100x100, but the
+    # nearest 50x50 resize keeps only even rows, so 50% at U-Net resolution.
+    gt_a = np.ones((100, 100), dtype=np.uint8)
+    gt_a[0::2, :50] = 2
+    # Case B: healthy leaf, no lesion pixel at all.
+    gt_b = np.ones((100, 100), dtype=np.uint8)
+    rgb = np.full((100, 100, 3), 120, dtype=np.uint8)
+    cases = [
+        {"key": "a.png", "leaf_id": "leaf_a", "rgb": rgb, "gt_012": gt_a},
+        {"key": "b.png", "leaf_id": "leaf_b", "rgb": rgb, "gt_012": gt_b},
+    ]
+
+    unet_leaf = np.ones((50, 50), dtype=bool)
+    lesion_a = np.zeros((50, 50), dtype=bool)
+    lesion_a[:, :25] = True
+    unet_out = [lesion_a, np.zeros((50, 50), dtype=bool)]
+
+    class FakeRunner:
+        def __init__(self) -> None:
+            self.i = 0
+
+        def analyze_with_masks(self, rgb: np.ndarray, **kwargs: object) -> object:
+            lesion = unet_out[self.i]
+            self.i += 1
+            work = np.full((50, 50, 3), 120, dtype=np.uint8)
+            return SimpleNamespace(status="ok"), (work, unet_leaf, lesion)
+
+    rule_out = iter(
+        [
+            # Rule engine loses the leaf on case A -> quantify says no_leaf.
+            (np.zeros((100, 100), dtype=bool), np.zeros((100, 100), dtype=bool), "no_leaf"),
+            (np.ones((100, 100), dtype=bool), np.zeros((100, 100), dtype=bool), "ok"),
+        ]
+    )
+
+    def fake_rule(rgb: np.ndarray, profile: object) -> tuple[Any, ...]:
+        leaf, lesion, status = next(rule_out)
+        return leaf, lesion, np.zeros((*leaf.shape, 3)), status
+
+    monkeypatch.setattr(module, "_rule_predictions", fake_rule)
+    out = module._eval_case_metrics(FakeRunner(), cases, profile=None, n_resamples=20)
+
+    per_case = out["unet"]["per_case"]
+    assert per_case[0]["gt_ratio_pct"] == pytest.approx(25.0)
+    assert per_case[0]["gt_ratio_pct_unet_res"] == pytest.approx(50.0)
+    assert per_case[0]["lesion_dice_auto_leaf"] == pytest.approx(1.0)
+    # (2) healthy GT never scores an empty-vs-empty Dice of 1.0.
+    assert per_case[1]["lesion_dice_auto_leaf"] is None
+    assert out["unet"]["lesion_dice_n"] == 1
+    assert out["unet"]["lesion_dice"]["point"] == pytest.approx(1.0)
+
+    # (1) rule failure is penalised exactly like a U-Net failure.
+    rule = out["comparison"]["python_rule"]
+    assert out["comparison"]["python_rule_failed_count"] == 1
+    assert rule["lesion_dice"]["point"] == pytest.approx(0.0)
+    assert rule["ratio_mae_pp"]["point"] == pytest.approx(50.0)  # (100 + 0) / 2
+
+    # (3) always_zero error uses the 50% U-Net-resolution GT, not the 25% original.
+    zero = out["comparison"]["always_zero"]
+    assert zero["ratio_mae_pp"]["point"] == pytest.approx(25.0)  # (50 + 0) / 2
+    assert set(out["paired_diffs"]) == {
+        f"unet_minus_{name}_dice"
+        for name in ("python_rule", "always_zero", "fixed_mean", "a_star_otsu")
+    }
 
 
 def _write_mask(path: Path, values: list[list[int]]) -> None:
