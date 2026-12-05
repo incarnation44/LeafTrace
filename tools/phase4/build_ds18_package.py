@@ -26,6 +26,7 @@ from PIL import Image
 
 from leaftrace.constants import SEED
 from leaftrace.core.int_area import resize_area_int
+from leaftrace.core.io import check_same_aspect, load_oriented_array
 from leaftrace.evalkit import load_manual_mask_012
 from leaftrace.paths import data_root, is_sealed_path, work_root
 
@@ -117,8 +118,17 @@ def _sha256_file(path: Path) -> str:
 def _load_rgb(root: Path, rel: str) -> np.ndarray:
     path = root / rel
     _assert_safe_path(path)
-    with Image.open(path) as img:
-        return np.asarray(img.convert("RGB"), dtype=np.uint8).copy()
+    return load_oriented_array(path, mode="RGB")
+
+
+def _require_square(arr: np.ndarray, what: str) -> None:
+    """Refuse to stretch a non-square source into the square package size."""
+    height, width = arr.shape[:2]
+    if height != width:
+        raise ValueError(
+            f"ERR_ASPECT_MISMATCH: {what} is {width}x{height}; package needs a square "
+            f"source for {SIZE}x{SIZE} (crop it first instead of stretching)"
+        )
 
 
 def _fit_rgb(rgb: np.ndarray) -> np.ndarray:
@@ -126,6 +136,7 @@ def _fit_rgb(rgb: np.ndarray) -> np.ndarray:
     arr = np.asarray(rgb, dtype=np.uint8)
     if arr.shape[:2] == (SIZE, SIZE):
         return arr
+    _require_square(arr, "image")
     height, width = arr.shape[:2]
     if height >= SIZE and width >= SIZE:
         return resize_area_int(arr, SIZE, SIZE)
@@ -135,6 +146,7 @@ def _fit_rgb(rgb: np.ndarray) -> np.ndarray:
 def _fit_mask(mask: np.ndarray) -> np.ndarray:
     arr = np.asarray(mask, dtype=np.uint8)
     if arr.shape[:2] != (SIZE, SIZE):
+        _require_square(arr, "mask")
         arr = cv2.resize(arr, (SIZE, SIZE), interpolation=cv2.INTER_NEAREST)
     values = {int(v) for v in np.unique(arr)}
     if not values <= {0, 1, 2}:
@@ -299,12 +311,15 @@ def _load_ds16(
         mask_path = ds16_dir / "masks" / row["expected_mask"]
         _assert_safe_path(image_path)
         _assert_safe_path(mask_path)
-        image = _fit_rgb(_load_rgb(ds16_dir / "images", row["work_image"]))
+        # Compare the pair at source resolution, before either side is resized.
+        image = _load_rgb(ds16_dir / "images", row["work_image"])
         mask = load_manual_mask_012(mask_path)
+        check_same_aspect(image.shape, mask.shape, what=f"DS-16 {mask_path.name}")
         if mask.shape != image.shape[:2]:
             raise AssertionError(
                 f"DS-16 mask {mask_path.name} shape {mask.shape} != image {image.shape[:2]}"
             )
+        image = _fit_rgb(image)
         mask = _fit_mask(mask)
         values = {int(v) for v in np.unique(mask)}
         if not values <= {0, 1, 2}:

@@ -7,7 +7,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
+
+from leaftrace.core.io import load_oriented_array
 
 _ALLOWED_MASK_VALUES = {0, 128, 255}
 
@@ -33,19 +34,15 @@ class MaskEvalResult:
 def load_manual_mask_012(path: str | Path) -> np.ndarray:
     """Load and validate an 8-bit grayscale manual mask ({0, 128, 255} -> {0, 1, 2}).
 
+    EXIF orientation is applied the same way as for images (``core.io``).
+
     Raises ValueError if:
     - the image is not 8-bit grayscale ('L'),
     - any pixel value is outside {0, 128, 255}, or
     - any lesion (255) 8-connected component is detached from healthy leaf (128).
     """
     mask_path = Path(path)
-    with Image.open(mask_path) as img:
-        if img.mode != "L":
-            raise ValueError(
-                f"Expected 8-bit grayscale ('L') mask, got mode '{img.mode}' in {mask_path}"
-            )
-        img.load()
-        raw = np.asarray(img, dtype=np.uint8)
+    raw = load_oriented_array(mask_path, mode="L")
 
     unique_vals = {int(v) for v in np.unique(raw)}
     invalid = sorted(unique_vals - _ALLOWED_MASK_VALUES)
