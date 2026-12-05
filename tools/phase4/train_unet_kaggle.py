@@ -1114,8 +1114,10 @@ def quantize_int8(fp32_path: Path, int8_path: Path) -> Path:
 # ---------------------------------------------------------------------------
 
 # B1 web P95 on the Cloudflare deployment, 4 threads, worse of two runs
-# (docs/evidence/phase5/2026-12-05_cloudflare_deploy). Candidates are scaled by
-# their same-machine ORT CPU latency ratio to B1.
+# (docs/evidence/phase5/2026-12-05_cloudflare_deploy). ``--mode cost`` scales it
+# by native ORT CPU latency ratio to B1, a rough screen only: native ORT favours
+# U-Net++ less than browser wasm does, so check winners in the browser bench
+# (docs/evidence/phase4/2026-12-05_backbone_cost) and on Cloudflare.
 B1_WEB_P95_MS = 72.0
 WEB_P95_KPI_MS = 150.0
 
@@ -2175,7 +2177,7 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
             "model": onnx_path.name,
             "arch": arch,
             "encoder": encoder,
-            "encoder_weights": True,
+            "encoder_weights": encoder_weights_value(encoder, True),
             "input_size": size,
             "input_name": "input",
             "output_name": "logits",
