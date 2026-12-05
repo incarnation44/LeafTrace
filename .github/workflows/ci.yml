@@ -75,7 +75,8 @@ jobs:
 
       - name: Rust unit tests
         working-directory: rust
-        run: cargo test --release --locked
+        # release 프로필은 panic=abort라 테스트 빌드에서 lt_core가 두 번 빌드돼 파일 이름 충돌·링크 실패가 날 수 있어 dev 프로필(opt-level 2)로 테스트한다.
+        run: cargo test --locked
 
       - name: Python vs Rust native and WASM (DS-11, extended set, primitives)
         run: |
