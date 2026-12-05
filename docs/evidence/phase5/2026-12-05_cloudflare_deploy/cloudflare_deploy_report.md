@@ -1,7 +1,7 @@
 # 웹 배포 호스팅 실측: Cloudflare 정적 자산 + COOP/COEP (Phase 5)
 
 날짜: 2026-12-05
-결정 기록: `docs/DECISIONS/ADR-008-phase5-web-hosting-cloudflare.md`
+결정 기록: `docs/DECISIONS/ADR-009-phase5-web-hosting-cloudflare.md`
 
 ## 1. 결론
 
