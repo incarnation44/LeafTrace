@@ -40,6 +40,34 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: uv run pytest -v
 
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies from lockfile
+        run: npm ci
+
+      - name: Run eslint
+        run: npm run lint
+
+      - name: Run web unit tests
+        run: npm test
+
+      - name: Build without model (size and precache check)
+        run: npm run build
+
   wasm-gate:
     needs: python-core
     # 수동 실행(workflow_dispatch)이거나 저장소 변수 ENABLE_WASM=1 일 때만 실행

@@ -15,3 +15,7 @@
 uv sync --locked
 uv run python tools/check_env.py
 ```
+
+## 웹 데모
+
+브라우저에서 사진 한 장의 병반 면적 비율을 재는 데모는 [`web/`](web/README.md)에 있습니다. 모델 파일은 저장소에 넣지 않고 빌드 때 따로 넣습니다.

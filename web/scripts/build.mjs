@@ -1,0 +1,84 @@
+// 배포 폴더(dist/)를 만든다.
+//   node scripts/build.mjs [--model <모델.onnx 경로>] [--out <폴더>]
+// 모델은 저장소에 넣지 않는다. --model(또는 LEAFTRACE_WEB_MODEL)을 주면 dist/model/로 복사하고
+// config.json에 SHA-256을 적는다. 주지 않으면 config.json의 modelUrl을 그대로 쓴다.
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const MAX_ASSET_BYTES = 25 * 1024 * 1024; // Cloudflare 정적 자산 파일당 한도
+const ORT_FILES = ['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'];
+const MODEL_REL = 'model/leaftrace_unet.onnx';
+
+function arg(name) {
+  const i = process.argv.indexOf(name);
+  return i > 0 ? process.argv[i + 1] : undefined;
+}
+
+const out = resolve(arg('--out') || join(ROOT, 'dist'));
+const modelPath = arg('--model') || process.env.LEAFTRACE_WEB_MODEL;
+
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+function listFiles(dir) {
+  const res = [];
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) res.push(...listFiles(p));
+    else res.push(p);
+  }
+  return res;
+}
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+cpSync(join(ROOT, 'public'), out, { recursive: true });
+cpSync(join(ROOT, 'src'), join(out, 'src'), { recursive: true });
+
+const ortDist = join(ROOT, 'node_modules', 'onnxruntime-web', 'dist');
+mkdirSync(join(out, 'ort'), { recursive: true });
+for (const f of ORT_FILES) cpSync(join(ortDist, f), join(out, 'ort', f));
+const ortVersion = JSON.parse(readFileSync(join(ROOT, 'node_modules', 'onnxruntime-web', 'package.json'), 'utf8')).version;
+
+const config = JSON.parse(readFileSync(join(ROOT, 'public', 'config.json'), 'utf8'));
+if (modelPath) {
+  const buf = readFileSync(modelPath);
+  mkdirSync(join(out, 'model'), { recursive: true });
+  writeFileSync(join(out, MODEL_REL), buf);
+  config.modelUrl = `./${MODEL_REL}`;
+  config.modelSha256 = sha256(buf);
+}
+writeFileSync(join(out, 'config.json'), `${JSON.stringify(config, null, 2)}\n`);
+
+// 서비스 워커 미리 받기 목록과 버전(모든 파일 해시로 정함)
+const files = listFiles(out)
+  .map((p) => relative(out, p).split(sep).join('/'))
+  .filter((p) => p !== 'sw.js' && p !== '_headers')
+  .sort();
+const h = createHash('sha256');
+for (const f of files) h.update(f).update(readFileSync(join(out, f)));
+const version = h.digest('hex').slice(0, 16);
+const precache = ['./', ...files.map((f) => `./${f}`)];
+const swPath = join(out, 'sw.js');
+writeFileSync(swPath, readFileSync(swPath, 'utf8')
+  .replace("'__BUILD_VERSION__'", JSON.stringify(version))
+  .replace('__PRECACHE_LIST__', JSON.stringify(precache, null, 2)));
+
+const sums = [];
+for (const f of [...files, 'sw.js', '_headers']) {
+  const p = join(out, f);
+  const size = statSync(p).size;
+  if (size > MAX_ASSET_BYTES) throw new Error(`${f} is ${size} bytes, over the 25 MiB asset limit`);
+  sums.push(`${sha256(readFileSync(p))}  ${f}`);
+}
+writeFileSync(join(out, 'SHA256SUMS.txt'), `${sums.join('\n')}\n`);
+
+console.log(JSON.stringify({
+  out,
+  version,
+  ort_web: ortVersion,
+  files: files.length + 2,
+  model: modelPath ? { path: MODEL_REL, sha256: config.modelSha256 } : { url: config.modelUrl, bundled: false },
+}, null, 2));
