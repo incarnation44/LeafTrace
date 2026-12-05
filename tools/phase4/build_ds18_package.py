@@ -121,22 +121,39 @@ def _load_rgb(root: Path, rel: str) -> np.ndarray:
     return load_oriented_array(path, mode="RGB")
 
 
-def _require_square(arr: np.ndarray, what: str) -> None:
-    """Refuse to stretch a non-square source into the square package size."""
+def _pad_to_square(arr: np.ndarray, fill: int | Sequence[int]) -> np.ndarray:
+    """Centre a non-square array on a square canvas instead of stretching it.
+
+    Odd leftovers go to the bottom/right. Padding keeps the leaf shape, so the
+    lesion-to-leaf area ratio is the same before and after the later resize.
+    """
     height, width = arr.shape[:2]
-    if height != width:
-        raise ValueError(
-            f"ERR_ASPECT_MISMATCH: {what} is {width}x{height}; package needs a square "
-            f"source for {SIZE}x{SIZE} (crop it first instead of stretching)"
-        )
+    if height == width:
+        return arr
+    side = max(height, width)
+    top = (side - height) // 2
+    left = (side - width) // 2
+    canvas = np.empty((side, side, *arr.shape[2:]), dtype=arr.dtype)
+    canvas[...] = np.asarray(fill, dtype=arr.dtype)
+    canvas[top : top + height, left : left + width] = arr
+    return canvas
+
+
+def _border_fill(rgb: np.ndarray) -> tuple[int, ...]:
+    """Per-channel median of the outermost pixel ring (an estimate of the backdrop)."""
+    ring = np.concatenate([rgb[0], rgb[-1], rgb[1:-1, 0], rgb[1:-1, -1]], axis=0)
+    return tuple(int(v) for v in np.median(ring, axis=0).round())
 
 
 def _fit_rgb(rgb: np.ndarray) -> np.ndarray:
-    """Return a 256x256 uint8 RGB array (integer area downscale when possible)."""
+    """Return a 256x256 uint8 RGB array (integer area downscale when possible).
+
+    Non-square sources are padded to a square with the border colour first.
+    """
     arr = np.asarray(rgb, dtype=np.uint8)
     if arr.shape[:2] == (SIZE, SIZE):
         return arr
-    _require_square(arr, "image")
+    arr = _pad_to_square(arr, _border_fill(arr))
     height, width = arr.shape[:2]
     if height >= SIZE and width >= SIZE:
         return resize_area_int(arr, SIZE, SIZE)
@@ -144,14 +161,22 @@ def _fit_rgb(rgb: np.ndarray) -> np.ndarray:
 
 
 def _fit_mask(mask: np.ndarray) -> np.ndarray:
+    """Return a 256x256 {0, 1, 2} mask; non-square masks are padded with background (0)."""
     arr = np.asarray(mask, dtype=np.uint8)
     if arr.shape[:2] != (SIZE, SIZE):
-        _require_square(arr, "mask")
+        arr = _pad_to_square(arr, 0)
         arr = cv2.resize(arr, (SIZE, SIZE), interpolation=cv2.INTER_NEAREST)
     values = {int(v) for v in np.unique(arr)}
     if not values <= {0, 1, 2}:
         raise AssertionError(f"Mask values outside {{0, 1, 2}}: {sorted(values)}")
     return arr
+
+
+def _require_package_size(arr: np.ndarray, what: str) -> None:
+    """PlantVillage inputs are used at native 256x256; anything else is a data error."""
+    if arr.shape[:2] != (SIZE, SIZE):
+        height, width = arr.shape[:2]
+        raise ValueError(f"ERR_PV_SIZE: {what} is {width}x{height}, expected {SIZE}x{SIZE}")
 
 
 def _write_png_rgb(path: Path, rgb: np.ndarray) -> None:
@@ -1067,6 +1092,7 @@ class _ImageCache:
         if cached is not None:
             return cached
         rgb = _load_rgb(self._root, relpath)
+        _require_package_size(rgb, relpath)
         if len(self._order) >= self._limit:
             self._store.pop(self._order.pop(0), None)
         self._store[relpath] = rgb
@@ -1139,12 +1165,14 @@ def _sample_segmented_split(
             if got >= quota:
                 break
             seg = _load_rgb(pv_root / "segmented", row["seg_relpath"])
+            _require_package_size(seg, row["seg_relpath"])
             leaf = _leaf_mask_from_segmented(seg)
             ratio = float(leaf.mean())
             if ratio < MIN_LEAF_AREA_RATIO or ratio > MAX_LEAF_AREA_RATIO:
                 rejected += 1
                 continue
-            rgb = _fit_rgb(_load_rgb(pv_root / "color", row["relpath"]))
+            rgb = _load_rgb(pv_root / "color", row["relpath"])
+            _require_package_size(rgb, row["relpath"])
             accepted.append((row, rgb, leaf))
             got += 1
     return accepted, rejected
@@ -1378,6 +1406,7 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
     invalid_healthy = 0
     for row in healthy_rows:
         seg = _load_rgb(cfg.pv_root / "segmented", row["seg_relpath"])
+        _require_package_size(seg, row["seg_relpath"])
         leaf = _fill_mask_holes(_leaf_mask_from_segmented(seg))
         ratio = float(leaf.mean())
         if ratio < MIN_LEAF_AREA_RATIO or ratio > MAX_LEAF_AREA_RATIO:

@@ -12,7 +12,14 @@ from PIL import Image
 
 from leaftrace.core.io import check_same_aspect, load_image_srgb, load_oriented_array
 from leaftrace.evalkit import load_manual_mask_012
-from tools.phase4.build_ds18_package import Blacklist, _fit_mask, _fit_rgb, _load_ds16
+from tools.phase4.build_ds18_package import (
+    Blacklist,
+    _fit_mask,
+    _fit_rgb,
+    _load_ds16,
+    _pad_to_square,
+    _require_package_size,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TRAIN_SCRIPT = REPO_ROOT / "tools" / "phase4" / "train_unet_kaggle.py"
@@ -171,11 +178,54 @@ def test_ds16_mismatched_mask_size_still_fails(tmp_path: Path) -> None:
         _load_ds16(ds16, split_rows, Blacklist())
 
 
-def test_ds16_aspect_mismatch_raises(tmp_path: Path) -> None:
+def test_ds16_image_mask_aspect_mismatch_raises(tmp_path: Path) -> None:
     image, mask = _square_pair(512)
     ds16, split_rows = _ds16_dir(tmp_path, image[:, :384], mask)
     with pytest.raises(ValueError, match="ERR_ASPECT_MISMATCH"):
         _load_ds16(ds16, split_rows, Blacklist())
+
+
+def _wide_pair(height: int = 384, width: int = 512) -> tuple[np.ndarray, np.ndarray]:
+    yy, xx = np.mgrid[0:height, 0:width]
+    leaf = (yy - height / 2.0) ** 2 / (0.4 * height) ** 2 + (xx - width / 2.0) ** 2 / (
+        0.4 * width
+    ) ** 2 <= 1.0
+    lesion = (yy - 0.45 * height) ** 2 + (xx - 0.55 * width) ** 2 <= (0.08 * height) ** 2
+    image = np.full((height, width, 3), (230, 226, 218), dtype=np.uint8)
+    image[leaf] = (52, 132, 58)
+    image[lesion & leaf] = (62, 44, 30)
+    mask = np.where(leaf, 128, 0).astype(np.uint8)
+    mask[lesion & leaf] = 255
+    return image, mask
+
+
+def test_ds16_non_square_photo_is_padded_not_stretched(tmp_path: Path) -> None:
+    image, mask = _wide_pair()
+    ds16, split_rows = _ds16_dir(tmp_path, image, mask)
+    (sample,) = _load_ds16(ds16, split_rows, Blacklist())
+    assert sample.image.shape == (256, 256, 3)
+    assert sample.mask.shape == (256, 256)
+    # 512x384 -> 512x512 canvas with 64 rows of padding top and bottom -> 32 rows at 256.
+    assert not sample.mask[:32].any() and not sample.mask[-32:].any()
+    np.testing.assert_array_equal(sample.image[0, 0], (230, 226, 218))
+    # Padding leaves the lesion/leaf ratio essentially unchanged (only resize rounding).
+    src_ratio = (mask == 255).sum() / (mask > 0).sum()
+    out_ratio = (sample.mask == 2).sum() / (sample.mask > 0).sum()
+    assert abs(out_ratio - src_ratio) < 0.01
+    # Leaf keeps its 4:3 shape instead of being stretched to a circle-like square.
+    rows = np.flatnonzero(sample.mask.any(axis=1))
+    cols = np.flatnonzero(sample.mask.any(axis=0))
+    assert (cols[-1] - cols[0]) / (rows[-1] - rows[0]) == pytest.approx(4 / 3, rel=0.05)
+
+
+def test_pad_to_square_centres_content() -> None:
+    tall = np.arange(5 * 2, dtype=np.uint8).reshape(5, 2) + 1
+    padded = _pad_to_square(tall, 0)
+    assert padded.shape == (5, 5)
+    np.testing.assert_array_equal(padded[:, 1:3], tall)
+    assert not padded[:, 0].any() and not padded[:, 3:].any()
+    square = np.ones((4, 4), dtype=np.uint8)
+    assert _pad_to_square(square, 0) is square
 
 
 def test_ds16_exif_rotated_pair_loads_upright(tmp_path: Path) -> None:
@@ -193,13 +243,26 @@ def test_ds16_exif_rotated_pair_loads_upright(tmp_path: Path) -> None:
     np.testing.assert_array_equal(sample.mask == 2, mask == 255)
 
 
-def test_fit_refuses_to_stretch_non_square_sources() -> None:
-    with pytest.raises(ValueError, match="ERR_ASPECT_MISMATCH"):
-        _fit_rgb(np.zeros((300, 400, 3), dtype=np.uint8))
-    with pytest.raises(ValueError, match="ERR_ASPECT_MISMATCH"):
-        _fit_mask(np.zeros((300, 400), dtype=np.uint8))
+def test_fit_pads_non_square_sources() -> None:
+    rgb = np.full((300, 400, 3), (200, 190, 180), dtype=np.uint8)
+    rgb[100:200, 150:250] = (40, 120, 60)
+    out = _fit_rgb(rgb)
+    assert out.shape == (256, 256, 3)
+    np.testing.assert_array_equal(out[0, 0], (200, 190, 180))
+    mask = np.zeros((300, 400), dtype=np.uint8)
+    mask[100:200, 150:250] = 1
+    out_mask = _fit_mask(mask)
+    assert out_mask.shape == (256, 256)
+    assert set(np.unique(out_mask)) == {0, 1}
+    # Image and mask land on the same pixels.
+    np.testing.assert_array_equal(out_mask == 1, (out == (40, 120, 60)).all(axis=-1))
     assert _fit_rgb(np.zeros((512, 512, 3), dtype=np.uint8)).shape == (256, 256, 3)
-    assert _fit_mask(np.zeros((512, 512), dtype=np.uint8)).shape == (256, 256)
+
+
+def test_plantvillage_sources_must_be_native_size() -> None:
+    _require_package_size(np.zeros((256, 256, 3), dtype=np.uint8), "ok")
+    with pytest.raises(ValueError, match="ERR_PV_SIZE"):
+        _require_package_size(np.zeros((256, 300, 3), dtype=np.uint8), "wide")
 
 
 # ---------------------------------------------------------------------------
