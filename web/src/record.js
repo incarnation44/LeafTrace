@@ -4,6 +4,13 @@ export const DISCLAIMER_CODE = 'NON_DIAGNOSTIC_V1';
 export const ENGINE = 'wasm_unet';
 export const SCHEMA_VERSION = 2;
 
+// Python·Rust 코어가 계산하는 품질 점검 9종. 웹은 아직 하나도 계산하지 않는다
+// (docs/plans/web-rust-contract.md 4절).
+export const QC_FLAGS_NOT_COMPUTED = Object.freeze([
+  'BLUR', 'OVEREXP', 'LOW_CHROMA', 'SPECULAR', 'MULTI_LEAF',
+  'BG_NONUNIFORM', 'LEAF_TOUCHES_BORDER', 'GRADE_AMBIG', 'GATE_ZEROED',
+]);
+
 export const GRADE_RANGES = Object.freeze({
   G0: '1% 미만',
   G1: '1% 이상 5% 미만',
@@ -53,6 +60,7 @@ export function buildRecord({ file, image, result, engine, backendName, meanConf
     ratio_hi: q.ratio_hi,
     lesion_count: q.lesion_count,
     grade: q.grade,
+    qc_flags: null,
     analyze_ms: round3(result.timings.analyze_ms),
     disclaimer_code: DISCLAIMER_CODE,
     engine: ENGINE,
@@ -69,6 +77,7 @@ export function buildRecord({ file, image, result, engine, backendName, meanConf
       ort_web_version: engine.ortVersion,
       unet_input_hw: engine.inputHW,
       qc_flags_available: false,
+      qc_flags_missing: [...QC_FLAGS_NOT_COMPUTED],
     },
   };
 }

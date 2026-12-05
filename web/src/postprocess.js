@@ -1,7 +1,10 @@
 // 후처리 구현 교체 지점.
 //
-// 기본은 JS 구현(pipeline.js). Rust WASM 코어가 준비되면 같은 모양의 객체를 돌려주는
-// ES 모듈을 config.wasmModuleUrl에 두고 config.postprocess = 'wasm'으로 켠다.
+// U-Net(wasm_unet) 후처리 전용. 기본은 JS 구현(pipeline.js).
+// 주의: 지금 Rust 코어(rust/lt_core/src/wasm_api.rs)는 규칙 엔진 전체를 한 번에 도는
+// lt_analyze만 내보내므로 이 규격에 그대로 꽂히지 않는다. 정리 계획은
+// docs/plans/web-rust-contract.md에 있다. 아래 규격을 채우는 모듈이 생기면
+// config.wasmModuleUrl에 두고 config.postprocess = 'wasm'으로 켠다.
 // 그 모듈은 다음을 내보내야 한다.
 //
 //   export async function createPostprocessBackend(): Promise<PostprocessBackend>

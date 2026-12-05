@@ -91,6 +91,9 @@ test('analyzeRgb runs end to end with a fake model', async () => {
   assert.equal(rec.engine, 'wasm_unet');
   assert.equal(rec.disclaimer_code, 'NON_DIAGNOSTIC_V1');
   assert.equal(rec.extra.mean_confidence, 0.9877);
+  assert.equal(rec.qc_flags, null);
+  assert.equal(rec.extra.qc_flags_available, false);
+  assert.equal(rec.extra.qc_flags_missing.length, 9);
   assert.match(rec.ts_utc, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/);
 
   const rgba = renderOverlay(res.work, res.masks, res.workW, res.workH, { mode: 'mask' });
@@ -112,6 +115,7 @@ test('_headers enables cross-origin isolation on every path', () => {
 test('ui text keeps the non-diagnostic notice', () => {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /진단 도구가 아닙니다/);
+  assert.match(html, /품질 점검 9종/);
   assert.match(html, /lang="ko"/);
   assert.doesNotMatch(html, /https?:\/\//); // 외부 출처 리소스 없음(COEP)
 });

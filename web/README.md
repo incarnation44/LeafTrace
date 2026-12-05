@@ -42,7 +42,7 @@ cd web && node scripts/e2e.mjs <사진> --offline   # Playwright 필요, 모델 
 
 ## Rust WASM 후처리 연결
 
-`config.json`에 `"postprocess": "wasm"`, `"wasmModuleUrl": "./wasm/leaftrace_core_web.js"`를 두고, 그 모듈이 `createPostprocessBackend()`를 내보내면 됩니다. 돌려줄 객체의 모양은 `src/postprocess.js` 머리 주석에 있습니다. 불러오기에 실패하면 JS 후처리로 돌아가고 화면 아래에 이유를 보여 줍니다.
+지금 Rust 코어(`rust/lt_core`)는 규칙 엔진용 `lt_analyze`만 내보내서 U-Net 후처리 자리에 바로 꽂히지 않습니다. 정리 계획은 [`docs/plans/web-rust-contract.md`](../docs/plans/web-rust-contract.md)에 있습니다. 규격을 채우는 모듈이 생기면 `config.json`에 `"postprocess": "wasm"`, `"wasmModuleUrl"`을 두고, 그 모듈이 `createPostprocessBackend()`를 내보내면 됩니다. 불러오기에 실패하면 JS 후처리로 돌아가고 화면 아래에 이유를 보여 줍니다.
 
 ## 배포
 
@@ -50,7 +50,8 @@ Cloudflare Workers 정적 자산(ADR-009). `npm run build -- --model ...` 뒤 `n
 
 ## 아직 안 된 것
 
-- QC 플래그(흐림, 과노출 등)는 Rust 코어 연결 뒤에 붙입니다. 지금 JSON 기록에는 `qc_flags_available: false`로 남깁니다.
+- **QC 9종 미포함**: Python·Rust 코어의 품질 점검 9종(BLUR, OVEREXP, LOW_CHROMA, SPECULAR, MULTI_LEAF, BG_NONUNIFORM, LEAF_TOUCHES_BORDER, GRADE_AMBIG, GATE_ZEROED)을 웹은 하나도 계산하지 않습니다. JSON 기록에는 `qc_flags: null`, `extra.qc_flags_available: false`, `extra.qc_flags_missing`으로 남기고 화면에도 안내합니다. 그래서 웹 수치는 데모용이며 기록 정본으로 쓰지 않습니다.
+- **Rust 코어와 규격 불일치**: `src/postprocess.js`는 U-Net 후처리 단계별 규격이고, `rust/lt_core/src/wasm_api.rs`는 규칙 엔진 전체를 도는 `lt_analyze`라 그대로 꽂히지 않습니다. 정리 계획은 [`docs/plans/web-rust-contract.md`](../docs/plans/web-rust-contract.md).
 - Python은 ICC 색 변환을 하지 않으므로 웹도 하지 않습니다(`colorSpaceConversion: 'none'`). 브라우저마다 JPEG 복원이 조금 다를 수 있습니다.
 - 지문 방지 기능이 켜진 브라우저(Firefox `resistFingerprinting`, Brave 등)는 캔버스 화소에 잡음을 섞어 값이 조금 달라질 수 있습니다.
 - Edge, Firefox, Safari, 모바일 실기기는 아직 확인하지 않았습니다.
