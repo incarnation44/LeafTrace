@@ -119,3 +119,25 @@ test('ui text keeps the non-diagnostic notice', () => {
   assert.match(html, /lang="ko"/);
   assert.doesNotMatch(html, /https?:\/\//); // 외부 출처 리소스 없음(COEP)
 });
+
+test('gauge maps grade edges to equal-width segments', async () => {
+  const { ratioToGaugePct } = await import('../src/gauge.js');
+  assert.equal(ratioToGaugePct(0), 0);
+  assert.equal(ratioToGaugePct(1), 20);
+  assert.equal(ratioToGaugePct(5), 40);
+  assert.equal(ratioToGaugePct(15), 60);
+  assert.equal(ratioToGaugePct(30), 80);
+  assert.equal(ratioToGaugePct(100), 100);
+  assert.equal(ratioToGaugePct(3), 30);
+  assert.equal(ratioToGaugePct(150), 100);
+  assert.equal(ratioToGaugePct(null), null);
+});
+
+test('ui keeps ids used by e2e and has no inline styles', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  for (const id of ['pickFile', 'fileInput', 'status', 'ratio', 'summary', 'engineInfo', 'saveJson', 'savePng', 'history']) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+  assert.doesNotMatch(html, /\sstyle="/); // CSP style-src 'self'
+  assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/); // 인라인 스크립트 없음
+});
