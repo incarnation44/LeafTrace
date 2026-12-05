@@ -1,0 +1,32 @@
+{
+  "stage": "train",
+  "best_devval_lesion_dice": 0.903511,
+  "devval_full1_count": 258,
+  "train_count": 2562,
+  "epochs_run": 32,
+  "epochs_max": 60,
+  "early_stopped": true,
+  "history_csv": "/kaggle/working/phase4/train_history.csv",
+  "best_pt": "/kaggle/working/phase4/best.pt",
+  "best_val_dice_pt": "/kaggle/working/phase4/best_val_dice.pt",
+  "last_pt": "/kaggle/working/phase4/last.pt",
+  "selection": {
+    "metric": "real_dice",
+    "requested_metric": "real_dice",
+    "fallback_to_val_dice": false,
+    "real_n": 5,
+    "mcid": 0.02,
+    "max_healthy_fp": 0.05,
+    "best_epoch": 15,
+    "best_real_lesion_dice": 0.495471,
+    "best_real_ratio_mae_pp": 9.299367,
+    "best_devval_lesion_dice": 0.89553,
+    "devval_healthy_fp_rate": 0.0,
+    "devval_healthy_n": 51,
+    "healthy_gate_passed": true,
+    "best_val_loss": 0.09874,
+    "n_replacements": 5,
+    "best_val_dice_epoch": 22,
+    "best_val_dice": 0.903511
+  }
+}
