@@ -42,16 +42,12 @@ from leaftrace.core.leaf_seg import segment_leaf
 from leaftrace.core.lesion_rule import detect_lesions
 from leaftrace.core.pipeline import load_profile
 from leaftrace.evalkit import binary_dice, lins_ccc, load_manual_mask_012, wilson_ci
+from leaftrace.hashing import sha256_file
 from leaftrace.paths import data_root, repo_root, work_root
 from leaftrace.unet import preprocess_unet_rgb
 from leaftrace.unet.ort_runner import softmax_logits
 from tools.phase4.eval_unet_gates import _assert_safe_path
 from tools.phase4.eval_unet_gates import _fit_mask as fit
-
-try:  # shared hashing module (helper consolidation); older trees keep it in ort_runner
-    from leaftrace.hashing import sha256_file
-except ImportError:  # pragma: no cover - removed once the shared module is on main
-    from leaftrace.unet.ort_runner import _sha256_file as sha256_file
 
 REPO = repo_root()
 WORK = work_root()

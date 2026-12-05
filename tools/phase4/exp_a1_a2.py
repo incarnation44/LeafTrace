@@ -146,16 +146,12 @@ from leaftrace.constants import MIN_LEAF_AREA_RATIO, SEED, WORK_LONG_SIDE_PX
 from leaftrace.core.int_area import resize_area_int, work_size
 from leaftrace.core.io import load_image_srgb
 from leaftrace.evalkit import binary_dice, lins_ccc, wilson_ci
+from leaftrace.hashing import sha256_file
 from leaftrace.paths import data_root, repo_root, work_root
 from leaftrace.unet import UnetOnnxRunner, preprocess_unet_rgb
 from leaftrace.unet.ort_runner import softmax_logits
 from tools.phase4.eval_unet_gates import _assert_safe_path
 from tools.phase4.eval_unet_gates import _fit_mask as fit_mask_nearest
-
-try:  # shared hashing module (helper consolidation); older trees keep it in ort_runner
-    from leaftrace.hashing import sha256_file
-except ImportError:  # pragma: no cover - removed once the shared module is on main
-    from leaftrace.unet.ort_runner import _sha256_file as sha256_file
 
 REPO = repo_root()
 WORK_DIR = work_root() / "phase4" / "exp_a1_a3"

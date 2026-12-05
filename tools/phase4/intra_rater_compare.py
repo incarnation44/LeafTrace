@@ -52,13 +52,9 @@ from leaftrace.evalkit import (
     lins_ccc,
     load_manual_mask_012,
 )
+from leaftrace.hashing import sha256_file
 from leaftrace.paths import is_sealed_path, repo_root, work_root
 from tools.phase4.eval_unet_gates import _case_gt_ratio, _fit_mask, _rule_predictions
-
-try:  # shared hashing module (helper consolidation); older trees keep it in ort_runner
-    from leaftrace.hashing import sha256_file
-except ImportError:  # pragma: no cover - removed once the shared module is on main
-    from leaftrace.unet.ort_runner import _sha256_file as sha256_file
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_PAIRS_CSV = HERE / "intra_rater_48h_pairs.csv"
@@ -369,10 +365,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         items.append(human_item(row, m1, m2))
 
         rgb = load_image_srgb(label_root / row["round1_image"]).rgb
-        rule_out = _rule_predictions(rgb, profile)
-        # Newer Gate C code also returns the quantify_masks status (4th item).
-        rule_status = str(rule_out[3]) if len(rule_out) > 3 else "ok"
-        rule_cases.append(method_case(row["val_name"], rule_out[0], rule_out[1], m1, rule_status))
+        leaf, lesion, _lab, rule_status = _rule_predictions(rgb, profile)
+        rule_cases.append(method_case(row["val_name"], leaf, lesion, m1, rule_status))
         for name, runner in runners:
             result, (_work_rgb, leaf_u, lesion_u) = runner.analyze_with_masks(
                 rgb, file_path=row["val_name"], leaf_id=row["leaf_id"]
