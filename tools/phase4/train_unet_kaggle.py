@@ -23,6 +23,13 @@ Stages (``--mode``):
   unchanged 256 file; ``--export-dynamic-hw`` adds one
   ``leaftrace_unet_dynhw.onnx`` with symbolic H/W axes checked at every size.
 * ``all``    - smoke -> gate_b -> train -> export.
+* ``cost``   - web inference cost table for ``--cost-backbones`` (params,
+  FLOPs, ONNX size, ORT parity and CPU latency at 256); no data needed.
+
+Backbones: ``--backbone`` picks a preset from :data:`BACKBONE_PRESETS`
+(default ``b1`` = the v1/B1 U-Net + MobileNetV3-Small). ``--arch`` and
+``--encoder`` override the preset. Checkpoints record ``arch``/``encoder`` and
+``export``/``--resume`` rebuild the model from them.
 
 Example::
 
@@ -56,6 +63,29 @@ import numpy as np
 from PIL import Image, ImageOps
 
 ENCODER_NAME = "tu-tf_mobilenetv3_small_100"
+DEFAULT_ARCH = "unet"
+# --arch value -> segmentation_models_pytorch class name.
+ARCH_CLASSES = {
+    "unet": "Unet",
+    "unetplusplus": "UnetPlusPlus",
+    "fpn": "FPN",
+    "deeplabv3plus": "DeepLabV3Plus",
+    "segformer": "Segformer",
+}
+# Named (arch, encoder) pairs for the backbone experiments. ``b1`` is the
+# current model; every encoder here exported to ONNX opset 17 in ``--mode cost``.
+BACKBONE_PRESETS = {
+    "b1": ("unet", ENCODER_NAME),
+    "unet_mnv3l": ("unet", "tu-mobilenetv3_large_100"),
+    "unet_effb0": ("unet", "tu-efficientnet_b0"),
+    "unetpp_mnv3s": ("unetplusplus", ENCODER_NAME),
+    "unetpp_mnv3l": ("unetplusplus", "tu-mobilenetv3_large_100"),
+    "unetpp_effb0": ("unetplusplus", "tu-efficientnet_b0"),
+    "fpn_effb0": ("fpn", "tu-efficientnet_b0"),
+    "segformer_b0": ("segformer", "mit_b0"),
+    "segformer_b1": ("segformer", "mit_b1"),
+}
+DEFAULT_BACKBONE = "b1"
 INPUT_SIZE = 256
 NUM_CLASSES = 3
 SEED = 20261127
@@ -508,15 +538,66 @@ def _smp() -> object:
     return smp
 
 
-def build_model(*, pretrained: bool) -> object:
-    """Create the 3-class U-Net with the verified ``tu-`` MobileNetV3 encoder."""
+def resolve_backbone(
+    backbone: str | None = None,
+    arch: str | None = None,
+    encoder: str | None = None,
+) -> tuple[str, str]:
+    """Return ``(arch, encoder)`` from a preset name plus optional overrides."""
+    name = backbone or DEFAULT_BACKBONE
+    if name not in BACKBONE_PRESETS:
+        raise ValueError(f"unknown backbone {name!r}; choose from {sorted(BACKBONE_PRESETS)}")
+    preset_arch, preset_encoder = BACKBONE_PRESETS[name]
+    final_arch = (arch or preset_arch).strip().lower()
+    if final_arch not in ARCH_CLASSES:
+        raise ValueError(f"unknown arch {final_arch!r}; choose from {sorted(ARCH_CLASSES)}")
+    final_encoder = (encoder or preset_encoder).strip()
+    if not final_encoder:
+        raise ValueError("encoder name is empty")
+    return final_arch, final_encoder
+
+
+def args_backbone(args: argparse.Namespace) -> tuple[str, str]:
+    """``(arch, encoder)`` for parsed CLI args (old Namespaces default to B1)."""
+    return resolve_backbone(
+        getattr(args, "backbone", None),
+        getattr(args, "arch", None),
+        getattr(args, "encoder", None),
+    )
+
+
+def encoder_weights_value(encoder: str, pretrained: bool) -> object:
+    """smp ``encoder_weights``: ``True`` for timm ``tu-`` encoders (v1 setting),
+    ``"imagenet"`` for smp's own encoders such as ``mit_b0``."""
+    if not pretrained:
+        return None
+    return True if encoder.startswith("tu-") else "imagenet"
+
+
+def build_model(
+    *,
+    pretrained: bool,
+    arch: str = DEFAULT_ARCH,
+    encoder: str = ENCODER_NAME,
+) -> object:
+    """Create the 3-class segmentation model (default: v1/B1 U-Net + MobileNetV3-Small)."""
     smp = _smp()
-    return smp.Unet(
-        ENCODER_NAME,
-        encoder_weights=True if pretrained else None,
+    if arch not in ARCH_CLASSES:
+        raise ValueError(f"unknown arch {arch!r}; choose from {sorted(ARCH_CLASSES)}")
+    cls = getattr(smp, ARCH_CLASSES[arch])
+    return cls(
+        encoder,
+        encoder_weights=encoder_weights_value(encoder, pretrained),
         in_channels=3,
         classes=NUM_CLASSES,
     )
+
+
+def checkpoint_backbone(checkpoint: dict[str, object]) -> tuple[str, str]:
+    """``(arch, encoder)`` stored in a checkpoint; pre-backbone checkpoints are B1."""
+    arch = str(checkpoint.get("arch") or DEFAULT_ARCH)
+    encoder = str(checkpoint.get("encoder") or ENCODER_NAME)
+    return arch, encoder
 
 
 def nd02_loss(logits: object, target: object, full: object) -> object:
@@ -844,7 +925,7 @@ def validate_export_size(size: object) -> int:
     if value <= 0 or value % EXPORT_SIZE_MULTIPLE != 0:
         raise ValueError(
             f"export size must be a positive multiple of {EXPORT_SIZE_MULTIPLE} "
-            f"(MobileNetV3-Small U-Net), got {value}"
+            f"(encoders downsample by 32), got {value}"
         )
     return value
 
@@ -994,9 +1075,10 @@ def benchmark_onnx(
     warmup: int = 10,
     repeats: int = 50,
     input_size: int = INPUT_SIZE,
+    threads: int | None = None,
 ) -> dict[str, object]:
     """Measure CPU latency percentiles and file size for an ONNX model."""
-    session = _ort_session(model_path)
+    session = _ort_session(model_path, threads)
     feed = {"input": np.zeros((1, 3, input_size, input_size), dtype=np.float32)}
     for _ in range(max(0, warmup)):
         session.run(["logits"], feed)
@@ -1015,6 +1097,7 @@ def benchmark_onnx(
         "p95_ms": round(float(np.percentile(arr, 95)), 3),
         "mean_ms": round(float(np.mean(arr)), 3),
         "repeats": int(arr.size),
+        "threads": threads,
     }
 
 
@@ -1024,6 +1107,146 @@ def quantize_int8(fp32_path: Path, int8_path: Path) -> Path:
 
     quantize_dynamic(str(fp32_path), str(int8_path), weight_type=QuantType.QInt8)
     return int8_path
+
+
+# ---------------------------------------------------------------------------
+# Backbone web-cost table (--mode cost)
+# ---------------------------------------------------------------------------
+
+# B1 web P95 on the Cloudflare deployment, 4 threads, worse of two runs
+# (docs/evidence/phase5/2026-12-05_cloudflare_deploy). Candidates are scaled by
+# their same-machine ORT CPU latency ratio to B1.
+B1_WEB_P95_MS = 72.0
+WEB_P95_KPI_MS = 150.0
+
+
+def parse_backbone_list(text: str) -> tuple[str, ...]:
+    """Parse ``--cost-backbones`` into known preset names, keeping order."""
+    names: list[str] = []
+    for token in str(text).split(","):
+        name = token.strip()
+        if not name:
+            continue
+        if name not in BACKBONE_PRESETS:
+            raise ValueError(f"unknown backbone {name!r}; choose from {sorted(BACKBONE_PRESETS)}")
+        if name not in names:
+            names.append(name)
+    if not names:
+        raise ValueError("no backbones given")
+    return tuple(names)
+
+
+def parse_thread_list(text: str) -> tuple[int, ...]:
+    """Parse ``--cost-threads`` (``"1,4"``) into positive ints."""
+    values: list[int] = []
+    for token in str(text).split(","):
+        if not token.strip():
+            continue
+        value = int(token)
+        if value <= 0:
+            raise ValueError(f"thread count must be positive, got {value}")
+        if value not in values:
+            values.append(value)
+    if not values:
+        raise ValueError("no thread counts given")
+    return tuple(values)
+
+
+def estimate_web_p95(
+    cand_ms: float,
+    b1_ms: float,
+    *,
+    b1_web_ms: float = B1_WEB_P95_MS,
+) -> float:
+    """Scale the measured B1 web P95 by a candidate's CPU latency ratio to B1."""
+    if b1_ms <= 0:
+        raise ValueError("B1 latency must be positive")
+    return round(b1_web_ms * float(cand_ms) / float(b1_ms), 1)
+
+
+def count_macs(model: object, input_size: int = INPUT_SIZE) -> int:
+    """Multiply-accumulates for one forward pass (torch FLOP counter / 2)."""
+    torch = _torch()
+    from torch.utils.flop_counter import FlopCounterMode
+
+    x = torch.zeros(1, 3, input_size, input_size, dtype=torch.float32)
+    counter = FlopCounterMode(display=False)
+    with torch.no_grad(), counter:
+        model(x)
+    return int(counter.get_total_flops() // 2)
+
+
+def run_cost(args: argparse.Namespace) -> dict[str, object]:
+    """Params, MACs, ONNX size/parity and ORT CPU latency per backbone preset.
+
+    Random-init weights (latency and size do not depend on the weights), fixed
+    ``[1, 3, 256, 256]`` input, same export settings as ``export``. Needs no data.
+    """
+    torch = _torch()
+    out_dir = Path(args.out_dir) / "cost"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    names = parse_backbone_list(getattr(args, "cost_backbones", ",".join(BACKBONE_PRESETS)))
+    threads = parse_thread_list(getattr(args, "cost_threads", "1,4"))
+    if DEFAULT_BACKBONE not in names:
+        names = (DEFAULT_BACKBONE, *names)
+    rng = np.random.default_rng(SEED)
+    x = rng.standard_normal((1, 3, INPUT_SIZE, INPUT_SIZE)).astype(np.float32)
+
+    rows: list[dict[str, object]] = []
+    for name in names:
+        arch, encoder = BACKBONE_PRESETS[name]
+        torch.manual_seed(SEED)
+        model = build_model(pretrained=False, arch=arch, encoder=encoder).eval()
+        params = int(sum(p.numel() for p in model.parameters()))
+        macs = count_macs(model)
+        onnx_path = export_onnx(model, out_dir / f"cost_{name}.onnx")
+        with torch.no_grad():
+            ref = model(torch.from_numpy(x)).cpu().numpy()
+        got = np.asarray(_ort_session(onnx_path).run(["logits"], {"input": x})[0])
+        row: dict[str, object] = {
+            "backbone": name,
+            "arch": arch,
+            "encoder": encoder,
+            "params_m": round(params / 1e6, 3),
+            "gmacs_256": round(macs / 1e9, 3),
+            "onnx_mb": round(onnx_path.stat().st_size / (1024.0 * 1024.0), 2),
+            "onnx_sha256": sha256_file(onnx_path),
+            "parity_max_abs_diff": round(float(np.max(np.abs(ref - got))), 8),
+            "parity_argmax_match": bool(
+                np.array_equal(np.argmax(ref, axis=1), np.argmax(got, axis=1))
+            ),
+        }
+        for t in threads:
+            bench = benchmark_onnx(onnx_path, warmup=5, repeats=30, threads=t)
+            row[f"cpu_p50_ms_t{t}"] = bench["p50_ms"]
+            row[f"cpu_p95_ms_t{t}"] = bench["p95_ms"]
+        rows.append(row)
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+
+    ref_t = max(threads)
+    b1_ms = float(rows[0][f"cpu_p95_ms_t{ref_t}"])
+    for row in rows:
+        est = estimate_web_p95(float(row[f"cpu_p95_ms_t{ref_t}"]), b1_ms)
+        row["ratio_to_b1"] = round(float(row[f"cpu_p95_ms_t{ref_t}"]) / b1_ms, 2)
+        row["web_p95_est_ms"] = est
+        row["web_kpi_ok"] = bool(est <= WEB_P95_KPI_MS)
+    report = {
+        "stage": "cost",
+        "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "input_size": INPUT_SIZE,
+        "opset_version": OPSET_VERSION,
+        "threads": list(threads),
+        "web_estimate": {
+            "b1_web_p95_ms": B1_WEB_P95_MS,
+            "kpi_ms": WEB_P95_KPI_MS,
+            "scaled_by": f"cpu_p95_ms_t{ref_t} ratio to b1",
+        },
+        "torch": str(getattr(torch, "__version__", "")),
+        "cpu_count": os.cpu_count(),
+        "rows": rows,
+    }
+    _write_json(out_dir / "cost_report.json", report)
+    return report
 
 
 # ---------------------------------------------------------------------------
@@ -1409,7 +1632,8 @@ def run_smoke(args: argparse.Namespace) -> dict[str, object]:
     out_dir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(SEED)
 
-    model = build_model(pretrained=False).eval()
+    arch, encoder = args_backbone(args)
+    model = build_model(pretrained=False, arch=arch, encoder=encoder).eval()
     onnx_path = export_onnx(model, out_dir / "smoke_unet.onnx")
 
     x = torch.zeros(1, 3, INPUT_SIZE, INPUT_SIZE, dtype=torch.float32)
@@ -1426,7 +1650,8 @@ def run_smoke(args: argparse.Namespace) -> dict[str, object]:
     report = {
         "stage": "smoke",
         "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "encoder": ENCODER_NAME,
+        "arch": arch,
+        "encoder": encoder,
         "encoder_weights": None,
         "opset_version": OPSET_VERSION,
         "export_dynamo": False,
@@ -1474,7 +1699,8 @@ def run_gate_b(args: argparse.Namespace) -> dict[str, object]:
     try:
         seed_info = set_seed(args.seed, torch_module=torch)
         device = _device()
-        model = build_model(pretrained=False).to(device)
+        arch, encoder = args_backbone(args)
+        model = build_model(pretrained=False, arch=arch, encoder=encoder).to(device)
         optimizer = torch.optim.AdamW(model.parameters(), lr=GATE_B_LR)
         loader = _make_loader(
             pool,
@@ -1587,7 +1813,8 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
     )
 
     device = _device()
-    model = build_model(pretrained=True).to(device)
+    arch, encoder = args_backbone(args)
+    model = build_model(pretrained=True, arch=arch, encoder=encoder).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, args.epochs))
     use_amp = device.type == "cuda"
@@ -1615,6 +1842,10 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
     best_val_path = out_dir / CHECKPOINT_FILES["best_val_dice"]
     if args.resume and last_path.is_file():
         checkpoint = torch.load(last_path, map_location=device, weights_only=False)
+        if checkpoint_backbone(checkpoint) != (arch, encoder):
+            raise RuntimeError(
+                f"--resume backbone {(arch, encoder)} != last.pt {checkpoint_backbone(checkpoint)}"
+            )
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
         progress.load_checkpoint(checkpoint)
@@ -1669,7 +1900,8 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
                 "best": progress.best_val,
                 "bad": progress.bad,
                 "ep": epoch + 1,
-                "encoder": ENCODER_NAME,
+                "arch": arch,
+                "encoder": encoder,
                 "input_size": INPUT_SIZE,
                 "classes": NUM_CLASSES,
                 "seed": args.seed,
@@ -1720,6 +1952,8 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
         train_count=len(train_samples),
         out_dir=out_dir,
     )
+    report["arch"] = arch
+    report["encoder"] = encoder
     _write_json(out_dir / "train_report.json", report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return report
@@ -1878,7 +2112,8 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
     sizes = parse_export_sizes(getattr(args, "export_sizes", None), default=base_size)
     dynamic_hw = bool(getattr(args, "export_dynamic_hw", False))
 
-    model = build_model(pretrained=False)
+    arch, encoder = checkpoint_backbone(checkpoint)
+    model = build_model(pretrained=False, arch=arch, encoder=encoder)
     model.load_state_dict(checkpoint["model"])
     model.eval()
 
@@ -1938,7 +2173,8 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
 
         manifest: dict[str, object] = {
             "model": onnx_path.name,
-            "encoder": ENCODER_NAME,
+            "arch": arch,
+            "encoder": encoder,
             "encoder_weights": True,
             "input_size": size,
             "input_name": "input",
@@ -2040,9 +2276,38 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--mode",
-        choices=("smoke", "gate_b", "train", "export", "all"),
+        choices=("smoke", "gate_b", "train", "export", "all", "cost"),
         default="all",
         help="Pipeline stage to run",
+    )
+    parser.add_argument(
+        "--backbone",
+        choices=tuple(BACKBONE_PRESETS),
+        default=DEFAULT_BACKBONE,
+        help="Model preset (arch + encoder); default b1 = U-Net + MobileNetV3-Small",
+    )
+    parser.add_argument(
+        "--arch",
+        choices=tuple(ARCH_CLASSES),
+        default=None,
+        help="Override the preset's decoder architecture",
+    )
+    parser.add_argument(
+        "--encoder",
+        default=None,
+        help="Override the preset's smp encoder name (e.g. tu-mobilenetv3_large_100)",
+    )
+    parser.add_argument(
+        "--cost-backbones",
+        default=",".join(BACKBONE_PRESETS),
+        metavar="NAME[,NAME...]",
+        help="--mode cost: presets to measure (default: all)",
+    )
+    parser.add_argument(
+        "--cost-threads",
+        default="1,4",
+        metavar="N[,N...]",
+        help="--mode cost: ORT intra-op thread counts to time (default 1,4)",
     )
     parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
@@ -2132,6 +2397,8 @@ def main(argv: list[str] | None = None) -> int:
             run_gate_b(args)
         elif stage == "train":
             run_train(args)
+        elif stage == "cost":
+            run_cost(args)
         else:
             run_export(args)
     return 0
