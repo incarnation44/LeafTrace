@@ -1,0 +1,230 @@
+{
+  "A_wasm_1t": {
+    "env": {
+      "tag": "A_wasm_1t",
+      "requested_ep": "wasm",
+      "requested_threads": 1,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "hardwareConcurrency": 4,
+      "crossOriginIsolated": true,
+      "ort_version": "1.31.1",
+      "sharedArrayBuffer": true
+    },
+    "ep_used": "wasm",
+    "fallback": null,
+    "model_fetch_ms": 349.32500000001164,
+    "model_bytes": 14446537,
+    "session_create_ms": 636.1100000000006,
+    "parity": [
+      {
+        "name": "synth_leaf_a",
+        "max_abs_diff": 0.0000286102294921875,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_leaf_b",
+        "max_abs_diff": 0.0000400543212890625,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_noise",
+        "max_abs_diff": 0.000019073486328125,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_gradient",
+        "max_abs_diff": 0.00002574920654296875,
+        "argmax_match_rate": 1
+      }
+    ],
+    "parity_max_abs_diff": 0.0000400543212890625,
+    "parity_min_argmax_match": 1,
+    "warmup": 10,
+    "runs": 50,
+    "session_run_ms": {
+      "p50": 186.7725000000064,
+      "p95": 255.24699999999572,
+      "mean": 195.01879999999917,
+      "min": 172.88000000000466,
+      "max": 285.66500000000815,
+      "n": 50
+    },
+    "end_to_end_ms": {
+      "p50": 199.32250000000204,
+      "p95": 251.42425000000003,
+      "mean": 208.12750000000028,
+      "min": 173.24000000000524,
+      "max": 260.7600000000093,
+      "n": 50
+    },
+    "preprocess_ms": {
+      "p50": 0.7275000000081491,
+      "p95": 1.0127499999973224,
+      "mean": 0.7843000000005123,
+      "min": 0.5750000000116415,
+      "max": 1.1199999999953434,
+      "n": 50
+    },
+    "argmax_ms": {
+      "p50": 0.2600000000093132,
+      "p95": 0.36875000000727587,
+      "mean": 0.2669000000017695,
+      "min": 0.1849999999976717,
+      "max": 0.5250000000087311,
+      "n": 50
+    },
+    "summary": "run p50=186.77 p95=255.25 e2e p50=199.32 p95=251.42"
+  },
+  "B_wasm_2t": {
+    "env": {
+      "tag": "B_wasm_2t",
+      "requested_ep": "wasm",
+      "requested_threads": 2,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "hardwareConcurrency": 4,
+      "crossOriginIsolated": true,
+      "ort_version": "1.31.1",
+      "sharedArrayBuffer": true
+    },
+    "ep_used": "wasm",
+    "fallback": null,
+    "model_fetch_ms": 428.33499999999185,
+    "model_bytes": 14446537,
+    "session_create_ms": 695.6699999999983,
+    "parity": [
+      {
+        "name": "synth_leaf_a",
+        "max_abs_diff": 0.0000286102294921875,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_leaf_b",
+        "max_abs_diff": 0.0000400543212890625,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_noise",
+        "max_abs_diff": 0.000019073486328125,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_gradient",
+        "max_abs_diff": 0.00002574920654296875,
+        "argmax_match_rate": 1
+      }
+    ],
+    "parity_max_abs_diff": 0.0000400543212890625,
+    "parity_min_argmax_match": 1,
+    "warmup": 10,
+    "runs": 50,
+    "session_run_ms": {
+      "p50": 101.39499999998952,
+      "p95": 129.75149999998976,
+      "mean": 104.6645000000007,
+      "min": 90.11000000001513,
+      "max": 160.93499999999767,
+      "n": 50
+    },
+    "end_to_end_ms": {
+      "p50": 106.70999999999185,
+      "p95": 157.66750000001048,
+      "mean": 110.33680000000109,
+      "min": 91.9549999999872,
+      "max": 167.0899999999965,
+      "n": 50
+    },
+    "preprocess_ms": {
+      "p50": 0.7474999999976717,
+      "p95": 1.0922499999956923,
+      "mean": 0.8160000000020955,
+      "min": 0.5400000000081491,
+      "max": 1.6450000000186265,
+      "n": 50
+    },
+    "argmax_ms": {
+      "p50": 0.27000000000407454,
+      "p95": 0.5067500000106515,
+      "mean": 0.30560000000230503,
+      "min": 0.1900000000023283,
+      "max": 0.7699999999895226,
+      "n": 50
+    },
+    "summary": "run p50=101.39 p95=129.75 e2e p50=106.71 p95=157.67"
+  },
+  "B_wasm_4t": {
+    "env": {
+      "tag": "B_wasm_4t",
+      "requested_ep": "wasm",
+      "requested_threads": 4,
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+      "hardwareConcurrency": 4,
+      "crossOriginIsolated": true,
+      "ort_version": "1.31.1",
+      "sharedArrayBuffer": true
+    },
+    "ep_used": "wasm",
+    "fallback": null,
+    "model_fetch_ms": 386.4649999999965,
+    "model_bytes": 14446537,
+    "session_create_ms": 756.2350000000151,
+    "parity": [
+      {
+        "name": "synth_leaf_a",
+        "max_abs_diff": 0.000030517578125,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_leaf_b",
+        "max_abs_diff": 0.000035762786865234375,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_noise",
+        "max_abs_diff": 0.0000286102294921875,
+        "argmax_match_rate": 1
+      },
+      {
+        "name": "synth_gradient",
+        "max_abs_diff": 0.0000209808349609375,
+        "argmax_match_rate": 1
+      }
+    ],
+    "parity_max_abs_diff": 0.000035762786865234375,
+    "parity_min_argmax_match": 1,
+    "warmup": 10,
+    "runs": 50,
+    "session_run_ms": {
+      "p50": 66.08250000000407,
+      "p95": 79.95375000000786,
+      "mean": 66.10400000000023,
+      "min": 50.889999999984866,
+      "max": 85.72500000000582,
+      "n": 50
+    },
+    "end_to_end_ms": {
+      "p50": 52.53500000000349,
+      "p95": 63.92675000000454,
+      "mean": 54.814199999999836,
+      "min": 48.97499999997672,
+      "max": 69.92500000001746,
+      "n": 50
+    },
+    "preprocess_ms": {
+      "p50": 0.7024999999994179,
+      "p95": 0.8865000000077997,
+      "mean": 0.7149999999976717,
+      "min": 0.5350000000034925,
+      "max": 0.9400000000023283,
+      "n": 50
+    },
+    "argmax_ms": {
+      "p50": 0.2475000000122236,
+      "p95": 0.34574999999895206,
+      "mean": 0.2569999999989523,
+      "min": 0.20500000001629815,
+      "max": 0.41000000000349246,
+      "n": 50
+    },
+    "summary": "run p50=66.08 p95=79.95 e2e p50=52.54 p95=63.93"
+  }
+}
