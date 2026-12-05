@@ -1285,7 +1285,7 @@ def test_run_gate_b_is_seeded_deterministic_and_restores_flags(
         def __call__(self, images: object) -> object:
             return images
 
-    def fake_build_model(*, pretrained: bool) -> _Model:
+    def fake_build_model(*, pretrained: bool, **_backbone: object) -> _Model:
         assert pretrained is False
         assert fake_torch.backends.cudnn.deterministic is True
         assert fake_torch.backends.cudnn.benchmark is False
@@ -1634,7 +1634,7 @@ def _patch_export_pipeline(
         return path
 
     monkeypatch.setattr(module, "_torch", lambda: fake)
-    monkeypatch.setattr(module, "build_model", lambda pretrained: _FakeModel())
+    monkeypatch.setattr(module, "build_model", lambda pretrained, **_kw: _FakeModel())
     monkeypatch.setattr(module, "discover_samples", lambda root, exclude=(): [sample])
     monkeypatch.setattr(module, "split_train_dev", lambda s, **_: ([], list(s)))
     monkeypatch.setattr(module, "gate_d_parity", fake_gate_d)
