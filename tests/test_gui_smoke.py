@@ -303,6 +303,11 @@ def test_batch_qthread_worker_persists_records(qapp: QApplication, tmp_path: Pat
         win.close()
         qapp.processEvents()
 
+    # close() must join the QThread and release the worker on the GUI thread, even when
+    # the thread is still inside its finish routine (Qt6 isRunning() is already False there).
+    assert win.input_tab._worker_thread is None
+    assert win.input_tab._worker is None
+
 
 class _FakeOrtSession:
     """Deterministic fake ORT session producing a leaf + central lesion logits tensor."""
