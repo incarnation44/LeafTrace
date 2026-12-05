@@ -65,20 +65,20 @@ def _assert_safe_path(path: Path) -> None:
         raise PermissionError(f"Access to sealed path is forbidden: {path}")
 
 
-def _lesion_dice_ci(
-    dices: list[float | None], group_ids: list[str], n_resamples: int
-) -> tuple[float, float, float]:
-    """Bootstrap CI of lesion Dice over images that actually have GT lesion pixels."""
-    vals, groups = defined_lesion_dice(dices, group_ids)
-    return cluster_bootstrap_ci(vals, groups, n_resamples=n_resamples, seed=SEED)
-
-
 def _round_ci(triple: tuple[float, float, float], digits: int = 4) -> dict[str, float]:
     return {
         "point": round(triple[0], digits),
         "ci_lo": round(triple[1], digits),
         "ci_hi": round(triple[2], digits),
     }
+
+
+def _lesion_dice_ci(
+    dices: list[float | None], group_ids: list[str], n_resamples: int
+) -> tuple[float, float, float]:
+    """Bootstrap CI of lesion Dice over images that actually have GT lesion pixels."""
+    vals, groups = defined_lesion_dice(dices, group_ids)
+    return cluster_bootstrap_ci(vals, groups, n_resamples=n_resamples, seed=SEED)
 
 
 def _summarize_ms(samples: list[float]) -> dict[str, float | int]:
