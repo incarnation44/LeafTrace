@@ -1,0 +1,87 @@
+{
+ "note": "container headless Chromium, ort-web 1.31.1 wasm, 4 threads, rounds 2-4 (round 1 overlapped with pytest)",
+ "b1_web_p95_ref_ms": 72.0,
+ "rows": [
+  {
+   "backbone": "b1",
+   "n": 3,
+   "p50_med": 88.5,
+   "p95_med": 104.7,
+   "ratio_p50": 1.0,
+   "ratio_p95": 1.0,
+   "cf_est_p95": 72.0
+  },
+  {
+   "backbone": "unet_mnv3l",
+   "n": 3,
+   "p50_med": 108.5,
+   "p95_med": 157.1,
+   "ratio_p50": 1.23,
+   "ratio_p95": 1.5,
+   "cf_est_p95": 88.0
+  },
+  {
+   "backbone": "unet_effb0",
+   "n": 3,
+   "p50_med": 133.4,
+   "p95_med": 171.5,
+   "ratio_p50": 1.51,
+   "ratio_p95": 1.64,
+   "cf_est_p95": 109.0
+  },
+  {
+   "backbone": "unetpp_mnv3s",
+   "n": 3,
+   "p50_med": 127.2,
+   "p95_med": 150.1,
+   "ratio_p50": 1.44,
+   "ratio_p95": 1.43,
+   "cf_est_p95": 103.0
+  },
+  {
+   "backbone": "unetpp_mnv3l",
+   "n": 3,
+   "p50_med": 171.7,
+   "p95_med": 208.4,
+   "ratio_p50": 1.94,
+   "ratio_p95": 1.99,
+   "cf_est_p95": 140.0
+  },
+  {
+   "backbone": "unetpp_effb0",
+   "n": 3,
+   "p50_med": 164.4,
+   "p95_med": 207.2,
+   "ratio_p50": 1.86,
+   "ratio_p95": 1.98,
+   "cf_est_p95": 134.0
+  },
+  {
+   "backbone": "fpn_effb0",
+   "n": 3,
+   "p50_med": 107.2,
+   "p95_med": 118.3,
+   "ratio_p50": 1.21,
+   "ratio_p95": 1.13,
+   "cf_est_p95": 87.0
+  },
+  {
+   "backbone": "segformer_b0",
+   "n": 3,
+   "p50_med": 130.9,
+   "p95_med": 150.5,
+   "ratio_p50": 1.48,
+   "ratio_p95": 1.44,
+   "cf_est_p95": 107.0
+  },
+  {
+   "backbone": "segformer_b1",
+   "n": 3,
+   "p50_med": 158.2,
+   "p95_med": 174.6,
+   "ratio_p50": 1.79,
+   "ratio_p95": 1.67,
+   "cf_est_p95": 129.0
+  }
+ ]
+}
