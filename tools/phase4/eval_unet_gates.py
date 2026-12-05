@@ -369,6 +369,36 @@ def _eval_case_metrics(
     return {"unet": unet_summary, "comparison": comparison, "paired_diffs": paired}
 
 
+def _unet_case_dice(runner: UnetOnnxRunner, cases: list[dict[str, Any]]) -> list[float]:
+    """Per-case lesion Dice (auto leaf) of one U-Net, in ``cases`` order."""
+    dices: list[float] = []
+    for case in cases:
+        rgb = case["rgb"]
+        gt = case["gt_012"]
+        assert isinstance(rgb, np.ndarray) and isinstance(gt, np.ndarray)
+        result, (_, leaf, lesion) = runner.analyze_with_masks(
+            rgb, file_path=str(case["key"]), leaf_id=str(case["leaf_id"])
+        )
+        ev = evaluate_mask_pair(leaf, lesion, _fit_mask(gt, leaf.shape), status=result.status)
+        dices.append(ev.lesion_dice)
+    return dices
+
+
+def baseline_model_diff(
+    unet_dice: list[float],
+    baseline_dice: list[float],
+    groups: list[str],
+    *,
+    n_resamples: int,
+) -> dict[str, float]:
+    """Paired cluster-bootstrap CI of ``unet - baseline`` lesion Dice on the same cases."""
+    return _round_ci(
+        paired_cluster_bootstrap_diff(
+            unet_dice, baseline_dice, groups, n_resamples=n_resamples, seed=SEED
+        )
+    )
+
+
 def _load_healthy_paths(split_csv: Path, pv_dir: Path, limit: int) -> list[Path]:
     """Select deterministic val healthy leaves exactly like the Phase 3 protocol."""
     _assert_safe_path(split_csv)
@@ -483,6 +513,17 @@ def _write_markdown(path: Path, report: dict[str, Any]) -> None:
             f"{mae['point']} | {block['lins_ccc']} |"
         )
     healthy = report["unet"].get("healthy_fp") or {}
+    baseline = report.get("baseline_model")
+    if isinstance(baseline, dict):
+        diff = baseline["unet_minus_baseline_dice"]
+        lines += [
+            "",
+            (
+                f"- vs baseline {baseline['file']} (`{baseline['sha256'][:16]}`, "
+                f"Dice {baseline['lesion_dice_mean']}): paired Dice diff "
+                f"{diff['point']} [{diff['ci_lo']}, {diff['ci_hi']}]"
+            ),
+        ]
     lines += [
         "",
         f"- healthy FP rate: {healthy.get('fp_rate')} (max {HEALTHY_FP_MAX})",
@@ -541,6 +582,27 @@ def run_gate_c(args: argparse.Namespace) -> int:
     healthy = _eval_healthy_fp(runner, healthy_paths)
     unet_summary["healthy_fp"] = healthy
 
+    baseline_block: dict[str, Any] | None = None
+    if getattr(args, "baseline_model", None):
+        base_runner = UnetOnnxRunner(
+            args.baseline_model, profile, intra_op_num_threads=args.threads
+        )
+        base_dice = _unet_case_dice(base_runner, cases)
+        exact_unet = _unet_case_dice(runner, cases)
+        groups = [str(c["leaf_id"]) for c in cases]
+        baseline_block = {
+            "file": base_runner.model_path.name,
+            "sha256": base_runner.model_sha,
+            "lesion_dice_mean": round(float(np.mean(base_dice)), 4),
+            "unet_minus_baseline_dice": baseline_model_diff(
+                exact_unet, base_dice, groups, n_resamples=args.n_resamples
+            ),
+            "per_case_baseline_dice": [round(v, 4) for v in base_dice],
+        }
+        metrics["paired_diffs"]["unet_minus_baseline_model_dice"] = baseline_block[
+            "unet_minus_baseline_dice"
+        ]
+
     rule_point = comparison["python_rule"]["lesion_dice"]["point"]
     healthy_point = healthy["fp_rate"]["point"] if healthy.get("fp_rate") else None
     verdict = gate_c_verdict(
@@ -575,6 +637,8 @@ def run_gate_c(args: argparse.Namespace) -> int:
         "paired_diffs": metrics["paired_diffs"],
         "verdict": verdict,
     }
+    if baseline_block is not None:
+        report["baseline_model"] = baseline_block
     selection = _load_manifest_selection(runner.model_path)
     if selection is not None:
         selection["manifest_sha_match"] = selection.get("manifest_sha256") == runner.model_sha
@@ -755,6 +819,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--n-resamples", type=int, default=2000)
     p_gate.add_argument("--threads", type=int, default=None)
     p_gate.add_argument("--out-json", default=str(DEFAULT_GATE_C_OUT))
+    p_gate.add_argument(
+        "--baseline-model",
+        default=None,
+        help="Optional reference ONNX (e.g. B1); adds a paired Dice-difference CI",
+    )
     p_gate.set_defaults(func=run_gate_c)
 
     p_bench = sub.add_parser("bench-quant", help="Benchmark FP32 vs INT8 ONNX on CPU")
