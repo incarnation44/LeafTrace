@@ -10,10 +10,12 @@ from leaftrace.evalkit.baselines import (
 from leaftrace.evalkit.metrics import (
     MaskEvalResult,
     binary_dice,
+    defined_lesion_dice,
     edge_lesion_recall,
     evaluate_mask_pair,
     lins_ccc,
     load_manual_mask_012,
+    paired_defined_lesion_dice,
 )
 from leaftrace.evalkit.perturb import (
     PERTURBATION_NAMES,
@@ -37,6 +39,7 @@ __all__ = [
     "apply_perturbation",
     "binary_dice",
     "cluster_bootstrap_ci",
+    "defined_lesion_dice",
     "edge_lesion_recall",
     "evaluate_mask_pair",
     "fixed_mean_ratio",
@@ -45,6 +48,7 @@ __all__ = [
     "lins_ccc",
     "load_manual_mask_012",
     "paired_cluster_bootstrap_diff",
+    "paired_defined_lesion_dice",
     "srgb_to_linear",
     "wilson_ci",
 ]

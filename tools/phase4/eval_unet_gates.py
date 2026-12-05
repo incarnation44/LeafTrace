@@ -40,17 +40,20 @@ from leaftrace.core.io import load_image_srgb
 from leaftrace.core.leaf_seg import segment_leaf
 from leaftrace.core.lesion_rule import detect_lesions
 from leaftrace.core.pipeline import load_profile
+from leaftrace.core.quantify import quantify_masks
 from leaftrace.core.types import RuleProfile
 from leaftrace.evalkit import (
     a_star_otsu_lesion,
     always_zero_ratio,
     cluster_bootstrap_ci,
+    defined_lesion_dice,
     evaluate_mask_pair,
     fixed_mean_ratio,
     four_tier_verdict,
     lins_ccc,
     load_manual_mask_012,
     paired_cluster_bootstrap_diff,
+    paired_defined_lesion_dice,
     wilson_ci,
 )
 from leaftrace.paths import assert_safe_path as _assert_safe_path
@@ -77,6 +80,10 @@ def _round_ci(triple: tuple[float, float, float], digits: int = 4) -> dict[str, 
     }
 
 
+def _round_opt(value: float | None, digits: int = 4) -> float | None:
+    return None if value is None else round(value, digits)
+
+
 def gate_c_verdict(
     unet_lesion_dice: float,
     *,
@@ -100,7 +107,7 @@ def gate_c_verdict(
 
 
 def summarize_method(
-    lesion_dices: list[float],
+    lesion_dices: list[float | None],
     ratio_errs: list[float],
     gt_ratios: list[float],
     pred_ratios: list[float],
@@ -109,10 +116,17 @@ def summarize_method(
     n_resamples: int = 2000,
     seed: int = SEED,
 ) -> dict[str, object]:
-    """Aggregate one method's per-image metrics into bootstrap CIs and verdicts."""
+    """Aggregate one method's per-image metrics into bootstrap CIs and verdicts.
+
+    ``None`` lesion Dice entries (ground truth without lesion pixels) are left
+    out of the Dice CI only; ratio MAE and CCC still use every image.
+    """
     if not lesion_dices:
         raise ValueError("lesion_dices must not be empty")
-    dice_ci = cluster_bootstrap_ci(lesion_dices, group_ids, n_resamples=n_resamples, seed=seed)
+    dice_vals, dice_groups = defined_lesion_dice(lesion_dices, group_ids)
+    if not dice_vals:
+        raise ValueError("no image has ground-truth lesion pixels; lesion Dice is undefined")
+    dice_ci = cluster_bootstrap_ci(dice_vals, dice_groups, n_resamples=n_resamples, seed=seed)
     mae_ci = cluster_bootstrap_ci(ratio_errs, group_ids, n_resamples=n_resamples, seed=seed)
     return {
         "lesion_dice": _round_ci(dice_ci),
@@ -124,6 +138,7 @@ def summarize_method(
             mae_ci[1], mae_ci[2], KPI["ratio_mae_max_pp"], higher_is_better=False, point=mae_ci[0]
         ),
         "lins_ccc": round(lins_ccc(gt_ratios, pred_ratios), 4),
+        "lesion_dice_n": len(dice_vals),
     }
 
 
@@ -167,8 +182,13 @@ def _fit_mask(mask: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
 
 def _rule_predictions(
     rgb: np.ndarray, profile: RuleProfile
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Run the frozen rule engine on an image and return (leaf, lesion, lab)."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
+    """Run the frozen rule engine on an image and return (leaf, lesion, lab, status).
+
+    ``status`` comes from ``quantify_masks`` exactly like ``tools/eval_phase3.py``
+    so a rule run with too little leaf counts as a failure, the same way a
+    U-Net run with a non-ok status does.
+    """
     src = np.asarray(rgb)
     src_h, src_w = src.shape[:2]
     tw, th = work_size(src_w, src_h, limit=WORK_LONG_SIDE_PX)
@@ -176,7 +196,8 @@ def _rule_predictions(
     lab = rgb_to_lab(work)
     leaf_seg = segment_leaf(work, lab, method="border_mad16")
     lesion = detect_lesions(lab, leaf_seg.mask, profile)
-    return leaf_seg.mask, lesion.mask_mid, lab
+    quant = quantify_masks(leaf_seg.mask, lesion.mask_lo, lesion.mask_mid, lesion.mask_hi)
+    return leaf_seg.mask, lesion.mask_mid, lab, quant.status
 
 
 def _case_gt_ratio(gt_012: np.ndarray) -> float:
@@ -199,15 +220,16 @@ def _eval_case_metrics(
     gt_ratios = [_case_gt_ratio(c["gt_012"]) for c in cases]
     mean_ratio_ref = float(np.mean(gt_ratios))
 
-    unet: dict[str, list[float]] = {
+    unet: dict[str, list[Any]] = {
         "dice": [],
         "err": [],
         "pred": [],
         "leaf_dice": [],
         "gt_leaf_dice": [],
+        "gt": [],
     }
-    rule: dict[str, list[float]] = {"dice": [], "err": [], "pred": []}
-    base: dict[str, dict[str, list[float]]] = {
+    rule: dict[str, list[Any]] = {"dice": [], "err": [], "pred": [], "gt": []}
+    base: dict[str, dict[str, list[Any]]] = {
         name: {"dice": [], "err": [], "pred": []} for name in BASELINE_NAMES
     }
     per_case: list[dict[str, Any]] = []
@@ -230,13 +252,15 @@ def _eval_case_metrics(
         unet["pred"].append(0.0 if ev.pred_ratio_pct is None else ev.pred_ratio_pct)
         unet["leaf_dice"].append(ev.leaf_dice)
         unet["gt_leaf_dice"].append(ev_inj.lesion_dice)
+        unet["gt"].append(ev.gt_ratio_pct)
 
-        leaf_rule, lesion_rule, _ = _rule_predictions(rgb, profile)
+        leaf_rule, lesion_rule, _, rule_status = _rule_predictions(rgb, profile)
         gt_rule = _fit_mask(gt, leaf_rule.shape)
-        ev_rule = evaluate_mask_pair(leaf_rule, lesion_rule, gt_rule, status="ok")
+        ev_rule = evaluate_mask_pair(leaf_rule, lesion_rule, gt_rule, status=rule_status)
         rule["dice"].append(ev_rule.lesion_dice)
         rule["err"].append(ev_rule.ratio_abs_err_pp)
         rule["pred"].append(0.0 if ev_rule.pred_ratio_pct is None else ev_rule.pred_ratio_pct)
+        rule["gt"].append(ev_rule.gt_ratio_pct)
 
         lab_unet = rgb_to_lab(work_rgb)
         baseline_preds = {
@@ -247,27 +271,32 @@ def _eval_case_metrics(
         for name, pred in baseline_preds.items():
             ev_b = evaluate_mask_pair(leaf_unet, pred.lesion_mask, gt_fit, status="ok")
             base[name]["dice"].append(ev_b.lesion_dice)
-            base[name]["err"].append(abs(float(pred.ratio_pct) - gt_ratio))
+            # Same-resolution ground truth as the U-Net row (gt_fit), not the
+            # original-resolution ratio, so the MAE columns are comparable.
+            base[name]["err"].append(abs(float(pred.ratio_pct) - ev_b.gt_ratio_pct))
             base[name]["pred"].append(float(pred.ratio_pct))
 
         per_case.append(
             {
                 "key": str(case["key"]),
                 "status": result.status,
-                "lesion_dice_auto_leaf": round(ev.lesion_dice, 4),
-                "lesion_dice_gt_leaf": round(ev_inj.lesion_dice, 4),
+                "lesion_dice_auto_leaf": _round_opt(ev.lesion_dice),
+                "lesion_dice_gt_leaf": _round_opt(ev_inj.lesion_dice),
                 "leaf_dice": round(ev.leaf_dice, 4),
                 "ratio_abs_err_pp": round(ev.ratio_abs_err_pp, 4),
                 "pred_ratio_pct": None if ev.pred_ratio_pct is None else round(ev.pred_ratio_pct, 4),
                 "gt_ratio_pct": round(gt_ratio, 4),
+                "gt_ratio_pct_unet_res": round(ev.gt_ratio_pct, 4),
+                "rule_status": rule_status,
             }
         )
 
     unet_summary = summarize_method(
-        unet["dice"], unet["err"], gt_ratios, unet["pred"], groups, n_resamples=n_resamples
+        unet["dice"], unet["err"], unet["gt"], unet["pred"], groups, n_resamples=n_resamples
     )
+    inj_vals, inj_groups = defined_lesion_dice(unet["gt_leaf_dice"], groups)
     unet_summary["lesion_dice_gt_leaf"] = _round_ci(
-        cluster_bootstrap_ci(unet["gt_leaf_dice"], groups, n_resamples=n_resamples, seed=SEED)
+        cluster_bootstrap_ci(inj_vals, inj_groups, n_resamples=n_resamples, seed=SEED)
     )
     unet_summary["leaf_dice"] = _round_ci(
         cluster_bootstrap_ci(unet["leaf_dice"], groups, n_resamples=n_resamples, seed=SEED)
@@ -276,28 +305,30 @@ def _eval_case_metrics(
 
     comparison: dict[str, Any] = {
         "python_rule": summarize_method(
-            rule["dice"], rule["err"], gt_ratios, rule["pred"], groups, n_resamples=n_resamples
+            rule["dice"], rule["err"], rule["gt"], rule["pred"], groups, n_resamples=n_resamples
         ),
+        "python_rule_failed_count": sum(1 for c in per_case if c["rule_status"] != "ok"),
         "fixed_mean_ratio_used": round(mean_ratio_ref, 4),
     }
     for name in BASELINE_NAMES:
         comparison[name] = summarize_method(
             base[name]["dice"],
             base[name]["err"],
-            gt_ratios,
+            unet["gt"],
             base[name]["pred"],
             groups,
             n_resamples=n_resamples,
         )
 
     paired: dict[str, Any] = {}
-    others: dict[str, list[float]] = {"python_rule": rule["dice"]}
+    others: dict[str, list[float | None]] = {"python_rule": rule["dice"]}
     for name in BASELINE_NAMES:
         others[name] = base[name]["dice"]
     for name, dices in others.items():
+        a_vals, b_vals, pair_groups = paired_defined_lesion_dice(unet["dice"], dices, groups)
         paired[f"unet_minus_{name}_dice"] = _round_ci(
             paired_cluster_bootstrap_diff(
-                unet["dice"], dices, groups, n_resamples=n_resamples, seed=SEED
+                a_vals, b_vals, pair_groups, n_resamples=n_resamples, seed=SEED
             )
         )
 

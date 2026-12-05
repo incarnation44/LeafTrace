@@ -18,6 +18,7 @@ from leaftrace.evalkit import (
     apply_perturbation,
     binary_dice,
     cluster_bootstrap_ci,
+    defined_lesion_dice,
     edge_lesion_recall,
     evaluate_mask_pair,
     fixed_mean_ratio,
@@ -26,6 +27,7 @@ from leaftrace.evalkit import (
     lins_ccc,
     load_manual_mask_012,
     paired_cluster_bootstrap_diff,
+    paired_defined_lesion_dice,
     srgb_to_linear,
     wilson_ci,
 )
@@ -276,3 +278,47 @@ def test_core_has_no_evalkit_or_gui_imports() -> None:
                     assert bad not in node.module.split("."), (
                         f"Forbidden import from '{node.module}' in {py_file}"
                     )
+
+
+def test_lesion_dice_undefined_without_gt_lesion() -> None:
+    """A GT without lesion pixels must give lesion_dice=None, never an empty-vs-empty 1.0."""
+    gt = np.zeros((20, 20), dtype=np.uint8)
+    gt[4:16, 4:16] = 1
+    leaf = gt >= 1
+    no_lesion = np.zeros_like(leaf)
+
+    res = evaluate_mask_pair(leaf, no_lesion, gt, status="ok")
+    assert res.lesion_dice is None
+    assert res.leaf_dice == 1.0
+    assert res.ratio_abs_err_pp == 0.0
+
+    fp = no_lesion.copy()
+    fp[5:7, 5:7] = True
+    res_fp = evaluate_mask_pair(leaf, fp, gt, status="ok")
+    assert res_fp.lesion_dice is None
+    assert res_fp.ratio_abs_err_pp > 0.0  # false positives still show up in MAE
+
+    res_fail = evaluate_mask_pair(leaf, no_lesion, gt, status="no_leaf")
+    assert res_fail.failed is True
+    assert res_fail.lesion_dice is None
+    assert res_fail.ratio_abs_err_pp == 100.0
+
+    gt_les = gt.copy()
+    gt_les[8:10, 8:10] = 2
+    res_fail_les = evaluate_mask_pair(leaf, no_lesion, gt_les, status="no_leaf")
+    assert res_fail_les.lesion_dice == 0.0
+
+
+def test_defined_lesion_dice_helpers() -> None:
+    """None entries are dropped with their groups; paired drops when either side is None."""
+    vals, groups = defined_lesion_dice([0.5, None, 0.7], ["a", "b", "c"])
+    assert vals == [0.5, 0.7]
+    assert groups == ["a", "c"]
+
+    a, b, g = paired_defined_lesion_dice([0.5, None, 0.7], [0.4, 0.3, None], ["a", "b", "c"])
+    assert (a, b, g) == ([0.5], [0.4], ["a"])
+
+    with pytest.raises(ValueError, match="Length mismatch"):
+        defined_lesion_dice([0.5], ["a", "b"])
+    with pytest.raises(ValueError, match="Length mismatch"):
+        paired_defined_lesion_dice([0.5], [0.5, 0.1], ["a"])

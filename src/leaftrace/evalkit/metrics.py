@@ -1,7 +1,7 @@
 """Mask validation and segmentation/quantification evaluation metrics for LeafTrace."""
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Hashable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -18,7 +18,7 @@ class MaskEvalResult:
     """Per-image evaluation metrics enforcing failure-in-denominator accounting."""
 
     leaf_dice: float
-    lesion_dice: float
+    lesion_dice: float | None
     gt_ratio_pct: float
     pred_ratio_pct: float | None
     ratio_abs_err_pp: float
@@ -76,7 +76,12 @@ def load_manual_mask_012(path: str | Path) -> np.ndarray:
 
 
 def binary_dice(pred: np.ndarray, target: np.ndarray) -> float:
-    """Compute binary Dice similarity coefficient (both empty -> 1.0, one empty -> 0.0)."""
+    """Compute binary Dice similarity coefficient (both empty -> 1.0, one empty -> 0.0).
+
+    The both-empty 1.0 is only meaningful for leaf masks. Lesion Dice must not
+    reach this branch: :func:`evaluate_mask_pair` reports ``lesion_dice=None``
+    for ground truths without lesion pixels instead of calling this.
+    """
     pred_b = np.asarray(pred, dtype=bool)
     target_b = np.asarray(target, dtype=bool)
     if pred_b.shape != target_b.shape:
@@ -149,6 +154,11 @@ def evaluate_mask_pair(
     Enforces failure-in-denominator accounting: when status != 'ok' or pred_leaf
     is empty while gt contains leaf pixels, leaf_dice=0.0, lesion_dice=0.0,
     ratio_abs_err_pp=100.0, and failed=True.
+
+    lesion_dice is None when gt has no lesion pixels (failed or not). Dice is
+    undefined there and an empty-vs-empty 1.0 would inflate the mean, so such
+    images are left out of lesion Dice the same way ``score_predictions`` does
+    in training. They still count in ratio error and healthy false positives.
     """
     gt = np.asarray(gt_012, dtype=np.uint8)
     gt_leaf = gt >= 1
@@ -172,6 +182,7 @@ def evaluate_mask_pair(
         )
 
     pred_leaf_px = int(np.sum(eff_leaf))
+    has_gt_lesion = gt_lesion_px > 0
     failed = (status != "ok") or (gt_leaf_px > 0 and pred_leaf_px == 0)
     if failed:
         empty_edge = edge_lesion_recall(
@@ -179,7 +190,7 @@ def evaluate_mask_pair(
         )
         return MaskEvalResult(
             leaf_dice=0.0,
-            lesion_dice=0.0,
+            lesion_dice=0.0 if has_gt_lesion else None,
             gt_ratio_pct=gt_ratio_pct,
             pred_ratio_pct=None,
             ratio_abs_err_pp=100.0,
@@ -190,7 +201,7 @@ def evaluate_mask_pair(
 
     eff_lesion = lesion_raw & eff_leaf
     leaf_dice = binary_dice(eff_leaf, gt_leaf)
-    lesion_dice = binary_dice(eff_lesion, gt_lesion)
+    lesion_dice = binary_dice(eff_lesion, gt_lesion) if has_gt_lesion else None
     pred_ratio_pct = (
         100.0 * float(np.sum(eff_lesion)) / float(pred_leaf_px) if pred_leaf_px > 0 else 0.0
     )
@@ -207,6 +218,35 @@ def evaluate_mask_pair(
         failed=False,
         gt_leaf_injected=gt_leaf_injected,
     )
+
+
+def defined_lesion_dice(
+    dices: Sequence[float | None],
+    group_ids: Sequence[Hashable],
+) -> tuple[list[float], list[Hashable]]:
+    """Drop images whose lesion Dice is undefined (None) together with their group ids."""
+    if len(dices) != len(group_ids):
+        raise ValueError(f"Length mismatch: {len(dices)} dices vs {len(group_ids)} group ids")
+    kept = [(float(d), g) for d, g in zip(dices, group_ids, strict=True) if d is not None]
+    return [d for d, _ in kept], [g for _, g in kept]
+
+
+def paired_defined_lesion_dice(
+    dices_a: Sequence[float | None],
+    dices_b: Sequence[float | None],
+    group_ids: Sequence[Hashable],
+) -> tuple[list[float], list[float], list[Hashable]]:
+    """Keep only images where both methods have a defined lesion Dice (for paired tests)."""
+    if not (len(dices_a) == len(dices_b) == len(group_ids)):
+        raise ValueError(
+            f"Length mismatch: {len(dices_a)} vs {len(dices_b)} dices, {len(group_ids)} groups"
+        )
+    kept = [
+        (float(a), float(b), g)
+        for a, b, g in zip(dices_a, dices_b, group_ids, strict=True)
+        if a is not None and b is not None
+    ]
+    return [a for a, _, _ in kept], [b for _, b, _ in kept], [g for _, _, g in kept]
 
 
 def lins_ccc(
