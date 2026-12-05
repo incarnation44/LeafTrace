@@ -369,8 +369,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         items.append(human_item(row, m1, m2))
 
         rgb = load_image_srgb(label_root / row["round1_image"]).rgb
-        leaf, lesion, _ = _rule_predictions(rgb, profile)
-        rule_cases.append(method_case(row["val_name"], leaf, lesion, m1, "ok"))
+        rule_out = _rule_predictions(rgb, profile)
+        # Newer Gate C code also returns the quantify_masks status (4th item).
+        rule_status = str(rule_out[3]) if len(rule_out) > 3 else "ok"
+        rule_cases.append(method_case(row["val_name"], rule_out[0], rule_out[1], m1, rule_status))
         for name, runner in runners:
             result, (_work_rgb, leaf_u, lesion_u) = runner.analyze_with_masks(
                 rgb, file_path=row["val_name"], leaf_id=row["leaf_id"]
