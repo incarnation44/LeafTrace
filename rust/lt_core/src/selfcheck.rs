@@ -150,7 +150,7 @@ fn run_section(name: &str, p: &mut R) -> Sec {
             for _ in 0..cnt {
                 let n = p.u32();
                 let v = p.f64s(3 * n);
-                let rows: Vec<[f64; 3]> = v.chunks_exact(3).map(|c| [c[0], c[1], c[2]]).collect();
+                let rows: Vec<[f64; 3]> = v.as_chunks::<3>().0.to_vec();
                 let e = p.f64();
                 s.checked += 1;
                 s.mismatched += (!same(small_sum(&std_cols_rows(&rows)), e)) as usize;

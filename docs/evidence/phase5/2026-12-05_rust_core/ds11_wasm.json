@@ -6,7 +6,7 @@
   "n_fail": 0,
   "target": "wasm32",
   "node": "v22.23.5",
-  "wasm_sha256": "98a1a1cb7a86bdea1190dae0592cf476b58aca8da677173520ef263345591b0d",
+  "wasm_sha256": "f1c4e6d19a98a401ea8bba07e7a534c9aea09f621ab2f99c94ee0186b952800b",
   "cases": [
     {
       "case_id": "base_01_no_leaf",

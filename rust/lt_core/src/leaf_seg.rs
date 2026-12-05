@@ -75,7 +75,9 @@ fn largest_and_fill(bin: &[u8], h: usize, w: usize) -> (Vec<u8>, usize) {
 
 fn segment_exg_exr(rgb: &[u8], h: usize, w: usize) -> (Vec<u8>, usize) {
     let bin: Vec<u8> = rgb
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|p| {
             let rf = p[0] as f64 / 255.0;
             let gf = p[1] as f64 / 255.0;
@@ -91,7 +93,11 @@ fn segment_exg_exr(rgb: &[u8], h: usize, w: usize) -> (Vec<u8>, usize) {
 }
 
 fn chroma_of(lab: &[f64]) -> Vec<f64> {
-    lab.chunks_exact(3).map(|p| hypot(p[1], p[2])).collect()
+    lab.as_chunks::<3>()
+        .0
+        .iter()
+        .map(|p| hypot(p[1], p[2]))
+        .collect()
 }
 
 fn segment_lab_chroma_otsu(lab: &[f64], h: usize, w: usize) -> (Vec<u8>, usize) {
@@ -184,7 +190,9 @@ fn segment_border_mad16(lab: &[f64], h: usize, w: usize) -> (Vec<u8>, usize, boo
     let chroma = chroma_of(lab);
     if percentile(&chroma, 99.0) < 6.0 {
         let d_bg: Vec<f64> = lab
-            .chunks_exact(3)
+            .as_chunks::<3>()
+            .0
+            .iter()
             .map(|p| norm3(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]))
             .collect();
         if percentile(&d_bg, 99.0) < 8.0 {

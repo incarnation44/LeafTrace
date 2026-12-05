@@ -187,7 +187,9 @@ fn mahalanobis_d2(lab: &[f64], p: &RuleProfile) -> Vec<f64> {
     let inv_aa = bb / det;
     let inv_ab = -ab / det;
     let inv_bb = aa / det;
-    lab.chunks_exact(3)
+    lab.as_chunks::<3>()
+        .0
+        .iter()
         .map(|px| {
             let da = px[1] - p.healthy_mu_a;
             let db = px[2] - p.healthy_mu_b;
@@ -209,7 +211,12 @@ pub fn detect_lesions(lab: &[f64], leaf: &[u8], h: usize, w: usize, p: &RuleProf
             gate_zeroed: false,
         };
     }
-    let chroma: Vec<f64> = lab.chunks_exact(3).map(|px| hypot(px[1], px[2])).collect();
+    let chroma: Vec<f64> = lab
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|px| hypot(px[1], px[2]))
+        .collect();
     let spec: Vec<u8> = (0..n)
         .map(|i| (lab[3 * i] > 90.0 && chroma[i] < 10.0) as u8)
         .collect();

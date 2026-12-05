@@ -117,7 +117,7 @@ Python은 누적합 배열을 만든 뒤 차분한다. Rust는 같은 정수 가
 3. **브라우저 실행 안 함**: WASM은 Node에서만 돌렸다. 같은 `.wasm` 파일이라 브라우저도 같은 결과일 것으로 보지만 확인 전이다.
 4. **`hypot`/`atan2` 비트 차이**: Python 자체가 CPU마다 달라 판정 기준으로 쓸 수 없다. 마스크 영향은 이번 276건에서 0이었다. 실사진에서 다시 본다.
 5. **Otsu 정확 동점**: 실사진 히스토그램이 정확히 동점이 될 가능성은 매우 낮지만 0은 아니다. 그 경우 Python 쪽도 IPP 버전·CPU에 따라 바뀔 수 있다.
-6. **WASM 파일 해시는 rustc 버전에 따라 바뀐다**: 이번 빌드 `rustc 1.97.0` 기준 `lt_core.wasm` SHA-256은 `98a1a1cb7a86bdea1190dae0592cf476b58aca8da677173520ef263345591b0d`. 결과 비트는 대조로 확인하고, 파일 해시 자체를 기준으로 삼지 않는다. 툴체인은 `rust/rust-toolchain.toml`과 CI에서 1.97.0으로 고정한다(stable 1.100.1의 새 clippy 규칙 `chunks_exact_to_as_chunks`로 CI가 깨진 일이 있어서).
+6. **WASM 파일 해시는 rustc 버전과 소스에 따라 바뀐다**: 이번 빌드 `rustc 1.97.0` 기준 `lt_core.wasm` SHA-256은 `f1c4e6d19a98a401ea8bba07e7a534c9aea09f621ab2f99c94ee0186b952800b`(처음 빌드 `98a1a1cb…1b0d`에서 `chunks_exact`를 `as_chunks`로 바꾼 뒤 값, 대조 결과는 그대로 전부 일치). 결과 비트는 대조로 확인하고, 파일 해시 자체를 기준으로 삼지 않는다. 툴체인은 `rust/rust-toolchain.toml`과 CI에서 1.97.0으로 고정한다. stable 1.100의 새 clippy 규칙 `chunks_exact_to_as_chunks`로 CI가 깨졌던 10곳(+검사 도구 2곳)은 코드에서 고쳐 1.97.0과 최신 stable 둘 다 경고 0이다.
 
 ## 7. 재현 방법
 

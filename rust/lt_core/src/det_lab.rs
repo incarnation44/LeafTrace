@@ -58,7 +58,7 @@ fn lab_f(t: f64, eps: f64, kappa: f64) -> f64 {
 pub fn rgb_to_lab(rgb: &[u8], t: &LabTables) -> Vec<f64> {
     let (e, k) = (eps(), kappa());
     let mut out = Vec::with_capacity(rgb.len());
-    for px in rgb.chunks_exact(3) {
+    for px in rgb.as_chunks::<3>().0.iter() {
         let r = t.lut[px[0] as usize];
         let g = t.lut[px[1] as usize];
         let b = t.lut[px[2] as usize];

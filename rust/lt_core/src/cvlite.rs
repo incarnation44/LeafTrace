@@ -383,7 +383,9 @@ pub fn otsu_threshold_u8(vals: &[u8]) -> f64 {
 
 /// `cvtColor(RGB2GRAY)` for 8-bit input.
 pub fn rgb_to_gray(rgb: &[u8]) -> Vec<u8> {
-    rgb.chunks_exact(3)
+    rgb.as_chunks::<3>()
+        .0
+        .iter()
         .map(|p| {
             ((p[0] as u32 * 9798 + p[1] as u32 * 19235 + p[2] as u32 * 3735 + 16384) >> 15) as u8
         })

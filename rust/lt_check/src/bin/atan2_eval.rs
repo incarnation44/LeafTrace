@@ -6,11 +6,13 @@ fn main() {
     let mut buf = Vec::new();
     std::io::stdin().read_to_end(&mut buf).expect("stdin");
     let v: Vec<f64> = buf
-        .chunks_exact(8)
-        .map(|c| f64::from_le_bytes(c.try_into().unwrap()))
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|c| f64::from_le_bytes(*c))
         .collect();
     let mut out = Vec::with_capacity(v.len() * 8);
-    for p in v.chunks_exact(2) {
+    for p in v.as_chunks::<2>().0.iter() {
         out.extend_from_slice(&lt_core::detmath::atan2(p[0], p[1]).to_le_bytes());
         out.extend_from_slice(&p[0].atan2(p[1]).to_le_bytes());
     }

@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "wasm_sha256": "98a1a1cb7a86bdea1190dae0592cf476b58aca8da677173520ef263345591b0d",
+  "wasm_sha256": "f1c4e6d19a98a401ea8bba07e7a534c9aea09f621ab2f99c94ee0186b952800b",
   "golden_aggregate_sha256": {
     "ds11": "89fa4596d12ac2c44e52ec6090dc7187c6863937193b0dc780dfba87c909053e",
     "ext": "dec46f16c4a13dafcf0010235c6976e86d3aa1bb82b366e8f1f4cdc4fbbd65ed"

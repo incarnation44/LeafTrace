@@ -100,10 +100,10 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
             h[i] = h[i].wrapping_add(v[i]);
         }
     };
-    for chunk in data[..full].chunks_exact(64) {
+    for chunk in data[..full].as_chunks::<64>().0.iter() {
         block(chunk);
     }
-    for chunk in tail.chunks_exact(64) {
+    for chunk in tail.as_chunks::<64>().0.iter() {
         block(chunk);
     }
     let mut out = [0u8; 32];
