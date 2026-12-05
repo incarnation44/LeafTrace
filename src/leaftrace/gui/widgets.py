@@ -559,7 +559,9 @@ class InputTab(QWidget):
         worker.error_occurred.connect(self._on_batch_error)
         worker.batch_finished.connect(self._on_batch_finished)
         worker.batch_finished.connect(thread.quit)
-        thread.finished.connect(worker.deleteLater)
+        # The worker is owned by self._worker only. No deleteLater on thread.finished:
+        # that runs the C++/shiboken teardown on the worker thread while the GUI thread
+        # may be tearing down the same wrapper on close (intermittent segfault).
         thread.finished.connect(self._on_thread_cleaned)
 
         self._worker_thread = thread
@@ -578,9 +580,15 @@ class InputTab(QWidget):
         """Cancel and join any active batch QThread cleanly before widget destruction."""
         if self._worker is not None:
             self._worker.request_cancel()
-        if self._worker_thread is not None and self._worker_thread.isRunning():
-            self._worker_thread.quit()
-            self._worker_thread.wait(timeout_ms)
+        thread = self._worker_thread
+        if thread is None:
+            return
+        # Qt6 isRunning() already reports False while the thread is still inside its
+        # finish routine, so always join; wait() returns at once for an exited thread.
+        thread.quit()
+        if not thread.wait(timeout_ms):
+            return
+        self._release_worker()
 
     def _update_table_row(self, path_key: str, res: AnalysisResult) -> None:
         row = self._file_rows.get(path_key)
@@ -685,6 +693,16 @@ class InputTab(QWidget):
 
     @Slot()
     def _on_thread_cleaned(self) -> None:
+        if self.sender() is not self._worker_thread:
+            # Late notification from a thread that stop_worker() already joined and released.
+            return
+        if self._worker_thread is not None:
+            # finished is emitted before the thread has fully exited; join it first.
+            self._worker_thread.wait()
+        self._release_worker()
+
+    def _release_worker(self) -> None:
+        """Drop worker/thread references on the GUI thread once the QThread has fully exited."""
         self._worker = None
         if self._worker_thread is not None:
             self._worker_thread.deleteLater()

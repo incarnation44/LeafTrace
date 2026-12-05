@@ -1,0 +1,66 @@
+{
+  "engine": "python",
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "opencv": "4.14.0",
+  "platform": "Linux x86_64",
+  "rows": [
+    {
+      "input": "photo_3024x4032",
+      "op": "int_area",
+      "p50_ms": 990.995718000022,
+      "p95_ms": 1302.194234500075,
+      "mean_ms": 1041.5222818999762,
+      "n": 30,
+      "out_sha256": "1f464f619fcea643ef93abfe9b99d32420f34fb30a4cc6e487328e15ee70a113"
+    },
+    {
+      "input": "photo_3024x4032",
+      "op": "analyze",
+      "p50_ms": 530.5883030000587,
+      "p95_ms": 593.7635137999677,
+      "mean_ms": 531.799865766637,
+      "n": 30,
+      "record_key": {
+        "work_w": 768,
+        "work_h": 1024,
+        "leaf_px": 236681,
+        "lesion_px": 46669,
+        "ratio_pct": 19.718102,
+        "qc_flags": "BLUR"
+      }
+    },
+    {
+      "input": "work_1024x768",
+      "op": "analyze",
+      "p50_ms": 509.59701900001164,
+      "p95_ms": 574.7538264497507,
+      "mean_ms": 509.3930425000356,
+      "n": 30,
+      "record_key": {
+        "work_w": 1024,
+        "work_h": 768,
+        "leaf_px": 236637,
+        "lesion_px": 18483,
+        "ratio_pct": 7.810697,
+        "qc_flags": "BLUR"
+      }
+    },
+    {
+      "input": "work_256x256",
+      "op": "analyze",
+      "p50_ms": 31.840425000154937,
+      "p95_ms": 35.9579284001029,
+      "mean_ms": 32.09839320006722,
+      "n": 30,
+      "record_key": {
+        "work_w": 256,
+        "work_h": 256,
+        "leaf_px": 19598,
+        "lesion_px": 3853,
+        "ratio_pct": 19.660169,
+        "qc_flags": "BLUR"
+      }
+    }
+  ]
+}

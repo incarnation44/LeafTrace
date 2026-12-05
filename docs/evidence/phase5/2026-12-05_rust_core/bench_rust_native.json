@@ -1,0 +1,6 @@
+{"engine":"rust_native","arch":"x86_64","rows":[
+{"input":"photo_3024x4032","op":"int_area","p50_ms":38.763,"p95_ms":41.420,"mean_ms":39.195,"n":30,"out_sha256":"1f464f619fcea643ef93abfe9b99d32420f34fb30a4cc6e487328e15ee70a113"},
+{"input":"photo_3024x4032","op":"analyze","p50_ms":257.357,"p95_ms":289.311,"mean_ms":255.249,"n":30,"leaf_px":236681,"lesion_px":46669,"ratio_pct":19.718102,"qc_flags":"BLUR"},
+{"input":"work_1024x768","op":"analyze","p50_ms":203.324,"p95_ms":246.043,"mean_ms":210.041,"n":30,"leaf_px":236637,"lesion_px":18483,"ratio_pct":7.810697,"qc_flags":"BLUR"},
+{"input":"work_256x256","op":"analyze","p50_ms":14.487,"p95_ms":14.853,"mean_ms":14.341,"n":30,"leaf_px":19598,"lesion_px":3853,"ratio_pct":19.660169,"qc_flags":"BLUR"}
+]}

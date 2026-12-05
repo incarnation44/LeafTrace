@@ -1,0 +1,199 @@
+{
+  "ok": true,
+  "wasm_sha256": "f1c4e6d19a98a401ea8bba07e7a534c9aea09f621ab2f99c94ee0186b952800b",
+  "golden_aggregate_sha256": {
+    "ds11": "89fa4596d12ac2c44e52ec6090dc7187c6863937193b0dc780dfba87c909053e",
+    "ext": "dec46f16c4a13dafcf0010235c6976e86d3aa1bb82b366e8f1f4cdc4fbbd65ed"
+  },
+  "primitives_sha256": "96941b00afe12122c37c41e03ccf6b2f6e08c6055204d7cf57c580234821345a",
+  "python_env": {
+    "numpy": "2.5.5",
+    "opencv": "4.14.0",
+    "platform": "Linux x86_64",
+    "python": "3.12.3"
+  },
+  "results": {
+    "ds11_native": {
+      "n_cases": 55,
+      "n_stage_checks": 385,
+      "n_fail": 0
+    },
+    "ds11_wasm": {
+      "n_cases": 55,
+      "n_stage_checks": 385,
+      "n_fail": 0
+    },
+    "ext_native": {
+      "n_cases": 221,
+      "n_stage_checks": 1547,
+      "n_fail": 0
+    },
+    "ext_wasm": {
+      "n_cases": 221,
+      "n_stage_checks": 1547,
+      "n_fail": 0
+    },
+    "primitives_native": {
+      "gate_mismatches": 0,
+      "sections": {
+        "round_int": [
+          200000,
+          0,
+          true
+        ],
+        "round_nd6": [
+          500001,
+          0,
+          true
+        ],
+        "round_nd4": [
+          150000,
+          0,
+          true
+        ],
+        "round_nd3": [
+          100000,
+          0,
+          true
+        ],
+        "py_repr": [
+          50007,
+          0,
+          true
+        ],
+        "stats1d": [
+          1071,
+          0,
+          true
+        ],
+        "std_cols_sum": [
+          6,
+          0,
+          true
+        ],
+        "otsu_u8": [
+          300,
+          0,
+          true
+        ],
+        "morph": [
+          720,
+          0,
+          true
+        ],
+        "cc8": [
+          400,
+          0,
+          true
+        ],
+        "fill_holes": [
+          200,
+          0,
+          true
+        ],
+        "lap_var": [
+          60,
+          0,
+          true
+        ],
+        "otsu_eta": [
+          200,
+          0,
+          true
+        ],
+        "degrees": [
+          220000,
+          0,
+          true
+        ],
+        "info_hue_hypot": [
+          500000,
+          17775,
+          false
+        ]
+      },
+      "info": "hue: 17775/500000 differ (max 2 ulp); hypot as sqrt(a*a+b*b) vs this numpy: 82171/500000 differ (max 1 ulp); sha256 of rust (hue, hypot) values 0867aae4668067d2fefc796ce1fa9c95e2cdaf6f5edb131ae2ce97329420a59e"
+    },
+    "primitives_wasm": {
+      "gate_mismatches": 0,
+      "sections": {
+        "round_int": [
+          200000,
+          0,
+          true
+        ],
+        "round_nd6": [
+          500001,
+          0,
+          true
+        ],
+        "round_nd4": [
+          150000,
+          0,
+          true
+        ],
+        "round_nd3": [
+          100000,
+          0,
+          true
+        ],
+        "py_repr": [
+          50007,
+          0,
+          true
+        ],
+        "stats1d": [
+          1071,
+          0,
+          true
+        ],
+        "std_cols_sum": [
+          6,
+          0,
+          true
+        ],
+        "otsu_u8": [
+          300,
+          0,
+          true
+        ],
+        "morph": [
+          720,
+          0,
+          true
+        ],
+        "cc8": [
+          400,
+          0,
+          true
+        ],
+        "fill_holes": [
+          200,
+          0,
+          true
+        ],
+        "lap_var": [
+          60,
+          0,
+          true
+        ],
+        "otsu_eta": [
+          200,
+          0,
+          true
+        ],
+        "degrees": [
+          220000,
+          0,
+          true
+        ],
+        "info_hue_hypot": [
+          500000,
+          17775,
+          false
+        ]
+      },
+      "info": "hue: 17775/500000 differ (max 2 ulp); hypot as sqrt(a*a+b*b) vs this numpy: 82171/500000 differ (max 1 ulp); sha256 of rust (hue, hypot) values 0867aae4668067d2fefc796ce1fa9c95e2cdaf6f5edb131ae2ce97329420a59e"
+    }
+  }
+}

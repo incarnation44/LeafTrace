@@ -1,0 +1,10 @@
+[package]
+name = "lt_check"
+version = "0.1.0"
+edition = "2021"
+description = "Parity checks of lt_core against Python reference dumps"
+license = "MIT"
+publish = false
+
+[dependencies]
+lt_core = { path = "../lt_core" }

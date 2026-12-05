@@ -1,0 +1,4 @@
+# wasm32: enable 128-bit SIMD (supported by all current browsers and Node 16.4+).
+# simd128 has no fused multiply-add, so results stay bit-identical to the scalar build.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

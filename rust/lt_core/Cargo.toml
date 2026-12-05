@@ -1,0 +1,12 @@
+[package]
+name = "lt_core"
+version = "0.1.0"
+edition = "2021"
+description = "LeafTrace rule core (7 stages) ported from the Python reference for native and wasm32 builds"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]

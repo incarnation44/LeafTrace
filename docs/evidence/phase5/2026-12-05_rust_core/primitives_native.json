@@ -1,0 +1,17 @@
+{"sections":[
+  {"name":"round_int","checked":200000,"mismatched":0,"gate":true,"note":""},
+  {"name":"round_nd6","checked":500001,"mismatched":0,"gate":true,"note":""},
+  {"name":"round_nd4","checked":150000,"mismatched":0,"gate":true,"note":""},
+  {"name":"round_nd3","checked":100000,"mismatched":0,"gate":true,"note":""},
+  {"name":"py_repr","checked":50007,"mismatched":0,"gate":true,"note":""},
+  {"name":"stats1d","checked":1071,"mismatched":0,"gate":true,"note":""},
+  {"name":"std_cols_sum","checked":6,"mismatched":0,"gate":true,"note":""},
+  {"name":"otsu_u8","checked":300,"mismatched":0,"gate":true,"note":"exact ties: 30 (rust follows OpenCV's generic path; the IPP backend picked the other partition in 10)"},
+  {"name":"morph","checked":720,"mismatched":0,"gate":true,"note":""},
+  {"name":"cc8","checked":400,"mismatched":0,"gate":true,"note":""},
+  {"name":"fill_holes","checked":200,"mismatched":0,"gate":true,"note":""},
+  {"name":"lap_var","checked":60,"mismatched":0,"gate":true,"note":""},
+  {"name":"otsu_eta","checked":200,"mismatched":0,"gate":true,"note":""},
+  {"name":"degrees","checked":220000,"mismatched":0,"gate":true,"note":""},
+  {"name":"info_hue_hypot","checked":500000,"mismatched":17775,"gate":false,"note":"hue: 17775/500000 differ (max 2 ulp); hypot as sqrt(a*a+b*b) vs this numpy: 82171/500000 differ (max 1 ulp); sha256 of rust (hue, hypot) values 0867aae4668067d2fefc796ce1fa9c95e2cdaf6f5edb131ae2ce97329420a59e"}
+],"gate_mismatches":0}
