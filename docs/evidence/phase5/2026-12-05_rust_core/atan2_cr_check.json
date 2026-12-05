@@ -1,0 +1,7 @@
+{
+  "n": 20000,
+  "rust_deterministic_not_correctly_rounded": 0,
+  "host_libm_not_correctly_rounded": 23,
+  "numpy_arctan2_not_correctly_rounded": 826,
+  "numpy": "2.5.5"
+}

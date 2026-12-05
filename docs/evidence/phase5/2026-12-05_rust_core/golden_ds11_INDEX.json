@@ -1,0 +1,14 @@
+{
+  "aggregate_sha256": "89fa4596d12ac2c44e52ec6090dc7187c6863937193b0dc780dfba87c909053e",
+  "all_records_consistent": true,
+  "case_set": "ds11",
+  "env": {
+    "numpy": "2.5.5",
+    "opencv": "4.14.0",
+    "platform": "Linux x86_64",
+    "python": "3.12.3"
+  },
+  "n_cases": 55,
+  "n_files": 606,
+  "params_hash": "21128d3a782ada10"
+}

@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 # wasm-gate 활성화 방법: 저장소 Settings > Secrets and variables > Actions > Variables 에
 # ENABLE_WASM=1 을 추가하면 켜집니다. (job 레벨 if 에서는 env 컨텍스트를 쓸 수 없어 vars 사용)
@@ -41,8 +42,50 @@ jobs:
 
   wasm-gate:
     needs: python-core
-    if:  ${{ vars.ENABLE_WASM == '1' }}
+    # 수동 실행(workflow_dispatch)이거나 저장소 변수 ENABLE_WASM=1 일 때만 실행
+    if: ${{ vars.ENABLE_WASM == '1' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Placeholder for Phase 5 WASM build and diff gate
-        run: echo "ENABLE_WASM=1 activates Rust/WASM differential checks"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust (stable, wasm32 target, clippy, rustfmt)
+        run: |
+          rustup toolchain install stable --profile minimal -c clippy -c rustfmt -t wasm32-unknown-unknown
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Install uv and set up Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies from lockfile
+        run: uv sync --locked
+
+      - name: Rust format and lint
+        working-directory: rust
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --release --locked --all-targets -- -D warnings
+          cargo clippy --release --locked -p lt_core --lib --target wasm32-unknown-unknown -- -D warnings
+
+      - name: Rust unit tests
+        working-directory: rust
+        run: cargo test --release --locked
+
+      - name: Python vs Rust native and WASM (DS-11, extended set, primitives)
+        run: |
+          node --version
+          uv run python -m tools.phase5.run_port_checks --work "$RUNNER_TEMP/port_checks"
+
+      - name: Keep check reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: port-check-reports
+          path: |
+            ${{ runner.temp }}/port_checks/*.json
+            ${{ runner.temp }}/port_checks/*.tsv

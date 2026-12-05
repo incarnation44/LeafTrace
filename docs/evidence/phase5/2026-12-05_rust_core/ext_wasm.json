@@ -1,0 +1,2885 @@
+{
+  "golden_dir": "golden_ext",
+  "split": "all",
+  "n_cases": 221,
+  "n_stage_checks": 1547,
+  "n_fail": 0,
+  "target": "wasm32",
+  "node": "v22.23.5",
+  "wasm_sha256": "98a1a1cb7a86bdea1190dae0592cf476b58aca8da677173520ef263345591b0d",
+  "cases": [
+    {
+      "case_id": "ext_base_01_no_leaf_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_128x96",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_250x210",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_640x480",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_170x130",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_576x432",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_120x90",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_240x320",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_200x50",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_320x240",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_832x624",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_330x290",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_128x96",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_250x210",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_640x480",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_170x130",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_576x432",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_120x90",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_240x320",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_200x50",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_320x240",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_832x624",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_330x290",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_128x96",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_250x210",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_576x432",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_640x480",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_120x90",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_170x130",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_320x240",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_240x320",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_576x432",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_640x480",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_128x96",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_832x624",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_200x50",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_120x90",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_170x130",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_250x210",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_330x290",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_640x512_shade",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_320x256_shade",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_576x410_shade",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_640x512_shade",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_320x256_shade",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_09_multi_5_576x410_shade",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_10_edge_brown_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_640x512_shade",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_11_tiny_speck_filtered_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_320x256_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_12_specular_ignored_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_320x256_shade",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_640x512_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_13_odd_257x193_576x410_shade",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_1500x1125_big",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_1125x1500_big",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_2048x1536_big",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_1030x1031_big",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_1600x900_big",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_noise_00_320x335",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_noise_01_100x136",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_noise_02_340x371",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_noise_03_129x150",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_noise_04_194x267",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_noise_05_91x136",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_gradient_00_192x256",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_gradient_01_256x256",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_gradient_02_320x256",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_gradient_03_384x256",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_exg",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_otsu",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_01_no_leaf_maha",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_exg",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_otsu",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_02_healthy_g0_maha",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_exg",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_otsu",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_03_g1_single_maha",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_exg",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_otsu",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_04_g2_single_maha",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_exg",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_otsu",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_05_g3_single_maha",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_exg",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_otsu",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_06_g4_single_maha",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_exg",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_otsu",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_07_multi_2_maha",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_exg",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_otsu",
+      "holdout": true,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "case_id": "ext_base_08_multi_3_maha",
+      "holdout": false,
+      "stages": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    }
+  ]
+}

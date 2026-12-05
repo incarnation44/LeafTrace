@@ -1,0 +1,51 @@
+{
+ "engine": "rust_wasm_node",
+ "node": "v22.23.5",
+ "rows": [
+  {
+   "input": "photo_3024x4032",
+   "op": "int_area",
+   "p50_ms": 65.93010600000014,
+   "p95_ms": 80.05420499999998,
+   "mean_ms": 67.70121003333334,
+   "n": 30,
+   "out_sha256": "1f464f619fcea643ef93abfe9b99d32420f34fb30a4cc6e487328e15ee70a113"
+  },
+  {
+   "input": "photo_3024x4032",
+   "op": "analyze",
+   "p50_ms": 261.558,
+   "p95_ms": 294.65185,
+   "mean_ms": 266.0066333333333,
+   "n": 30,
+   "leaf_px": 236681,
+   "lesion_px": 46669,
+   "ratio_pct": 19.718102,
+   "qc_flags": "BLUR"
+  },
+  {
+   "input": "work_1024x768",
+   "op": "analyze",
+   "p50_ms": 244.482,
+   "p95_ms": 276.96105,
+   "mean_ms": 251.97886666666676,
+   "n": 30,
+   "leaf_px": 236637,
+   "lesion_px": 18483,
+   "ratio_pct": 7.810697,
+   "qc_flags": "BLUR"
+  },
+  {
+   "input": "work_256x256",
+   "op": "analyze",
+   "p50_ms": 17.032,
+   "p95_ms": 18.7468,
+   "mean_ms": 17.3626,
+   "n": 30,
+   "leaf_px": 19598,
+   "lesion_px": 3853,
+   "ratio_pct": 19.660169,
+   "qc_flags": "BLUR"
+  }
+ ]
+}
