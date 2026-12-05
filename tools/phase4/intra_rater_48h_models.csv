@@ -1,0 +1,4 @@
+method,model_relpath,sha256
+unet_v1 (val_dice ep44),phase4/kaggle_out/phase4/leaftrace_unet.onnx,781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac
+unet_b1 (val_dice ep34),phase4/kaggle_out_b1/phase4/leaftrace_unet_best_val_dice.onnx,238b39ad4c51454b15b4408257a81b8d50ab64126bfa5af57099d70242356565
+unet_b1 (real_dice ep14),phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx,f3780374c8586f99c0211461b75c22d9bc2ad92b463e4ac4658309f66a67dc60
