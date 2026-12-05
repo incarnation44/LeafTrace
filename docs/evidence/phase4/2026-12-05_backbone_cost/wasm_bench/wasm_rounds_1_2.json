@@ -1,0 +1,290 @@
+[
+  {
+    "round": 1,
+    "backbone": "b1",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=218.22 p95=403.70 e2e p50=217.00 p95=370.81",
+    "model_bytes": 14418422
+  },
+  {
+    "round": 1,
+    "backbone": "b1",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=141.04 p95=195.49 e2e p50=167.13 p95=230.07",
+    "model_bytes": 14418422
+  },
+  {
+    "round": 1,
+    "backbone": "unet_mnv3l",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=279.38 p95=404.19 e2e p50=280.65 p95=461.93",
+    "model_bytes": 26687985
+  },
+  {
+    "round": 1,
+    "backbone": "unet_mnv3l",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=117.13 p95=125.68 e2e p50=106.30 p95=127.18",
+    "model_bytes": 26687985
+  },
+  {
+    "round": 1,
+    "backbone": "unet_effb0",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=343.96 p95=460.49 e2e p50=301.39 p95=524.74",
+    "model_bytes": 23233870
+  },
+  {
+    "round": 1,
+    "backbone": "unet_effb0",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=126.99 p95=145.14 e2e p50=120.88 p95=149.20",
+    "model_bytes": 23233870
+  },
+  {
+    "round": 1,
+    "backbone": "unetpp_mnv3s",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=301.97 p95=410.17 e2e p50=401.43 p95=551.15",
+    "model_bytes": 14925811
+  },
+  {
+    "round": 1,
+    "backbone": "unetpp_mnv3s",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=127.45 p95=161.98 e2e p50=124.23 p95=140.40",
+    "model_bytes": 14925811
+  },
+  {
+    "round": 1,
+    "backbone": "unetpp_mnv3l",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=404.53 p95=550.13 e2e p50=356.99 p95=476.89",
+    "model_bytes": 27616921
+  },
+  {
+    "round": 1,
+    "backbone": "unetpp_mnv3l",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=148.39 p95=199.87 e2e p50=158.38 p95=171.30",
+    "model_bytes": 27616921
+  },
+  {
+    "round": 1,
+    "backbone": "unetpp_effb0",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=455.04 p95=566.75 e2e p50=492.64 p95=665.95",
+    "model_bytes": 24162872
+  },
+  {
+    "round": 1,
+    "backbone": "unetpp_effb0",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=170.70 p95=189.52 e2e p50=172.76 p95=203.11",
+    "model_bytes": 24162872
+  },
+  {
+    "round": 1,
+    "backbone": "fpn_effb0",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=264.33 p95=364.69 e2e p50=261.70 p95=348.20",
+    "model_bytes": 21298903
+  },
+  {
+    "round": 1,
+    "backbone": "fpn_effb0",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=112.76 p95=127.83 e2e p50=113.57 p95=128.24",
+    "model_bytes": 21298903
+  },
+  {
+    "round": 1,
+    "backbone": "segformer_b0",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=192.11 p95=292.08 e2e p50=216.20 p95=291.81",
+    "model_bytes": 14923720
+  },
+  {
+    "round": 1,
+    "backbone": "segformer_b0",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=70.96 p95=97.31 e2e p50=82.76 p95=94.72",
+    "model_bytes": 14923720
+  },
+  {
+    "round": 1,
+    "backbone": "segformer_b1",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=369.07 p95=546.79 e2e p50=457.13 p95=563.55",
+    "model_bytes": 54704762
+  },
+  {
+    "round": 1,
+    "backbone": "segformer_b1",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=173.15 p95=217.34 e2e p50=142.60 p95=168.96",
+    "model_bytes": 54704762
+  },
+  {
+    "round": 2,
+    "backbone": "b1",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=277.98 p95=361.52 e2e p50=214.18 p95=315.82",
+    "model_bytes": 14418422
+  },
+  {
+    "round": 2,
+    "backbone": "b1",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=88.48 p95=111.10 e2e p50=85.80 p95=98.78",
+    "model_bytes": 14418422
+  },
+  {
+    "round": 2,
+    "backbone": "unet_mnv3l",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=260.10 p95=285.00 e2e p50=262.09 p95=372.74",
+    "model_bytes": 26687985
+  },
+  {
+    "round": 2,
+    "backbone": "unet_mnv3l",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=97.87 p95=123.45 e2e p50=94.65 p95=121.72",
+    "model_bytes": 26687985
+  },
+  {
+    "round": 2,
+    "backbone": "unet_effb0",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=323.39 p95=486.08 e2e p50=312.39 p95=425.89",
+    "model_bytes": 23233870
+  },
+  {
+    "round": 2,
+    "backbone": "unet_effb0",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=146.69 p95=171.54 e2e p50=130.17 p95=142.67",
+    "model_bytes": 23233870
+  },
+  {
+    "round": 2,
+    "backbone": "unetpp_mnv3s",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=384.41 p95=491.57 e2e p50=371.24 p95=486.23",
+    "model_bytes": 14925811
+  },
+  {
+    "round": 2,
+    "backbone": "unetpp_mnv3s",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=128.61 p95=150.11 e2e p50=135.47 p95=153.20",
+    "model_bytes": 14925811
+  },
+  {
+    "round": 2,
+    "backbone": "unetpp_mnv3l",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=453.68 p95=587.18 e2e p50=409.03 p95=585.14",
+    "model_bytes": 27616921
+  },
+  {
+    "round": 2,
+    "backbone": "unetpp_mnv3l",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=182.52 p95=208.36 e2e p50=160.03 p95=170.99",
+    "model_bytes": 27616921
+  },
+  {
+    "round": 2,
+    "backbone": "unetpp_effb0",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=404.71 p95=547.17 e2e p50=565.39 p95=853.53",
+    "model_bytes": 24162872
+  },
+  {
+    "round": 2,
+    "backbone": "unetpp_effb0",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=146.27 p95=171.43 e2e p50=152.72 p95=174.57",
+    "model_bytes": 24162872
+  },
+  {
+    "round": 2,
+    "backbone": "fpn_effb0",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=245.86 p95=288.18 e2e p50=228.60 p95=297.74",
+    "model_bytes": 21298903
+  },
+  {
+    "round": 2,
+    "backbone": "fpn_effb0",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=100.82 p95=107.83 e2e p50=97.27 p95=113.87",
+    "model_bytes": 21298903
+  },
+  {
+    "round": 2,
+    "backbone": "segformer_b0",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=199.21 p95=277.23 e2e p50=199.61 p95=302.53",
+    "model_bytes": 14923720
+  },
+  {
+    "round": 2,
+    "backbone": "segformer_b0",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=92.09 p95=104.91 e2e p50=96.78 p95=106.86",
+    "model_bytes": 14923720
+  },
+  {
+    "round": 2,
+    "backbone": "segformer_b1",
+    "threads": 1,
+    "coi": true,
+    "summary": "run p50=369.17 p95=521.45 e2e p50=380.43 p95=531.84",
+    "model_bytes": 54704762
+  },
+  {
+    "round": 2,
+    "backbone": "segformer_b1",
+    "threads": 4,
+    "coi": true,
+    "summary": "run p50=149.41 p95=168.04 e2e p50=132.13 p95=152.34",
+    "model_bytes": 54704762
+  }
+]
