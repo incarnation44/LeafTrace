@@ -14,6 +14,7 @@ from leaftrace.unet.ort_runner import (
     preprocess_unet_rgb,
     resolve_unet_input_hw,
     softmax_logits,
+    upsample_probs,
 )
 
 __all__ = [
@@ -29,4 +30,5 @@ __all__ = [
     "preprocess_unet_rgb",
     "resolve_unet_input_hw",
     "softmax_logits",
+    "upsample_probs",
 ]

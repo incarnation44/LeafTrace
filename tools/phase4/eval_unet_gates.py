@@ -61,6 +61,9 @@ from leaftrace.paths import data_root, work_root
 from leaftrace.unet import UnetOnnxRunner, preprocess_unet_rgb
 
 DEFAULT_DS17_VAL_DIR = work_root() / "phase1" / "gimp_labeling" / "03_ds17_val_20"
+# fixed_mean baseline constant comes from training labels only (DS-16 manual masks),
+# never from the validation set it is scored on.
+DEFAULT_TRAIN_LABEL_DIR = work_root() / "phase1" / "gimp_labeling" / "02_ds16_train_20"
 DEFAULT_SPLIT_DEV_CSV = work_root() / "phase1" / "split_v1_dev.csv"
 DEFAULT_PV_COLOR_DIR = data_root() / "raw" / "ds01_plantvillage" / "color"
 DEFAULT_GATE_C_OUT = work_root() / "phase4" / "gate_c_report.json"
@@ -209,16 +212,47 @@ def _case_gt_ratio(gt_012: np.ndarray) -> float:
     return 100.0 * float(np.sum(gt == 2)) / float(leaf_px)
 
 
+def train_mean_lesion_ratio(label_dir: Path) -> tuple[float, int]:
+    """Mean ground-truth lesion % over the split=train manual masks in ``label_dir``.
+
+    Used as the ``fixed_mean`` baseline constant so that baseline does not peek at
+    the validation labels it is evaluated on.
+    """
+    _assert_safe_path(label_dir)
+    if "ds17" in str(label_dir).replace("\\", "/").lower():
+        raise PermissionError(f"fixed_mean must come from training labels, not {label_dir}")
+    mapping_path = label_dir / "mapping.csv"
+    with mapping_path.open(newline="", encoding="utf-8-sig") as fp:
+        rows = list(csv.DictReader(fp))
+    ratios: list[float] = []
+    for row in rows:
+        if (row.get("split") or "").strip() != "train":
+            raise AssertionError(
+                f"{mapping_path} row {row.get('index')} is not split=train; "
+                "fixed_mean needs training labels only"
+            )
+        mask_path = label_dir / "masks" / row["expected_mask"]
+        ratios.append(_case_gt_ratio(load_manual_mask_012(mask_path)))
+    if not ratios:
+        raise RuntimeError(f"No training masks listed in {mapping_path}")
+    return float(np.mean(ratios)), len(ratios)
+
+
 def _eval_case_metrics(
     runner: UnetOnnxRunner,
     cases: list[dict[str, Any]],
     profile: RuleProfile,
     n_resamples: int,
+    *,
+    mean_ratio_ref: float,
 ) -> dict[str, Any]:
-    """One pass over the cases: U-Net, python_rule and the three baselines."""
+    """One pass over the cases: U-Net, python_rule and the three baselines.
+
+    ``mean_ratio_ref`` is the fixed_mean baseline constant; pass the training-set
+    mean (``train_mean_lesion_ratio``), not the mean of ``cases``.
+    """
     groups = [str(c["leaf_id"]) for c in cases]
     gt_ratios = [_case_gt_ratio(c["gt_012"]) for c in cases]
-    mean_ratio_ref = float(np.mean(gt_ratios))
 
     unet: dict[str, list[Any]] = {
         "dice": [],
@@ -487,7 +521,17 @@ def run_gate_c(args: argparse.Namespace) -> int:
         raise RuntimeError(f"No labelled validation cases found in {val_dir}")
 
     runner = UnetOnnxRunner(args.model, profile, intra_op_num_threads=args.threads)
-    metrics = _eval_case_metrics(runner, cases, profile, args.n_resamples)
+    if args.baseline_mean_ratio is not None:
+        mean_ratio_ref = float(args.baseline_mean_ratio)
+        mean_ratio_source = {"source": "cli", "value": mean_ratio_ref}
+    else:
+        train_dir = Path(args.train_label_dir)
+        mean_ratio_ref, n_train = train_mean_lesion_ratio(train_dir)
+        mean_ratio_source = {"source": "train_labels", "dir": train_dir.name, "n": n_train}
+    metrics = _eval_case_metrics(
+        runner, cases, profile, args.n_resamples, mean_ratio_ref=mean_ratio_ref
+    )
+    metrics["comparison"]["fixed_mean_ratio_source"] = mean_ratio_source
     unet_summary = metrics["unet"]
     comparison = metrics["comparison"]
 
@@ -694,6 +738,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--model", required=True, help="Path to leaftrace_unet.onnx")
     p_gate.add_argument("--val-dir", default=str(DEFAULT_DS17_VAL_DIR))
     p_gate.add_argument("--split-csv", default=str(DEFAULT_SPLIT_DEV_CSV))
+    p_gate.add_argument(
+        "--train-label-dir",
+        default=str(DEFAULT_TRAIN_LABEL_DIR),
+        help="DS-16 train manual labels; their mean lesion %% is the fixed_mean baseline",
+    )
+    p_gate.add_argument(
+        "--baseline-mean-ratio",
+        type=float,
+        default=None,
+        help="Override the fixed_mean baseline constant (lesion %%)",
+    )
     p_gate.add_argument("--pv-dir", default=str(DEFAULT_PV_COLOR_DIR))
     p_gate.add_argument("--profile", default=None)
     p_gate.add_argument("--healthy-limit", type=int, default=DEFAULT_HEALTHY_LIMIT)

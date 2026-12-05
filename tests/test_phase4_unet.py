@@ -503,7 +503,9 @@ def test_eval_case_metrics_fair_failure_and_resolution(
         return leaf, lesion, np.zeros((*leaf.shape, 3)), status
 
     monkeypatch.setattr(module, "_rule_predictions", fake_rule)
-    out = module._eval_case_metrics(FakeRunner(), cases, profile=None, n_resamples=20)
+    out = module._eval_case_metrics(
+        FakeRunner(), cases, profile=None, n_resamples=20, mean_ratio_ref=10.0
+    )
 
     per_case = out["unet"]["per_case"]
     assert per_case[0]["gt_ratio_pct"] == pytest.approx(25.0)
@@ -523,10 +525,35 @@ def test_eval_case_metrics_fair_failure_and_resolution(
     # (3) always_zero error uses the 50% U-Net-resolution GT, not the 25% original.
     zero = out["comparison"]["always_zero"]
     assert zero["ratio_mae_pp"]["point"] == pytest.approx(25.0)  # (50 + 0) / 2
+    # fixed_mean uses the given training mean (10%), not the 25% mean of these cases.
+    assert out["comparison"]["fixed_mean_ratio_used"] == pytest.approx(10.0)
+    fixed = out["comparison"]["fixed_mean"]
+    assert fixed["ratio_mae_pp"]["point"] == pytest.approx(25.0)  # (|50-10| + |0-10|) / 2
     assert set(out["paired_diffs"]) == {
         f"unet_minus_{name}_dice"
         for name in ("python_rule", "always_zero", "fixed_mean", "a_star_otsu")
     }
+
+
+def test_train_mean_lesion_ratio_refuses_validation_labels(tmp_path: Path) -> None:
+    from PIL import Image
+
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_train_mean")
+    label_dir = tmp_path / "labels"
+    (label_dir / "masks").mkdir(parents=True)
+    mask = np.zeros((20, 20), dtype=np.uint8)
+    mask[:, :] = 128
+    mask[:5, :] = 255  # 25% lesion
+    Image.fromarray(mask).save(label_dir / "masks" / "a.png")
+    header = "index,work_image,expected_mask,class,relpath,leaf_id,sha256,split\n"
+    (label_dir / "mapping.csv").write_text(header + "01,a.png,a.png,c,r,l,,train\n", "utf-8")
+    assert module.train_mean_lesion_ratio(label_dir) == (pytest.approx(25.0), 1)
+
+    (label_dir / "mapping.csv").write_text(header + "01,a.png,a.png,c,r,l,,val\n", "utf-8")
+    with pytest.raises(AssertionError, match="split=train"):
+        module.train_mean_lesion_ratio(label_dir)
+    with pytest.raises(PermissionError):
+        module.train_mean_lesion_ratio(tmp_path / "03_ds17_val_20")
 
 
 def _write_mask(path: Path, values: list[list[int]]) -> None:
@@ -749,6 +776,20 @@ def test_run_gate_c_writes_json_and_markdown(
         rows.append(f"{index:02d},{name},{name},Tomato___Bacterial_spot,r,leaf_{index},,val")
     (val_dir / "mapping.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
+    # Training labels with a 50% lesion leaf: fixed_mean must use this, not the
+    # ~5.2% mean of the validation masks above.
+    train_dir = tmp_path / "train"
+    (train_dir / "masks").mkdir(parents=True)
+    train_mask = np.zeros((256, 256), dtype=np.uint8)
+    train_mask[40:216, 40:216] = 128
+    train_mask[40:128, 40:216] = 255
+    Image.fromarray(train_mask).save(train_dir / "masks" / "01_train.png")
+    (train_dir / "mapping.csv").write_text(
+        "index,work_image,expected_mask,class,relpath,leaf_id,sha256,split\n"
+        "01,01_train.png,01_train.png,Tomato___Bacterial_spot,t,leaf_t,,train\n",
+        encoding="utf-8",
+    )
+
     runner = _runner()
     monkeypatch.setattr(module, "UnetOnnxRunner", lambda *args, **kwargs: runner)
 
@@ -766,12 +807,20 @@ def test_run_gate_c_writes_json_and_markdown(
             "0",
             "--n-resamples",
             "20",
+            "--train-label-dir",
+            str(train_dir),
         ]
     )
     assert module.run_gate_c(args) == 0
 
     report = json.loads(out_json.read_text(encoding="utf-8"))
     assert report["val_cases"] == 2
+    assert report["comparison"]["fixed_mean_ratio_used"] == pytest.approx(50.0)
+    assert report["comparison"]["fixed_mean_ratio_source"] == {
+        "source": "train_labels",
+        "dir": "train",
+        "n": 1,
+    }
     assert isinstance(report["comparison"]["python_rule"]["lesion_dice"]["point"], float)
     assert report["verdict"]["passed"] == (report["unet"]["lesion_dice"]["point"] > 0)
     assert set(report["paired_diffs"]) == {
