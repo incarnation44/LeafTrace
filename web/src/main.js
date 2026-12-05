@@ -3,14 +3,23 @@
 import { analyzeRgb } from './analyze.js';
 import { resolveConfig } from './config.js';
 import { createEngine } from './engine.js';
+import { ratioToGaugePct } from './gauge.js';
 import { decodeImageFile, IMAGE_ERROR_TEXT } from './image.js';
 import { renderOverlay } from './overlay.js';
 import { meanConfidence } from './pipeline.js';
 import { loadPostprocessBackend } from './postprocess.js';
-import { buildRecord, formatMs, formatPct, GRADE_RANGES, summaryText } from './record.js';
+import { buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, summaryText } from './record.js';
 
+const HISTORY_MAX = 8;
 const $ = (id) => document.getElementById(id);
-const state = { engine: null, backend: null, last: null, busy: false };
+// e2e.mjs가 읽는 상태: engine, backend, last{image,result,mc}, busy
+const state = { engine: null, backend: null, last: null, busy: false, history: [], seq: 0 };
+
+function setBadge(id, text, kind) {
+  const el = $(id);
+  el.dataset.state = kind;
+  el.querySelector('.badge-text').textContent = text;
+}
 
 function setStatus(text, kind = 'info') {
   const el = $('status');
@@ -49,20 +58,28 @@ async function init() {
     state.engine = await createEngine(cfg, {
       onProgress: (got, total) => {
         const mb = (v) => (v / 1048576).toFixed(1);
+        const pct = total ? ` ${Math.round((got / total) * 100)}%` : '';
+        setBadge('badgeModel', `모델 받는 중${pct}`, 'busy');
         setStatus(total ? `측정 모델을 받는 중… ${mb(got)} / ${mb(total)} MB` : `측정 모델을 받는 중… ${mb(got)} MB`);
       },
     });
   } catch (err) {
+    setBadge('badgeModel', '모델 오류', 'err');
     setStatus(`측정 모델을 불러오지 못했습니다: ${err.message || err}`, 'error');
     return;
   }
   const e = state.engine;
-  setStatus(`준비됨. 사진을 고르거나 찍어 주세요.`, 'ok');
+  setBadge('badgeModel', '준비됨', 'ok');
+  setBadge('badgeThreads', `wasm ${e.threads}스레드`, e.isolated ? 'ok' : 'warn');
+  $('badgeThreads').title = e.isolated ? '교차 출처 격리 켜짐' : '교차 출처 격리 꺼짐: 1스레드로 느릴 수 있음';
+  setStatus('준비됨. 사진을 고르거나 찍어 주세요.', 'ok');
   $('engineInfo').textContent = [
     `모델 ${e.modelSha256.slice(0, 16)}`,
     `wasm 스레드 ${e.threads}`,
     e.isolated ? '교차 출처 격리 켜짐' : '교차 출처 격리 꺼짐(1스레드로 느릴 수 있음)',
     `후처리 ${state.backend.name}`,
+    `onnxruntime-web ${e.ortVersion}`,
+    `입력 ${e.inputHW[0]}×${e.inputHW[1]}`,
   ].join(' · ');
   for (const id of ['pickFile', 'pickCamera']) $(id).disabled = false;
 }
@@ -71,7 +88,8 @@ async function onFile(file) {
   if (!file || state.busy || !state.engine) return;
   state.busy = true;
   showError('');
-  setStatus('측정 중…');
+  setStatus('계측 중…');
+  $('stageBusy').hidden = false;
   try {
     const image = await decodeImageFile(file);
     const result = await analyzeRgb(image, {
@@ -80,44 +98,158 @@ async function onFile(file) {
       inputHW: state.engine.inputHW,
     });
     const mc = meanConfidence(result.masks.confidence, result.masks.leaf);
-    state.last = { image, result, mc };
+    const entry = { id: ++state.seq, image, result, mc, at: new Date() };
+    state.last = entry;
     showResult();
-    setStatus('측정이 끝났습니다.', 'ok');
+    addHistory(entry);
+    setStatus('계측이 끝났습니다.', 'ok');
   } catch (err) {
-    const text = IMAGE_ERROR_TEXT[err.code] || `측정하지 못했습니다: ${err.message || err}`;
+    const text = IMAGE_ERROR_TEXT[err.code] || `계측하지 못했습니다: ${err.message || err}`;
     showError(text);
     setStatus('준비됨. 다른 사진으로 다시 해 보세요.', 'ok');
   } finally {
+    $('stageBusy').hidden = true;
     state.busy = false;
   }
 }
 
-function drawCanvas() {
+function currentMode() {
+  return document.querySelector('input[name="mode"]:checked').value;
+}
+
+function putRgba(canvas, rgba, w, h) {
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext('2d').putImageData(new ImageData(rgba, w, h), 0, 0);
+}
+
+function drawStage() {
   if (!state.last) return;
   const { result } = state.last;
-  const canvas = $('view');
-  canvas.width = result.workW;
-  canvas.height = result.workH;
-  const mode = document.querySelector('input[name="mode"]:checked').value;
+  const { workW: w, workH: h } = result;
+  const mode = currentMode();
   const alpha = Number($('alpha').value) / 100;
-  const rgba = renderOverlay(result.work, result.masks, result.workW, result.workH, { mode, alpha });
-  canvas.getContext('2d').putImageData(new ImageData(rgba, result.workW, result.workH), 0, 0);
+  putRgba($('viewBase'), renderOverlay(result.work, result.masks, w, h, { mode: 'original' }), w, h);
+  const top = renderOverlay(result.work, result.masks, w, h, { mode: mode === 'mask' ? 'mask' : 'overlay', alpha });
+  putRgba($('view'), top, w, h);
+  applySplit();
+}
+
+function applySplit() {
+  const split = currentMode() === 'split';
+  const pos = Number($('split').value);
+  for (const id of ['split', 'splitLine', 'splitTagL', 'splitTagR']) $(id).hidden = !split;
+  $('view').style.clipPath = split ? `inset(0 0 0 ${pos}%)` : '';
+  $('splitLine').style.left = `${pos}%`;
+}
+
+function setGauge(q) {
+  const marker = $('gaugeMarker');
+  const band = $('gaugeBand');
+  const ok = q && q.status === 'ok';
+  marker.hidden = !ok;
+  band.hidden = !ok;
+  if (!ok) return;
+  const m = ratioToGaugePct(q.ratio_pct);
+  const lo = ratioToGaugePct(q.ratio_lo);
+  const hi = ratioToGaugePct(q.ratio_hi);
+  marker.style.left = `${m}%`;
+  band.style.left = `${lo}%`;
+  band.style.width = `${Math.max(0.6, hi - lo)}%`;
+  $('gauge').title = `현재 ${formatPct(q.ratio_pct)}, 범위 ${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}`;
 }
 
 function showResult() {
-  const { result } = state.last;
+  const { image, result, mc } = state.last;
   const q = result.quant;
-  $('result').hidden = false;
-  $('summary').textContent = summaryText(q);
   const ok = q.status === 'ok';
+  $('stageEmpty').hidden = true;
+  $('stageView').hidden = false;
+  $('drop').classList.add('has-image');
+  $('viewControls').hidden = false;
+  $('fileName').textContent = image.name;
+  $('fileName').title = image.name;
+  $('summary').textContent = summaryText(q);
   $('ratio').textContent = ok ? formatPct(q.ratio_pct) : '-';
+  $('grade').textContent = ok
+    ? `면적 구간 ${q.grade} · ${GRADE_RANGES[q.grade]}${q.grade_ambig ? ' · 구간 경계 근처' : ''}`
+    : '면적 구간 -';
   $('range').textContent = ok ? `${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}` : '-';
   $('count').textContent = ok ? `${q.lesion_count}개` : '-';
-  $('grade').textContent = ok ? `${q.grade} (${GRADE_RANGES[q.grade]})${q.grade_ambig ? ', 경계 근처' : ''}` : '-';
-  $('leafPx').textContent = `${q.leaf_px.toLocaleString('ko-KR')} 픽셀 (작업 크기 ${result.workW}×${result.workH})`;
-  $('timing').textContent = `추론 ${formatMs(result.timings.ort_infer_ms)}, 전체 ${formatMs(result.timings.total_ms)}`;
+  $('confidence').textContent = `${(mc * 100).toFixed(1)}%`;
+  $('timing').textContent = formatMs(result.timings.ort_infer_ms);
+  $('timingSub').textContent = `추론 / 전체 ${formatMs(result.timings.total_ms)}`;
+  $('leafPx').textContent = `${q.leaf_px.toLocaleString('ko-KR')} px`;
+  $('workSize').textContent = `${result.workW}×${result.workH}`;
+  $('workSrc').textContent = `원본 ${image.width}×${image.height}`;
+  setGauge(q);
   $('saveJson').disabled = false;
-  drawCanvas();
+  $('savePng').disabled = false;
+  drawStage();
+  markHistory();
+}
+
+function makeThumb(entry, size = 160) {
+  const { result } = entry;
+  const src = document.createElement('canvas');
+  putRgba(src, renderOverlay(result.work, result.masks, result.workW, result.workH, { mode: 'overlay', alpha: 0.6 }), result.workW, result.workH);
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  const s = Math.max(size / result.workW, size / result.workH);
+  const dw = result.workW * s, dh = result.workH * s;
+  ctx.drawImage(src, (size - dw) / 2, (size - dh) / 2, dw, dh);
+  return c.toDataURL('image/jpeg', 0.8);
+}
+
+function addHistory(entry) {
+  entry.thumb = makeThumb(entry);
+  state.history.unshift(entry);
+  state.history.length = Math.min(state.history.length, HISTORY_MAX);
+  renderHistory();
+}
+
+function renderHistory() {
+  const ol = $('history');
+  ol.replaceChildren();
+  for (const h of state.history) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.id = String(h.id);
+    const q = h.result.quant;
+    const label = q.status === 'ok' ? formatPct(q.ratio_pct) : '잎 없음';
+    b.title = `${h.image.name} · ${label}`;
+    const img = document.createElement('img');
+    img.src = h.thumb;
+    img.alt = `${h.image.name} 계측 결과`;
+    const span = document.createElement('span');
+    span.className = 'h-ratio';
+    span.textContent = label;
+    b.append(img, span);
+    b.addEventListener('click', () => {
+      state.last = h;
+      showResult();
+    });
+    li.append(b);
+    ol.append(li);
+  }
+  markHistory();
+}
+
+function markHistory() {
+  for (const b of $('history').querySelectorAll('button')) {
+    b.setAttribute('aria-current', state.last && b.dataset.id === String(state.last.id) ? 'true' : 'false');
+  }
+}
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function saveJson() {
@@ -131,12 +263,46 @@ function saveJson() {
     backendName: state.backend.name,
     meanConfidence: mc,
   });
-  const blob = new Blob([JSON.stringify(rec, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `leaftrace_${image.sha256.slice(0, 12)}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  download(new Blob([JSON.stringify(rec, null, 2)], { type: 'application/json' }), `leaftrace_${image.sha256.slice(0, 12)}.json`);
+}
+
+/** 겹쳐 보기 이미지 아래에 계측값 띠를 붙인 PNG. */
+function savePng() {
+  if (!state.last) return;
+  const { image, result, at } = state.last;
+  const { workW: w, workH: h } = result;
+  const q = result.quant;
+  const scale = Math.max(1, w / 900);
+  const band = Math.round(76 * scale);
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h + band;
+  const ctx = c.getContext('2d');
+  const overlay = document.createElement('canvas');
+  putRgba(overlay, renderOverlay(result.work, result.masks, w, h, { mode: 'overlay', alpha: Number($('alpha').value) / 100 }), w, h);
+  ctx.drawImage(overlay, 0, 0);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, h, w, band);
+  const font = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+  const pad = Math.round(16 * scale);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 ${Math.round(22 * scale)}px ${font}`;
+  ctx.textBaseline = 'top';
+  const main = q.status === 'ok'
+    ? `병반 면적 비율 ${formatPct(q.ratio_pct)}  (범위 ${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}, 병반 ${q.lesion_count}개, ${q.grade})`
+    : '잎을 찾지 못했습니다';
+  ctx.fillText(main, pad, h + Math.round(12 * scale));
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = `400 ${Math.round(13 * scale)}px ${font}`;
+  const stamp = at.toISOString().replace('T', ' ').slice(0, 19);
+  ctx.fillText(`LeafTrace · 비진단 측정 기록 ${DISCLAIMER_CODE} · ${image.name} · ${stamp} UTC · 모델 ${state.engine.modelSha256.slice(0, 16)}`, pad, h + Math.round(46 * scale));
+  c.toBlob((blob) => blob && download(blob, `leaftrace_${image.sha256.slice(0, 12)}.png`), 'image/png');
+}
+
+function setOnline() {
+  const on = navigator.onLine;
+  $('offline').hidden = on;
+  setBadge('badgeNet', on ? '온라인' : '오프라인', on ? 'ok' : 'warn');
 }
 
 function wire() {
@@ -149,9 +315,11 @@ function wire() {
       onFile(f);
     });
   }
-  for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', drawCanvas);
-  $('alpha').addEventListener('input', drawCanvas);
+  for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', drawStage);
+  $('alpha').addEventListener('input', drawStage);
+  $('split').addEventListener('input', applySplit);
   $('saveJson').addEventListener('click', saveJson);
+  $('savePng').addEventListener('click', savePng);
   const drop = $('drop');
   drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -160,9 +328,9 @@ function wire() {
     drop.classList.remove('over');
     onFile(ev.dataTransfer.files && ev.dataTransfer.files[0]);
   });
-  window.addEventListener('online', () => $('offline').hidden = true);
-  window.addEventListener('offline', () => $('offline').hidden = false);
-  $('offline').hidden = navigator.onLine;
+  window.addEventListener('online', setOnline);
+  window.addEventListener('offline', setOnline);
+  setOnline();
 }
 
 wire();
