@@ -1,0 +1,121 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeRgb } from '../src/analyze.js';
+import { pickThreads, resolveConfig, sameOriginUrl } from '../src/config.js';
+import { resolveInputHW } from '../src/engine.js';
+import { renderOverlay } from '../src/overlay.js';
+import { createJsBackend, isBackend, loadPostprocessBackend } from '../src/postprocess.js';
+import { buildRecord, summaryText } from '../src/record.js';
+import { headersFor, parseHeaders } from '../scripts/serve.mjs';
+import { readFileSync } from 'node:fs';
+
+const BASE = 'https://leaftrace.example/app/';
+
+test('config only accepts same-origin model urls', () => {
+  assert.equal(sameOriginUrl('https://evil.example/m.onnx', BASE), null);
+  assert.equal(sameOriginUrl('./m.onnx', BASE), 'https://leaftrace.example/app/m.onnx');
+  const cfg = resolveConfig({ modelSha256: 'A'.repeat(64) }, '?model=https://evil.example/x.onnx&threads=99', BASE);
+  assert.equal(cfg.modelUrl, 'https://leaftrace.example/app/model/leaftrace_unet.onnx');
+  assert.equal(cfg.modelSha256, 'a'.repeat(64));
+  assert.equal(cfg.numThreads, 0);
+  const cfg2 = resolveConfig({ modelSha256: 'a'.repeat(64) }, '?model=./other.onnx', BASE);
+  assert.equal(cfg2.modelUrl, 'https://leaftrace.example/app/other.onnx');
+  assert.equal(cfg2.modelSha256, null);
+  assert.equal(resolveConfig({ postprocess: 'gpu' }, '', BASE).postprocess, 'js');
+});
+
+test('threads fall back to 1 without isolation', () => {
+  assert.equal(pickThreads(0, 12, false), 1);
+  assert.equal(pickThreads(0, 12, true), 6);
+  assert.equal(pickThreads(0, 4, true), 4);
+  assert.equal(pickThreads(2, 12, true), 2);
+});
+
+test('input size comes from fixed model metadata', () => {
+  assert.deepEqual(resolveInputHW({ shape: [1, 3, 384, 384] }), [384, 384]);
+  assert.deepEqual(resolveInputHW({ shape: [1, 3, 'height', 'width'] }), [256, 256]);
+  assert.deepEqual(resolveInputHW(undefined), [256, 256]);
+});
+
+test('wasm backend falls back to js with a reason', async () => {
+  const bad = await loadPostprocessBackend({ postprocess: 'wasm', wasmModuleUrl: 'x' }, async () => { throw new Error('404'); });
+  assert.equal(bad.backend.name, 'js');
+  assert.equal(bad.fallbackReason, '404');
+  const shape = await loadPostprocessBackend({ postprocess: 'wasm', wasmModuleUrl: 'x' }, async () => ({
+    createPostprocessBackend: async () => ({ name: 'half' }),
+  }));
+  assert.equal(shape.fallbackReason, 'backend shape mismatch');
+  const fake = { ...createJsBackend(), name: 'rust_wasm test' };
+  const good = await loadPostprocessBackend({ postprocess: 'wasm', wasmModuleUrl: 'x' }, async () => ({
+    createPostprocessBackend: async () => fake,
+  }));
+  assert.equal(good.backend, fake);
+  assert.ok(isBackend(createJsBackend()));
+});
+
+test('analyzeRgb runs end to end with a fake model', async () => {
+  const w = 300, h = 200;
+  const rgb = new Uint8Array(w * h * 3).fill(120);
+  // 가운데 원은 잎, 그 안 작은 원은 병반이라고 답하는 가짜 모델
+  const runModel = async (x, inH, inW) => {
+    assert.equal(x.length, 3 * inH * inW);
+    const hw = inH * inW;
+    const out = new Float32Array(3 * hw);
+    for (let y = 0; y < inH; y++) {
+      for (let xx = 0; xx < inW; xx++) {
+        const r = Math.hypot(y - inH / 2, xx - inW / 2);
+        const i = y * inW + xx;
+        out[i] = r > 80 ? 5 : -5;
+        out[hw + i] = r <= 80 ? 5 : -5;
+        out[2 * hw + i] = r <= 20 ? 9 : -9;
+      }
+    }
+    return out;
+  };
+  const res = await analyzeRgb({ rgb, width: w, height: h }, { backend: createJsBackend(), runModel, inputHW: [256, 256] });
+  assert.equal(res.workW, 300);
+  assert.equal(res.quant.status, 'ok');
+  assert.equal(res.quant.lesion_count, 1);
+  // 면적비는 원 넓이 비(20/80)^2 = 6.25% 근처
+  assert.ok(Math.abs(res.quant.ratio_pct - 6.25) < 0.6, String(res.quant.ratio_pct));
+  assert.match(summaryText(res.quant), /약 6\.\d%/);
+
+  const rec = buildRecord({
+    file: { name: 'a.jpg', sha256: 'f'.repeat(64) },
+    image: { width: w, height: h },
+    result: res,
+    engine: { modelSha256: 'e'.repeat(64), threads: 4, isolated: true, ortVersion: '1.31.1', inputHW: [256, 256] },
+    backendName: 'js',
+    meanConfidence: 0.9876543,
+  });
+  assert.equal(rec.engine, 'wasm_unet');
+  assert.equal(rec.disclaimer_code, 'NON_DIAGNOSTIC_V1');
+  assert.equal(rec.extra.mean_confidence, 0.9877);
+  assert.equal(rec.qc_flags, null);
+  assert.equal(rec.extra.qc_flags_available, false);
+  assert.equal(rec.extra.qc_flags_missing.length, 9);
+  assert.match(rec.ts_utc, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00$/);
+
+  const rgba = renderOverlay(res.work, res.masks, res.workW, res.workH, { mode: 'mask' });
+  const c = (100 * 300 + 150) * 4; // 가운데 화소는 병반 색
+  assert.deepEqual([...rgba.slice(c, c + 4)], [255, 40, 160, 255]);
+  assert.equal(summaryText({ status: 'no_leaf' }).startsWith('잎을 찾지 못했습니다'), true);
+});
+
+test('_headers enables cross-origin isolation on every path', () => {
+  const rules = parseHeaders(readFileSync(new URL('../public/_headers', import.meta.url), 'utf8'));
+  for (const p of ['/', '/index.html', '/ort/ort.wasm.min.mjs', '/model/leaftrace_unet.onnx']) {
+    const hd = headersFor(rules, p);
+    assert.equal(hd['Cross-Origin-Opener-Policy'], 'same-origin');
+    assert.equal(hd['Cross-Origin-Embedder-Policy'], 'require-corp');
+  }
+  assert.match(headersFor(rules, '/ort/x.wasm')['Cache-Control'], /immutable/);
+});
+
+test('ui text keeps the non-diagnostic notice', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /진단 도구가 아닙니다/);
+  assert.match(html, /품질 점검 9종/);
+  assert.match(html, /lang="ko"/);
+  assert.doesNotMatch(html, /https?:\/\//); // 외부 출처 리소스 없음(COEP)
+});

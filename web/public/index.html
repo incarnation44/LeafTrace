@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeafTrace 잎 병반 면적 측정</title>
+  <meta name="description" content="토마토 잎 사진에서 병반으로 보이는 영역의 면적 비율을 브라우저 안에서 재는 측정 도구(진단 아님)">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+</head>
+<body>
+  <header>
+    <h1>LeafTrace <small>잎 병반 면적 측정</small></h1>
+  </header>
+
+  <main>
+    <p class="notice" role="note">
+      <strong>진단 도구가 아닙니다.</strong>
+      토마토 잎 한 장의 사진에서 병반처럼 보이는 영역이 잎 면적의 몇 %인지 재서 기록하는 측정 도구입니다.
+      병명을 알려 주거나 방제 방법을 권하지 않습니다. 병이 의심되면 농업기술센터 등 전문가에게 확인하세요.
+    </p>
+
+    <p id="offline" class="offline" hidden>지금 오프라인입니다. 한 번 불러온 뒤에는 인터넷 없이도 측정할 수 있습니다.</p>
+
+    <section class="controls" id="drop" aria-label="사진 넣기">
+      <p id="status" role="status" aria-live="polite">불러오는 중…</p>
+      <div class="buttons">
+        <button id="pickFile" type="button" disabled>사진 고르기</button>
+        <button id="pickCamera" type="button" disabled>카메라로 찍기</button>
+      </div>
+      <input id="fileInput" type="file" accept="image/*" hidden>
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+      <p class="hint">사진을 이 상자에 끌어다 놓아도 됩니다. 사진은 이 기기 밖으로 보내지 않습니다.</p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="result" hidden aria-label="측정 결과">
+      <p id="summary" class="summary"></p>
+      <div class="result-grid">
+        <figure>
+          <canvas id="view" aria-label="잎과 병반 영역 표시"></canvas>
+          <figcaption>
+            <fieldset class="modes">
+              <legend>보기</legend>
+              <label><input type="radio" name="mode" value="overlay" checked> 겹쳐 보기</label>
+              <label><input type="radio" name="mode" value="original"> 원본</label>
+              <label><input type="radio" name="mode" value="mask"> 영역만</label>
+            </fieldset>
+            <label class="alpha">진하기 <input id="alpha" type="range" min="0" max="100" value="55"></label>
+            <p class="legend">
+              <span class="sw sw-lesion"></span> 병반으로 보이는 영역
+              <span class="sw sw-leaf"></span> 잎
+              <span class="sw sw-outline"></span> 잎 윤곽
+            </p>
+          </figcaption>
+        </figure>
+        <dl class="numbers">
+          <dt>병반 면적 비율</dt><dd id="ratio" class="big">-</dd>
+          <dt>불확실 범위</dt><dd id="range">-</dd>
+          <dt>병반 덩어리 수</dt><dd id="count">-</dd>
+          <dt>면적 구간(내부 등급)</dt><dd id="grade">-</dd>
+          <dt>잎 면적</dt><dd id="leafPx">-</dd>
+          <dt>처리 시간</dt><dd id="timing">-</dd>
+        </dl>
+      </div>
+      <p class="fine">
+        면적 구간 G0~G4는 병반 면적 비율을 나눈 기록용 구간일 뿐 병의 심각도 판정이 아닙니다.
+        불확실 범위는 모델 확신도 기준을 엄격하게(낮은 값)·느슨하게(높은 값) 바꿨을 때의 비율입니다.
+      </p>
+      <p class="fine qc-note" id="qcNote">
+        이 웹 데모는 사진 품질 점검 9종(흐림, 과노출, 채도 부족, 반사광, 잎 여러 장, 배경 고르지 않음,
+        잎이 가장자리에 닿음, 구간 경계, 게이트 0 처리)을 아직 하지 않습니다.
+        흐리거나 반사가 심한 사진에서도 경고 없이 값이 나오므로 데모용으로만 보세요.
+      </p>
+      <button id="saveJson" type="button" disabled>결과 기록(JSON) 저장</button>
+    </section>
+
+    <details>
+      <summary>잘 찍는 방법</summary>
+      <ul>
+        <li>잎 한 장만, 화면의 대부분을 차지하도록 찍어 주세요.</li>
+        <li>흰 종이처럼 단색 배경 위에 놓고, 그림자와 강한 반사를 피해 주세요.</li>
+        <li>초점이 맞았는지 확인해 주세요. 흐린 사진은 값이 크게 달라질 수 있습니다.</li>
+      </ul>
+    </details>
+  </main>
+
+  <footer>
+    <p id="engineInfo"></p>
+    <p id="backendNote"></p>
+    <p>LeafTrace 웹 데모 · 측정 기록용(NON_DIAGNOSTIC_V1)</p>
+  </footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

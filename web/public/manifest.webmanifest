@@ -1,0 +1,10 @@
+{
+  "name": "LeafTrace 잎 병반 면적 측정",
+  "short_name": "LeafTrace",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f5",
+  "theme_color": "#2f7d4a"
+}

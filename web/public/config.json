@@ -1,0 +1,6 @@
+{
+  "modelUrl": "./model/leaftrace_unet.onnx",
+  "modelSha256": null,
+  "numThreads": 0,
+  "postprocess": "js"
+}

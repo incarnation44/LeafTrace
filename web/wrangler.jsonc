@@ -1,0 +1,6 @@
+// Cloudflare Workers 정적 자산 배포 설정(ADR-009). 먼저 `npm run build -- --model <경로>`로 dist/를 만든다.
+{
+  "name": "leaftrace-web",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
