@@ -15,6 +15,7 @@ import pytest
 
 from leaftrace import constants as C
 from leaftrace.core.int_area import resize_area_int, work_size
+from leaftrace.core.letterbox import border_fill, letterbox_box
 from leaftrace.core.quantify import quantify_masks
 from leaftrace.unet.ort_runner import (
     IMAGENET_MEAN,
@@ -95,6 +96,16 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
     dims += [(int(w), int(h)) for w, h in rng.integers(64, 8193, size=(40, 2))]
     run.add("work_size", "ws", args={"dims": dims})
 
+    lb_dims = [(300, 400, 256, 256), (400, 300, 256, 256), (768, 1024, 256, 256), (1024, 683, 256, 256),
+               (77, 1025, 256, 256), (256, 256, 256, 256), (500, 333, 384, 256), (99, 101, 32, 64)]
+    lb_dims += [(int(h), int(w), 256, 256) for h, w in rng.integers(1, 3000, size=(40, 2))]
+    run.add("letterbox", "lb", args={"dims": lb_dims})
+    bf_imgs = {}
+    for i, (bh, bw) in enumerate([(2, 9), (3, 3), (40, 17), (300, 400)]):
+        img = rng.integers(0, 256, size=(bh, bw, 3), dtype=np.uint8)
+        bf_imgs[i] = img
+        run.add("border_fill", f"bf{i}", args={"w": bw, "h": bh}, input=img)
+
     values = [0.0078125, 2.0**-7 * 3, 12.3456785, 100.0, 1 / 3, 33.3333335, 0.0000005]
     values += [float(100.0 * a / b) for a, b in rng.integers(1, 100000, size=(200, 2)) if a <= b]
     run.add("round6", "r6", args={"values": values})
@@ -107,7 +118,7 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
         imgs[i] = (img, tw, th)
         run.add("resize_area_int", f"ra{i}", args={"src_w": sw, "src_h": sh, "w": tw, "h": th}, input=img)
 
-    pre_cases = [(512, 384), (256, 256), (1024, 768), (200, 150), (300, 120)]
+    pre_cases = [(512, 384), (256, 256), (1024, 768), (200, 150), (300, 120), (300, 400), (683, 1024), (180, 320)]
     pre_imgs = {}
     for i, (sw, sh) in enumerate(pre_cases):
         img = rng.integers(0, 256, size=(sh, sw, 3), dtype=np.uint8)
@@ -118,7 +129,7 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
     for i, lg in logit_sets.items():
         run.add("softmax", f"sm{i}", args={"h": 256, "w": 256}, input=lg[0])
 
-    dec_cases = [(1024, 768), (256, 256), (683, 1024), (200, 150)]
+    dec_cases = [(1024, 768), (256, 256), (683, 1024), (200, 150), (300, 400), (1024, 77)]
     dec_probs = {}
     for i, (ow, oh) in enumerate(dec_cases):
         p = softmax_logits(logit_sets[i % 4])
@@ -158,6 +169,10 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
     assert tuple(k["IMAGENET_MEAN"]) == IMAGENET_MEAN
     assert tuple(k["IMAGENET_STD"]) == IMAGENET_STD
 
+    assert [tuple(v) for v in res["cases"]["lb"]] == [tuple(letterbox_box(*d))[:4] for d in lb_dims]
+    for i, img in bf_imgs.items():
+        assert tuple(res["cases"][f"bf{i}"]) == border_fill(img)
+
     assert [tuple(v) for v in res["cases"]["ws"]] == [work_size(w, h) for w, h in dims]
     assert res["cases"]["r6"] == [round(v, 6) for v in values]
 
@@ -169,7 +184,7 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
         got = run.out(f"pp{i}", "x", np.float32).reshape(1, 3, 256, 256)
         ref = preprocess_unet_rgb(img, 256)
         sh, sw = img.shape[:2]
-        if sw >= 256 and sh >= 256:
+        if min(sw, sh) >= 256:
             np.testing.assert_array_equal(got, ref)  # 축소 경로는 비트 단위 일치
         else:
             # 확대(cv2 쌍선형) 경로: 화소값 ±1 이내
@@ -178,7 +193,7 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
 
     for i, lg in logit_sets.items():
         got = run.out(f"sm{i}", "p", np.float32).reshape(3, 256, 256)
-        np.testing.assert_allclose(got, softmax_logits(lg), rtol=0, atol=2e-7)
+        np.testing.assert_allclose(got, softmax_logits(lg), rtol=0, atol=5e-7)  # exp 구현 차이 1~2 ulp
 
     for i, (p, ow, oh) in dec_probs.items():
         ref = decode_unet_masks(p, oh, ow)

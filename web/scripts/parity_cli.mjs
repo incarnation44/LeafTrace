@@ -43,6 +43,15 @@ for (const c of spec.cases) {
     case 'work_size':
       results.cases[c.id] = a.dims.map(([w, h]) => P.workSize(w, h));
       break;
+    case 'letterbox':
+      results.cases[c.id] = a.dims.map(([h, w, oh, ow]) => {
+        const b = P.letterboxBox(h, w, oh, ow);
+        return [b.padH, b.padW, b.top, b.left];
+      });
+      break;
+    case 'border_fill':
+      results.cases[c.id] = P.borderFill(load(c.input, 'u8'), a.w, a.h);
+      break;
     case 'round6':
       results.cases[c.id] = a.values.map((v) => P.roundPy6(v));
       break;

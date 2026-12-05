@@ -153,13 +153,68 @@ export function resizeBilinearU8(rgb, srcW, srcH, width, height) {
 }
 
 /**
+ * 입력 비율을 맞추는 가장 작은 캔버스와 원본 위치. core/letterbox.letterbox_box와 같다.
+ * (docs/DECISIONS/SPEC-unet-preprocess.md)
+ */
+export function letterboxBox(height, width, outH, outW) {
+  if (!(height > 0 && width > 0 && outH > 0 && outW > 0)) throw new RangeError('letterbox sizes must be positive');
+  let padH, padW;
+  if (width * outH > height * outW) {
+    padW = width;
+    padH = Math.ceil((width * outH) / outW);
+  } else {
+    padH = height;
+    padW = Math.ceil((height * outW) / outH);
+  }
+  return {
+    padH, padW, top: Math.floor((padH - height) / 2), left: Math.floor((padW - width) / 2), height, width,
+    identity: padH === height && padW === width,
+  };
+}
+
+/** 가장 바깥 테두리 픽셀의 채널별 아래쪽 중앙값. core/letterbox.border_fill과 같다. */
+export function borderFill(rgb, w, h) {
+  const idx = [];
+  if (h <= 2 || w <= 2) {
+    for (let i = 0; i < w * h; i++) idx.push(i);
+  } else {
+    for (let x = 0; x < w; x++) idx.push(x);
+    for (let x = 0; x < w; x++) idx.push((h - 1) * w + x);
+    for (let y = 1; y < h - 1; y++) idx.push(y * w);
+    for (let y = 1; y < h - 1; y++) idx.push(y * w + w - 1);
+  }
+  const fill = [];
+  for (let c = 0; c < 3; c++) {
+    const v = Uint8Array.from(idx, (i) => rgb[i * 3 + c]).sort();
+    fill.push(v[Math.floor((v.length - 1) / 2)]);
+  }
+  return fill;
+}
+
+/** 비율이 다르면 테두리 색으로 여백을 채운 캔버스를 만든다. 돌려주는 값: { rgb, w, h, box } */
+export function letterboxRgb(rgb, w, h, outH, outW) {
+  const box = letterboxBox(h, w, outH, outW);
+  if (box.identity) return { rgb, w, h, box };
+  const fill = borderFill(rgb, w, h);
+  const out = new Uint8Array(box.padW * box.padH * 3);
+  for (let i = 0; i < box.padW * box.padH; i++) {
+    out[i * 3] = fill[0]; out[i * 3 + 1] = fill[1]; out[i * 3 + 2] = fill[2];
+  }
+  for (let y = 0; y < h; y++) {
+    out.set(rgb.subarray(y * w * 3, (y + 1) * w * 3), ((y + box.top) * box.padW + box.left) * 3);
+  }
+  return { rgb: out, w: box.padW, h: box.padH, box };
+}
+
+/**
  * 작업 이미지를 U-Net 입력(1, 3, H, W) float32 NCHW로 바꾼다. ort_runner.preprocess_unet_rgb와 같다.
- * 축소는 정수 면적 적분, 확대는 쌍선형.
+ * 비율이 다르면 먼저 여백을 채우고(letterboxRgb), 축소는 정수 면적 적분, 확대는 쌍선형.
  */
 export function preprocess(rgb, srcW, srcH, outH = UNET_INPUT_SIZE, outW = outH) {
-  const resized = outW <= srcW && outH <= srcH
-    ? resizeAreaInt(rgb, srcW, srcH, outW, outH)
-    : resizeBilinearU8(rgb, srcW, srcH, outW, outH);
+  const lb = letterboxRgb(rgb, srcW, srcH, outH, outW);
+  const resized = outW <= lb.w && outH <= lb.h
+    ? resizeAreaInt(lb.rgb, lb.w, lb.h, outW, outH)
+    : resizeBilinearU8(lb.rgb, lb.w, lb.h, outW, outH);
   const hw = outH * outW;
   const out = new Float32Array(3 * hw);
   const mean = IMAGENET_MEAN.map(f32);
@@ -192,10 +247,18 @@ export function softmax(logits, h, w, classes = NUM_CLASSES) {
   return out;
 }
 
-/** float32 한 채널 쌍선형 크기 변경(cv2 INTER_LINEAR float 경로). */
-export function resizeBilinearF32(src, srcW, srcH, width, height) {
-  const tx = linearTaps(srcW, width);
-  const ty = linearTaps(srcH, height);
+/**
+ * float32 한 채널 쌍선형 크기 변경(cv2 INTER_LINEAR float 경로).
+ * crop을 주면 width×height 캔버스로 키운 결과에서 그 영역만 계산해 돌려준다.
+ */
+export function resizeBilinearF32(src, srcW, srcH, width, height, crop = null) {
+  const cx = linearTaps(srcW, width);
+  const cy = linearTaps(srcH, height);
+  const c = crop || { top: 0, left: 0, height, width };
+  const tx = { idx: cx.idx.subarray(c.left, c.left + c.width), frac: cx.frac.subarray(c.left, c.left + c.width) };
+  const ty = { idx: cy.idx.subarray(c.top, c.top + c.height), frac: cy.frac.subarray(c.top, c.top + c.height) };
+  width = c.width;
+  height = c.height;
   const a0 = new Float32Array(width), a1 = new Float32Array(width);
   for (let x = 0; x < width; x++) { a0[x] = f32(1 - tx.frac[x]); a1[x] = tx.frac[x]; }
   const rows = new Map();
@@ -227,6 +290,7 @@ export function resizeBilinearF32(src, srcW, srcH, width, height) {
 
 /**
  * 확률 맵을 작업 크기로 올리고 잎·병반 마스크를 만든다. ort_runner.decode_unet_masks와 같다.
+ * 전처리에서 여백을 채웠으면 여백 캔버스 크기로 올린 뒤 원래 영역만 잘라 쓴다(upsample_probs).
  * 마스크는 0/1 Uint8Array(길이 outW*outH). lo ⊆ mid ⊆ hi ⊆ leaf.
  */
 export function decodeMasks(probs, inH, inW, outH, outW, {
@@ -239,10 +303,12 @@ export function decodeMasks(probs, inH, inW, outH, outW, {
   }
   const inHW = inH * inW;
   const n = outH * outW;
+  const same = inH === outH && inW === outW;
+  const box = same ? null : letterboxBox(outH, outW, inH, inW);
   const ch = [];
   for (let c = 0; c < NUM_CLASSES; c++) {
     const plane = probs.subarray(c * inHW, (c + 1) * inHW);
-    ch.push(inH === outH && inW === outW ? plane : resizeBilinearF32(plane, inW, inH, outW, outH));
+    ch.push(same ? plane : resizeBilinearF32(plane, inW, inH, box.padW, box.padH, box));
   }
   const leaf = new Uint8Array(n), lo = new Uint8Array(n), mid = new Uint8Array(n), hi = new Uint8Array(n);
   const confidence = new Float32Array(n);
