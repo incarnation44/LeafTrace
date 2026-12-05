@@ -11,7 +11,10 @@ Writes to <work>:
 
 Usage (repository root; needs cargo with the wasm32-unknown-unknown target and Node 18+):
     uv run python -m tools.phase5.run_photo_parity --src <photo_dir> --work <dir> \
-        [--inventory <inventory.csv>] [--batch 8] [--keep]
+        [--inventory <inventory.csv>] [--batch 8] [--keep] [--targets native,wasm] [--wasm <lt_core.wasm>]
+
+``--targets wasm --wasm <file>`` checks only the WASM build with a prebuilt module and needs no
+Rust toolchain (Node only); the module's SHA-256 is recorded in the summary.
 
 The optional inventory is a CSV with ``sha256`` (and ``relpath``) columns, e.g. the phase1
 ``ds19_paper_bg_inventory.csv``; every photo's SHA-256 must be listed there.
@@ -60,15 +63,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--inventory", type=Path)
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--keep", action="store_true", help="keep the per-batch golden folders")
+    ap.add_argument("--targets", default="native,wasm", help="comma list: native, wasm")
+    ap.add_argument("--wasm", type=Path, help="prebuilt lt_core.wasm (skips the cargo build for WASM)")
     a = ap.parse_args(argv)
+    targets = [t for t in a.targets.split(",") if t]
+    if not targets or any(t not in ("native", "wasm") for t in targets):
+        raise SystemExit("--targets must list native and/or wasm")
+    wasm = a.wasm.resolve() if a.wasm else WASM
     src, work = a.src.resolve(), a.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     n = len(list_photos(src))
     if n == 0:
         raise SystemExit(f"no photos under {src}")
 
-    must(["cargo", "build", "--release", "--locked"], RUST)
-    must(["cargo", "build", "--release", "--locked", "-p", "lt_core", "--lib", "--target", "wasm32-unknown-unknown"], RUST)
+    if "native" in targets:
+        must(["cargo", "build", "--release", "--locked"], RUST)
+    if "wasm" in targets and a.wasm is None:
+        must(["cargo", "build", "--release", "--locked", "-p", "lt_core", "--lib", "--target", "wasm32-unknown-unknown"], RUST)
     golden_check = RUST / "target" / "release" / f"golden_check{EXE}"
     js = RUST / "lt_check" / "js" / "golden_check_wasm.mjs"
     py = [sys.executable, "-m"]
@@ -77,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     cases: list[dict[str, object]] = []
     sums: list[str] = []
     env: dict[str, object] = {}
-    fails = {t: dict.fromkeys(STAGES, 0) for t in ("native", "wasm")}
+    fails = {t: dict.fromkeys(STAGES, 0) for t in targets}
     all_consistent = True
     for start in range(0, n, a.batch):
         bdir = work / f"batch_{start:04d}"
@@ -93,10 +104,12 @@ def main(argv: list[str] | None = None) -> int:
         sums += [ln for ln in (bdir / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
                  if ln and not ln.endswith("  cases.tsv")]
         per_target: dict[str, dict[str, dict[str, object]]] = {}
-        for target, cmd in (
-            ("native", [str(golden_check), str(bdir), "--json", str(bdir / "native.json")]),
-            ("wasm", ["node", str(js), str(WASM), str(bdir), "--json", str(bdir / "wasm.json")]),
-        ):
+        commands = {
+            "native": [str(golden_check), str(bdir), "--json", str(bdir / "native.json")],
+            "wasm": ["node", str(js), str(wasm), str(bdir), "--json", str(bdir / "wasm.json")],
+        }
+        for target in targets:
+            cmd = commands[target]
             res = run(cmd)
             rep_path = bdir / f"{target}.json"
             if not rep_path.exists():
@@ -118,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
                 "ratio_pct": q["ratio_pct"], "grade": q["grade"], "qc_flags": ",".join(qc),
                 "otsu_eta": meta["lesion"]["otsu_eta"], "gate_zeroed": meta["lesion"]["gate_zeroed"],
             }
-            for target in ("native", "wasm"):
+            for target in targets:
                 c = per_target[target].get(cid)
                 stages = c["stages"] if c else ["MISSING"] * 7
                 for name, st in zip(STAGES, stages, strict=True):
@@ -145,12 +158,13 @@ def main(argv: list[str] | None = None) -> int:
         "n_stage_checks_per_target": len(cases) * 7,
         "n_fail": n_fail,
         "fail_by_stage": fails,
-        "cases_all_pass_native_and_wasm": sum(1 for r in cases if r["native"] == r["wasm"] == "......."),
+        "targets": targets,
+        "cases_all_pass": sum(1 for r in cases if all(r[t] == "......." for t in targets)),
         "python_records_consistent": all_consistent,
         "input_list_sha256": hashlib.sha256(input_list.encode()).hexdigest(),
         "golden_aggregate_sha256": hashlib.sha256(sums_text.encode()).hexdigest(),
         "golden_files": len(sums),
-        "wasm_sha256": hashlib.sha256(WASM.read_bytes()).hexdigest(),
+        "wasm_sha256": hashlib.sha256(wasm.read_bytes()).hexdigest() if "wasm" in targets else None,
         "python_env": env,
         "status_counts": {k: sum(1 for r in cases if r["status"] == k) for k in sorted({str(r["status"]) for r in cases})},
     }
