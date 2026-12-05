@@ -23,6 +23,7 @@ from leaftrace.core.pipeline import analyze_rgb_array, load_profile
 from leaftrace.core.qc import compute_qc_flags
 from leaftrace.core.quantify import quantify_masks
 from leaftrace.core.types import AnalysisResult, RuleProfile
+from leaftrace.paths import work_root
 
 DISCLAIMER_SHORT = (
     f"[{DISCLAIMER_CODE}] 본 프로그램은 병해 진단 도구가 아닌 "
@@ -63,8 +64,8 @@ RIGHT_VIEW_LABELS: dict[str, str] = {
 }
 
 DEFAULT_UNET_MODEL_CANDIDATES: tuple[Path, ...] = (
-    Path("D:/LeafTrace_work/phase4/kaggle_out/leaftrace_unet.onnx"),
-    Path("D:/LeafTrace_work/phase4/leaftrace_unet.onnx"),
+    work_root() / "phase4" / "kaggle_out" / "leaftrace_unet.onnx",
+    work_root() / "phase4" / "leaftrace_unet.onnx",
 )
 
 QC_FLAG_DESCRIPTIONS: dict[str, str] = {

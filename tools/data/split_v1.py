@@ -13,6 +13,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from leaftrace.paths import data_root, work_root
 from tools.data.leaf_id import canonical_stem, leaf_id, load_map
 
 SEED = 20261127
@@ -543,18 +544,18 @@ def main(argv: list[str]) -> int:
         print("Usage: uv run python tools/data/split_v1.py [<work_phase1_dir> <manifest_out>]", file=sys.stderr)
         return 2
     repo_root = Path(__file__).resolve().parents[2]
-    inv_dir = Path(argv[1]) / "inventory" if len(argv) == 3 else Path("D:/LeafTrace_work/phase1/inventory")
-    work_dir = Path(argv[1]) if len(argv) == 3 else Path("D:/LeafTrace_work/phase1")
+    inv_dir = Path(argv[1]) / "inventory" if len(argv) == 3 else work_root() / "phase1" / "inventory"
+    work_dir = Path(argv[1]) if len(argv) == 3 else work_root() / "phase1"
     manifest_out = Path(argv[2]) if len(argv) == 3 else repo_root / "data" / "DATASET_MANIFEST.json"
 
     manifest = run_split_v1(
         ds01_color_csv=inv_dir / "ds01_color_inventory.csv",
         ds01_seg_csv=inv_dir / "ds01_segmented_inventory.csv",
-        leaf_map_path=repo_root / "data" / "raw" / "ds01_plantvillage" / "leaf-map.json",
+        leaf_map_path=data_root() / "raw" / "ds01_plantvillage" / "leaf-map.json",
         ds05_ccmt_raw_csv=inv_dir / "ds05_ccmt_raw_inventory.csv",
         ds05_ccmt_clean_csv=inv_dir / "ds05_ccmt_clean_inventory.csv",
         ds19_csv=inv_dir / "ds19_paper_bg_inventory.csv",
-        ds01_color_dir=repo_root / "data" / "raw" / "ds01_plantvillage" / "color",
+        ds01_color_dir=data_root() / "raw" / "ds01_plantvillage" / "color",
         work_phase1_dir=work_dir,
         manifest_out=manifest_out,
     )

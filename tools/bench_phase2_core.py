@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import time
-from pathlib import Path
 
 import cv2
 import numpy as np
@@ -12,6 +11,7 @@ from skimage import color as skcolor
 
 from leaftrace.core.det_lab import cbrt4, rgb_to_lab
 from leaftrace.core.int_area import resize_area_int, work_size
+from leaftrace.paths import data_root
 
 
 def benchmark_lab() -> dict[str, object]:
@@ -79,7 +79,7 @@ def benchmark_resize() -> dict[str, object]:
         }
     }
 
-    ds19_root = Path("D:/LeafTrace/data/raw/ds19_paper_bg")
+    ds19_root = data_root() / "raw" / "ds19_paper_bg"
     sample_paths = sorted(ds19_root.rglob("*.jpg")) if ds19_root.is_dir() else []
     if sample_paths:
         first = sample_paths[0]

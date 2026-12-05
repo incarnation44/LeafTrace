@@ -53,13 +53,14 @@ from leaftrace.evalkit import (
     paired_cluster_bootstrap_diff,
     wilson_ci,
 )
+from leaftrace.paths import data_root, is_sealed_path, work_root
 from leaftrace.unet import UnetOnnxRunner, preprocess_unet_rgb
 
-DEFAULT_DS17_VAL_DIR = Path("D:/LeafTrace_work/phase1/gimp_labeling/03_ds17_val_20")
-DEFAULT_SPLIT_DEV_CSV = Path("D:/LeafTrace_work/phase1/split_v1_dev.csv")
-DEFAULT_PV_COLOR_DIR = Path("D:/LeafTrace/data/raw/ds01_plantvillage/color")
-DEFAULT_GATE_C_OUT = Path("D:/LeafTrace_work/phase4/gate_c_report.json")
-DEFAULT_BENCH_OUT = Path("D:/LeafTrace_work/phase4/bench_quant.json")
+DEFAULT_DS17_VAL_DIR = work_root() / "phase1" / "gimp_labeling" / "03_ds17_val_20"
+DEFAULT_SPLIT_DEV_CSV = work_root() / "phase1" / "split_v1_dev.csv"
+DEFAULT_PV_COLOR_DIR = data_root() / "raw" / "ds01_plantvillage" / "color"
+DEFAULT_GATE_C_OUT = work_root() / "phase4" / "gate_c_report.json"
+DEFAULT_BENCH_OUT = work_root() / "phase4" / "bench_quant.json"
 DEFAULT_HEALTHY_LIMIT = 100
 UNET_INPUT_SIZE = 256
 BASELINE_NAMES = ("always_zero", "fixed_mean", "a_star_otsu")
@@ -78,6 +79,8 @@ def _assert_safe_path(path: str | Path) -> None:
     for token in FORBIDDEN_PATH_TOKENS:
         if token in norm:
             raise PermissionError(f"Access to sealed path is forbidden: {path}")
+    if is_sealed_path(path):
+        raise PermissionError(f"Access to sealed path is forbidden: {path}")
 
 
 def _round_ci(triple: tuple[float, float, float], digits: int = 4) -> dict[str, float]:

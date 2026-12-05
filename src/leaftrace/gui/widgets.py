@@ -63,6 +63,7 @@ from leaftrace.gui.overlays import (
     resolve_default_unet_model,
     run_ds11_self_check,
 )
+from leaftrace.paths import work_root
 from leaftrace.record.csv_io import write_csv
 from leaftrace.record.sqlite_io import fetch_results, init_db, insert_results
 
@@ -959,7 +960,7 @@ class AnalysisTab(QWidget):
         start_dir = (
             str(self._unet_model_path.parent)
             if self._unet_model_path is not None
-            else "D:/LeafTrace_work/phase4"
+            else str(work_root() / "phase4")
         )
         file_name, _ = QFileDialog.getOpenFileName(
             self,

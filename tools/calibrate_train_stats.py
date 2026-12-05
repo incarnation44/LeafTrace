@@ -15,10 +15,11 @@ from leaftrace.core.det_lab import rgb_to_lab
 from leaftrace.core.io import load_image_srgb
 from leaftrace.core.leaf_seg import LEAF_METHODS, segment_leaf
 from leaftrace.core.qc import background_lab_std_sum, laplacian_variance_256
+from leaftrace.paths import data_root, work_root
 
-SPLIT_DEV_CSV = Path("D:/LeafTrace_work/phase1/split_v1_dev.csv")
-RAW_COLOR_DIR = Path("D:/LeafTrace/data/raw/ds01_plantvillage/color")
-RAW_SEG_DIR = Path("D:/LeafTrace/data/raw/ds01_plantvillage/segmented")
+SPLIT_DEV_CSV = work_root() / "phase1" / "split_v1_dev.csv"
+RAW_COLOR_DIR = data_root() / "raw" / "ds01_plantvillage" / "color"
+RAW_SEG_DIR = data_root() / "raw" / "ds01_plantvillage" / "segmented"
 
 
 def _dice(pred: np.ndarray, truth: np.ndarray) -> float:

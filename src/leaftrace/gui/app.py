@@ -26,8 +26,9 @@ from leaftrace.gui.widgets import (
     HistoryTab,
     InputTab,
 )
+from leaftrace.paths import work_root
 
-DEFAULT_DB_PATH = Path("D:/LeafTrace_work/leaftrace_gui.sqlite")
+DEFAULT_DB_PATH = work_root() / "leaftrace_gui.sqlite"
 
 APP_STYLESHEET = """
 QMainWindow {

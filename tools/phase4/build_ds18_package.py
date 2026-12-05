@@ -27,6 +27,7 @@ from PIL import Image
 from leaftrace.constants import SEED
 from leaftrace.core.int_area import resize_area_int
 from leaftrace.evalkit import load_manual_mask_012
+from leaftrace.paths import data_root, is_sealed_path, work_root
 
 SIZE = 256
 HEALTHY_CLASS = "Tomato___healthy"
@@ -69,11 +70,11 @@ FORBIDDEN_PATH_TOKENS = (
     "04_ds17_relabel",
 )
 
-DEFAULT_SPLIT_CSV = Path("D:/LeafTrace_work/phase1/split_v1_dev.csv")
-DEFAULT_DS16_DIR = Path("D:/LeafTrace_work/phase1/gimp_labeling/02_ds16_train_20")
-DEFAULT_DS17_VAL_DIR = Path("D:/LeafTrace_work/phase1/gimp_labeling/03_ds17_val_20")
-DEFAULT_PV_ROOT = Path("D:/LeafTrace/data/raw/ds01_plantvillage")
-DEFAULT_OUT_DIR = Path("D:/LeafTrace_work/phase4")
+DEFAULT_SPLIT_CSV = work_root() / "phase1" / "split_v1_dev.csv"
+DEFAULT_DS16_DIR = work_root() / "phase1" / "gimp_labeling" / "02_ds16_train_20"
+DEFAULT_DS17_VAL_DIR = work_root() / "phase1" / "gimp_labeling" / "03_ds17_val_20"
+DEFAULT_PV_ROOT = data_root() / "raw" / "ds01_plantvillage"
+DEFAULT_OUT_DIR = work_root() / "phase4"
 
 _FIELD_KEYS = {
     "relpath": "relpaths",
@@ -95,6 +96,8 @@ def _assert_safe_path(path: Path) -> None:
     for token in FORBIDDEN_PATH_TOKENS:
         if token in norm:
             raise PermissionError(f"Access to sealed path is forbidden: {path}")
+    if is_sealed_path(path):
+        raise PermissionError(f"Access to sealed path is forbidden: {path}")
 
 
 def _read_csv(path: Path) -> list[dict[str, str]]:
