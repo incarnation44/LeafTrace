@@ -22,66 +22,70 @@ mkdirSync(outDir, { recursive: true });
 const port = 8800 + Math.floor(Math.random() * 100);
 const server = await startServer(resolve('dist'), port);
 const url = `http://127.0.0.1:${port}/`;
-const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1100, height: 1300 } });
-const page = await context.newPage();
-const logs = [];
-page.on('console', (m) => logs.push(`${m.type()}: ${m.text()}`));
-page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
+let browser;
+try {
+  browser = await chromium.launch();
+  const context = await browser.newContext({ viewport: { width: 1100, height: 1300 } });
+  const page = await context.newPage();
+  const logs = [];
+  page.on('console', (m) => logs.push(`${m.type()}: ${m.text()}`));
+  page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
 
-async function measure(tag) {
-  await page.waitForFunction(() => !document.getElementById('pickFile').disabled, null, { timeout: 120000 });
-  const status = await page.textContent('#status');
-  await page.setInputFiles('#fileInput', image);
-  await page.waitForFunction(() => window.__leaftrace?.last && !window.__leaftrace.busy, null, { timeout: 120000 });
-  const res = await page.evaluate(() => {
-    const s = window.__leaftrace;
-    const { result } = s.last;
-    let mid = 0;
-    for (const v of result.masks.mid) mid += v;
-    return {
-      quant: result.quant,
-      work: [result.workW, result.workH],
-      timings: result.timings,
-      mid_px: mid,
-      engine: { threads: s.engine.threads, isolated: s.engine.isolated, sha: s.engine.modelSha256, ort: s.engine.ortVersion, inputHW: s.engine.inputHW },
-      backend: s.backend.name,
-      ui: {
-        ratio: document.getElementById('ratio').textContent,
-        summary: document.getElementById('summary').textContent,
-        engineInfo: document.getElementById('engineInfo').textContent,
-      },
-    };
-  });
-  // 같은 사진을 여러 번 돌려 추론 시간 분포를 잰다
-  const times = [];
-  for (let i = 0; i < 12; i++) {
-    times.push(await page.evaluate(async () => {
+  async function measure(tag) {
+    await page.waitForFunction(() => !document.getElementById('pickFile').disabled, null, { timeout: 120000 });
+    const status = await page.textContent('#status');
+    await page.setInputFiles('#fileInput', image);
+    await page.waitForFunction(() => window.__leaftrace?.last && !window.__leaftrace.busy, null, { timeout: 120000 });
+    const res = await page.evaluate(() => {
       const s = window.__leaftrace;
-      const { analyzeRgb } = await import('./src/analyze.js');
-      const r = await analyzeRgb(s.last.image, { backend: s.backend, runModel: s.engine.run, inputHW: s.engine.inputHW });
-      return r.timings;
-    }));
+      const { result } = s.last;
+      let mid = 0;
+      for (const v of result.masks.mid) mid += v;
+      return {
+        quant: result.quant,
+        work: [result.workW, result.workH],
+        timings: result.timings,
+        mid_px: mid,
+        engine: { threads: s.engine.threads, isolated: s.engine.isolated, sha: s.engine.modelSha256, ort: s.engine.ortVersion, inputHW: s.engine.inputHW },
+        backend: s.backend.name,
+        ui: {
+          ratio: document.getElementById('ratio').textContent,
+          summary: document.getElementById('summary').textContent,
+          engineInfo: document.getElementById('engineInfo').textContent,
+        },
+      };
+    });
+    // 같은 사진을 여러 번 돌려 추론 시간 분포를 잰다
+    const times = [];
+    for (let i = 0; i < 12; i++) {
+      times.push(await page.evaluate(async () => {
+        const s = window.__leaftrace;
+        const { analyzeRgb } = await import('./src/analyze.js');
+        const r = await analyzeRgb(s.last.image, { backend: s.backend, runModel: s.engine.run, inputHW: s.engine.inputHW });
+        return r.timings;
+      }));
+    }
+    res.repeat_timings = times.slice(2);
+    res.status_before = status;
+    await page.screenshot({ path: join(outDir, `${tag}.png`), fullPage: true });
+    return res;
   }
-  res.repeat_timings = times.slice(2);
-  res.status_before = status;
-  await page.screenshot({ path: join(outDir, `${tag}.png`), fullPage: true });
-  return res;
-}
 
-const report = { url, image, online: await (async () => { await page.goto(url); return measure('online'); })() };
-if (checkOffline) {
-  // 서비스 워커가 캐시를 채운 뒤 네트워크를 끊고 다시 연다
-  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
-  await page.reload();
-  await page.waitForFunction(() => !document.getElementById('pickFile').disabled, null, { timeout: 120000 });
-  await context.setOffline(true);
+  const report = { url, image, online: await (async () => { await page.goto(url); return measure('online'); })() };
+  if (checkOffline) {
+    // 서비스 워커가 캐시를 채운 뒤 네트워크를 끊고 다시 연다
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.reload();
+    await page.waitForFunction(() => !document.getElementById('pickFile').disabled, null, { timeout: 120000 });
+    await context.setOffline(true);
+    server.close();
+    await page.reload();
+    report.offline = await measure('offline');
+  }
+  report.console = logs;
+  writeFileSync(join(outDir, 'e2e_report.json'), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ online: report.online.quant, offline: report.offline?.quant, threads: report.online.engine.threads, isolated: report.online.engine.isolated }, null, 1));
+} finally {
+  if (browser) await browser.close();
   server.close();
-  await page.reload();
-  report.offline = await measure('offline');
 }
-report.console = logs;
-writeFileSync(join(outDir, 'e2e_report.json'), JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ online: report.online.quant, offline: report.offline?.quant, threads: report.online.engine.threads, isolated: report.online.engine.isolated }, null, 1));
-await browser.close();
-server.close();

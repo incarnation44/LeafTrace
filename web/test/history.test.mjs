@@ -1,12 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HISTORY_MAX, pushHistory, slimImage } from '../src/history.js';
+import { buildRecord } from '../src/record.js';
 
 function entry(id, px = 2000 * 1500) {
   return {
     id,
     image: { rgb: new Uint8Array(px * 3), width: 2000, height: 1500, name: `leaf${id}.jpg`, sha256: 'a'.repeat(64) },
-    result: { quant: { status: 'ok', ratio_pct: 6.3 } },
+    result: {
+      workW: 1024,
+      workH: 768,
+      quant: { status: 'ok', leaf_px: 1000, lesion_px: 63, ratio_pct: 6.3, ratio_lo: 5.0, ratio_hi: 7.5, lesion_count: 2, grade: 'G2', grade_ambig: false },
+      timings: { resize_ms: 10, ort_infer_ms: 40, analyze_ms: 50, total_ms: 60 },
+    },
     thumb: 'data:image/jpeg;base64,AA==',
   };
 }
@@ -22,6 +28,18 @@ test('history keeps metadata but drops full-size rgb', () => {
   assert.equal(slim.result, e.result);
   // 지금 보고 있는 항목은 그대로(재계측용 원본 유지)
   assert.ok(e.image.rgb instanceof Uint8Array);
+  // 원본 RGB 없는 이력 항목으로도 JSON 기록 생성이 안전하게 동작해야 한다
+  const rec = buildRecord({
+    file: { name: slim.image.name, sha256: slim.image.sha256 },
+    image: slim.image,
+    result: slim.result,
+    engine: { modelSha256: 'b'.repeat(64), threads: 4, isolated: true, ortVersion: '1.31.1', inputHW: [256, 256] },
+    backendName: 'js',
+    meanConfidence: 0.95,
+  });
+  assert.equal(rec.image_w, 2000);
+  assert.equal(rec.image_h, 1500);
+  assert.equal(rec.file_path, 'leaf1.jpg');
 });
 
 test('history is capped and newest first', () => {

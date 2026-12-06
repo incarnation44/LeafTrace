@@ -108,8 +108,13 @@ test('_headers enables cross-origin isolation on every path', () => {
     const hd = headersFor(rules, p);
     assert.equal(hd['Cross-Origin-Opener-Policy'], 'same-origin');
     assert.equal(hd['Cross-Origin-Embedder-Policy'], 'require-corp');
+    assert.equal(hd['Cross-Origin-Resource-Policy'], 'same-origin');
+    assert.match(hd['Content-Security-Policy'], /style-src 'self'/);
   }
   assert.match(headersFor(rules, '/ort/x.wasm')['Cache-Control'], /immutable/);
+  assert.equal(headersFor(rules, '/sw.js')['Cache-Control'], 'no-cache');
+  const pubCfg = JSON.parse(readFileSync(new URL('../public/config.json', import.meta.url), 'utf8'));
+  assert.equal(pubCfg.postprocess, 'js');
 });
 
 test('ui text keeps the non-diagnostic notice', () => {
@@ -133,11 +138,15 @@ test('gauge maps grade edges to equal-width segments', async () => {
   assert.equal(ratioToGaugePct(null), null);
 });
 
-test('ui keeps ids used by e2e and has no inline styles', () => {
+test('ui keeps ids used by e2e and has no inline styles or handlers', () => {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../public/app.css', import.meta.url), 'utf8');
   for (const id of ['pickFile', 'fileInput', 'status', 'ratio', 'summary', 'engineInfo', 'saveJson', 'savePng', 'history']) {
     assert.match(html, new RegExp(`id="${id}"`), id);
   }
-  assert.doesNotMatch(html, /\sstyle="/); // CSP style-src 'self'
-  assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/); // 인라인 스크립트 없음
+  assert.doesNotMatch(html, /\sstyle=/i); // CSP style-src 'self'
+  assert.doesNotMatch(html, /<style[\s>]/i);
+  assert.doesNotMatch(html, /\son[a-z]+\s*=/i); // 인라인 이벤트 핸들러 없음
+  assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/i); // 인라인 스크립트 없음
+  assert.doesNotMatch(css, /https?:\/\//i); // 외부 CDN 없음
 });
