@@ -306,6 +306,7 @@ class InputTab(QWidget):
 
         self._worker_thread: QThread | None = None
         self._worker: BatchAnalysisWorker | None = None
+        self._batch_running = False
 
         self._build_ui()
 
@@ -534,8 +535,15 @@ class InputTab(QWidget):
         if not self._files:
             self._set_guidance("일괄 분석할 파일이 없습니다. 먼저 이미지를 추가하세요.", is_error=True)
             return False
-        if self._worker_thread is not None and self._worker_thread.isRunning():
+        if self._batch_running:
             return False
+        if self._worker_thread is not None:
+            # Previous batch finished and re-enabled the UI, but Qt6 may still be inside
+            # the thread's finish routine (where isRunning() is already False) before
+            # _on_thread_cleaned runs. Join and release it before spawning a new worker.
+            self.stop_worker()
+            if self._worker_thread is not None:
+                return False
 
         self.progress_bar.setRange(0, len(self._files))
         self.progress_bar.setValue(0)
@@ -557,8 +565,8 @@ class InputTab(QWidget):
         worker.progress.connect(self._on_batch_progress)
         worker.item_finished.connect(self._on_batch_item_finished)
         worker.error_occurred.connect(self._on_batch_error)
-        worker.batch_finished.connect(self._on_batch_finished)
         worker.batch_finished.connect(thread.quit)
+        worker.batch_finished.connect(self._on_batch_finished)
         # The worker is owned by self._worker only. No deleteLater on thread.finished:
         # that runs the C++/shiboken teardown on the worker thread while the GUI thread
         # may be tearing down the same wrapper on close (intermittent segfault).
@@ -566,6 +574,7 @@ class InputTab(QWidget):
 
         self._worker_thread = thread
         self._worker = worker
+        self._batch_running = True
         thread.start()
         return True
 
@@ -588,7 +597,12 @@ class InputTab(QWidget):
         thread.quit()
         if not thread.wait(timeout_ms):
             return
+        was_running = self._batch_running
         self._release_worker()
+        if was_running:
+            self.btn_batch_run.setEnabled(True)
+            self.btn_analyze_one.setEnabled(True)
+            self.btn_cancel.setEnabled(False)
 
     def _update_table_row(self, path_key: str, res: AnalysisResult) -> None:
         row = self._file_rows.get(path_key)
@@ -667,21 +681,30 @@ class InputTab(QWidget):
 
     @Slot(int, int, str)
     def _on_batch_progress(self, current: int, total: int, filename: str) -> None:
+        if self._worker is None or self.sender() is not self._worker:
+            return
         self.progress_bar.setMaximum(max(1, total))
         self.progress_bar.setValue(current)
         self.batch_status_label.setText(f"진행 중 ({current}/{total}): {filename}")
 
     @Slot(object, str)
     def _on_batch_item_finished(self, result_obj: object, source_path: str) -> None:
+        if self._worker is None or self.sender() is not self._worker:
+            return
         if isinstance(result_obj, AnalysisResult):
             self._update_table_row(source_path, result_obj)
 
     @Slot(str)
     def _on_batch_error(self, message: str) -> None:
+        if self._worker is None or self.sender() is not self._worker:
+            return
         self._set_guidance(f"일괄 처리 중 예외가 발생했습니다: {message}", is_error=True)
 
     @Slot(int, int, bool)
     def _on_batch_finished(self, ok_count: int, err_count: int, cancelled: bool) -> None:
+        if self._worker is None or self.sender() is not self._worker:
+            return
+        self._batch_running = False
         self.btn_batch_run.setEnabled(True)
         self.btn_analyze_one.setEnabled(True)
         self.btn_cancel.setEnabled(False)
@@ -693,17 +716,17 @@ class InputTab(QWidget):
 
     @Slot()
     def _on_thread_cleaned(self) -> None:
-        if self.sender() is not self._worker_thread:
+        if self._worker_thread is None or self.sender() is not self._worker_thread:
             # Late notification from a thread that stop_worker() already joined and released.
             return
-        if self._worker_thread is not None:
-            # finished is emitted before the thread has fully exited; join it first.
-            self._worker_thread.wait()
+        # finished is emitted before the thread has fully exited; join it first.
+        self._worker_thread.wait()
         self._release_worker()
 
     def _release_worker(self) -> None:
         """Drop worker/thread references on the GUI thread once the QThread has fully exited."""
         self._worker = None
+        self._batch_running = False
         if self._worker_thread is not None:
             self._worker_thread.deleteLater()
             self._worker_thread = None

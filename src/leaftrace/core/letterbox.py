@@ -59,9 +59,13 @@ def border_fill(rgb: np.ndarray) -> tuple[int, ...]:
     arr = np.asarray(rgb)
     if arr.ndim == 2:
         arr = arr[..., None]
-    h, w = arr.shape[:2]
+    if arr.ndim != 3:
+        raise ValueError(f"Expected 2D or 3D image array, got shape {arr.shape}")
+    h, w, c = arr.shape
+    if h == 0 or w == 0 or c == 0:
+        raise ValueError(f"border_fill requires non-empty image, got shape {arr.shape}")
     if h <= 2 or w <= 2:
-        ring = arr.reshape(-1, arr.shape[2])
+        ring = arr.reshape(-1, c)
     else:
         ring = np.concatenate([arr[0], arr[-1], arr[1:-1, 0], arr[1:-1, -1]], axis=0)
     ordered = np.sort(ring, axis=0)

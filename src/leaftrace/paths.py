@@ -54,25 +54,48 @@ def sealed_root() -> Path:
 
 
 def _norm(path: str | Path) -> str:
-    return os.path.normpath(os.path.abspath(str(path))).replace("\\", "/").lower().rstrip("/")
+    expanded = os.path.expanduser(str(path))
+    return os.path.normpath(os.path.abspath(expanded)).replace("\\", "/").lower().rstrip("/")
+
+
+def _real(path: str | Path) -> str:
+    expanded = os.path.expanduser(str(path))
+    return os.path.normpath(os.path.realpath(expanded)).replace("\\", "/").lower().rstrip("/")
+
+
+def _under_root(target: str, root: str) -> bool:
+    return target == root or target.startswith(root + "/")
+
+
+def _path_candidates(path: str | Path) -> tuple[str, str, str]:
+    raw = str(path).replace("\\", "/").lower()
+    return raw, _norm(path), _real(path)
 
 
 def is_sealed_path(path: str | Path) -> bool:
     """Return True if ``path`` names sealed data by token or lies under ``sealed_root()``."""
-    text = str(path).replace("\\", "/").lower()
-    if any(token in text for token in SEALED_PATH_TOKENS):
+    raw, norm_target, real_target = _path_candidates(path)
+    if any(
+        token in candidate
+        for candidate in (raw, norm_target, real_target)
+        for token in SEALED_PATH_TOKENS
+    ):
         return True
-    target = _norm(path)
-    sealed = _norm(sealed_root())
-    return target == sealed or target.startswith(sealed + "/")
+    sealed = sealed_root()
+    return _under_root(norm_target, _norm(sealed)) or _under_root(real_target, _real(sealed))
 
 
 def assert_safe_path(path: str | Path) -> None:
     """Raise PermissionError for sealed data, pending test manifests or relabel sets.
 
-    Matching is case-insensitive and ignores the path separator style, and any
-    path under ``sealed_root()`` is refused as well.
+    Matching is case-insensitive and ignores the path separator style, resolves
+    relative paths, ``~`` prefixes and symlinks, and refuses any path under
+    ``sealed_root()`` as well.
     """
-    text = str(path).replace("\\", "/").lower()
-    if any(token in text for token in FORBIDDEN_PATH_TOKENS) or is_sealed_path(path):
+    candidates = _path_candidates(path)
+    if any(
+        token in candidate
+        for candidate in candidates
+        for token in FORBIDDEN_PATH_TOKENS
+    ) or is_sealed_path(path):
         raise PermissionError(f"Access to sealed path is forbidden: {path}")

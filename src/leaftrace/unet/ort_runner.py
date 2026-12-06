@@ -133,10 +133,12 @@ def upsample_probs(probs: np.ndarray, out_h: int, out_w: int) -> np.ndarray:
     padding this is a plain bilinear resize, exactly as before.
     """
     arr = np.asarray(probs, dtype=np.float32)
+    if arr.ndim != 3:
+        raise ValueError(f"Expected (C, H, W) probabilities, got shape {arr.shape}")
     in_h, in_w = arr.shape[1:]
+    box = letterbox_box(out_h, out_w, in_h, in_w)
     if (in_h, in_w) == (out_h, out_w):
         return arr
-    box = letterbox_box(out_h, out_w, in_h, in_w)
     up = np.empty((arr.shape[0], out_h, out_w), dtype=np.float32)
     for cls in range(arr.shape[0]):
         canvas = cv2.resize(
