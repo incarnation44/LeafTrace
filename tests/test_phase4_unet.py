@@ -1966,3 +1966,37 @@ def test_check_resume_compatible_rejects_changed_options() -> None:
             module.check_resume_compatible(ckpt, **{**b1, key: value})
     with pytest.raises(RuntimeError, match="real_repeat"):
         module.check_resume_compatible({**ckpt, "real_repeat": 3}, **b1)
+
+
+def test_eval_fixed_mean_refuses_ds17_through_relative_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A relative path inside a ds17 folder must still be refused for fixed_mean."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_unet_gates_ds17_rel")
+    inner = tmp_path / "03_ds17_val_20" / "labels"
+    inner.mkdir(parents=True)
+    monkeypatch.chdir(inner)
+    with pytest.raises(PermissionError, match="training labels"):
+        module.train_mean_lesion_ratio(Path("."))
+
+
+@pytest.mark.parametrize("split", ["test", " TEST ", "Test"])
+def test_eval_split_csv_rejects_test_rows_with_bom(tmp_path: Path, split: str) -> None:
+    """Test rows are refused regardless of case, spaces or a UTF-8 BOM header."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_unet_gates_split_bom")
+    split_csv = tmp_path / "split.csv"
+    split_csv.write_text(
+        f"split,class,relpath\nval,Tomato___healthy,a.jpg\n{split},Tomato___healthy,b.jpg\n",
+        encoding="utf-8-sig",
+    )
+    pv_dir = tmp_path / "pv"
+    pv_dir.mkdir()
+    with pytest.raises(AssertionError, match="test split"):
+        module._load_healthy_paths(split_csv, pv_dir, 5)
+    val_dir = tmp_path / "val"
+    val_dir.mkdir()
+    (val_dir / "mapping.csv").write_text(
+        f"split,expected_mask,work_image\n{split},m.png,i.png\n", encoding="utf-8-sig"
+    )
+    with pytest.raises(AssertionError, match="test split"):
+        module._load_val_cases(val_dir)

@@ -690,3 +690,15 @@ def test_legacy_build_records_v1_policy(tmp_path: Path) -> None:
     assert report["synthesis_policy"]["halo_as_lesion"] is False
     assert report["ds18"]["halo_px"]["labelled_lesion"] == 0
     assert report["mask_integrity"]["lesion_outside_leaf"] == 0
+
+
+def test_fit_rgb_upscale_is_bilinear_like_preprocess() -> None:
+    """Small sources are upscaled with INTER_LINEAR (SPEC-unet-preprocess.md)."""
+    from tools.phase4.build_ds18_package import _fit_rgb
+
+    rng = np.random.default_rng(20261206)
+    small = rng.integers(0, 256, size=(100, 100, 3), dtype=np.uint8)
+    out = _fit_rgb(small)
+    assert out.shape == (256, 256, 3) and out.dtype == np.uint8
+    np.testing.assert_array_equal(out, cv2.resize(small, (256, 256), interpolation=cv2.INTER_LINEAR))
+    assert not np.array_equal(out, cv2.resize(small, (256, 256), interpolation=cv2.INTER_AREA))

@@ -283,3 +283,83 @@ def test_compare_cli(tmp_path: Path) -> None:
     assert sbr.main(["compare", "--gate-c", str(path), "--out-md", str(out_md)]) == 0
     text = out_md.read_text(encoding="utf-8")
     assert "| gate_c_x |" in text and "no clear difference" in text
+
+
+def test_backbone_from_colab_run_name() -> None:
+    assert sbr._backbone_from_run_name("bb_unet_mnv3l_s20261127") == "unet_mnv3l"
+    assert sbr._backbone_from_run_name("fpn_effb0-20261128") == "fpn_effb0"
+    assert sbr._backbone_from_run_name("odd_name") == "odd_name"
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_opt_float_drops_non_finite(value: float) -> None:
+    assert sbr._opt_float(value) is None
+
+
+def test_compare_keeps_failed_cases_in_denominator() -> None:
+    report = _gate_c_report(
+        [0.6, 0.8, None],
+        [0.4, 0.6, None],
+        {"point": 0.1, "ci_lo": 0.03, "ci_hi": 0.2},
+    )
+    report["unet"]["per_case"][1]["status"] = "error"
+    row = sbr.compare_gate_c(report)
+    assert row["paired_n"] == 2
+    assert row["paired_candidate_mean"] == pytest.approx(0.3)
+    assert row["paired_baseline_mean"] == pytest.approx(0.5)
+
+
+def test_compare_uses_reported_n_without_per_case_baseline() -> None:
+    report = _gate_c_report([0.5], [0.4], {"point": 0.1, "ci_lo": 0.0, "ci_hi": 0.2})
+    del report["baseline_model"]["per_case_baseline_dice"]
+    report["baseline_model"]["lesion_dice_n"] = 17
+    report["unet"]["healthy_fp"] = None
+    row = sbr.compare_gate_c(report)
+    assert row["baseline_dice_n"] == 17
+
+
+def test_duplicate_seed_arguments_are_counted_once(tmp_path: Path) -> None:
+    for seed in SEEDS:
+        make_run(tmp_path, "unet_mnv3l", seed, 0.55)
+    runs = sbr.collect_runs(tmp_path)
+    rows = sbr.summarize_backbones(
+        runs, backbones=["unet_mnv3l"], seeds=[SEEDS[0], SEEDS[1], SEEDS[0]]
+    )
+    assert rows[0]["n_runs"] == 2
+    assert not any("missing" in p for p in rows[0]["problems"])
+
+
+def test_collect_runs_skips_plain_files(tmp_path: Path) -> None:
+    make_run(tmp_path, "unet_mnv3l", SEEDS[0], 0.55)
+    (tmp_path / "notes.txt").write_text("x", encoding="utf-8")
+    assert len(sbr.collect_runs(tmp_path)) == 1
+
+
+def test_summarize_cli_creates_output_folders(tmp_path: Path) -> None:
+    make_eight(tmp_path / "runs")
+    out_json = tmp_path / "a" / "b" / "summary.json"
+    out_md = tmp_path / "c" / "d" / "summary.md"
+    sbr.main(
+        [
+            "summarize",
+            "--runs-dir", str(tmp_path / "runs"),
+            "--b1-model", "b1.onnx",
+            "--out-json", str(out_json),
+            "--out-md", str(out_md),
+        ]
+    )
+    assert out_json.is_file() and out_md.is_file()
+
+
+def test_summarize_cli_refuses_sealed_output(tmp_path: Path) -> None:
+    make_eight(tmp_path / "runs")
+    with pytest.raises(PermissionError):
+        sbr.main(
+            [
+                "summarize",
+                "--runs-dir", str(tmp_path / "runs"),
+                "--b1-model", "b1.onnx",
+                "--out-json", str(tmp_path / "LeafTrace_sealed" / "s.json"),
+                "--out-md", str(tmp_path / "s.md"),
+            ]
+        )
