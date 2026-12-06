@@ -16,20 +16,20 @@
 | QC 9종 | 없음 | 있음(`qc.rs`) |
 | U-Net logits 처리 | 있음(JS) | 없음 |
 
-그래서 `postprocess.js` 머리 주석의 "Rust 코어를 그대로 꽂는다"는 설명은 지금 Rust 코어와 맞지 않는다. Rust 코어에는 U-Net 출력(logits)을 받는 입구가 없고, 웹 쪽에는 규칙 엔진 전체를 부르는 입구가 없다.
+그래서 `postprocess.js`의 단계별 규격에 지금 Rust 코어를 그대로 꽂을 수 없다(머리 주석에도 이 주의와 이 문서 경로를 적어 두었다). Rust 코어에는 U-Net 출력(logits)을 받는 입구가 없고, 웹 쪽에는 규칙 엔진 전체를 부르는 입구가 없다.
 
 ## 2. 정리 방향
 
 두 엔진을 억지로 한 규격에 넣지 않고, 웹에서 엔진을 나눠 둔다.
 
 1. **웹 규칙 엔진 어댑터 추가(웹)**: `web/src/rule_engine.js`가 `lt_core.wasm`을 불러 `lt_alloc` → `lt_analyze` → 슬롯 0(레코드), `dump_stages: true`면 슬롯 3·5(잎·병반 mid 마스크)와 슬롯 8(QC)을 읽는다. 화면에서 "U-Net / 규칙 엔진"을 고를 수 있게 하고, 결과 표시·JSON 저장은 같은 코드를 쓴다.
-2. **U-Net 후처리 입구 추가(Rust)**: `lt_unet_post(logits_ptr, in_h, in_w, work_rgb_ptr, w, h, meta_ptr, meta_len)`를 새로 내보낸다. 안에서 softmax → 쌍선형 확대 → 3단 마스크 → `quantify` → Lab → QC 9종(`ort_runner._analyze_core`와 같이 `otsu_eta=0`, `gate_zeroed=false`) → 32열 레코드(`engine=wasm_unet`)를 만든다. 출력 슬롯 번호는 `lt_analyze`와 같게 맞춘다.
+2. **U-Net 후처리 입구 추가(Rust)**: `lt_unet_post(logits_ptr, in_h, in_w, work_rgb_ptr, w, h, meta_ptr, meta_len)`를 새로 내보낸다. 안에서 softmax → 쌍선형 확대(여백 캔버스 크기로 올린 뒤 원본 위치만 잘라냄, `SPEC-unet-preprocess.md`) → 3단 마스크 → `quantify` → Lab → QC 9종(`ort_runner._analyze_core`와 같이 `otsu_eta=0`, `gate_zeroed=false`) → 32열 레코드(`engine=wasm_unet`)를 만든다. 출력 슬롯 번호는 `lt_analyze`와 같게 맞춘다.
 3. **웹 `postprocess.js` 규격 축소**: Rust 입구가 생기면 웹 후처리 규격을 `{ name, analyzeUnet(logits, inH, inW, workRgb, w, h, meta) → { record, masks, qcFlags } }` 하나로 줄이고, 지금의 단계별 4함수는 JS 구현 안쪽으로 숨긴다. Rust 쪽 어댑터는 이 함수 하나만 채우면 된다.
 4. **대조 시험**: `tests/test_web_parity.py`에 `lt_unet_post` 결과를 Python `UnetOnnxRunner`(같은 logits 주입)와 비교하는 항목을 더한다. 기존 `run_port_checks`처럼 마스크·수치·QC가 0픽셀 차이여야 통과로 본다. 쌍선형 확대는 cv2 float 경로와 ulp 수준 차이가 있어(현재 JS도 신뢰도 맵 오차 1e-5 이내) 경계 화소 몇 개는 허용 범위를 먼저 정한다.
 
 ## 3. 순서와 선행 조건
 
-1. 비정사각 사진 전처리 통일(여백 채우기 여부)이 먼저 끝나야 한다. 이 결정이 `preprocess`·`decode`의 모양(여백 영역 잘라 내기 포함)을 바꾸므로 Rust 입구는 그 뒤에 만든다.
+1. 비정사각 사진 전처리 통일(여백 채우기)은 끝났다: 규격 `SPEC-unet-preprocess.md`, 웹 반영 `3406d94`. Rust 입구는 이 규격의 `preprocess`·`decode`(여백 영역 잘라 내기 포함)를 그대로 따른다.
 2. 위 2번(Rust `lt_unet_post`)과 4번(대조) → 3번(웹 규격 축소) → 1번(규칙 엔진 어댑터) 순서로 진행한다.
 3. 끝나면 웹 기록의 `qc_flags`가 채워지고 `extra.qc_flags_available`이 `true`가 된다.
 

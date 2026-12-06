@@ -59,6 +59,8 @@ LeafTrace는 같은 측정을 세 곳에서 돌릴 수 있게 짜여 있습니�
 | CPU 추론 P95 (256 / 1024) | ≤ 150 / 1000 ms |
 | 웹 추론 P95 | ≤ 150 ms |
 
+웹 추론 P95 실측은 Cloudflare 배포본에서 4스레드 48.7 / 72.0 ms(2회 측정)로 통과, 1스레드는 미달이다. 교차 출처 격리 헤더가 있어야 다중 스레드가 켜진다. 근거: `docs/evidence/phase5/2026-12-05_cloudflare_deploy/cloudflare_deploy_report.md`.
+
 ## 폴더 구조
 
 | 경로 | 내용 |
