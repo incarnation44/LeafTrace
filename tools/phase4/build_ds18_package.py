@@ -115,18 +115,19 @@ def _border_fill(rgb: np.ndarray) -> tuple[int, ...]:
 
 
 def _fit_rgb(rgb: np.ndarray) -> np.ndarray:
-    """Return a 256x256 uint8 RGB array (integer area downscale when possible).
+    """Return a 256x256 uint8 RGB array (integer area downscale, bilinear upscale).
 
-    Non-square sources are padded to a square with the border colour first.
+    Non-square sources are padded to a square with the border colour first, matching
+    ``SPEC-unet-preprocess.md`` and ``leaftrace.unet.preprocess_unet_rgb``.
     """
     arr = np.asarray(rgb, dtype=np.uint8)
     if arr.shape[:2] == (SIZE, SIZE):
         return arr
-    arr = _pad_to_square(arr, _border_fill(arr))
+    arr = np.ascontiguousarray(_pad_to_square(arr, _border_fill(arr)))
     height, width = arr.shape[:2]
     if height >= SIZE and width >= SIZE:
         return resize_area_int(arr, SIZE, SIZE)
-    return cv2.resize(arr, (SIZE, SIZE), interpolation=cv2.INTER_AREA)
+    return cv2.resize(arr, (SIZE, SIZE), interpolation=cv2.INTER_LINEAR)
 
 
 def _fit_mask(mask: np.ndarray) -> np.ndarray:

@@ -1228,7 +1228,7 @@ def main(argv: list[str] | None = None) -> int:
             "(모든 입력 경로에 대해 check_input_path 선행)"),
             ("split=='val'/'test' 이미지 미사용: 건강 표본은 split=='train' & Tomato___healthy 100장, "
             "DS-18 건강은 devval 51장"),
-            "패키지 설치·git commit/push·Notion 쓰기 없음(uv 기존 .venv 그대로 사용)",
+            "패키지 설치·git commit/push 없음(uv 기존 .venv 그대로 사용)",
         ],
         "repo_files_modified": len([ln for ln in git_after.stdout.splitlines() if ln.strip()]),
         "git_status_before": git_before.stdout.strip(),

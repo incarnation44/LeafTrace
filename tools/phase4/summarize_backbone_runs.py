@@ -26,7 +26,6 @@ data; every input path is checked with ``assert_safe_path``.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import shlex
@@ -39,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 from leaftrace.evalkit.metrics import defined_lesion_dice, paired_defined_lesion_dice
+from leaftrace.hashing import sha256_file
 from leaftrace.paths import assert_safe_path
 
 DEFAULT_BACKBONES = ("unet_mnv3l", "fpn_effb0", "unetpp_mnv3s", "segformer_b0")
@@ -86,28 +86,28 @@ def _opt_float(value: Any) -> float | None:
     if value is None:
         return None
     out = float(value)
-    return None if math.isnan(out) else out
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fp:
-        for chunk in iter(lambda: fp.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return None if not math.isfinite(out) else out
 
 
 def _backbone_from_run_name(run: str) -> str:
     head, sep, tail = run.rpartition("-")
-    return head if sep and tail.isdigit() else run
+    if sep and tail.isdigit():
+        return head
+    head, sep, tail = run.rpartition("_s")
+    if sep and tail.isdigit():
+        return head.removeprefix("bb_")
+    return run
 
 
 def load_run(run_dir: Path, *, models_root: Path | None = None) -> RunSummary:
     """Read one run directory into a :class:`RunSummary`."""
+    assert_safe_path(run_dir)
+    if models_root is not None:
+        assert_safe_path(models_root)
     run = run_dir.name
     report = _read_json(run_dir / "train_report.json")
     args = report.get("args") or {}
-    if "seed" not in args:
+    if args.get("seed") is None:
         raise ValueError(f"{run_dir}: train_report.json has no args.seed")
     seed = int(args["seed"])
     backbone = str(args.get("backbone") or _backbone_from_run_name(run))
@@ -127,7 +127,7 @@ def load_run(run_dir: Path, *, models_root: Path | None = None) -> RunSummary:
     manifest = _read_json(manifest_path) if manifest_path.is_file() else {}
     if not manifest:
         warnings.append("MODEL_MANIFEST.json missing")
-    elif "seed" in manifest and int(manifest["seed"]) != seed:
+    elif manifest.get("seed") is not None and int(manifest["seed"]) != seed:
         warnings.append(
             f"MODEL_MANIFEST seed {manifest['seed']} != train_report seed {seed} (report wins)"
         )
@@ -148,8 +148,9 @@ def load_run(run_dir: Path, *, models_root: Path | None = None) -> RunSummary:
     )
     model_name = str(manifest.get("model") or DEFAULT_MODEL_NAME)
     model_path = (models_root / run if models_root else run_dir) / model_name
+    assert_safe_path(model_path)
     model_sha = manifest.get("sha256")
-    if model_path.is_file() and model_sha and _sha256(model_path) != model_sha:
+    if model_path.is_file() and model_sha and sha256_file(model_path) != model_sha:
         warnings.append(f"{model_path} sha256 does not match MODEL_MANIFEST")
 
     epoch = sel.get("best_epoch")
@@ -176,8 +177,10 @@ def collect_runs(
 ) -> list[RunSummary]:
     """Load every subdirectory of ``runs_dir`` that has a ``train_report.json``."""
     assert_safe_path(runs_dir)
+    if models_root is not None:
+        assert_safe_path(models_root)
     run_dirs = sorted(
-        p for p in runs_dir.iterdir() if (p / "train_report.json").is_file()
+        p for p in runs_dir.iterdir() if p.is_dir() and (p / "train_report.json").is_file()
     )
     return [load_run(p, models_root=models_root) for p in run_dirs]
 
@@ -201,6 +204,7 @@ def summarize_backbones(
     seeds: Sequence[int] = DEFAULT_SEEDS,
 ) -> list[dict[str, Any]]:
     """Per-backbone mean / sample std over the expected seeds, with eligibility notes."""
+    expected_seeds = list(dict.fromkeys(seeds))
     rows: list[dict[str, Any]] = []
     order = list(backbones) + sorted({r.backbone for r in runs} - set(backbones))
     for name in order:
@@ -213,13 +217,13 @@ def summarize_backbones(
                     f"duplicate seed {r.seed} ({by_seed[r.seed].run}, {r.run})"
                 )
             by_seed[r.seed] = r
-        missing = [s for s in seeds if s not in by_seed]
+        missing = [s for s in expected_seeds if s not in by_seed]
         if missing:
             problems.append(f"missing seeds {missing}")
-        extra = sorted(set(by_seed) - set(seeds))
+        extra = sorted(set(by_seed) - set(expected_seeds))
         if extra:
             problems.append(f"unexpected seeds {extra}")
-        used = [by_seed[s] for s in seeds if s in by_seed]
+        used = [by_seed[s] for s in expected_seeds if s in by_seed]
         real = [r.real_dice for r in used if r.real_dice is not None]
         if len(real) != len(used):
             problems.append("a run has no devval real Dice")
@@ -289,7 +293,7 @@ def gate_c_commands(
     )
     out: list[dict[str, str]] = []
     for r in mine:
-        out_json = f"{out_dir.rstrip('/')}/gate_c_{r.run}.json"
+        out_json = f"{out_dir.rstrip('/\\')}/gate_c_{r.run}.json"
         argv = [
             *shlex.split(python),
             EVAL_SCRIPT,
@@ -386,12 +390,18 @@ def render_summary_md(report: dict[str, Any]) -> str:
 def run_summarize(args: argparse.Namespace) -> int:
     runs_dir = Path(args.runs_dir)
     models_root = Path(args.models_root) if args.models_root else None
+    out_json = Path(args.out_json)
+    out_md = Path(args.out_md)
+    assert_safe_path(args.b1_model)
+    assert_safe_path(args.gate_c_out_dir)
+    assert_safe_path(out_json)
+    assert_safe_path(out_md)
     runs = collect_runs(runs_dir, models_root=models_root)
     if not runs:
         print(f"no train_report.json under {runs_dir}", file=sys.stderr)
         return 2
     backbones = [b.strip() for b in args.backbones.split(",") if b.strip()]
-    seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
+    seeds = list(dict.fromkeys(int(s) for s in args.seeds.split(",") if s.strip()))
     rows = summarize_backbones(runs, backbones=backbones, seeds=seeds)
     cand = pick_candidate(rows)
     commands = (
@@ -410,13 +420,13 @@ def run_summarize(args: argparse.Namespace) -> int:
         "candidate": cand,
         "gate_c_commands": commands,
     }
-    out_json = Path(args.out_json)
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     md = render_summary_md(report)
-    Path(args.out_md).write_text(md, encoding="utf-8")
+    out_md.parent.mkdir(parents=True, exist_ok=True)
+    out_md.write_text(md, encoding="utf-8")
     print(md)
     return 0 if cand else 1
 
@@ -432,12 +442,14 @@ def compare_gate_c(
         )
     unet = report["unet"]
     keys = [str(c.get("key")) for c in unet.get("per_case", [])]
-    cand_dice = [
-        _opt_float(c.get("lesion_dice_auto_leaf"))
-        if c.get("status", "ok") == "ok"
-        else None
-        for c in unet.get("per_case", [])
-    ]
+    cand_dice: list[float | None] = []
+    for c in unet.get("per_case", []):
+        dice = _opt_float(c.get("lesion_dice_auto_leaf"))
+        # Failure-in-denominator: diseased failures keep 0.0 (matching eval_unet_gates.py);
+        # only ground truths without lesion pixels are None and skipped.
+        if c.get("status", "ok") != "ok" and dice is not None:
+            dice = 0.0
+        cand_dice.append(dice)
     base_dice = [_opt_float(v) for v in base.get("per_case_baseline_dice", [])]
     n_pairs: int | None = None
     pair_means: tuple[float | None, float | None] = (None, None)
@@ -447,6 +459,11 @@ def compare_gate_c(
         if a_vals:
             pair_means = (statistics.fmean(a_vals), statistics.fmean(b_vals))
     base_defined, _ = defined_lesion_dice(base_dice, list(range(len(base_dice))))
+    base_n = (
+        len(base_defined)
+        if "per_case_baseline_dice" in base
+        else base.get("lesion_dice_n")
+    )
     diff = base["unet_minus_baseline_dice"]
     if diff["ci_lo"] >= mcid:
         verdict = "candidate better (CI above MCID)"
@@ -456,7 +473,7 @@ def compare_gate_c(
         verdict = "candidate worse"
     else:
         verdict = "no clear difference"
-    fp = unet.get("healthy_fp", {}).get("fp_rate") or {}
+    fp = (unet.get("healthy_fp") or {}).get("fp_rate") or {}
     return {
         "model_file": report["model"]["file"],
         "model_sha256": report["model"]["sha256"],
@@ -464,7 +481,7 @@ def compare_gate_c(
         "baseline_sha256": base["sha256"],
         "candidate_dice": unet["lesion_dice"],
         "baseline_dice_mean": base.get("lesion_dice_mean"),
-        "baseline_dice_n": len(base_defined),
+        "baseline_dice_n": base_n,
         "paired_n": n_pairs,
         "paired_candidate_mean": _r(pair_means[0]),
         "paired_baseline_mean": _r(pair_means[1]),
@@ -513,19 +530,27 @@ def render_compare_md(rows: Sequence[tuple[str, dict[str, Any]]], mcid: float) -
 
 
 def run_compare(args: argparse.Namespace) -> int:
+    out_json = Path(args.out_json) if args.out_json else None
+    out_md = Path(args.out_md) if args.out_md else None
+    if out_json is not None:
+        assert_safe_path(out_json)
+    if out_md is not None:
+        assert_safe_path(out_md)
     rows = []
     for path_text in args.gate_c:
         path = Path(path_text)
         rows.append((path.stem, compare_gate_c(_read_json(path), mcid=args.mcid)))
     md = render_compare_md(rows, args.mcid)
-    if args.out_json:
-        Path(args.out_json).write_text(
+    if out_json is not None:
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(
             json.dumps({name: row for name, row in rows}, ensure_ascii=False, indent=2)
             + "\n",
             encoding="utf-8",
         )
-    if args.out_md:
-        Path(args.out_md).write_text(md, encoding="utf-8")
+    if out_md is not None:
+        out_md.parent.mkdir(parents=True, exist_ok=True)
+        out_md.write_text(md, encoding="utf-8")
     print(md)
     return 0
 
