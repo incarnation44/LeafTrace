@@ -105,3 +105,27 @@ def test_check_saves_usage_and_prints_help(tmp_path: Path, capsys: pytest.Captur
     assert [s.argv for s in fake.calls] == [("colab", "usage")]
     assert (tmp_path / "usage_check.txt").is_file()
     assert "Subscription" in capsys.readouterr().out
+
+
+def test_subprocess_runner_streams_output_and_feeds_stdin(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Output is echoed as it comes (a sign-in URL is visible) and still recorded."""
+    import sys
+
+    run = ccr.subprocess_runner(tmp_path)
+    code = "import sys; print('open https://example.invalid/auth'); print(sys.stdin.read().strip())"
+    res = run(ccr.Step("x", (sys.executable, "-c", code), stdin="hello\n"))
+    assert res.returncode == 0
+    assert res.stdout == "open https://example.invalid/auth\nhello\n"
+    assert "open https://example.invalid/auth" in capsys.readouterr().out
+
+
+def test_subprocess_runner_keeps_stderr_on_failure(tmp_path: Path) -> None:
+    import sys
+
+    run = ccr.subprocess_runner(tmp_path)
+    code = "import sys; print('out'); sys.stderr.write('boom' + chr(10)); sys.exit(3)"
+    res = run(ccr.Step("x", (sys.executable, "-c", code)))
+    assert res.returncode == 3
+    assert res.stdout == "out\nboom\n"

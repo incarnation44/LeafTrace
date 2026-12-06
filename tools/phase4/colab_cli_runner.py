@@ -34,10 +34,12 @@ import json
 import shutil
 import subprocess
 import sys
+import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import IO, TextIO
 
 from leaftrace.hashing import sha256_file
 
@@ -110,15 +112,51 @@ def build_run_steps(session: str, gpu: str, notebook: Path, log_name: str = "col
     return steps, stop
 
 
+def _tee(stream: IO[str], sink: TextIO, buf: list[str]) -> None:
+    for line in iter(stream.readline, ""):
+        buf.append(line)
+        sink.write(line)
+        sink.flush()
+    stream.close()
+
+
 def subprocess_runner(cwd: Path) -> Runner:
+    """Run a step while echoing its output live and keeping a copy.
+
+    Output is shown as it arrives (not after the command ends), so a first-run
+    Google sign-in URL from ``colab`` is visible, and stdin stays attached to the
+    terminal for steps without ``stdin`` so a pasted auth code reaches ``colab``.
+    """
+
     def run(step: Step) -> StepResult:
         print("$", " ".join(step.argv), flush=True)
-        proc = subprocess.run(
-            list(step.argv), input=step.stdin, capture_output=True, text=True, cwd=cwd, check=False
+        proc = subprocess.Popen(
+            list(step.argv),
+            stdin=subprocess.PIPE if step.stdin is not None else None,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=cwd,
         )
-        out = proc.stdout + (proc.stderr if proc.returncode else "")
-        print(out, end="" if out.endswith("\n") or not out else "\n", flush=True)
-        return StepResult(step.name, proc.returncode, out)
+        out_buf: list[str] = []
+        err_buf: list[str] = []
+        readers = [
+            threading.Thread(target=_tee, args=(proc.stdout, sys.stdout, out_buf), daemon=True),
+            threading.Thread(target=_tee, args=(proc.stderr, sys.stderr, err_buf), daemon=True),
+        ]
+        for t in readers:
+            t.start()
+        if step.stdin is not None:
+            assert proc.stdin is not None
+            proc.stdin.write(step.stdin)
+            proc.stdin.close()
+        returncode = proc.wait()
+        for t in readers:
+            t.join()
+        out = "".join(out_buf) + ("".join(err_buf) if returncode else "")
+        return StepResult(step.name, returncode, out)
 
     return run
 
