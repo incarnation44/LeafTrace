@@ -42,7 +42,7 @@
 
 - Colab 노트북: `tools/phase4/colab/backbone_experiments.ipynb`
   (끊겨도 다시 돌리면 끝난 실행은 건너뛰고 `--resume`으로 이어감, 데이터 manifest 해시 `216edefe…` 확인)
-- 노트북의 `EXPECTED_SHA256`은 이 브랜치 스크립트 해시다. 리베이스로 스크립트가 바뀌면 새 값으로 바꾼다.
+- 노트북은 GitHub 커밋(`SCRIPT_COMMIT`)에서 학습 스크립트를 받아 `EXPECTED_SHA256`과 맞는지 확인한다. 스크립트가 바뀐 커밋으로 옮기면 두 값을 같이 바꾼다.
 - 한 줄 예: `python train_unet_kaggle.py --mode train --backbone segformer_b0 --seed 20261127 --data-root <data> --out-dir <out> --epochs 60 --patience 1000 --select-metric real_dice`
 - 내보내기: `--mode export`는 체크포인트에 기록된 arch·encoder로 모델을 다시 만든다(인자 불필요).
 
