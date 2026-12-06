@@ -149,15 +149,17 @@ def _load_val_cases(val_dir: Path) -> list[dict[str, object]]:
     """Load DS-17 validation images plus their {0, 1, 2} manual masks."""
     _assert_safe_path(val_dir)
     mapping_path = val_dir / "mapping.csv"
-    with mapping_path.open(newline="", encoding="utf-8") as fp:
+    with mapping_path.open(newline="", encoding="utf-8-sig") as fp:
         rows = list(csv.DictReader(fp))
-    if any(r.get("split") == "test" for r in rows):
+    if any((r.get("split") or "").strip().lower() == "test" for r in rows):
         raise AssertionError(f"{mapping_path} must never contain test split rows")
 
     cases: list[dict[str, object]] = []
     for row in rows:
         mask_path = val_dir / "masks" / row["expected_mask"]
         image_path = val_dir / "images" / row["work_image"]
+        _assert_safe_path(mask_path)
+        _assert_safe_path(image_path)
         if not (mask_path.is_file() and image_path.is_file()):
             continue
         loaded = load_image_srgb(image_path)
@@ -219,7 +221,9 @@ def train_mean_lesion_ratio(label_dir: Path) -> tuple[float, int]:
     the validation labels it is evaluated on.
     """
     _assert_safe_path(label_dir)
-    if "ds17" in str(label_dir).replace("\\", "/").lower():
+    raw_norm = str(label_dir).replace("\\", "/").lower()
+    abs_norm = os.path.normpath(os.path.abspath(str(label_dir))).replace("\\", "/").lower()
+    if "ds17" in raw_norm or "ds17" in abs_norm:
         raise PermissionError(f"fixed_mean must come from training labels, not {label_dir}")
     mapping_path = label_dir / "mapping.csv"
     with mapping_path.open(newline="", encoding="utf-8-sig") as fp:
@@ -232,6 +236,7 @@ def train_mean_lesion_ratio(label_dir: Path) -> tuple[float, int]:
                 "fixed_mean needs training labels only"
             )
         mask_path = label_dir / "masks" / row["expected_mask"]
+        _assert_safe_path(mask_path)
         ratios.append(_case_gt_ratio(load_manual_mask_012(mask_path)))
     if not ratios:
         raise RuntimeError(f"No training masks listed in {mapping_path}")
@@ -360,6 +365,8 @@ def _eval_case_metrics(
         others[name] = base[name]["dice"]
     for name, dices in others.items():
         a_vals, b_vals, pair_groups = paired_defined_lesion_dice(unet["dice"], dices, groups)
+        if not a_vals:
+            raise ValueError(f"no case has a defined lesion Dice for both unet and {name}")
         paired[f"unet_minus_{name}_dice"] = _round_ci(
             paired_cluster_bootstrap_diff(
                 a_vals, b_vals, pair_groups, n_resamples=n_resamples, seed=SEED
@@ -374,7 +381,7 @@ def _unet_case_dice(
 ) -> list[float | None]:
     """Per-case lesion Dice (auto leaf) of one U-Net, in ``cases`` order.
 
-    ``None`` marks a case where Dice is undefined (no lesion in GT and prediction).
+    ``None`` marks a case where Dice is undefined (no lesion pixels in GT).
     """
     dices: list[float | None] = []
     for case in cases:
@@ -439,9 +446,9 @@ def _load_healthy_paths(split_csv: Path, pv_dir: Path, limit: int) -> list[Path]
     _assert_safe_path(pv_dir)
     if limit <= 0 or not split_csv.is_file() or not pv_dir.is_dir():
         return []
-    with split_csv.open(newline="", encoding="utf-8") as fp:
+    with split_csv.open(newline="", encoding="utf-8-sig") as fp:
         rows = list(csv.DictReader(fp))
-    if any(r.get("split") == "test" for r in rows):
+    if any((r.get("split") or "").strip().lower() == "test" for r in rows):
         raise AssertionError(f"{split_csv} must never contain test split rows")
     healthy = sorted(
         [r for r in rows if r.get("split") == "val" and r.get("class") == "Tomato___healthy"],
@@ -449,7 +456,10 @@ def _load_healthy_paths(split_csv: Path, pv_dir: Path, limit: int) -> list[Path]
     )
     rng = random.Random(SEED)
     rng.shuffle(healthy)
-    return [pv_dir / r["relpath"] for r in healthy[:limit]]
+    paths = [pv_dir / r["relpath"] for r in healthy[:limit]]
+    for path in paths:
+        _assert_safe_path(path)
+    return paths
 
 
 def _eval_healthy_fp(runner: UnetOnnxRunner, paths: list[Path]) -> dict[str, Any]:
@@ -589,6 +599,12 @@ def run_gate_c(args: argparse.Namespace) -> int:
     out_json = Path(args.out_json)
     _assert_safe_path(val_dir)
     _assert_safe_path(out_json)
+    _assert_safe_path(args.model)
+    if args.profile:
+        _assert_safe_path(args.profile)
+    baseline_model = getattr(args, "baseline_model", None)
+    if baseline_model:
+        _assert_safe_path(baseline_model)
 
     profile = load_profile(args.profile)
     cases = _load_val_cases(val_dir)
@@ -617,9 +633,9 @@ def run_gate_c(args: argparse.Namespace) -> int:
     unet_summary["healthy_fp"] = healthy
 
     baseline_block: dict[str, Any] | None = None
-    if getattr(args, "baseline_model", None):
+    if baseline_model:
         base_runner = UnetOnnxRunner(
-            args.baseline_model, profile, intra_op_num_threads=args.threads
+            baseline_model, profile, intra_op_num_threads=args.threads
         )
         base_dice = _unet_case_dice(base_runner, cases)
         exact_unet = _unet_case_dice(runner, cases)
@@ -757,7 +773,11 @@ def _bench_model(
 
 def run_bench_quant(args: argparse.Namespace) -> int:
     """Benchmark FP32 (and optional INT8) ONNX models on this CPU."""
+    out_json = Path(args.out_json)
     _assert_safe_path(args.fp32)
+    _assert_safe_path(out_json)
+    if args.int8:
+        _assert_safe_path(args.int8)
     if args.image:
         image_path = Path(args.image)
         _assert_safe_path(image_path)
@@ -770,7 +790,6 @@ def run_bench_quant(args: argparse.Namespace) -> int:
 
     rows = [_bench_model("fp32", Path(args.fp32), feed, args.warmup, args.repeats)]
     if args.int8:
-        _assert_safe_path(args.int8)
         rows.append(_bench_model("int8", Path(args.int8), feed, args.warmup, args.repeats))
 
     if len(rows) == 2:
@@ -797,8 +816,6 @@ def run_bench_quant(args: argparse.Namespace) -> int:
         "models": rows,
     }
 
-    out_json = Path(args.out_json)
-    _assert_safe_path(out_json)
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
