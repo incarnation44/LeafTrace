@@ -86,3 +86,53 @@ def test_photo_parity_dump_index_keeps_inconsistent_batches(tmp_path: Path) -> N
         dump_index(tmp_path, subprocess.CompletedProcess([], 2, "", "boom"))
     with pytest.raises(SystemExit, match="golden dump failed"):
         dump_index(tmp_path / "missing", subprocess.CompletedProcess([], 0, "", ""))
+
+
+def test_dump_tools_refuse_sealed_paths(tmp_path: Path) -> None:
+    import pytest
+
+    sealed = tmp_path / "LeafTrace_sealed"
+    sealed.mkdir()
+    with pytest.raises(PermissionError):
+        dir_cases(sealed)
+    with pytest.raises(PermissionError):
+        run_dump("ds11", sealed / "out")
+
+
+def test_photo_parity_rejects_missing_wasm(tmp_path: Path) -> None:
+    import pytest
+
+    from tools.phase5.run_photo_parity import main
+
+    with pytest.raises(SystemExit, match="WASM file not found"):
+        main(["--src", str(tmp_path), "--work", str(tmp_path / "w"), "--targets", "wasm",
+              "--wasm", str(tmp_path / "missing.wasm")])
+
+
+def test_photo_parity_refuses_sealed_src(tmp_path: Path) -> None:
+    import pytest
+
+    from tools.phase5.run_photo_parity import main
+
+    sealed = tmp_path / "LeafTrace_sealed"
+    sealed.mkdir()
+    with pytest.raises(PermissionError):
+        main(["--src", str(sealed), "--work", str(tmp_path / "w"), "--targets", "native"])
+
+
+def test_port_checks_refuse_sealed_work(tmp_path: Path) -> None:
+    import pytest
+
+    from tools.phase5.run_port_checks import main
+
+    with pytest.raises(PermissionError):
+        main(["--work", str(tmp_path / "LeafTrace_sealed" / "w")])
+
+
+def test_port_checks_run_decodes_utf8() -> None:
+    import sys
+
+    from tools.phase5.run_port_checks import run
+
+    res = run([sys.executable, "-c", "import sys; sys.stdout.buffer.write('잎 병반'.encode('utf-8'))"])
+    assert res.stdout == "잎 병반"
