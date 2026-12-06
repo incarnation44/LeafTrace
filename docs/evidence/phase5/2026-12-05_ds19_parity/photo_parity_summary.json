@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "n_photos": 106,
+  "n_stage_checks_per_target": 742,
+  "n_fail": {
+    "wasm": 0
+  },
+  "fail_by_stage": {
+    "wasm": {
+      "1_int_area": 0,
+      "2_det_lab": 0,
+      "3_leaf_seg": 0,
+      "4_lesion": 0,
+      "5_quantify": 0,
+      "6_qc": 0,
+      "7_record": 0
+    }
+  },
+  "targets": [
+    "wasm"
+  ],
+  "cases_all_pass": 106,
+  "python_records_consistent": true,
+  "input_list_sha256": "bf3d144894776a1b67f83608dcc38e5f63e5ce0056777a305eb650b8f6428750",
+  "golden_aggregate_sha256": "835504ee7fb122579426744fc7027cfdac5fca1698849c900c9bb3a3ae6a8cd3",
+  "golden_files": 1166,
+  "wasm_sha256": "f1c4e6d19a98a401ea8bba07e7a534c9aea09f621ab2f99c94ee0186b952800b",
+  "python_env": {
+    "numpy": "2.5.5",
+    "opencv": "4.14.0",
+    "platform": "Windows AMD64",
+    "python": "3.12.14"
+  },
+  "status_counts": {
+    "ok": 106
+  },
+  "inventory": {
+    "inventory_sha256": "0b707bd6fdcdaa981d7f34fb1d652382ea36e7e376f6aecdfb12bd964df0a5a4",
+    "inventory_rows": 106,
+    "photos": 106,
+    "photos_not_in_inventory": [],
+    "inventory_not_in_folder": 0,
+    "match": true
+  }
+}
