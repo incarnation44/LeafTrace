@@ -1,0 +1,203 @@
+diff --git a/tools/phase4/train_unet_kaggle.py b/tools/phase4/train_unet_kaggle.py
+index 722b728..3bf0988 100644
+--- a/tools/phase4/train_unet_kaggle.py
++++ b/tools/phase4/train_unet_kaggle.py
+@@ -474,6 +474,70 @@ def nd02_loss(logits: object, target: object, full: object) -> object:
+     return (w * full_per_sample + (1.0 - w) * partial_per_sample).mean()
+ 
+ 
++LOSS_CHOICES = ("nd02", "focal_tversky")
++TVERSKY_ALPHA = 0.3  # false-positive weight
++TVERSKY_BETA = 0.7  # false-negative (missed lesion) weight
++TVERSKY_GAMMA = 0.75
++
++
++def focal_tversky_loss(logits: object, target: object, full: object) -> object:
++    """ND-02 variant whose lesion Dice term becomes a Focal Tversky term.
++
++    For ``full == 1`` samples: ``0.5 * WCE(weights=[1.0, 1.0, 4.0])`` plus ``0.5 *``
++    the mean of ``[1 - Dice(bg), 1 - Dice(leaf), (1 - TI(lesion)) ** gamma]`` where
++    ``TI = TP / (TP + alpha * FP + beta * FN)`` (alpha 0.3, beta 0.7, gamma 0.75),
++    so a missed lesion pixel costs more than a false one. ``full == 0`` samples keep
++    the exact ND-02 partial term.
++    """
++    import torch
++    import torch.nn.functional as F
++
++    logp = F.log_softmax(logits, dim=1)
++    weight = torch.tensor(CLASS_WEIGHTS, dtype=logits.dtype, device=logits.device)
++    wce_per_sample = F.nll_loss(logp, target, weight=weight, reduction="none").flatten(1).mean(1)
++
++    probs = torch.exp(logp)
++    onehot = F.one_hot(target, NUM_CLASSES).permute(0, 3, 1, 2).to(probs.dtype)
++    dims = (2, 3)
++    inter = (probs * onehot).sum(dims)
++    denom = probs.sum(dims) + onehot.sum(dims)
++    dice_loss = 1.0 - (2.0 * inter + 1e-6) / (denom + 1e-6)
++    fp = (probs * (1.0 - onehot)).sum(dims)
++    fn = ((1.0 - probs) * onehot).sum(dims)
++    tversky = (inter + 1e-6) / (inter + TVERSKY_ALPHA * fp + TVERSKY_BETA * fn + 1e-6)
++    lesion_term = (1.0 - tversky[:, 2]).clamp_min(0.0) ** TVERSKY_GAMMA
++    per_class = torch.stack((dice_loss[:, 0], dice_loss[:, 1], lesion_term), dim=1)
++    full_per_sample = 0.5 * wce_per_sample + 0.5 * per_class.mean(1)
++
++    fg_logp = torch.logsumexp(logp[:, 1:], dim=1)
++    partial_px = torch.where(target == 0, -logp[:, 0], -fg_logp)
++    partial_per_sample = partial_px.flatten(1).mean(1)
++
++    w = full.to(full_per_sample.dtype)
++    return (w * full_per_sample + (1.0 - w) * partial_per_sample).mean()
++
++
++def train_loss_fn(name: str) -> object:
++    """Return the training loss callable for ``--loss``."""
++    if name == "nd02":
++        return nd02_loss
++    if name == "focal_tversky":
++        return focal_tversky_loss
++    raise ValueError(f"unknown loss {name!r}; choose from {LOSS_CHOICES}")
++
++
++def repeat_real_samples(samples: list[Sample], repeat: int) -> list[Sample]:
++    """Append ``repeat - 1`` extra copies of the real-photo (ds16) full=1 samples.
++
++    ``repeat <= 1`` returns the list unchanged (v1/B1 behaviour). Copies keep the
++    same files, so each repeat still gets its own per-index augmentation draw.
++    """
++    if repeat <= 1:
++        return list(samples)
++    real = [s for s in samples if s.full == 1 and sample_tag(s) == REAL_SOURCE_TAG]
++    return list(samples) + real * (int(repeat) - 1)
++
++
+ def binary_dice(pred: np.ndarray, target: np.ndarray) -> float:
+     """Binary Dice with both-empty -> 1.0 and one-empty -> 0.0."""
+     p = np.asarray(pred, dtype=bool)
+@@ -728,12 +792,13 @@ def _make_loader(
+     shuffle: bool,
+     num_workers: int,
+     seed: int = SEED,
++    size: int = INPUT_SIZE,
+ ) -> object:
+     torch = _torch()
+     generator = torch.Generator()
+     generator.manual_seed(seed)
+     return torch.utils.data.DataLoader(
+-        LeafMaskDataset(samples, augment=augment, seed=seed),
++        LeafMaskDataset(samples, augment=augment, seed=seed, size=size),
+         batch_size=batch_size,
+         shuffle=shuffle,
+         num_workers=num_workers,
+@@ -1483,6 +1548,19 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+     dev_full = [s for s in dev_samples if s.full == 1]
+     if not train_samples:
+         raise RuntimeError(f"No training samples found under {args.data_root}")
++    base_train_count = len(train_samples)
++    real_repeat = int(getattr(args, "real_repeat", 1))
++    train_samples = repeat_real_samples(train_samples, real_repeat)
++    real_train_n = sum(
++        1 for s in train_samples if s.full == 1 and sample_tag(s) == REAL_SOURCE_TAG
++    )
++    loss_name = str(getattr(args, "loss", "nd02"))
++    loss_fn = train_loss_fn(loss_name)
++    print(
++        f"train samples {base_train_count} -> {len(train_samples)} "
++        f"(real ds16 rows {real_train_n}, repeat {real_repeat}), loss {loss_name}",
++        flush=True,
++    )
+     if not dev_full:
+         raise RuntimeError("No devval full=1 samples available for checkpoint selection")
+ 
+@@ -1506,6 +1584,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+         max_healthy_fp=float(getattr(args, "select_max_healthy_fp", SELECT_MAX_HEALTHY_FP)),
+     )
+ 
++    train_size = validate_export_size(getattr(args, "train_size", INPUT_SIZE))
+     device = _device()
+     model = build_model(pretrained=True).to(device)
+     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+@@ -1520,6 +1599,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+         shuffle=True,
+         num_workers=args.num_workers,
+         seed=args.seed,
++        size=train_size,
+     )
+     dev_loader = _make_loader(
+         dev_full,
+@@ -1528,6 +1608,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+         shuffle=False,
+         num_workers=args.num_workers,
+         seed=args.seed,
++        size=train_size,
+     )
+ 
+     last_path = out_dir / CHECKPOINT_FILES["last"]
+@@ -1558,7 +1639,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+                 full = full.to(device, non_blocking=True)
+                 optimizer.zero_grad(set_to_none=True)
+                 with torch.autocast(device_type=device.type, enabled=use_amp):
+-                    loss = nd02_loss(model(images), targets, full)
++                    loss = loss_fn(model(images), targets, full)
+                 scaler.scale(loss).backward()
+                 scaler.step(optimizer)
+                 scaler.update()
+@@ -1590,7 +1671,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+                 "bad": progress.bad,
+                 "ep": epoch + 1,
+                 "encoder": ENCODER_NAME,
+-                "input_size": INPUT_SIZE,
++                "input_size": train_size,
+                 "classes": NUM_CLASSES,
+                 "seed": args.seed,
+                 "val_lesion_dice": record["val_lesion_dice"],
+@@ -1640,6 +1721,10 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+         train_count=len(train_samples),
+         out_dir=out_dir,
+     )
++    report["args"] = {key: value for key, value in sorted(vars(args).items())}
++    report["argv"] = list(sys.argv)
++    report["base_train_count"] = base_train_count
++    report["real_train_rows"] = real_train_n
+     _write_json(out_dir / "train_report.json", report)
+     print(json.dumps(report, ensure_ascii=False, indent=2))
+     return report
+@@ -1966,6 +2051,27 @@ def build_parser() -> argparse.ArgumentParser:
+     )
+     parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
+     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
++    parser.add_argument(
++        "--loss",
++        choices=LOSS_CHOICES,
++        default="nd02",
++        help="Training loss for full=1 samples (default nd02 = v1/B1)",
++    )
++    parser.add_argument(
++        "--real-repeat",
++        type=int,
++        default=1,
++        help="Repeat each real-photo (ds16) training sample this many times per epoch",
++    )
++    parser.add_argument(
++        "--train-size",
++        type=int,
++        default=INPUT_SIZE,
++        help=(
++            "Square training/validation input size, a multiple of 32 (default 256). "
++            "Stored as the checkpoint input_size, so export keeps it as the base size"
++        ),
++    )
+     parser.add_argument("--patience", type=int, default=DEFAULT_PATIENCE)
+     parser.add_argument("--lr", type=float, default=DEFAULT_LR)
+     parser.add_argument("--num-workers", type=int, default=2)
+@@ -2034,6 +2140,11 @@ def main(argv: list[str] | None = None) -> int:
+     """Dispatch the requested stage(s)."""
+     parser = build_parser()
+     args = parser.parse_args(argv)
++    print("argv: " + " ".join(sys.argv if argv is None else ["<main>", *argv]), flush=True)
++    try:
++        validate_export_size(args.train_size)
++    except (TypeError, ValueError) as exc:
++        parser.error(f"--train-size: {exc}")
+     if args.export_sizes is not None:
+         # Fail before training starts instead of at the export stage.
+         try:

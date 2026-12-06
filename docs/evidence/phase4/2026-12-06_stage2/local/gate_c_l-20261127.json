@@ -1,0 +1,429 @@
+{
+  "experiment": "gate_c",
+  "ts_utc": "2026-12-05T13:49:20+00:00",
+  "machine": {
+    "hostname": "REDACTED",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 12,
+    "python_version": "3.12.14"
+  },
+  "model": {
+    "file": "leaftrace_unet.onnx",
+    "sha256": "94de565ca11a85e65be95f5413e6e24da5b080e522a5d511e8bde3393e3296ad",
+    "size_bytes": 14446537
+  },
+  "profile": {
+    "version": "tomato_v1",
+    "params_hash": "21128d3a782ada10",
+    "q_index": 3
+  },
+  "val_cases": 20,
+  "healthy_val_count": 100,
+  "unet": {
+    "lesion_dice": {
+      "point": 0.4564,
+      "ci_lo": 0.3519,
+      "ci_hi": 0.5582
+    },
+    "lesion_dice_verdict": "FAIL_CERTAIN",
+    "ratio_mae_pp": {
+      "point": 7.1296,
+      "ci_lo": 3.6018,
+      "ci_hi": 11.3303
+    },
+    "ratio_mae_verdict": "FAIL_BORDERLINE",
+    "lins_ccc": 0.7106,
+    "lesion_dice_gt_leaf": {
+      "point": 0.4647,
+      "ci_lo": 0.3596,
+      "ci_hi": 0.5666
+    },
+    "leaf_dice": {
+      "point": 0.9631,
+      "ci_lo": 0.9399,
+      "ci_hi": 0.9781
+    },
+    "per_case": [
+      {
+        "key": "01_Bacterial_spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.6666,
+        "lesion_dice_gt_leaf": 0.6694,
+        "leaf_dice": 0.9834,
+        "ratio_abs_err_pp": 12.8197,
+        "pred_ratio_pct": 19.0215,
+        "gt_ratio_pct": 31.8412
+      },
+      {
+        "key": "02_Bacterial_spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.7284,
+        "lesion_dice_gt_leaf": 0.742,
+        "leaf_dice": 0.9796,
+        "ratio_abs_err_pp": 7.3043,
+        "pred_ratio_pct": 25.7926,
+        "gt_ratio_pct": 33.0969
+      },
+      {
+        "key": "03_Bacterial_spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.3995,
+        "lesion_dice_gt_leaf": 0.4026,
+        "leaf_dice": 0.9809,
+        "ratio_abs_err_pp": 17.7708,
+        "pred_ratio_pct": 7.1323,
+        "gt_ratio_pct": 24.9031
+      },
+      {
+        "key": "04_Bacterial_spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.2168,
+        "lesion_dice_gt_leaf": 0.217,
+        "leaf_dice": 0.983,
+        "ratio_abs_err_pp": 1.9262,
+        "pred_ratio_pct": 2.6227,
+        "gt_ratio_pct": 4.5489
+      },
+      {
+        "key": "05_Early_blight.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.2428,
+        "lesion_dice_gt_leaf": 0.2428,
+        "leaf_dice": 0.7878,
+        "ratio_abs_err_pp": 31.1501,
+        "pred_ratio_pct": 15.8658,
+        "gt_ratio_pct": 47.0159
+      },
+      {
+        "key": "06_Early_blight.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.4083,
+        "lesion_dice_gt_leaf": 0.4083,
+        "leaf_dice": 0.9692,
+        "ratio_abs_err_pp": 6.7556,
+        "pred_ratio_pct": 11.6891,
+        "gt_ratio_pct": 18.4447
+      },
+      {
+        "key": "07_Early_blight.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.4608,
+        "lesion_dice_gt_leaf": 0.5018,
+        "leaf_dice": 0.9704,
+        "ratio_abs_err_pp": 1.6628,
+        "pred_ratio_pct": 2.5366,
+        "gt_ratio_pct": 4.1994
+      },
+      {
+        "key": "08_Early_blight.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.1192,
+        "lesion_dice_gt_leaf": 0.1192,
+        "leaf_dice": 0.9003,
+        "ratio_abs_err_pp": 22.4241,
+        "pred_ratio_pct": 2.7121,
+        "gt_ratio_pct": 25.1363
+      },
+      {
+        "key": "09_Late_blight.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.6408,
+        "lesion_dice_gt_leaf": 0.6408,
+        "leaf_dice": 0.9431,
+        "ratio_abs_err_pp": 7.704,
+        "pred_ratio_pct": 9.5979,
+        "gt_ratio_pct": 17.3018
+      },
+      {
+        "key": "10_Late_blight.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.6283,
+        "lesion_dice_gt_leaf": 0.6507,
+        "leaf_dice": 0.9632,
+        "ratio_abs_err_pp": 0.9987,
+        "pred_ratio_pct": 1.9038,
+        "gt_ratio_pct": 2.9025
+      },
+      {
+        "key": "11_Late_blight.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.7581,
+        "lesion_dice_gt_leaf": 0.7601,
+        "leaf_dice": 0.9796,
+        "ratio_abs_err_pp": 21.3832,
+        "pred_ratio_pct": 43.8645,
+        "gt_ratio_pct": 65.2476
+      },
+      {
+        "key": "12_Late_blight.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.7538,
+        "lesion_dice_gt_leaf": 0.7618,
+        "leaf_dice": 0.9742,
+        "ratio_abs_err_pp": 3.6812,
+        "pred_ratio_pct": 14.6412,
+        "gt_ratio_pct": 10.96
+      },
+      {
+        "key": "13_Septoria_leaf_spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.605,
+        "lesion_dice_gt_leaf": 0.6077,
+        "leaf_dice": 0.9775,
+        "ratio_abs_err_pp": 0.5853,
+        "pred_ratio_pct": 13.8787,
+        "gt_ratio_pct": 14.4639
+      },
+      {
+        "key": "14_Septoria_leaf_spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.7125,
+        "lesion_dice_gt_leaf": 0.7287,
+        "leaf_dice": 0.987,
+        "ratio_abs_err_pp": 1.6046,
+        "pred_ratio_pct": 6.8902,
+        "gt_ratio_pct": 5.2856
+      },
+      {
+        "key": "15_Septoria_leaf_spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.2206,
+        "lesion_dice_gt_leaf": 0.2389,
+        "leaf_dice": 0.9778,
+        "ratio_abs_err_pp": 0.8756,
+        "pred_ratio_pct": 2.3863,
+        "gt_ratio_pct": 3.2619
+      },
+      {
+        "key": "16_Septoria_leaf_spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.5504,
+        "lesion_dice_gt_leaf": 0.5783,
+        "leaf_dice": 0.9784,
+        "ratio_abs_err_pp": 0.8376,
+        "pred_ratio_pct": 2.421,
+        "gt_ratio_pct": 1.5834
+      },
+      {
+        "key": "17_Target_Spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.1117,
+        "lesion_dice_gt_leaf": 0.1129,
+        "leaf_dice": 0.9813,
+        "ratio_abs_err_pp": 1.7996,
+        "pred_ratio_pct": 2.1092,
+        "gt_ratio_pct": 0.3096
+      },
+      {
+        "key": "18_Target_Spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.0,
+        "lesion_dice_gt_leaf": 0.0,
+        "leaf_dice": 0.9854,
+        "ratio_abs_err_pp": 0.552,
+        "pred_ratio_pct": 0.2456,
+        "gt_ratio_pct": 0.7976
+      },
+      {
+        "key": "19_Target_Spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.2923,
+        "lesion_dice_gt_leaf": 0.2923,
+        "leaf_dice": 0.982,
+        "ratio_abs_err_pp": 0.2397,
+        "pred_ratio_pct": 0.3123,
+        "gt_ratio_pct": 0.0726
+      },
+      {
+        "key": "20_Target_Spot.JPG",
+        "status": "ok",
+        "lesion_dice_auto_leaf": 0.6128,
+        "lesion_dice_gt_leaf": 0.6187,
+        "leaf_dice": 0.9786,
+        "ratio_abs_err_pp": 0.5176,
+        "pred_ratio_pct": 2.5005,
+        "gt_ratio_pct": 1.9829
+      }
+    ],
+    "healthy_fp": {
+      "n": 100,
+      "fp_count": 0,
+      "failed_count": 0,
+      "fp_rate": {
+        "point": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.037
+      },
+      "verdict": "PASS_CERTAIN"
+    }
+  },
+  "comparison": {
+    "python_rule": {
+      "lesion_dice": {
+        "point": 0.4491,
+        "ci_lo": 0.333,
+        "ci_hi": 0.5689
+      },
+      "lesion_dice_verdict": "FAIL_CERTAIN",
+      "ratio_mae_pp": {
+        "point": 5.3926,
+        "ci_lo": 3.2304,
+        "ci_hi": 7.9774
+      },
+      "ratio_mae_verdict": "FAIL_BORDERLINE",
+      "lins_ccc": 0.8897
+    },
+    "fixed_mean_ratio_used": 15.6678,
+    "always_zero": {
+      "lesion_dice": {
+        "point": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "lesion_dice_verdict": "FAIL_CERTAIN",
+      "ratio_mae_pp": {
+        "point": 15.6678,
+        "ci_lo": 8.668,
+        "ci_hi": 23.7437
+      },
+      "ratio_mae_verdict": "FAIL_CERTAIN",
+      "lins_ccc": 0.0
+    },
+    "fixed_mean": {
+      "lesion_dice": {
+        "point": 0.0,
+        "ci_lo": 0.0,
+        "ci_hi": 0.0
+      },
+      "lesion_dice_verdict": "FAIL_CERTAIN",
+      "ratio_mae_pp": {
+        "point": 13.7645,
+        "ci_lo": 9.8553,
+        "ci_hi": 18.9236
+      },
+      "ratio_mae_verdict": "FAIL_CERTAIN",
+      "lins_ccc": 0.0
+    },
+    "a_star_otsu": {
+      "lesion_dice": {
+        "point": 0.3654,
+        "ci_lo": 0.252,
+        "ci_hi": 0.4824
+      },
+      "lesion_dice_verdict": "FAIL_CERTAIN",
+      "ratio_mae_pp": {
+        "point": 15.9458,
+        "ci_lo": 11.4467,
+        "ci_hi": 20.9941
+      },
+      "ratio_mae_verdict": "FAIL_CERTAIN",
+      "lins_ccc": 0.3504
+    }
+  },
+  "paired_diffs": {
+    "unet_minus_python_rule_dice": {
+      "point": 0.0073,
+      "ci_lo": -0.0786,
+      "ci_hi": 0.0964
+    },
+    "unet_minus_always_zero_dice": {
+      "point": 0.4564,
+      "ci_lo": 0.3519,
+      "ci_hi": 0.5582
+    },
+    "unet_minus_fixed_mean_dice": {
+      "point": 0.4564,
+      "ci_lo": 0.3519,
+      "ci_hi": 0.5582
+    },
+    "unet_minus_a_star_otsu_dice": {
+      "point": 0.091,
+      "ci_lo": 0.0009,
+      "ci_hi": 0.1887
+    },
+    "unet_minus_baseline_model_dice": {
+      "point": -0.0262,
+      "ci_lo": -0.0749,
+      "ci_hi": 0.0163
+    }
+  },
+  "verdict": {
+    "passed": true,
+    "unet_lesion_dice": 0.4564,
+    "healthy_fp_rate": 0.0,
+    "rule_lesion_dice": 0.4491,
+    "healthy_fp_max": 0.05,
+    "diagnostic_flags": []
+  },
+  "baseline_model": {
+    "file": "leaftrace_unet.onnx",
+    "sha256": "f3780374c8586f99c0211461b75c22d9bc2ad92b463e4ac4658309f66a67dc60",
+    "lesion_dice_mean": 0.4826,
+    "unet_minus_baseline_dice": {
+      "point": -0.0262,
+      "ci_lo": -0.0749,
+      "ci_hi": 0.0163
+    },
+    "per_case_baseline_dice": [
+      0.5955,
+      0.7082,
+      0.722,
+      0.2473,
+      0.2019,
+      0.4211,
+      0.3719,
+      0.2185,
+      0.6409,
+      0.605,
+      0.9016,
+      0.6791,
+      0.6293,
+      0.6676,
+      0.3531,
+      0.5307,
+      0.3052,
+      0.0,
+      0.2056,
+      0.6475
+    ]
+  },
+  "selection": {
+    "manifest_model": "leaftrace_unet.onnx",
+    "manifest_sha256": "94de565ca11a85e65be95f5413e6e24da5b080e522a5d511e8bde3393e3296ad",
+    "checkpoint": {
+      "file": "best.pt",
+      "role": "best",
+      "epoch": 18,
+      "select_metric": "real_dice",
+      "epoch_metrics": {
+        "epoch": 18,
+        "val_loss": 0.105606,
+        "val_lesion_dice": 0.855292,
+        "val_leaf_dice": 0.98657,
+        "real_n": 5,
+        "real_lesion_dice": 0.51436,
+        "real_ratio_mae_pp": 9.424344,
+        "devval_healthy_fp_rate": 0.0,
+        "devval_healthy_n": 51
+      }
+    },
+    "metric": "real_dice",
+    "requested_metric": "real_dice",
+    "fallback_to_val_dice": false,
+    "real_n": 5,
+    "mcid": 0.02,
+    "max_healthy_fp": 0.05,
+    "best_epoch": 18,
+    "best_real_lesion_dice": 0.51436,
+    "best_real_ratio_mae_pp": 9.424344,
+    "best_devval_lesion_dice": 0.855292,
+    "devval_healthy_fp_rate": 0.0,
+    "devval_healthy_n": 51,
+    "healthy_gate_passed": true,
+    "best_val_loss": 0.105606,
+    "n_replacements": 9,
+    "best_val_dice_epoch": 47,
+    "best_val_dice": 0.879461,
+    "manifest_sha_match": true
+  }
+}
