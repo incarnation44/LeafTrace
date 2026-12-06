@@ -1,7 +1,7 @@
 # ADR-010: Phase 5 Rust 코어 7단계 이식과 Python 정본 대조
 
 - 날짜: 2026-12-05
-- 상태: 구현·대조 완료. CI `wasm-gate` 상시 활성화(`ENABLE_WASM=1`)와 실사진(DS-19) 대조는 다음 단계.
+- 상태: 구현·대조 완료. 실사진 DS-19 106장 Python↔WASM 대조 완료(2026-12-05, 아래 6-1 갱신). CI `wasm-gate` 상시 활성화(`ENABLE_WASM=1`)는 저장소 설정 몫.
 - 근거 폴더: `docs/evidence/phase5/2026-12-05_rust_core/` (대조 결과 JSON, 골든 체크섬, 오류 주입 표, 속도 측정, `SHA256SUMS_evidence.txt`)
 - 이전 기록: ADR-002(정수 면적 축소·결정적 Lab), `docs/evidence/phase5/2026-12-04_preflight/parity_audit_report.md`(0픽셀 함정 사전 감사)
 - 관련 코드: `rust/lt_core`(코어), `rust/lt_check`(대조·벤치 도구), `tools/phase5/*.py`(Python 덤프·실행 스크립트), `.github/workflows/ci.yml`의 `wasm-gate`
@@ -112,7 +112,7 @@ Python은 누적합 배열을 만든 뒤 차분한다. Rust는 같은 정수 가
 
 ## 6. 미확인·한계
 
-1. **실사진 대조 안 함**: DS-19 등 실사진은 이 빌드 환경에 없어 대조하지 못했다. 실사진은 색 종류가 훨씬 많아 문턱 근처 값이 생길 수 있다. 학원 PC에서 `dump_golden`에 실사진 입력을 넣어 같은 대조를 돌려야 한다.
+1. **실사진 대조 (2026-12-05 갱신)**: DS-19 실사진 106장(인벤토리 해시 106/106 일치)을 Windows에서 Python 정본과 WASM으로 단계별 대조해 742개 비교 전부 일치(0픽셀·바이트·비트). 근거와 재현은 `docs/evidence/phase5/2026-12-05_ds19_parity/README.md`. 남은 한계: 그 기기에 Rust 도구가 없어 실사진 네이티브 대조는 빠졌고(네이티브=WASM은 합성 1,768건으로 확인), 이미지 디코딩(Pillow)은 대조 범위 밖이다.
 2. **Windows에서 추가 221건 골든을 만들지 않음**: DS-11은 Windows 골든과 비트까지 같음을 확인했지만, 추가 221건은 Linux에서만 만들었다.
 3. **브라우저 실행 안 함**: WASM은 Node에서만 돌렸다. 같은 `.wasm` 파일이라 브라우저도 같은 결과일 것으로 보지만 확인 전이다.
 4. **`hypot`/`atan2` 비트 차이**: Python 자체가 CPU마다 달라 판정 기준으로 쓸 수 없다. 마스크 영향은 이번 276건에서 0이었다. 실사진에서 다시 본다.
@@ -150,5 +150,5 @@ DS-11 새 덤프의 단계별 파일 606개 중 `case.json` 55개와 `cases.tsv`
 ## 8. 다음 단계
 
 1. `wasm-gate`를 PR마다 켜기: 저장소 변수 `ENABLE_WASM=1` (`gh variable set ENABLE_WASM --body 1`, 되돌리기 `gh variable delete ENABLE_WASM`). 그 전에 Actions 탭에서 수동 실행(workflow_dispatch)으로 한 번 확인할 수 있다.
-2. 학원 PC에서 DS-19 실사진 대조와 Windows용 추가 골든 생성.
+2. Windows용 추가 골든 생성, 실사진 네이티브 대조(Rust 도구 있는 기기), 브라우저 디코더와 Pillow 디코딩 차이 확인.
 3. 브라우저(Chrome·Edge)에서 같은 `.wasm`으로 대조·속도 측정 후 웹 화면(Phase 7)에 연결.
