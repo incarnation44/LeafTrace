@@ -17,6 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from leaftrace.paths import assert_safe_path
+
 REPO = Path(__file__).resolve().parents[2]
 RUST = REPO / "rust"
 WASM = RUST / "target" / "wasm32-unknown-unknown" / "release" / "lt_core.wasm"
@@ -25,7 +27,9 @@ EXE = ".exe" if sys.platform == "win32" else ""
 
 def run(cmd: list[str], cwd: Path = REPO) -> subprocess.CompletedProcess[str]:
     print("+", " ".join(str(c) for c in cmd), flush=True)
-    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=False)
+    return subprocess.run(
+        cmd, cwd=cwd, text=True, encoding="utf-8", errors="replace", capture_output=True, check=False
+    )
 
 
 def must(cmd: list[str], cwd: Path = REPO) -> None:
@@ -42,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fresh", action="store_true", help="re-create the Python dumps")
     a = ap.parse_args(argv)
     work = a.work.resolve()
+    assert_safe_path(work)
     work.mkdir(parents=True, exist_ok=True)
     py = [sys.executable, "-m"]
     dumps = {"ds11": work / "golden_ds11", "ext": work / "golden_ext"}
@@ -66,17 +71,29 @@ def main(argv: list[str] | None = None) -> int:
             ("native", [str(bin_dir / f"golden_check{EXE}"), str(d), "--json", str(work / f"{name}_native.json")]),
             ("wasm", ["node", str(js / "golden_check_wasm.mjs"), str(WASM), str(d), "--json", str(work / f"{name}_wasm.json")]),
         ):
+            rep_path = work / f"{name}_{target}.json"
+            rep_path.unlink(missing_ok=True)
             res = run(cmd)
             (work / f"{name}_{target}.tsv").write_text(res.stdout, encoding="utf-8")
-            summary = json.loads((work / f"{name}_{target}.json").read_text(encoding="utf-8"))
+            if res.returncode not in (0, 1) or not rep_path.exists():
+                sys.stdout.write(res.stdout[-4000:])
+                sys.stderr.write(res.stderr[-4000:])
+                raise SystemExit(f"{name}_{target} checker failed (exit {res.returncode})")
+            summary = json.loads(rep_path.read_text(encoding="utf-8"))
             results[f"{name}_{target}"] = {k: summary[k] for k in ("n_cases", "n_stage_checks", "n_fail")}
             ok &= res.returncode == 0 and summary["n_fail"] == 0
     for target, cmd in (
         ("native", [str(bin_dir / f"prim_check{EXE}"), str(prims), "--json", str(work / "primitives_native.json")]),
         ("wasm", ["node", str(js / "prim_check_wasm.mjs"), str(WASM), str(prims), "--json", str(work / "primitives_wasm.json")]),
     ):
+        rep_path = work / f"primitives_{target}.json"
+        rep_path.unlink(missing_ok=True)
         res = run(cmd)
-        rep = json.loads((work / f"primitives_{target}.json").read_text(encoding="utf-8"))
+        if res.returncode not in (0, 1) or not rep_path.exists():
+            sys.stdout.write(res.stdout[-4000:])
+            sys.stderr.write(res.stderr[-4000:])
+            raise SystemExit(f"primitives_{target} checker failed (exit {res.returncode})")
+        rep = json.loads(rep_path.read_text(encoding="utf-8"))
         results[f"primitives_{target}"] = {
             "gate_mismatches": rep["gate_mismatches"],
             "sections": {s["name"]: [s["checked"], s["mismatched"], s["gate"]] for s in rep["sections"]},

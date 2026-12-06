@@ -38,8 +38,8 @@ uv run python -m tools.phase5.run_port_checks --work <저장소 밖 폴더>
 `wasm-bindgen` 없이 C ABI로 내보낸다. 호스트는 `env.lt_now_ms`(예: `performance.now`)를 넘겨야 한다.
 
 1. `lt_alloc(n)`으로 메모리를 받아 RGB(행 우선, 픽셀당 3바이트)와 메타 JSON을 복사한다.
-2. `lt_analyze(rgb_ptr, rgb_len, w, h, meta_ptr, meta_len)` → 0이면 성공.
+2. `lt_analyze(rgb_ptr, rgb_len, w, h, meta_ptr, meta_len)` → 0이면 성공 (0이 아니면 슬롯 10에 오류 텍스트 기록).
 3. `lt_slot_ptr(0)` / `lt_slot_len(0)`에서 32열 레코드 JSON을 읽는다 (`engine` 기본값 `wasm_rule`).
 4. `lt_free(ptr, n)`로 1번 버퍼를 돌려준다.
 
-메타 JSON 키: `file_path`, `file_sha256`, `sample_id`, `leaf_id`, `condition`, `run_id`, `result_id`, `ts_utc`, `image_w`, `image_h`, `decode_ms`, `leaf_method`, `engine`. `dump_stages: true`면 슬롯 1~9에 단계별 결과가 같이 남는다 (`wasm_api.rs` 주석 참고).
+메타 JSON 키: `file_path`, `file_sha256`, `sample_id`, `leaf_id`, `condition`, `run_id`, `result_id`, `ts_utc`, `image_w`, `image_h`, `decode_ms`, `leaf_method`, `engine`, `profile_variant`(`tomato_v1` | `maha`). `dump_stages: true`면 슬롯 1~9에 단계별 결과가 같이 남는다 (`wasm_api.rs` 주석 참고).

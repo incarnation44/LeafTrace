@@ -30,6 +30,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from leaftrace.paths import assert_safe_path
 from tools.phase5.dump_golden import list_photos
 from tools.phase5.run_port_checks import EXE, RUST, WASM, must, run
 
@@ -42,6 +43,7 @@ def _read_tsv(path: Path) -> list[dict[str, str]]:
 
 
 def _inventory_check(inv: Path, sources: list[dict[str, str]]) -> dict[str, object]:
+    assert_safe_path(inv)
     with inv.open(encoding="utf-8-sig", newline="") as fh:
         rows = list(csv.DictReader(fh))
     inv_sha = {r["sha256"].lower() for r in rows if r.get("sha256")}
@@ -79,11 +81,17 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.batch <= 0:
         raise SystemExit(f"--batch must be positive, got {a.batch}")
-    targets = [t for t in a.targets.split(",") if t]
+    targets = list(dict.fromkeys(t.strip() for t in a.targets.split(",") if t.strip()))
     if not targets or any(t not in ("native", "wasm") for t in targets):
         raise SystemExit("--targets must list native and/or wasm")
     wasm = a.wasm.resolve() if a.wasm else WASM
+    if "wasm" in targets and a.wasm is not None and not wasm.is_file():
+        raise SystemExit(f"WASM file not found: {wasm}")
     src, work = a.src.resolve(), a.work.resolve()
+    assert_safe_path(src)
+    assert_safe_path(work)
+    if a.inventory:
+        assert_safe_path(a.inventory)
     work.mkdir(parents=True, exist_ok=True)
     n = len(list_photos(src))
     if n == 0:
@@ -127,10 +135,10 @@ def main(argv: list[str] | None = None) -> int:
             cmd = commands[target]
             res = run(cmd)
             rep_path = bdir / f"{target}.json"
-            if not rep_path.exists():
+            if res.returncode not in (0, 1) or not rep_path.exists():
                 sys.stdout.write(res.stdout[-4000:])
                 sys.stderr.write(res.stderr[-4000:])
-                raise SystemExit(f"{target} checker did not write a report for {bdir.name}")
+                raise SystemExit(f"{target} checker failed for {bdir.name} (exit {res.returncode})")
             rep = json.loads(rep_path.read_text(encoding="utf-8"))
             per_target[target] = {c["case_id"]: c for c in rep["cases"]}
         for s in src_rows:
@@ -153,7 +161,8 @@ def main(argv: list[str] | None = None) -> int:
                     if st != "PASS":
                         fails[target][name] += 1
                 row[target] = "".join("." if st == "PASS" else "X" for st in stages)
-                row[f"{target}_detail"] = (c or {}).get("detail", "") or ""
+                detail = str((c or {}).get("detail", "") or "")
+                row[f"{target}_detail"] = " ".join(detail.splitlines()).replace("\t", " ")
             cases.append(row)
         if not a.keep:
             shutil.rmtree(bdir)

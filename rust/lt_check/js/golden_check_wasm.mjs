@@ -51,7 +51,7 @@ function maskDiff(a, b) {
   return n;
 }
 
-const lines = readFileSync(join(dir, "cases.tsv"), "utf8").trim().split("\n").slice(1);
+const lines = readFileSync(join(dir, "cases.tsv"), "utf8").trim().split(/\r?\n/).slice(1);
 let nCases = 0;
 let nFail = 0;
 const rows = [];
