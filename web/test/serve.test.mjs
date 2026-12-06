@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { isMainModule } from '../scripts/serve.mjs';
 
 test('isMainModule matches Windows drive paths', () => {
@@ -14,8 +14,11 @@ test('isMainModule matches Windows drive paths', () => {
 
 test('isMainModule matches paths with spaces and Korean', () => {
   const p = '/tmp/잎 측정/web/scripts/serve.mjs';
-  assert.equal(isMainModule(pathToFileURL(p).href, p, { windows: false }), true);
-  assert.equal(isMainModule(pathToFileURL(p).href, undefined), false);
+  // POSIX 경로를 어느 OS에서든 같은 주소로 만든다(pathToFileURL은 Windows에서 드라이브를 붙인다)
+  const href = new URL(`file://${p}`).href;
+  assert.equal(href, 'file:///tmp/%EC%9E%8E%20%EC%B8%A1%EC%A0%95/web/scripts/serve.mjs');
+  assert.equal(isMainModule(href, p, { windows: false }), true);
+  assert.equal(isMainModule(href, undefined), false);
 });
 
 test('serve.mjs starts when run directly', async () => {
