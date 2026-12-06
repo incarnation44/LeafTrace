@@ -8,7 +8,7 @@
 - Colab CLI는 **Linux·macOS 전용**이다. 윈도우에서는 WSL 안에서 돌린다.
 - 저장소를 WSL에 클론하고 `uv sync`.
 - CLI 설치: `uv tool install google-colab-cli` → `colab version`.
-- 첫 `colab` 명령 때 브라우저 로그인이 뜬다. **Google AI Pro를 결제하는 계정**으로 로그인한다.
+- 첫 `colab` 명령 때 로그인 주소가 터미널에 뜬다. 그 주소를 브라우저로 열고 **Google AI Pro를 결제하는 계정**으로 로그인한다. 실행기는 `colab` 출력을 바로바로 보여 주므로 `check`로 처음 로그인해도 된다.
 
 ## 1. 200유닛이 실제로 붙었는지 확인 (유닛 안 씀)
 
