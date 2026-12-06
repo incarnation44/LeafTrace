@@ -151,3 +151,80 @@ def test_trainer_copy_matches_shared_letterbox() -> None:
     # Square training images (the whole DS-18 package) are untouched by the letterbox.
     square = np.random.default_rng(1).integers(0, 256, (256, 256, 3), dtype=np.uint8)
     np.testing.assert_array_equal(module.letterbox_square(square), square)
+
+
+def test_border_fill_edge_cases_and_validation() -> None:
+    """Thin/1x1/3x3 rings exclude interior pixels, avoid corner double-counting, reject empty."""
+    # 1x1 and 1xN / Nx1
+    assert border_fill(np.array([[[10, 20, 30]]], dtype=np.uint8)) == (10, 20, 30)
+    row = np.array([10, 50, 20, 40, 30], dtype=np.uint8).reshape(1, 5, 1)
+    assert border_fill(row) == (30,)
+    assert border_fill(row.transpose(1, 0, 2)) == (30,)
+
+    # 3x3: interior value (255) must not affect the 8-pixel outer ring lower median (index 3).
+    ring3 = np.array(
+        [[1, 2, 3], [8, 255, 4], [7, 6, 5]],
+        dtype=np.uint8,
+    )
+    assert border_fill(ring3) == (4,)
+
+    # Empty and bad-rank arrays raise ValueError.
+    with pytest.raises(ValueError, match="non-empty"):
+        border_fill(np.zeros((0, 4, 3), dtype=np.uint8))
+    with pytest.raises(ValueError, match="non-empty"):
+        border_fill(np.zeros((4, 0, 3), dtype=np.uint8))
+    with pytest.raises(ValueError, match="2D or 3D"):
+        border_fill(np.zeros((1, 4, 4, 3), dtype=np.uint8))
+
+
+def test_letterbox_and_upsample_extreme_nonsquare_and_solid() -> None:
+    """Extreme aspect ratios, non-square targets, small upscales, and solid colours stay exact."""
+    solid_color = (17, 142, 233)
+    cases = [
+        ((1, 1), (256, 256)),
+        ((2, 100), (256, 256)),
+        ((100, 2), (256, 256)),
+        ((64, 1024), (256, 256)),
+        ((1024, 64), (256, 256)),
+        ((100, 150), (256, 256)),  # smaller than model input (upscale path)
+        ((300, 300), (384, 512)),  # non-square model input
+        ((100, 511), (384, 512)),  # pad_h == out_h while pad_w < out_w
+        ((401, 300), (256, 256)),  # tall odd-pixel padding
+    ]
+    for (h, w), (oh, ow) in cases:
+        solid = np.full((h, w, 3), solid_color, dtype=np.uint8)
+        tensor = preprocess_unet_rgb(solid, size=(oh, ow))
+        assert tensor.shape == (1, 3, oh, ow)
+        assert tensor.dtype == np.float32
+        for c in range(3):
+            expected = np.float32((solid_color[c] / 255.0 - IMAGENET_MEAN[c]) / IMAGENET_STD[c])
+            np.testing.assert_allclose(tensor[0, c], expected, atol=1e-6)
+
+        probs = np.zeros((3, oh, ow), dtype=np.float32)
+        probs[1] = 0.75
+        probs[2] = 0.25
+        up = upsample_probs(probs, h, w)
+        assert up.shape == (3, h, w)
+        np.testing.assert_allclose(up[1], 0.75, atol=1e-5)
+        leaf, lo, mid, hi, _ = decode_unet_masks(probs, h, w)
+        assert leaf.shape == (h, w) and leaf.all()
+        assert not lo.any() and not mid.any() and not hi.any()
+
+    # Tall odd-pixel roundtrip (401x300 -> 256x256 -> 401x300) preserves leaf column bounds.
+    tall_mask = np.zeros((401, 300), dtype=np.uint8)
+    tall_mask[80:320, 60:240] = 1
+    model_mask = _fit_mask(tall_mask)
+    probs = np.zeros((3, 256, 256), dtype=np.float32)
+    probs[0] = model_mask == 0
+    probs[1] = model_mask == 1
+    leaf, *_ = decode_unet_masks(probs, 401, 300)
+    assert leaf.shape == (401, 300)
+    assert float(np.mean(leaf == (tall_mask == 1))) > 0.99
+    cols = np.flatnonzero(leaf.any(axis=0))
+    assert abs(int(cols[0]) - 60) <= 2 and abs(int(cols[-1]) - 239) <= 2
+
+    # upsample_probs validates rank and positive dimensions even when (in_h, in_w) == (out_h, out_w).
+    with pytest.raises(ValueError, match="probabilities"):
+        upsample_probs(np.zeros((1, 3, 16, 16), dtype=np.float32), 16, 16)
+    with pytest.raises(ValueError, match="positive"):
+        upsample_probs(np.zeros((3, 0, 0), dtype=np.float32), 0, 0)

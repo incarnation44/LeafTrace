@@ -10,7 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import numpy as np
 import pytest
 from PIL import Image
-from PySide6.QtCore import QItemSelectionModel
+from PySide6.QtCore import QCoreApplication, QEvent, QItemSelectionModel, QThread
 from PySide6.QtWidgets import QApplication
 
 from leaftrace.constants import COLS, DISCLAIMER_CODE
@@ -307,6 +307,54 @@ def test_batch_qthread_worker_persists_records(qapp: QApplication, tmp_path: Pat
     # the thread is still inside its finish routine (Qt6 isRunning() is already False there).
     assert win.input_tab._worker_thread is None
     assert win.input_tab._worker is None
+
+
+def test_batch_qthread_immediate_restart_and_cancel_cleanup(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """Restarting right on completion must join/release the finishing QThread without leaking."""
+    db_path = tmp_path / "batch_restart.sqlite"
+    img_a = tmp_path / "leaf.png"
+    Image.fromarray(_make_synthetic_leaf_rgb(lesion_radius=18.0)).save(img_a)
+
+    win = LeafTraceMainWindow(db_path=db_path)
+    try:
+        assert win.input_tab.add_files([img_a]) == 1
+
+        # Trigger immediate restart right after btn_batch_run re-enables (before
+        # _on_thread_cleaned runs, when Qt6 isRunning() may already be False).
+        for _ in range(5):
+            assert win.input_tab.start_batch() is True
+            for _ in range(200):
+                qapp.processEvents()
+                if win.input_tab.btn_batch_run.isEnabled():
+                    break
+                time.sleep(0.01)
+            assert win.input_tab.btn_batch_run.isEnabled()
+
+        # Drain deferred deleteLater() events for previous QThreads and verify no leak.
+        for _ in range(200):
+            qapp.processEvents()
+            if win.input_tab._worker_thread is None:
+                break
+            time.sleep(0.01)
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        assert len(win.input_tab.findChildren(QThread)) == 0
+        assert len(fetch_results(db_path)) == 5
+
+        # Immediate stop_worker() mid-flight must cleanly join, release, and re-enable controls.
+        assert win.input_tab.start_batch() is True
+        win.input_tab.stop_worker()
+        qapp.processEvents()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        assert win.input_tab._worker_thread is None
+        assert win.input_tab._worker is None
+        assert len(win.input_tab.findChildren(QThread)) == 0
+        assert win.input_tab.btn_batch_run.isEnabled()
+        assert not win.input_tab.btn_cancel.isEnabled()
+    finally:
+        win.close()
+        qapp.processEvents()
 
 
 class _FakeOrtSession:

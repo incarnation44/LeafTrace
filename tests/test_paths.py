@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import importlib
+import os
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -56,6 +58,72 @@ def test_sealed_detection(clean_env: pytest.MonkeyPatch, tmp_path: Path) -> None
     assert paths.is_sealed_path("C:/LeafTrace_work/phase1/test_manifest_pending_seal/m.csv")
     assert not paths.is_sealed_path(tmp_path / "vault2" / "a.csv")
     assert not paths.is_sealed_path(tmp_path / "work" / "phase1" / "split_v1_dev.csv")
+
+
+def test_path_guards_resolve_relative_tilde_and_links(
+    clean_env: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Relative paths inside forbidden dirs, ~ prefixes, and symlinks/junctions are blocked."""
+    # 1. Relative path when cwd is inside a forbidden or sealed directory.
+    relabel_dir = tmp_path / "04_ds17_relabel_10_48h"
+    relabel_dir.mkdir()
+    pending_dir = tmp_path / "test_manifest_pending_seal"
+    pending_dir.mkdir()
+
+    clean_env.chdir(relabel_dir)
+    assert not paths.is_sealed_path("mapping.csv")  # relabel is forbidden, not sealed
+    with pytest.raises(PermissionError):
+        paths.assert_safe_path("mapping.csv")
+
+    clean_env.chdir(pending_dir)
+    assert paths.is_sealed_path("manifest.csv")
+    with pytest.raises(PermissionError):
+        paths.assert_safe_path("manifest.csv")
+
+    clean_env.chdir(tmp_path)
+
+    # 2. Tilde (~) prefix must expand consistently with LEAFTRACE_SEALED.
+    fake_home = tmp_path / "fake_home"
+    vault = fake_home / "vault"
+    vault.mkdir(parents=True)
+    clean_env.setenv("HOME", str(fake_home))
+    clean_env.setenv("USERPROFILE", str(fake_home))
+    clean_env.setenv(paths.ENV_SEALED, "~/vault")
+    assert paths.is_sealed_path("~/vault/labels.csv")
+    with pytest.raises(PermissionError):
+        paths.assert_safe_path("~/vault/labels.csv")
+    assert not paths.is_sealed_path("~/vault2/labels.csv")
+
+    # 3. Symlink (POSIX) or directory junction (Windows) pointing into sealed/relabel dirs.
+    def _make_dir_link(link_path: Path, target_dir: Path) -> None:
+        if sys.platform == "win32":
+            import _winapi
+
+            _winapi.CreateJunction(str(target_dir), str(link_path))
+        else:
+            link_path.symlink_to(target_dir, target_is_directory=True)
+
+    def _remove_dir_link(link_path: Path) -> None:
+        if link_path.exists() or link_path.is_symlink():
+            if sys.platform == "win32":
+                os.rmdir(link_path)
+            else:
+                link_path.unlink()
+
+    sealed_link = tmp_path / "safe_alias_sealed"
+    relabel_link = tmp_path / "safe_alias_relabel"
+    try:
+        _make_dir_link(sealed_link, vault)
+        _make_dir_link(relabel_link, relabel_dir)
+        assert paths.is_sealed_path(sealed_link / "labels.csv")
+        with pytest.raises(PermissionError):
+            paths.assert_safe_path(sealed_link / "labels.csv")
+        assert not paths.is_sealed_path(relabel_link / "mapping.csv")
+        with pytest.raises(PermissionError):
+            paths.assert_safe_path(relabel_link / "mapping.csv")
+    finally:
+        _remove_dir_link(sealed_link)
+        _remove_dir_link(relabel_link)
 
 
 def test_no_default_points_at_sealed(clean_env: pytest.MonkeyPatch) -> None:
