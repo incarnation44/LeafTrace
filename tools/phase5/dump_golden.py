@@ -49,6 +49,7 @@ from leaftrace.core.lesion_rule import detect_lesions
 from leaftrace.core.pipeline import analyze_rgb_array, load_profile
 from leaftrace.core.qc import compute_qc_flags
 from leaftrace.core.quantify import quantify_masks
+from leaftrace.paths import assert_safe_path
 from tools.synth.ds11_golden import build_ds11_cases
 
 VOLATILE_COLS = ("result_id", "run_id", "ts_utc", "analyze_ms")
@@ -148,6 +149,7 @@ def list_photos(src: Path) -> list[Path]:
 
 
 def dir_cases(src: Path, start: int = 0, count: int | None = None) -> tuple[list[DumpCase], list[dict[str, object]]]:
+    assert_safe_path(src)
     if start < 0:
         raise ValueError(f"start must be >= 0, got {start}")
     if count is not None and count < 0:
@@ -233,6 +235,9 @@ def dump_case(case: DumpCase, profiles: dict[str, object], out_dir: Path) -> dic
 
 def run_dump(case_set: str, out_dir: Path, src: Path | None = None, start: int = 0,
              count: int | None = None) -> dict[str, object]:
+    assert_safe_path(out_dir)
+    if src is not None:
+        assert_safe_path(src)
     out_dir.mkdir(parents=True, exist_ok=True)
     base = load_profile()
     profiles = {"tomato_v1": base, "maha": dataclasses.replace(base, lesion_mode="mahalanobis")}
