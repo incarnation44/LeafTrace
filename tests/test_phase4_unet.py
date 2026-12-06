@@ -1923,3 +1923,46 @@ def test_gate_c_baseline_block_skips_no_lesion_cases() -> None:
     assert block["unet_minus_baseline_dice"] == diff
     with pytest.raises(ValueError):
         module.baseline_model_diff([None], [0.3], ["g1"], n_resamples=10)
+
+
+def test_run_export_manifest_seed_comes_from_checkpoint(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A seed-20261128 checkpoint exported without --seed is labelled 20261128, not the default."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_export_seed")
+    fake, _ = _patch_export_pipeline(module, monkeypatch, tmp_path)
+    fake.checkpoint = {"model": {}, "ep": 7, "input_size": 256, "seed": 20261128}
+    seen: list[int] = []
+    monkeypatch.setattr(
+        module, "split_train_dev", lambda s, **kw: (seen.append(kw["seed"]), ([], list(s)))[1]
+    )
+
+    manifest = module.run_export(_export_args(module, tmp_path))
+    assert manifest["seed"] == 20261128
+    assert seen == [20261128]
+    on_disk = json.loads((tmp_path / "MODEL_MANIFEST.json").read_text(encoding="utf-8"))
+    assert on_disk["seed"] == 20261128
+
+
+def test_checkpoint_seed_falls_back_for_old_checkpoints() -> None:
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_ckpt_seed")
+    assert module.checkpoint_seed({"seed": 20261128}, 20261127) == 20261128
+    assert module.checkpoint_seed({}, 20261127) == 20261127
+
+
+def test_check_resume_compatible_rejects_changed_options() -> None:
+    """--resume must refuse a last.pt trained with another size, loss, repeat or backbone."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_resume_check")
+    b1 = {"arch": "unet", "encoder": module.ENCODER_NAME, "train_size": 256,
+          "loss": "nd02", "real_repeat": 1}
+    ckpt = {"arch": "unet", "encoder": module.ENCODER_NAME, "input_size": 256,
+            "loss": "nd02", "real_repeat": 1}
+    module.check_resume_compatible(ckpt, **b1)
+    # Pre-option checkpoints are the v1/B1 defaults.
+    module.check_resume_compatible({}, **b1)
+    for key, value in (("train_size", 384), ("loss", "focal_tversky"), ("real_repeat", 3),
+                       ("encoder", "tu-mobilenetv3_large_100")):
+        with pytest.raises(RuntimeError, match="--resume settings differ"):
+            module.check_resume_compatible(ckpt, **{**b1, key: value})
+    with pytest.raises(RuntimeError, match="real_repeat"):
+        module.check_resume_compatible({**ckpt, "real_repeat": 3}, **b1)
