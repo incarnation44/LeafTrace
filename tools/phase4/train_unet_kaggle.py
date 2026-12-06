@@ -467,22 +467,77 @@ def resize_mask(mask012: np.ndarray, size: int = INPUT_SIZE) -> np.ndarray:
     return np.ascontiguousarray(arr, dtype=np.uint8)
 
 
+AUG_PRESETS = ("default", "color_strong")
+DEFAULT_AUG_PRESET = "default"
+EDGE_WEIGHT_BOOST = 2.0
+SMALL_LESION_BOOST = 2.0
+EDGE_KERNEL_SIZE = 5
+SMALL_LESION_KERNEL = 9
+
+
+def _apply_color_strong_aug(rgb: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Stronger lighting, contrast, HSV shift and shadow-ramp augmentation.
+
+    Targets B1's real-photo failure modes: dark water-soaked Late blight missed
+    under dim lighting and gray-brown margin necrosis confused with background.
+    """
+    import cv2
+
+    img = np.asarray(rgb, dtype=np.float32)
+    # Brightness + contrast around per-channel mean
+    gain = float(rng.uniform(0.65, 1.35))
+    contrast = float(rng.uniform(0.75, 1.30))
+    ch_mean = img.mean(axis=(0, 1), keepdims=True)
+    img = (img - ch_mean) * contrast + ch_mean * gain
+    img = np.clip(np.rint(img), 0.0, 255.0).astype(np.uint8)
+
+    # HSV hue/saturation shift (OpenCV hue range is [0, 179])
+    hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV).astype(np.float32)
+    hue_shift = float(rng.uniform(-8.0, 8.0))
+    sat_scale = float(rng.uniform(0.70, 1.35))
+    hsv[..., 0] = (hsv[..., 0] + hue_shift) % 180.0
+    hsv[..., 1] = np.clip(hsv[..., 1] * sat_scale, 0.0, 255.0)
+    img = cv2.cvtColor(np.clip(np.rint(hsv), 0.0, 255.0).astype(np.uint8), cv2.COLOR_HSV2RGB)
+
+    # Random directional illumination / shadow ramp (50% probability)
+    if float(rng.random()) < 0.5:
+        h, w = img.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        angle = float(rng.uniform(0.0, 2.0 * math.pi))
+        proj = (xx / max(1, w - 1) - 0.5) * math.cos(angle) + (
+            yy / max(1, h - 1) - 0.5
+        ) * math.sin(angle)
+        lo = float(rng.uniform(0.70, 0.92))
+        hi = float(rng.uniform(1.02, 1.15))
+        ramp = lo + (hi - lo) * np.clip(proj + 0.5, 0.0, 1.0)
+        img = np.clip(np.rint(img.astype(np.float32) * ramp[..., None]), 0.0, 255.0).astype(
+            np.uint8
+        )
+    return np.ascontiguousarray(img)
+
+
 def d4_augment(
     rgb: np.ndarray,
     mask012: np.ndarray,
     rng: np.random.Generator,
     *,
     brightness_range: tuple[float, float] = (0.8, 1.2),
+    preset: str = DEFAULT_AUG_PRESET,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Apply D4 rot90, a horizontal flip and brightness jitter to an image/mask pair."""
+    """Apply D4 rot90, a horizontal flip and colour/lighting jitter to an image/mask pair."""
+    if preset not in AUG_PRESETS:
+        raise ValueError(f"unknown aug preset {preset!r}; choose from {AUG_PRESETS}")
     k = int(rng.integers(0, 4))
     image = np.ascontiguousarray(np.rot90(rgb, k=k))
     label = np.ascontiguousarray(np.rot90(mask012, k=k))
     if bool(rng.integers(0, 2)):
         image = np.ascontiguousarray(image[:, ::-1])
         label = np.ascontiguousarray(label[:, ::-1])
-    gain = float(rng.uniform(*brightness_range))
-    image = np.clip(np.rint(image.astype(np.float32) * gain), 0, 255).astype(np.uint8)
+    if preset == "color_strong":
+        image = _apply_color_strong_aug(image, rng)
+    else:
+        gain = float(rng.uniform(*brightness_range))
+        image = np.clip(np.rint(image.astype(np.float32) * gain), 0, 255).astype(np.uint8)
     return np.ascontiguousarray(image), label
 
 
@@ -496,11 +551,15 @@ class LeafMaskDataset:
         augment: bool = False,
         seed: int = SEED,
         size: int = INPUT_SIZE,
+        aug_preset: str = DEFAULT_AUG_PRESET,
     ) -> None:
+        if aug_preset not in AUG_PRESETS:
+            raise ValueError(f"unknown aug preset {aug_preset!r}; choose from {AUG_PRESETS}")
         self.samples = list(samples)
         self.augment = bool(augment)
         self.seed = int(seed)
         self.size = int(size)
+        self.aug_preset = aug_preset
         self.epoch = 0
 
     def set_epoch(self, epoch: int) -> None:
@@ -517,7 +576,7 @@ class LeafMaskDataset:
         rgb, label = load_pair(sample.image, sample.mask)
         if self.augment:
             rng = np.random.default_rng([self.seed, self.epoch, index])
-            rgb, label = d4_augment(rgb, label, rng)
+            rgb, label = d4_augment(rgb, label, rng, preset=self.aug_preset)
         x = torch.from_numpy(normalize_rgb(rgb, self.size))
         y = torch.from_numpy(resize_mask(label, self.size).astype(np.int64))
         full = torch.tensor(float(sample.full), dtype=torch.float32)
@@ -614,23 +673,26 @@ def check_resume_compatible(
     train_size: int,
     loss: str,
     real_repeat: int,
+    aug_preset: str = DEFAULT_AUG_PRESET,
 ) -> None:
     """Refuse ``--resume`` when ``last.pt`` was trained with other settings.
 
     Checkpoints written before a key existed are treated as the v1/B1 default
-    (U-Net + MobileNetV3-Small, 256, ``nd02``, real repeat 1).
+    (U-Net + MobileNetV3-Small, 256, ``nd02``, real repeat 1, ``default`` aug).
     """
     stored = {
         "backbone": checkpoint_backbone(checkpoint),
         "train_size": int(checkpoint.get("input_size") or INPUT_SIZE),  # type: ignore[arg-type]
         "loss": str(checkpoint.get("loss") or "nd02"),
         "real_repeat": max(1, int(checkpoint.get("real_repeat") or 1)),  # type: ignore[arg-type]
+        "aug_preset": str(checkpoint.get("aug_preset") or DEFAULT_AUG_PRESET),
     }
     wanted = {
         "backbone": (arch, encoder),
         "train_size": int(train_size),
         "loss": str(loss),
         "real_repeat": max(1, int(real_repeat)),
+        "aug_preset": str(aug_preset),
     }
     diff = [f"{k}: last.pt {stored[k]!r} != args {wanted[k]!r}" for k in stored if stored[k] != wanted[k]]
     if diff:
@@ -671,10 +733,95 @@ def nd02_loss(logits: object, target: object, full: object) -> object:
     return (w * full_per_sample + (1.0 - w) * partial_per_sample).mean()
 
 
-LOSS_CHOICES = ("nd02", "focal_tversky")
+LOSS_CHOICES = ("nd02", "focal_tversky", "edge_small")
 TVERSKY_ALPHA = 0.3  # false-positive weight
 TVERSKY_BETA = 0.7  # false-negative (missed lesion) weight
 TVERSKY_GAMMA = 0.75
+
+
+def edge_small_pixel_weights_np(mask012: np.ndarray) -> np.ndarray:
+    """Per-pixel spatial weights (mean 1.0) up-weighting leaf edges and tiny lesions.
+
+    Pure NumPy/OpenCV reference implementation (no torch needed for tests) matching
+    :func:`edge_small_loss`:
+    - 5x5 morphological boundary band of ``mask012 >= 1`` gets ``+EDGE_WEIGHT_BOOST``
+      so gray-brown margin necrosis is not dropped to background.
+    - Lesion pixels (``mask012 == 2``) get ``+SMALL_LESION_BOOST * (1 - local_density)``
+      over a 9x9 box so tiny spots (<16 px) receive stronger CE gradients.
+    """
+    import cv2
+
+    arr = np.asarray(mask012, dtype=np.uint8)
+    leaf = (arr >= 1).astype(np.uint8)
+    lesion = (arr == 2).astype(np.float32)
+
+    k_edge = np.ones((EDGE_KERNEL_SIZE, EDGE_KERNEL_SIZE), dtype=np.uint8)
+    dil = cv2.dilate(leaf, k_edge)
+    ero = cv2.erode(leaf, k_edge)
+    edge_band = (dil > ero).astype(np.float32)
+
+    local_density = cv2.blur(
+        lesion,
+        (SMALL_LESION_KERNEL, SMALL_LESION_KERNEL),
+        borderType=cv2.BORDER_CONSTANT,
+    )
+    small_boost = lesion * (1.0 - np.clip(local_density, 0.0, 1.0))
+
+    raw = 1.0 + EDGE_WEIGHT_BOOST * edge_band + SMALL_LESION_BOOST * small_boost
+    mean_val = float(raw.mean())
+    return (raw / mean_val).astype(np.float32) if mean_val > 0.0 else np.ones_like(raw, np.float32)
+
+
+def edge_small_loss(logits: object, target: object, full: object) -> object:
+    """ND-02 variant with spatial WCE weights on leaf margins and small lesion spots.
+
+    Keeps the balanced 3-class Dice term (unlike Focal Tversky) so area calibration
+    and healthy FP stay stable while focusing CE gradients on margin necrosis and
+    tiny spots (<16 px). ``full == 0`` samples keep the exact ND-02 partial term.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    logp = F.log_softmax(logits, dim=1)
+    weight = torch.tensor(CLASS_WEIGHTS, dtype=logits.dtype, device=logits.device)
+    wce_px = F.nll_loss(logp, target, weight=weight, reduction="none")
+
+    leaf_f = (target >= 1).to(torch.float32).unsqueeze(1)
+    pad_e = EDGE_KERNEL_SIZE // 2
+    dil = F.max_pool2d(leaf_f, kernel_size=EDGE_KERNEL_SIZE, stride=1, padding=pad_e)
+    ero = -F.max_pool2d(-leaf_f, kernel_size=EDGE_KERNEL_SIZE, stride=1, padding=pad_e)
+    edge_band = ((dil - ero) > 0.5).to(torch.float32).squeeze(1)
+
+    lesion_f = (target == 2).to(torch.float32).unsqueeze(1)
+    pad_s = SMALL_LESION_KERNEL // 2
+    local_density = F.avg_pool2d(
+        lesion_f,
+        kernel_size=SMALL_LESION_KERNEL,
+        stride=1,
+        padding=pad_s,
+        count_include_pad=True,
+    ).squeeze(1)
+    small_boost = (target == 2).to(torch.float32) * (1.0 - local_density.clamp(0.0, 1.0))
+
+    px_w = 1.0 + EDGE_WEIGHT_BOOST * edge_band + SMALL_LESION_BOOST * small_boost
+    px_w = px_w / px_w.flatten(1).mean(1, keepdim=True).unsqueeze(-1).clamp_min(1e-4)
+    wce_per_sample = (wce_px * px_w.to(wce_px.dtype)).flatten(1).mean(1)
+
+    probs = torch.exp(logp)
+    onehot = F.one_hot(target, NUM_CLASSES).permute(0, 3, 1, 2).to(probs.dtype)
+    dims = (2, 3)
+    inter = (probs * onehot).sum(dims)
+    denom = probs.sum(dims) + onehot.sum(dims)
+    dice_per_class = (2.0 * inter + 1e-6) / (denom + 1e-6)
+    dice_per_sample = 1.0 - dice_per_class.mean(1)
+    full_per_sample = 0.5 * wce_per_sample + 0.5 * dice_per_sample
+
+    fg_logp = torch.logsumexp(logp[:, 1:], dim=1)
+    partial_px = torch.where(target == 0, -logp[:, 0], -fg_logp)
+    partial_per_sample = partial_px.flatten(1).mean(1)
+
+    w = full.to(full_per_sample.dtype)
+    return (w * full_per_sample + (1.0 - w) * partial_per_sample).mean()
 
 
 def focal_tversky_loss(logits: object, target: object, full: object) -> object:
@@ -720,6 +867,8 @@ def train_loss_fn(name: str) -> object:
         return nd02_loss
     if name == "focal_tversky":
         return focal_tversky_loss
+    if name == "edge_small":
+        return edge_small_loss
     raise ValueError(f"unknown loss {name!r}; choose from {LOSS_CHOICES}")
 
 
@@ -991,12 +1140,15 @@ def _make_loader(
     num_workers: int,
     seed: int = SEED,
     size: int = INPUT_SIZE,
+    aug_preset: str = DEFAULT_AUG_PRESET,
 ) -> object:
     torch = _torch()
     generator = torch.Generator()
     generator.manual_seed(seed)
     return torch.utils.data.DataLoader(
-        LeafMaskDataset(samples, augment=augment, seed=seed, size=size),
+        LeafMaskDataset(
+            samples, augment=augment, seed=seed, size=size, aug_preset=aug_preset
+        ),
         batch_size=batch_size,
         shuffle=shuffle,
         num_workers=num_workers,
@@ -1901,9 +2053,13 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
     )
     loss_name = str(getattr(args, "loss", "nd02"))
     loss_fn = train_loss_fn(loss_name)
+    aug_preset = str(getattr(args, "aug_preset", DEFAULT_AUG_PRESET))
+    if aug_preset not in AUG_PRESETS:
+        raise ValueError(f"unknown aug preset {aug_preset!r}; choose from {AUG_PRESETS}")
     print(
         f"train samples {base_train_count} -> {len(train_samples)} "
-        f"(real ds16 rows {real_train_n}, repeat {real_repeat}), loss {loss_name}",
+        f"(real ds16 rows {real_train_n}, repeat {real_repeat}), "
+        f"loss {loss_name}, aug {aug_preset}",
         flush=True,
     )
     if not dev_full:
@@ -1946,6 +2102,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
         num_workers=args.num_workers,
         seed=args.seed,
         size=train_size,
+        aug_preset=aug_preset,
     )
     dev_loader = _make_loader(
         dev_full,
@@ -1969,6 +2126,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
             train_size=train_size,
             loss=loss_name,
             real_repeat=real_repeat,
+            aug_preset=aug_preset,
         )
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
@@ -2028,6 +2186,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
                 "encoder": encoder,
                 "input_size": train_size,
                 "loss": loss_name,
+                "aug_preset": aug_preset,
                 "real_repeat": real_repeat,
                 "classes": NUM_CLASSES,
                 "seed": args.seed,
@@ -2084,6 +2243,9 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
     report["real_train_rows"] = real_train_n
     report["arch"] = arch
     report["encoder"] = encoder
+    report["loss"] = loss_name
+    report["aug_preset"] = aug_preset
+    report["train_size"] = train_size
     _write_json(out_dir / "train_report.json", report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return report
@@ -2448,7 +2610,19 @@ def build_parser() -> argparse.ArgumentParser:
         "--loss",
         choices=LOSS_CHOICES,
         default="nd02",
-        help="Training loss for full=1 samples (default nd02 = v1/B1)",
+        help=(
+            "Training loss for full=1 samples (default nd02 = v1/B1; "
+            "edge_small up-weights leaf margins and tiny lesion spots)"
+        ),
+    )
+    parser.add_argument(
+        "--aug-preset",
+        choices=AUG_PRESETS,
+        default=DEFAULT_AUG_PRESET,
+        help=(
+            "Training augmentation preset (default = D4 + 0.8~1.2 brightness; "
+            "color_strong = wider brightness/contrast, HSV hue/sat shift, shadow ramp)"
+        ),
     )
     parser.add_argument(
         "--real-repeat",
