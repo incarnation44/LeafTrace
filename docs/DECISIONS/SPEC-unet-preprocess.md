@@ -3,7 +3,7 @@
 - 상태: 확정 (2026-12-05)
 - 적용: `src/leaftrace/core/letterbox.py`(정본), `src/leaftrace/unet/ort_runner.py`(추론),
   `tools/phase4/build_ds18_package.py`(학습 패키지), `tools/phase4/train_unet_kaggle.py`(학습, 복사본)
-- 웹(`web/src/pipeline.js`, fix/web-demo 브랜치)과 Rust 이식은 아래 규칙대로 맞춰야 한다.
+- 웹(`web/src/pipeline.js`)은 `3406d94`에서 이 규격에 맞췄다. Rust 이식은 U-Net 전처리를 할 때 같은 규칙을 쓴다.
 
 ## 왜 바꾸나
 
@@ -35,12 +35,12 @@
 - 직사각형 사진: 추론 입력이 학습 패키지(`_fit_rgb`)가 만든 이미지와 같고, 되돌린 마스크가 원래 잎 위치와 99% 넘게 겹친다.
 - 학습 스크립트 복사본(`letterbox_box`, `border_fill`, `letterbox_square`)이 정본과 같은 결과를 내는지 테스트로 확인한다.
 
-## 웹·Rust 쪽에 남은 일
+## 웹·Rust 반영 상태
 
-- `web/src/pipeline.js`
-  - `preprocess(rgb, srcW, srcH, outH, outW)`: 크기를 바꾸기 전에 위 1~3번대로 캔버스를 만든다.
-  - `decodeMasks(probs, inH, inW, outH, outW)`: 확률 맵을 `outH x outW`가 아니라 캔버스 크기로 올린 뒤 잘라낸다.
-  - 골든 비교: 정사각형 입력은 기존 골든 그대로, 직사각형 입력(예: 300x400) 골든을 추가한다.
+- `web/src/pipeline.js` (반영 완료, `3406d94`)
+  - `letterboxBox`·`borderFill`·`letterboxRgb`가 `core/letterbox.py`와 같은 캔버스를 만들고, `preprocess`가 크기를 바꾸기 전에 이를 쓴다.
+  - `decodeMasks`는 확률 맵을 캔버스 크기로 올린 뒤 원본 위치만 잘라낸다.
+  - 대조: `tests/test_web_parity.py`가 `letterbox_box` 결과와 정사각·직사각 입력의 `preprocess_unet_rgb` 결과를 비교한다(축소 경로 비트 일치, 확대 경로 화소값 ±1 이내).
 - Rust 규칙 엔진은 U-Net 입력을 쓰지 않으므로 해당 없음. 나중에 Rust에서 U-Net 전처리를 하면 같은 규칙을 쓴다.
 
 ## 함께 고친 것: fixed_mean 기준선
