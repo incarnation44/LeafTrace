@@ -1006,6 +1006,7 @@ def synthesize_sample(
 class BuildConfig:
     split_csv: Path = DEFAULT_SPLIT_CSV
     ds16_dir: Path = DEFAULT_DS16_DIR
+    extra_real_dirs: tuple[Path, ...] = ()
     ds17_val_dir: Path | None = DEFAULT_DS17_VAL_DIR
     pv_root: Path = DEFAULT_PV_ROOT
     out_dir: Path = DEFAULT_OUT_DIR
@@ -1301,10 +1302,21 @@ def _train_devval_disjoint(rows: Sequence[dict[str, str]]) -> dict[str, int]:
 # ---------------------------------------------------------------------------
 
 
+def _check_extra_real_dir_safe(path: Path) -> None:
+    """Reject sealed or DS-17 validation paths as extra real training label dirs."""
+    _assert_safe_path(path)
+    norm = str(path).replace("\\", "/").lower()
+    abs_norm = str(path.resolve()).replace("\\", "/").lower()
+    if "ds17" in norm or "ds17" in abs_norm:
+        raise PermissionError(f"DS-17 paths cannot be used as extra real train labels: {path}")
+
+
 def build_package(cfg: BuildConfig) -> dict[str, object]:
     """Create the DS-16/DS-18/PV package plus Gate A artifacts and return a report."""
     for path in (cfg.split_csv, cfg.ds16_dir, cfg.pv_root, cfg.out_dir):
         _assert_safe_path(path)
+    for extra_dir in cfg.extra_real_dirs:
+        _check_extra_real_dir_safe(extra_dir)
     if cfg.ds18_count < 2:
         raise ValueError("ds18_count must be at least 2 to populate both splits")
     _check_profile(cfg.color_profile)
@@ -1324,10 +1336,39 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
     ds16 = _load_ds16(cfg.ds16_dir, split_rows, blacklist)
     ds16_side = _partition_ds16(ds16, rng)
 
+    # Extra manual real-photo label folders go into train ONLY, keeping the base
+    # ds16 devval partition frozen for apples-to-apples comparisons.
+    base_shas = {s.sha256 for s in ds16}
+    base_rels = {s.relpath for s in ds16}
+    devval_groups = {s.group_id for s in ds16 if ds16_side[s.index] == "devval"}
+    extra_real: list[tuple[int, Ds16Sample]] = []
+    seen_extra_shas: set[str] = set()
+    seen_extra_rels: set[str] = set()
+    for dir_idx, extra_dir in enumerate(cfg.extra_real_dirs, start=1):
+        loaded = _load_ds16(extra_dir, split_rows, blacklist)
+        for sample in sorted(loaded, key=lambda s: s.index):
+            if sample.sha256 in base_shas or sample.relpath in base_rels:
+                raise AssertionError(
+                    f"Extra real sample {sample.relpath} duplicates base DS-16"
+                )
+            if sample.sha256 in seen_extra_shas or sample.relpath in seen_extra_rels:
+                raise AssertionError(
+                    f"Extra real sample {sample.relpath} duplicated across extra_real_dirs"
+                )
+            if sample.group_id in devval_groups:
+                raise AssertionError(
+                    f"Extra real sample {sample.relpath} shares devval group {sample.group_id}"
+                )
+            seen_extra_shas.add(sample.sha256)
+            seen_extra_rels.add(sample.relpath)
+            extra_real.append((dir_idx, sample))
+
     train_rows = [r for r in split_rows if r["split"] == "train"]
     assigned: dict[str, str] = {}
     for sample in ds16:
         assigned[sample.group_id] = ds16_side[sample.index]
+    for _, sample in extra_real:
+        assigned[sample.group_id] = "train"
     group_side = _partition_groups(train_rows, assigned, rng)
 
     def side_of(row: dict[str, str]) -> str:
@@ -1365,6 +1406,27 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
             )
         )
         ds16_lesion_px[sample.index] = int((sample.mask == 2).sum())
+
+    for dir_idx, sample in extra_real:
+        key = f"x{dir_idx}_{sample.index}"
+        manifest_rows.append(
+            _emit(
+                package_dir,
+                PackageSample(
+                    sample_id=f"ds16_{key}",
+                    split="train",
+                    full="1",
+                    source_type="ds16",
+                    relpath=sample.relpath,
+                    leaf_id=sample.leaf_id,
+                    group_id=sample.group_id,
+                    sha256=sample.sha256,
+                    image=sample.image,
+                    mask=_fit_mask(sample.mask),
+                ),
+            )
+        )
+        ds16_lesion_px[key] = int((sample.mask == 2).sum())
 
     # Healthy base leaves, restricted to the same partition as each synthetic sample.
     healthy_rows = [
@@ -1410,9 +1472,14 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
     n_train = min(cfg.ds18_count - 1, max(1, round(cfg.ds18_count * share)))
     ds18_plan = {"train": n_train, "devval": cfg.ds18_count - n_train}
 
+    extra_train_samples = [s for _, s in extra_real]
     patches = {
-        split: _collect_lesion_patches([s for s in ds16 if ds16_side[s.index] == split])
-        for split in SPLITS
+        "train": _collect_lesion_patches(
+            [s for s in ds16 if ds16_side[s.index] == "train"] + extra_train_samples
+        ),
+        "devval": _collect_lesion_patches(
+            [s for s in ds16 if ds16_side[s.index] == "devval"]
+        ),
     }
     image_cache = _ImageCache(cfg.pv_root / "color")
     ds18_stats: dict[str, Counter[str]] = {
@@ -1482,7 +1549,9 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
             f"{lesion_outside_leaf} lesion pixels fell outside the leaf mask"
         )
 
-    ds16_relpaths = {sample.relpath for sample in ds16}
+    ds16_relpaths = {sample.relpath for sample in ds16} | {
+        sample.relpath for _, sample in extra_real
+    }
     seg_candidates = [
         row
         for row in train_rows
@@ -1567,7 +1636,7 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
     checks = {
         "manifest_columns": bool(integrity["manifest_columns_ok"]),
         "manifest_rows_expected": len(manifest_rows)
-        == len(ds16) + cfg.ds18_count + seg_counts["train"] + seg_counts["devval"],
+        == len(ds16) + len(extra_real) + cfg.ds18_count + seg_counts["train"] + seg_counts["devval"],
         "images_256_rgb": bool(integrity["all_images_256_rgb"]),
         "masks_256": bool(integrity["all_masks_256"]),
         "masks_values_012": bool(integrity["all_masks_values_012"]),
@@ -1662,6 +1731,7 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
     _contact_sheet(ds16_entries, sheet_paths["ds16"])
 
     ds16_splits = Counter(ds16_side[s.index] for s in ds16)
+    all_real_classes = sorted({s.cls for s in ds16} | {s.cls for _, s in extra_real})
     report: dict[str, object] = {
         "schema": "leaftrace.phase4.gate_a.v1",
         "seed": cfg.seed,
@@ -1674,10 +1744,13 @@ def build_package(cfg: BuildConfig) -> dict[str, object]:
         "zip_sha256": zip_digest,
         "counts": _manifest_counts(manifest_rows),
         "ds16": {
-            "total": len(ds16),
-            "train": ds16_splits.get("train", 0),
+            "total": len(ds16) + len(extra_real),
+            "base_total": len(ds16),
+            "train": ds16_splits.get("train", 0) + len(extra_real),
+            "extra_train": len(extra_real),
+            "extra_real_dirs": [str(p) for p in cfg.extra_real_dirs],
             "devval": ds16_splits.get("devval", 0),
-            "classes": sorted({s.cls for s in ds16}),
+            "classes": all_real_classes,
             "lesion_px": ds16_lesion_px,
         },
         "ds18": {
@@ -1736,6 +1809,16 @@ def _parse_args(argv: Sequence[str] | None = None) -> BuildConfig:
     )
     parser.add_argument("--split-csv", type=Path, default=DEFAULT_SPLIT_CSV)
     parser.add_argument("--ds16-dir", type=Path, default=DEFAULT_DS16_DIR)
+    parser.add_argument(
+        "--extra-real-dir",
+        action="append",
+        type=Path,
+        default=[],
+        help=(
+            "Optional additional manual real-photo label folder(s) (same mapping.csv/images/masks "
+            "layout as DS-16) added to split=train only; base DS-16 devval stays frozen."
+        ),
+    )
     parser.add_argument("--ds17-val-dir", type=Path, default=DEFAULT_DS17_VAL_DIR)
     parser.add_argument("--pv-root", type=Path, default=DEFAULT_PV_ROOT)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
@@ -1765,6 +1848,7 @@ def _parse_args(argv: Sequence[str] | None = None) -> BuildConfig:
     return BuildConfig(
         split_csv=args.split_csv,
         ds16_dir=args.ds16_dir,
+        extra_real_dirs=tuple(args.extra_real_dir),
         ds17_val_dir=args.ds17_val_dir,
         pv_root=args.pv_root,
         out_dir=args.out_dir,

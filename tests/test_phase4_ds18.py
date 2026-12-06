@@ -702,3 +702,128 @@ def test_fit_rgb_upscale_is_bilinear_like_preprocess() -> None:
     assert out.shape == (256, 256, 3) and out.dtype == np.uint8
     np.testing.assert_array_equal(out, cv2.resize(small, (256, 256), interpolation=cv2.INTER_LINEAR))
     assert not np.array_equal(out, cv2.resize(small, (256, 256), interpolation=cv2.INTER_AREA))
+
+
+def _append_extra_real_dir(
+    root: Path,
+    cfg: BuildConfig,
+    *,
+    name: str = "extra_real",
+    rel_override: str | None = None,
+    group_override: str | None = None,
+) -> Path:
+    """Create a synthetic extra real-photo label directory and register train rows."""
+    extra_dir = root / name
+    with cfg.split_csv.open(encoding="utf-8-sig", newline="") as fp:
+        existing_rows = list(csv.DictReader(fp))
+    extra_mapping = []
+    for offset in range(2):
+        cls = "Tomato___Late_blight" if offset == 0 else "Tomato___Septoria_leaf_spot"
+        rel = rel_override if (offset == 0 and rel_override) else f"{cls}/{name}_{offset:02d}.png"
+        image, mask = _ds16_pair()
+        img_name = f"{offset + 1:02d}_{name}.png"
+        _write_rgb(extra_dir / "images" / img_name, image)
+        mask_path = extra_dir / "masks" / img_name
+        mask_path.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(mask, mode="L").save(mask_path, format="PNG")
+        if rel_override and offset == 0:
+            match = next(r for r in existing_rows if r["relpath"] == rel_override)
+            sha = match["sha256"]
+            leaf_id = match["leaf_id"]
+        else:
+            split_row = _row(rel, cls, 900 + offset, "train", name)
+            if group_override and offset == 0:
+                split_row["group_id"] = group_override
+            existing_rows.append(split_row)
+            sha = split_row["sha256"]
+            leaf_id = split_row["leaf_id"]
+        extra_mapping.append(
+            {
+                "index": f"{offset + 1:02d}",
+                "work_image": img_name,
+                "expected_mask": img_name,
+                "class": cls,
+                "relpath": rel,
+                "leaf_id": leaf_id,
+                "sha256": sha,
+                "split": "train",
+            }
+        )
+    _write_csv(cfg.split_csv, existing_rows, SPLIT_COLUMNS)
+    _write_csv(
+        extra_dir / "mapping.csv",
+        extra_mapping,
+        ("index", "work_image", "expected_mask", "class", "relpath", "leaf_id", "sha256", "split"),
+    )
+    return extra_dir
+
+
+def test_extra_real_dir_adds_train_only_and_freezes_devval(tmp_path: Path) -> None:
+    """Extra manual real labels land in split=train only; base ds16 devval stays frozen."""
+    base_cfg, _ = _make_inputs(tmp_path)
+    base_report = build_package(base_cfg)
+    with Path(base_report["manifest_path"]).open(encoding="utf-8") as fp:
+        base_rows = list(csv.DictReader(fp))
+    base_devval_rels = sorted(
+        r["source_relpath"] for r in base_rows if r["split"] == "devval" and r["source_type"] == "ds16"
+    )
+
+    extra_dir = _append_extra_real_dir(tmp_path, base_cfg)
+    out2 = tmp_path / "out_extra"
+    extra_cfg = BuildConfig(
+        split_csv=base_cfg.split_csv,
+        ds16_dir=base_cfg.ds16_dir,
+        extra_real_dirs=(extra_dir,),
+        ds17_val_dir=base_cfg.ds17_val_dir,
+        pv_root=base_cfg.pv_root,
+        out_dir=out2,
+        ds18_count=base_cfg.ds18_count,
+        seg_train_count=base_cfg.seg_train_count,
+        seg_devval_count=base_cfg.seg_devval_count,
+    )
+    report = build_package(extra_cfg)
+    assert report["gate_a_automated_pass"] is True
+    assert report["ds16"]["extra_train"] == 2
+    assert report["ds16"]["train"] == base_report["ds16"]["train"] + 2
+    assert report["ds16"]["devval"] == base_report["ds16"]["devval"]
+    assert all(v == 0 for v in report["train_vs_devval"].values())
+
+    with Path(report["manifest_path"]).open(encoding="utf-8") as fp:
+        rows = list(csv.DictReader(fp))
+    devval_rels = sorted(
+        r["source_relpath"] for r in rows if r["split"] == "devval" and r["source_type"] == "ds16"
+    )
+    assert devval_rels == base_devval_rels
+    extra_rows = [r for r in rows if r["image"].startswith("images/ds16_x1_")]
+    assert len(extra_rows) == 2
+    assert all(r["split"] == "train" and r["full"] == "1" and r["source_type"] == "ds16" for r in extra_rows)
+
+
+def test_extra_real_dir_rejects_duplicates_devval_group_and_ds17(tmp_path: Path) -> None:
+    """Extra real directories refuse duplicates, devval group leakage, and DS-17 paths."""
+    base_cfg, _ = _make_inputs(tmp_path)
+    base_report = build_package(base_cfg)
+    with Path(base_report["manifest_path"]).open(encoding="utf-8") as fp:
+        base_rows = list(csv.DictReader(fp))
+    devval_row = next(r for r in base_rows if r["split"] == "devval" and r["source_type"] == "ds16")
+
+    # 1. Duplicate relpath with base DS-16
+    dup_dir = _append_extra_real_dir(tmp_path, base_cfg, name="dup", rel_override=devval_row["source_relpath"])
+    with pytest.raises(AssertionError, match="duplicates base DS-16"):
+        build_package(BuildConfig(**{**base_cfg.__dict__, "extra_real_dirs": (dup_dir,), "out_dir": tmp_path / "o1"}))
+
+    # 2. Shares group_id with a frozen devval DS-16 leaf
+    grp_dir = _append_extra_real_dir(tmp_path, base_cfg, name="grp", group_override=devval_row["source_group_id"])
+    with pytest.raises(AssertionError, match="shares devval group"):
+        build_package(BuildConfig(**{**base_cfg.__dict__, "extra_real_dirs": (grp_dir,), "out_dir": tmp_path / "o2"}))
+
+    # 3. DS-17 path rejected before any read
+    bad_ds17 = tmp_path / "03_ds17_val_20"
+    bad_ds17.mkdir()
+    with pytest.raises(PermissionError, match="DS-17"):
+        build_package(BuildConfig(**{**base_cfg.__dict__, "extra_real_dirs": (bad_ds17,), "out_dir": tmp_path / "o3"}))
+
+
+def test_parse_args_extra_real_dir_repeatable() -> None:
+    cfg = _parse_args(["--extra-real-dir", "dir_a", "--extra-real-dir", "dir_b"])
+    assert cfg.extra_real_dirs == (Path("dir_a"), Path("dir_b"))

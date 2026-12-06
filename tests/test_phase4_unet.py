@@ -2000,3 +2000,95 @@ def test_eval_split_csv_rejects_test_rows_with_bom(tmp_path: Path, split: str) -
     )
     with pytest.raises(AssertionError, match="test split"):
         module._load_val_cases(val_dir)
+
+
+def test_edge_small_pixel_weights_focus_on_margins_and_tiny_lesions() -> None:
+    """edge_small spatial weights must normalize to mean 1 and boost margins + tiny spots."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_edge_small")
+    assert "edge_small" in module.LOSS_CHOICES
+    assert module.train_loss_fn("edge_small") is module.edge_small_loss
+
+    mask = np.zeros((64, 64), dtype=np.uint8)
+    mask[8:56, 8:56] = 1  # healthy leaf
+    mask[16:32, 16:32] = 2  # large lesion (16x16 = 256 px)
+    mask[44:46, 44:46] = 2  # tiny lesion (2x2 = 4 px)
+
+    w = module.edge_small_pixel_weights_np(mask)
+    assert w.shape == (64, 64) and w.dtype == np.float32
+    assert float(w.mean()) == pytest.approx(1.0, abs=1e-5)
+    # Leaf margin beats healthy interior.
+    assert float(w[8, 30]) > float(w[40, 20])
+    # Tiny spot beats large lesion core.
+    assert float(w[44, 44]) > float(w[24, 24])
+
+
+def test_d4_augment_color_strong_preserves_mask_sync_and_determinism() -> None:
+    """color_strong preset keeps mask geometry in sync and is deterministic per RNG seed."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_aug_strong")
+    rgb = np.full((64, 64, 3), 100, dtype=np.uint8)
+    rgb[10:50, 15:45] = (60, 140, 70)
+    rgb[20:30, 20:30] = (90, 70, 50)
+    mask = np.zeros((64, 64), dtype=np.uint8)
+    mask[10:50, 15:45] = 1
+    mask[20:30, 20:30] = 2
+
+    img1, m1 = module.d4_augment(rgb, mask, np.random.default_rng(123), preset="color_strong")
+    img2, m2 = module.d4_augment(rgb, mask, np.random.default_rng(123), preset="color_strong")
+    assert img1.shape == rgb.shape and img1.dtype == np.uint8
+    np.testing.assert_array_equal(img1, img2)
+    np.testing.assert_array_equal(m1, m2)
+    # Geometry matches default preset on the same seed.
+    _, m_def = module.d4_augment(rgb, mask, np.random.default_rng(123), preset="default")
+    np.testing.assert_array_equal(m1, m_def)
+    assert int((m1 == 2).sum()) == int((mask == 2).sum())
+    assert not np.array_equal(img1, rgb)
+
+    with pytest.raises(ValueError, match="unknown aug preset"):
+        module.d4_augment(rgb, mask, np.random.default_rng(1), preset="bogus")
+
+
+def test_check_resume_compatible_rejects_aug_preset_mismatch() -> None:
+    """--resume must reject a changed --aug-preset while defaulting old checkpoints to default."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_resume_aug")
+    base = {
+        "arch": "unet",
+        "encoder": module.ENCODER_NAME,
+        "train_size": 256,
+        "loss": "nd02",
+        "real_repeat": 1,
+        "aug_preset": "default",
+    }
+    module.check_resume_compatible({}, **base)
+    with pytest.raises(RuntimeError, match="aug_preset"):
+        module.check_resume_compatible({}, **{**base, "aug_preset": "color_strong"})
+    with pytest.raises(RuntimeError, match="aug_preset"):
+        module.check_resume_compatible({"aug_preset": "color_strong"}, **base)
+    module.check_resume_compatible({"aug_preset": "color_strong"}, **{**base, "aug_preset": "color_strong"})
+
+
+def test_error_targeted_kaggle_notebook_and_parser_flags() -> None:
+    """Error-targeted Kaggle notebook must stay valid JSON, leak-free, and parseable."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_err_nb")
+    parser = module.build_parser()
+    for extra in (
+        ["--loss", "edge_small", "--aug-preset", "default", "--train-size", "256"],
+        ["--loss", "nd02", "--aug-preset", "color_strong", "--train-size", "256"],
+        ["--loss", "nd02", "--aug-preset", "default", "--train-size", "384"],
+    ):
+        args = parser.parse_args(extra)
+        assert args.loss in module.LOSS_CHOICES
+        assert args.aug_preset in module.AUG_PRESETS
+
+    nb_path = REPO_ROOT / "tools" / "phase4" / "kaggle" / "error_targeted_experiments.ipynb"
+    nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    assert nb["nbformat"] == 4 and len(nb["cells"]) >= 4
+    code = "\n".join(
+        line.rstrip("\n")
+        for c in nb["cells"]
+        if c["cell_type"] == "code"
+        for line in c["source"]
+        if not line.lstrip().startswith("!")
+    )
+    ast.parse(code)
+    for bad in ("leaftrace_sealed", "test_manifest_pending_seal", "03_ds17_val_20"):
+        assert bad not in code.lower()
