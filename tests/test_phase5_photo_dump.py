@@ -50,3 +50,39 @@ def test_run_dump_dir_writes_sources(tmp_path: Path) -> None:
     assert lines[0].split("\t")[:4] == ["case_id", "relpath", "bytes", "sha256"]
     assert lines[1].startswith("photo_0000\tk/a.png\t")
     assert (out / "photo_0000" / "07_record.json").exists()
+
+
+def test_dir_cases_reject_negative_slice(tmp_path: Path) -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="start"):
+        dir_cases(tmp_path, start=-1)
+    with pytest.raises(ValueError, match="count"):
+        dir_cases(tmp_path, start=0, count=-1)
+
+
+def test_photo_parity_batch_must_be_positive(tmp_path: Path) -> None:
+    import pytest
+
+    from tools.phase5.run_photo_parity import main
+
+    with pytest.raises(SystemExit, match="--batch"):
+        main(["--src", str(tmp_path), "--work", str(tmp_path / "w"), "--batch", "0"])
+
+
+def test_photo_parity_dump_index_keeps_inconsistent_batches(tmp_path: Path) -> None:
+    """Exit 1 (a Python record is inconsistent) is recorded; a crash still stops the run."""
+    import json
+    import subprocess
+
+    import pytest
+
+    from tools.phase5.run_photo_parity import dump_index
+
+    (tmp_path / "INDEX.json").write_text(json.dumps({"all_records_consistent": False}), encoding="utf-8")
+    res = subprocess.CompletedProcess([], 1, "", "")
+    assert dump_index(tmp_path, res)["all_records_consistent"] is False
+    with pytest.raises(SystemExit, match="golden dump failed"):
+        dump_index(tmp_path, subprocess.CompletedProcess([], 2, "", "boom"))
+    with pytest.raises(SystemExit, match="golden dump failed"):
+        dump_index(tmp_path / "missing", subprocess.CompletedProcess([], 0, "", ""))
