@@ -600,6 +600,43 @@ def checkpoint_backbone(checkpoint: dict[str, object]) -> tuple[str, str]:
     return arch, encoder
 
 
+def checkpoint_seed(checkpoint: dict[str, object], fallback: int) -> int:
+    """Training seed stored in a checkpoint; ``fallback`` (``--seed``) for old ones."""
+    value = checkpoint.get("seed")
+    return int(value) if value is not None else int(fallback)  # type: ignore[arg-type]
+
+
+def check_resume_compatible(
+    checkpoint: dict[str, object],
+    *,
+    arch: str,
+    encoder: str,
+    train_size: int,
+    loss: str,
+    real_repeat: int,
+) -> None:
+    """Refuse ``--resume`` when ``last.pt`` was trained with other settings.
+
+    Checkpoints written before a key existed are treated as the v1/B1 default
+    (U-Net + MobileNetV3-Small, 256, ``nd02``, real repeat 1).
+    """
+    stored = {
+        "backbone": checkpoint_backbone(checkpoint),
+        "train_size": int(checkpoint.get("input_size") or INPUT_SIZE),  # type: ignore[arg-type]
+        "loss": str(checkpoint.get("loss") or "nd02"),
+        "real_repeat": max(1, int(checkpoint.get("real_repeat") or 1)),  # type: ignore[arg-type]
+    }
+    wanted = {
+        "backbone": (arch, encoder),
+        "train_size": int(train_size),
+        "loss": str(loss),
+        "real_repeat": max(1, int(real_repeat)),
+    }
+    diff = [f"{k}: last.pt {stored[k]!r} != args {wanted[k]!r}" for k in stored if stored[k] != wanted[k]]
+    if diff:
+        raise RuntimeError("--resume settings differ from last.pt: " + "; ".join(diff))
+
+
 def nd02_loss(logits: object, target: object, full: object) -> object:
     """Exact ND-02 loss, sample-weighted per the ND-02 partial-supervision rule.
 
@@ -1925,10 +1962,14 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
     best_val_path = out_dir / CHECKPOINT_FILES["best_val_dice"]
     if args.resume and last_path.is_file():
         checkpoint = torch.load(last_path, map_location=device, weights_only=False)
-        if checkpoint_backbone(checkpoint) != (arch, encoder):
-            raise RuntimeError(
-                f"--resume backbone {(arch, encoder)} != last.pt {checkpoint_backbone(checkpoint)}"
-            )
+        check_resume_compatible(
+            checkpoint,
+            arch=arch,
+            encoder=encoder,
+            train_size=train_size,
+            loss=loss_name,
+            real_repeat=real_repeat,
+        )
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
         progress.load_checkpoint(checkpoint)
@@ -1986,6 +2027,8 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
                 "arch": arch,
                 "encoder": encoder,
                 "input_size": train_size,
+                "loss": loss_name,
+                "real_repeat": real_repeat,
                 "classes": NUM_CLASSES,
                 "seed": args.seed,
                 "val_lesion_dice": record["val_lesion_dice"],
@@ -2203,10 +2246,13 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
     model = build_model(pretrained=False, arch=arch, encoder=encoder)
     model.load_state_dict(checkpoint["model"])
     model.eval()
+    # The run's own seed, so a seed-20261128 checkpoint exported without --seed is
+    # still labelled (and split) as 20261128.
+    seed = checkpoint_seed(checkpoint, args.seed)
 
     samples = discover_samples(args.data_root, exclude=tuple(args.exclude or ()))
     train_pool, dev_pool = split_train_dev(
-        samples, dev_fraction=args.dev_fraction, seed=args.seed
+        samples, dev_fraction=args.dev_fraction, seed=seed
     )
     gate_d_pool = [s for s in dev_pool + train_pool if s.full == 1]
     ds16 = [
@@ -2289,7 +2335,7 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
                 "epoch_metrics": checkpoint.get("epoch_metrics"),
             },
             "selection": _load_selection(out_dir, checkpoint),
-            "seed": args.seed,
+            "seed": seed,
             "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         }
         if is_dynamic or size != base_size:
