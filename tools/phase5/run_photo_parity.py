@@ -26,6 +26,7 @@ import csv
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -56,6 +57,16 @@ def _inventory_check(inv: Path, sources: list[dict[str, str]]) -> dict[str, obje
     }
 
 
+def dump_index(bdir: Path, res: subprocess.CompletedProcess[str]) -> dict[str, object]:
+    """INDEX.json of one dumped batch; fail only when the dump itself did not finish."""
+    index_path = bdir / "INDEX.json"
+    if res.returncode not in (0, 1) or not index_path.exists():
+        sys.stdout.write(res.stdout[-4000:])
+        sys.stderr.write(res.stderr[-4000:])
+        raise SystemExit(f"golden dump failed for {bdir.name} (exit {res.returncode})")
+    return json.loads(index_path.read_text(encoding="utf-8"))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", type=Path, required=True)
@@ -66,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--targets", default="native,wasm", help="comma list: native, wasm")
     ap.add_argument("--wasm", type=Path, help="prebuilt lt_core.wasm (skips the cargo build for WASM)")
     a = ap.parse_args(argv)
+    if a.batch <= 0:
+        raise SystemExit(f"--batch must be positive, got {a.batch}")
     targets = [t for t in a.targets.split(",") if t]
     if not targets or any(t not in ("native", "wasm") for t in targets):
         raise SystemExit("--targets must list native and/or wasm")
@@ -94,9 +107,11 @@ def main(argv: list[str] | None = None) -> int:
         bdir = work / f"batch_{start:04d}"
         if bdir.exists():
             shutil.rmtree(bdir)
-        must([*py, "tools.phase5.dump_golden", "--set", "dir", "--src", str(src), "--out", str(bdir),
-              "--start", str(start), "--count", str(a.batch)])
-        index = json.loads((bdir / "INDEX.json").read_text(encoding="utf-8"))
+        # dump_golden exits 1 when a Python record is inconsistent; that is a result to
+        # record (python_records_consistent), not a reason to stop the whole run.
+        dump = run([*py, "tools.phase5.dump_golden", "--set", "dir", "--src", str(src), "--out", str(bdir),
+                    "--start", str(start), "--count", str(a.batch)])
+        index = dump_index(bdir, dump)
         env = index["env"]
         all_consistent &= bool(index["all_records_consistent"])
         src_rows = _read_tsv(bdir / "sources.tsv")

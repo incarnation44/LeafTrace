@@ -148,6 +148,10 @@ def list_photos(src: Path) -> list[Path]:
 
 
 def dir_cases(src: Path, start: int = 0, count: int | None = None) -> tuple[list[DumpCase], list[dict[str, object]]]:
+    if start < 0:
+        raise ValueError(f"start must be >= 0, got {start}")
+    if count is not None and count < 0:
+        raise ValueError(f"count must be >= 0, got {count}")
     files = list_photos(src)
     end = len(files) if count is None else min(len(files), start + count)
     cases: list[DumpCase] = []
