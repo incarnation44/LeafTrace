@@ -1,0 +1,320 @@
+[{"stream_name":"stderr","time":6.842652631,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":6.842699497,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":6.842717272,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":6.842722481,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.408310148,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.408335691,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.408340278,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.408343902,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":2468.851324161,"data":"GPU 0: Tesla T4 (UUID: GPU-45af1144-280c-ac1a-254a-d7c1a07d975b)\n"}
+,{"stream_name":"stdout","time":2468.851377242,"data":"GPU 1: Tesla T4 (UUID: GPU-2eb59b41-4405-fe31-a930-96ef1d3b9355)\n"}
+,{"stream_name":"stdout","time":2468.851384711,"data":"ea2debd7d7d08e479e119488fe31c6d029a8ff4a\n"}
+,{"stream_name":"stdout","time":2468.85138932,"data":"946d4915a75d98b4312a7df57c01ceb70014a01f6ed11c7e3ebd94fa6aafafc0  /kaggle/working/train_size.diff\n"}
+,{"stream_name":"stdout","time":2468.851394971,"data":"DATA_ROOT=/kaggle/input/datasets/berber44/leaftrace-train\n"}
+,{"stream_name":"stdout","time":2468.851399394,"data":"216edefea97f47dccc744d3d5acbdc4c7dfbed4cf99b2b24e098302df67b6d13  /kaggle/input/datasets/berber44/leaftrace-train/manifest.csv\n"}
+,{"stream_name":"stdout","time":2468.851404046,"data":"=== stage: train ===\n"}
+,{"stream_name":"stdout","time":2468.851408916,"data":"{\"epoch\": 1, \"train_loss\": 0.198798, \"val_lesion_dice\": 0.81514, \"real_lesion_dice\": 0.392939, \"real_ratio_mae_pp\": 11.526514, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.81514, \"best_epoch\": 1, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851416417,"data":"{\"epoch\": 2, \"train_loss\": 0.084102, \"val_lesion_dice\": 0.820558, \"real_lesion_dice\": 0.399012, \"real_ratio_mae_pp\": 11.743024, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.820558, \"best_epoch\": 1, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851421393,"data":"{\"epoch\": 3, \"train_loss\": 0.074122, \"val_lesion_dice\": 0.845124, \"real_lesion_dice\": 0.379105, \"real_ratio_mae_pp\": 13.311094, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.845124, \"best_epoch\": 1, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851427086,"data":"{\"epoch\": 4, \"train_loss\": 0.069993, \"val_lesion_dice\": 0.845866, \"real_lesion_dice\": 0.438949, \"real_ratio_mae_pp\": 8.092905, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.845866, \"best_epoch\": 4, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851432586,"data":"{\"epoch\": 5, \"train_loss\": 0.065562, \"val_lesion_dice\": 0.845568, \"real_lesion_dice\": 0.40282, \"real_ratio_mae_pp\": 15.240106, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.845866, \"best_epoch\": 4, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.851438126,"data":"{\"epoch\": 6, \"train_loss\": 0.063102, \"val_lesion_dice\": 0.865899, \"real_lesion_dice\": 0.485131, \"real_ratio_mae_pp\": 7.193983, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.865899, \"best_epoch\": 6, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851443325,"data":"{\"epoch\": 7, \"train_loss\": 0.061139, \"val_lesion_dice\": 0.857201, \"real_lesion_dice\": 0.410537, \"real_ratio_mae_pp\": 11.973205, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.865899, \"best_epoch\": 6, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.851460046,"data":"{\"epoch\": 8, \"train_loss\": 0.059689, \"val_lesion_dice\": 0.858323, \"real_lesion_dice\": 0.403318, \"real_ratio_mae_pp\": 11.563619, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.865899, \"best_epoch\": 6, \"bad_epochs\": 2}\n"}
+,{"stream_name":"stdout","time":2468.851465715,"data":"{\"epoch\": 9, \"train_loss\": 0.05999, \"val_lesion_dice\": 0.853928, \"real_lesion_dice\": 0.403028, \"real_ratio_mae_pp\": 21.356959, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.865899, \"best_epoch\": 6, \"bad_epochs\": 3}\n"}
+,{"stream_name":"stdout","time":2468.851470811,"data":"{\"epoch\": 10, \"train_loss\": 0.059419, \"val_lesion_dice\": 0.87231, \"real_lesion_dice\": 0.425829, \"real_ratio_mae_pp\": 16.519654, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.87231, \"best_epoch\": 6, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851475507,"data":"{\"epoch\": 11, \"train_loss\": 0.058125, \"val_lesion_dice\": 0.868647, \"real_lesion_dice\": 0.382826, \"real_ratio_mae_pp\": 18.545712, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.87231, \"best_epoch\": 6, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.85147984,"data":"{\"epoch\": 12, \"train_loss\": 0.057392, \"val_lesion_dice\": 0.86519, \"real_lesion_dice\": 0.461537, \"real_ratio_mae_pp\": 11.453834, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.87231, \"best_epoch\": 6, \"bad_epochs\": 2}\n"}
+,{"stream_name":"stdout","time":2468.851484506,"data":"{\"epoch\": 13, \"train_loss\": 0.057323, \"val_lesion_dice\": 0.866985, \"real_lesion_dice\": 0.434417, \"real_ratio_mae_pp\": 11.10213, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.87231, \"best_epoch\": 6, \"bad_epochs\": 3}\n"}
+,{"stream_name":"stdout","time":2468.851488719,"data":"{\"epoch\": 14, \"train_loss\": 0.056239, \"val_lesion_dice\": 0.859523, \"real_lesion_dice\": 0.462791, \"real_ratio_mae_pp\": 13.015294, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.87231, \"best_epoch\": 6, \"bad_epochs\": 4}\n"}
+,{"stream_name":"stdout","time":2468.851493236,"data":"{\"epoch\": 15, \"train_loss\": 0.055318, \"val_lesion_dice\": 0.86887, \"real_lesion_dice\": 0.463591, \"real_ratio_mae_pp\": 9.063567, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.87231, \"best_epoch\": 6, \"bad_epochs\": 5}\n"}
+,{"stream_name":"stdout","time":2468.851497935,"data":"{\"epoch\": 16, \"train_loss\": 0.056004, \"val_lesion_dice\": 0.864525, \"real_lesion_dice\": 0.443505, \"real_ratio_mae_pp\": 11.252941, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.87231, \"best_epoch\": 6, \"bad_epochs\": 6}\n"}
+,{"stream_name":"stdout","time":2468.851503022,"data":"{\"epoch\": 17, \"train_loss\": 0.055894, \"val_lesion_dice\": 0.873324, \"real_lesion_dice\": 0.476759, \"real_ratio_mae_pp\": 16.047887, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.873324, \"best_epoch\": 6, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851507773,"data":"{\"epoch\": 18, \"train_loss\": 0.053865, \"val_lesion_dice\": 0.873049, \"real_lesion_dice\": 0.475244, \"real_ratio_mae_pp\": 12.006603, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.873324, \"best_epoch\": 6, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.851512429,"data":"{\"epoch\": 19, \"train_loss\": 0.053704, \"val_lesion_dice\": 0.865079, \"real_lesion_dice\": 0.456996, \"real_ratio_mae_pp\": 12.552318, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.873324, \"best_epoch\": 6, \"bad_epochs\": 2}\n"}
+,{"stream_name":"stdout","time":2468.851517101,"data":"{\"epoch\": 20, \"train_loss\": 0.052996, \"val_lesion_dice\": 0.880074, \"real_lesion_dice\": 0.47707, \"real_ratio_mae_pp\": 10.746147, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.880074, \"best_epoch\": 6, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851525179,"data":"{\"epoch\": 21, \"train_loss\": 0.052817, \"val_lesion_dice\": 0.874148, \"real_lesion_dice\": 0.42804, \"real_ratio_mae_pp\": 13.749499, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.880074, \"best_epoch\": 6, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.851529015,"data":"{\"epoch\": 22, \"train_loss\": 0.052231, \"val_lesion_dice\": 0.874913, \"real_lesion_dice\": 0.46618, \"real_ratio_mae_pp\": 11.180067, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.880074, \"best_epoch\": 6, \"bad_epochs\": 2}\n"}
+,{"stream_name":"stdout","time":2468.851533071,"data":"{\"epoch\": 23, \"train_loss\": 0.05246, \"val_lesion_dice\": 0.8767, \"real_lesion_dice\": 0.481245, \"real_ratio_mae_pp\": 15.145638, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.880074, \"best_epoch\": 6, \"bad_epochs\": 3}\n"}
+,{"stream_name":"stdout","time":2468.85153953,"data":"{\"epoch\": 24, \"train_loss\": 0.053843, \"val_lesion_dice\": 0.881458, \"real_lesion_dice\": 0.481636, \"real_ratio_mae_pp\": 11.148318, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.881458, \"best_epoch\": 6, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851543936,"data":"{\"epoch\": 25, \"train_loss\": 0.052304, \"val_lesion_dice\": 0.884563, \"real_lesion_dice\": 0.48298, \"real_ratio_mae_pp\": 10.032012, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.884563, \"best_epoch\": 6, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851573539,"data":"{\"epoch\": 26, \"train_loss\": 0.051283, \"val_lesion_dice\": 0.875669, \"real_lesion_dice\": 0.475941, \"real_ratio_mae_pp\": 10.116665, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.884563, \"best_epoch\": 6, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.851578223,"data":"{\"epoch\": 27, \"train_loss\": 0.05043, \"val_lesion_dice\": 0.876172, \"real_lesion_dice\": 0.488311, \"real_ratio_mae_pp\": 15.584926, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.884563, \"best_epoch\": 6, \"bad_epochs\": 2}\n"}
+,{"stream_name":"stdout","time":2468.851583233,"data":"{\"epoch\": 28, \"train_loss\": 0.050785, \"val_lesion_dice\": 0.882906, \"real_lesion_dice\": 0.488233, \"real_ratio_mae_pp\": 12.018675, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.884563, \"best_epoch\": 6, \"bad_epochs\": 3}\n"}
+,{"stream_name":"stdout","time":2468.851587416,"data":"{\"epoch\": 29, \"train_loss\": 0.049967, \"val_lesion_dice\": 0.87841, \"real_lesion_dice\": 0.445948, \"real_ratio_mae_pp\": 14.272016, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.884563, \"best_epoch\": 6, \"bad_epochs\": 4}\n"}
+,{"stream_name":"stdout","time":2468.851591602,"data":"{\"epoch\": 30, \"train_loss\": 0.049771, \"val_lesion_dice\": 0.880872, \"real_lesion_dice\": 0.454792, \"real_ratio_mae_pp\": 12.637967, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.884563, \"best_epoch\": 6, \"bad_epochs\": 5}\n"}
+,{"stream_name":"stdout","time":2468.851595824,"data":"{\"epoch\": 31, \"train_loss\": 0.04936, \"val_lesion_dice\": 0.883027, \"real_lesion_dice\": 0.497873, \"real_ratio_mae_pp\": 9.318656, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.884563, \"best_epoch\": 6, \"bad_epochs\": 6}\n"}
+,{"stream_name":"stdout","time":2468.851600118,"data":"{\"epoch\": 32, \"train_loss\": 0.05034, \"val_lesion_dice\": 0.885568, \"real_lesion_dice\": 0.466721, \"real_ratio_mae_pp\": 12.752721, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.885568, \"best_epoch\": 6, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851604607,"data":"{\"epoch\": 33, \"train_loss\": 0.049764, \"val_lesion_dice\": 0.888231, \"real_lesion_dice\": 0.509112, \"real_ratio_mae_pp\": 9.481659, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 33, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851612836,"data":"{\"epoch\": 34, \"train_loss\": 0.048626, \"val_lesion_dice\": 0.886585, \"real_lesion_dice\": 0.503241, \"real_ratio_mae_pp\": 10.67775, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 33, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.851617537,"data":"{\"epoch\": 35, \"train_loss\": 0.048392, \"val_lesion_dice\": 0.886007, \"real_lesion_dice\": 0.501005, \"real_ratio_mae_pp\": 11.170731, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 33, \"bad_epochs\": 2}\n"}
+,{"stream_name":"stdout","time":2468.851622837,"data":"{\"epoch\": 36, \"train_loss\": 0.048257, \"val_lesion_dice\": 0.882976, \"real_lesion_dice\": 0.464376, \"real_ratio_mae_pp\": 16.691093, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 33, \"bad_epochs\": 3}\n"}
+,{"stream_name":"stdout","time":2468.851627291,"data":"{\"epoch\": 37, \"train_loss\": 0.047973, \"val_lesion_dice\": 0.882987, \"real_lesion_dice\": 0.490691, \"real_ratio_mae_pp\": 10.788344, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 33, \"bad_epochs\": 4}\n"}
+,{"stream_name":"stdout","time":2468.851631987,"data":"{\"epoch\": 38, \"train_loss\": 0.048104, \"val_lesion_dice\": 0.884232, \"real_lesion_dice\": 0.49169, \"real_ratio_mae_pp\": 10.674708, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 33, \"bad_epochs\": 5}\n"}
+,{"stream_name":"stdout","time":2468.851636495,"data":"{\"epoch\": 39, \"train_loss\": 0.047651, \"val_lesion_dice\": 0.885641, \"real_lesion_dice\": 0.483335, \"real_ratio_mae_pp\": 12.761234, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 33, \"bad_epochs\": 6}\n"}
+,{"stream_name":"stdout","time":2468.851641121,"data":"{\"epoch\": 40, \"train_loss\": 0.047471, \"val_lesion_dice\": 0.886476, \"real_lesion_dice\": 0.497975, \"real_ratio_mae_pp\": 8.742283, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 40, \"bad_epochs\": 7}\n"}
+,{"stream_name":"stdout","time":2468.851645532,"data":"{\"epoch\": 41, \"train_loss\": 0.047912, \"val_lesion_dice\": 0.880243, \"real_lesion_dice\": 0.461525, \"real_ratio_mae_pp\": 10.584515, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 40, \"bad_epochs\": 8}\n"}
+,{"stream_name":"stdout","time":2468.851650046,"data":"{\"epoch\": 42, \"train_loss\": 0.047815, \"val_lesion_dice\": 0.88577, \"real_lesion_dice\": 0.481561, \"real_ratio_mae_pp\": 11.056601, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.888231, \"best_epoch\": 40, \"bad_epochs\": 9}\n"}
+,{"stream_name":"stdout","time":2468.851654368,"data":"{\"epoch\": 43, \"train_loss\": 0.047257, \"val_lesion_dice\": 0.88979, \"real_lesion_dice\": 0.471344, \"real_ratio_mae_pp\": 11.815082, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.88979, \"best_epoch\": 40, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851659126,"data":"{\"epoch\": 44, \"train_loss\": 0.047001, \"val_lesion_dice\": 0.88302, \"real_lesion_dice\": 0.43934, \"real_ratio_mae_pp\": 12.863759, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.88979, \"best_epoch\": 40, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.851664255,"data":"{\"epoch\": 45, \"train_loss\": 0.046929, \"val_lesion_dice\": 0.883584, \"real_lesion_dice\": 0.425007, \"real_ratio_mae_pp\": 11.780671, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.88979, \"best_epoch\": 40, \"bad_epochs\": 2}\n"}
+,{"stream_name":"stdout","time":2468.851669231,"data":"{\"epoch\": 46, \"train_loss\": 0.046824, \"val_lesion_dice\": 0.887284, \"real_lesion_dice\": 0.466671, \"real_ratio_mae_pp\": 11.736696, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.88979, \"best_epoch\": 40, \"bad_epochs\": 3}\n"}
+,{"stream_name":"stdout","time":2468.851674148,"data":"{\"epoch\": 47, \"train_loss\": 0.047099, \"val_lesion_dice\": 0.888834, \"real_lesion_dice\": 0.473727, \"real_ratio_mae_pp\": 10.85557, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.88979, \"best_epoch\": 40, \"bad_epochs\": 4}\n"}
+,{"stream_name":"stdout","time":2468.851682426,"data":"{\"epoch\": 48, \"train_loss\": 0.046719, \"val_lesion_dice\": 0.883035, \"real_lesion_dice\": 0.482678, \"real_ratio_mae_pp\": 9.997693, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.88979, \"best_epoch\": 40, \"bad_epochs\": 5}\n"}
+,{"stream_name":"stdout","time":2468.851687461,"data":"{\"epoch\": 49, \"train_loss\": 0.046701, \"val_lesion_dice\": 0.884556, \"real_lesion_dice\": 0.493172, \"real_ratio_mae_pp\": 10.239034, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.88979, \"best_epoch\": 40, \"bad_epochs\": 6}\n"}
+,{"stream_name":"stdout","time":2468.85169227,"data":"{\"epoch\": 50, \"train_loss\": 0.04704, \"val_lesion_dice\": 0.890497, \"real_lesion_dice\": 0.444443, \"real_ratio_mae_pp\": 11.756473, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 0}\n"}
+,{"stream_name":"stdout","time":2468.851697179,"data":"{\"epoch\": 51, \"train_loss\": 0.046509, \"val_lesion_dice\": 0.885694, \"real_lesion_dice\": 0.459849, \"real_ratio_mae_pp\": 10.981552, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 1}\n"}
+,{"stream_name":"stdout","time":2468.851701818,"data":"{\"epoch\": 52, \"train_loss\": 0.046314, \"val_lesion_dice\": 0.886155, \"real_lesion_dice\": 0.464542, \"real_ratio_mae_pp\": 10.444898, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 2}\n"}
+,{"stream_name":"stdout","time":2468.851706238,"data":"{\"epoch\": 53, \"train_loss\": 0.046808, \"val_lesion_dice\": 0.885696, \"real_lesion_dice\": 0.472345, \"real_ratio_mae_pp\": 11.303198, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 3}\n"}
+,{"stream_name":"stdout","time":2468.851711042,"data":"{\"epoch\": 54, \"train_loss\": 0.04618, \"val_lesion_dice\": 0.886772, \"real_lesion_dice\": 0.475068, \"real_ratio_mae_pp\": 9.685978, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 4}\n"}
+,{"stream_name":"stdout","time":2468.851715264,"data":"{\"epoch\": 55, \"train_loss\": 0.046901, \"val_lesion_dice\": 0.887988, \"real_lesion_dice\": 0.483547, \"real_ratio_mae_pp\": 10.024163, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 5}\n"}
+,{"stream_name":"stdout","time":2468.851719519,"data":"{\"epoch\": 56, \"train_loss\": 0.04652, \"val_lesion_dice\": 0.88413, \"real_lesion_dice\": 0.458425, \"real_ratio_mae_pp\": 9.360846, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 6}\n"}
+,{"stream_name":"stdout","time":2468.851724196,"data":"{\"epoch\": 57, \"train_loss\": 0.0462, \"val_lesion_dice\": 0.887865, \"real_lesion_dice\": 0.473311, \"real_ratio_mae_pp\": 9.348436, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 7}\n"}
+,{"stream_name":"stdout","time":2468.85172877,"data":"{\"epoch\": 58, \"train_loss\": 0.046924, \"val_lesion_dice\": 0.884804, \"real_lesion_dice\": 0.479035, \"real_ratio_mae_pp\": 9.527658, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 8}\n"}
+,{"stream_name":"stdout","time":2468.851733504,"data":"{\"epoch\": 59, \"train_loss\": 0.046205, \"val_lesion_dice\": 0.884163, \"real_lesion_dice\": 0.471804, \"real_ratio_mae_pp\": 9.588661, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 9}\n"}
+,{"stream_name":"stdout","time":2468.851738254,"data":"{\"epoch\": 60, \"train_loss\": 0.046075, \"val_lesion_dice\": 0.886231, \"real_lesion_dice\": 0.473717, \"real_ratio_mae_pp\": 9.977998, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.890497, \"best_epoch\": 40, \"bad_epochs\": 10}\n"}
+,{"stream_name":"stdout","time":2468.851745838,"data":"Early stopping at epoch 60 (patience=10)\n"}
+,{"stream_name":"stdout","time":2468.851749601,"data":"{\n"}
+,{"stream_name":"stdout","time":2468.851753268,"data":"  \"stage\": \"train\",\n"}
+,{"stream_name":"stdout","time":2468.851756881,"data":"  \"best_devval_lesion_dice\": 0.890497,\n"}
+,{"stream_name":"stdout","time":2468.85176049,"data":"  \"devval_full1_count\": 258,\n"}
+,{"stream_name":"stdout","time":2468.851764423,"data":"  \"train_count\": 2562,\n"}
+,{"stream_name":"stdout","time":2468.851769412,"data":"  \"epochs_run\": 60,\n"}
+,{"stream_name":"stdout","time":2468.851773466,"data":"  \"epochs_max\": 60,\n"}
+,{"stream_name":"stdout","time":2468.85177716,"data":"  \"early_stopped\": false,\n"}
+,{"stream_name":"stdout","time":2468.851780829,"data":"  \"history_csv\": \"/kaggle/working/phase4/train_history.csv\",\n"}
+,{"stream_name":"stdout","time":2468.851784573,"data":"  \"best_pt\": \"/kaggle/working/phase4/best.pt\",\n"}
+,{"stream_name":"stdout","time":2468.851788424,"data":"  \"best_val_dice_pt\": \"/kaggle/working/phase4/best_val_dice.pt\",\n"}
+,{"stream_name":"stdout","time":2468.851792244,"data":"  \"last_pt\": \"/kaggle/working/phase4/last.pt\",\n"}
+,{"stream_name":"stdout","time":2468.851795978,"data":"  \"selection\": {\n"}
+,{"stream_name":"stdout","time":2468.851799394,"data":"    \"metric\": \"real_dice\",\n"}
+,{"stream_name":"stdout","time":2468.85180315,"data":"    \"requested_metric\": \"real_dice\",\n"}
+,{"stream_name":"stdout","time":2468.85180683,"data":"    \"fallback_to_val_dice\": false,\n"}
+,{"stream_name":"stdout","time":2468.851810496,"data":"    \"real_n\": 5,\n"}
+,{"stream_name":"stdout","time":2468.851814056,"data":"    \"mcid\": 0.02,\n"}
+,{"stream_name":"stdout","time":2468.851817735,"data":"    \"max_healthy_fp\": 0.05,\n"}
+,{"stream_name":"stdout","time":2468.851822145,"data":"    \"best_epoch\": 40,\n"}
+,{"stream_name":"stdout","time":2468.85182602,"data":"    \"best_real_lesion_dice\": 0.497975,\n"}
+,{"stream_name":"stdout","time":2468.851829907,"data":"    \"best_real_ratio_mae_pp\": 8.742283,\n"}
+,{"stream_name":"stdout","time":2468.851834477,"data":"    \"best_devval_lesion_dice\": 0.886476,\n"}
+,{"stream_name":"stdout","time":2468.851839096,"data":"    \"devval_healthy_fp_rate\": 0.0,\n"}
+,{"stream_name":"stdout","time":2468.851842706,"data":"    \"devval_healthy_n\": 51,\n"}
+,{"stream_name":"stdout","time":2468.851846585,"data":"    \"healthy_gate_passed\": true,\n"}
+,{"stream_name":"stdout","time":2468.851850033,"data":"    \"best_val_loss\": 0.102447,\n"}
+,{"stream_name":"stdout","time":2468.851853653,"data":"    \"n_replacements\": 5,\n"}
+,{"stream_name":"stdout","time":2468.851857308,"data":"    \"best_val_dice_epoch\": 50,\n"}
+,{"stream_name":"stdout","time":2468.85186097,"data":"    \"best_val_dice\": 0.890497\n"}
+,{"stream_name":"stdout","time":2468.851864672,"data":"  }\n"}
+,{"stream_name":"stdout","time":2468.851868164,"data":"}\n"}
+,{"stream_name":"stdout","time":2468.851871687,"data":"=== stage: export ===\n"}
+,{"stream_name":"stdout","time":2468.851875235,"data":"{\n"}
+,{"stream_name":"stdout","time":2468.851878736,"data":"  \"model\": \"leaftrace_unet.onnx\",\n"}
+,{"stream_name":"stdout","time":2468.851882559,"data":"  \"encoder\": \"tu-tf_mobilenetv3_small_100\",\n"}
+,{"stream_name":"stdout","time":2468.851886334,"data":"  \"encoder_weights\": true,\n"}
+,{"stream_name":"stdout","time":2468.85188999,"data":"  \"input_size\": 384,\n"}
+,{"stream_name":"stdout","time":2468.851893652,"data":"  \"input_name\": \"input\",\n"}
+,{"stream_name":"stdout","time":2468.851901522,"data":"  \"output_name\": \"logits\",\n"}
+,{"stream_name":"stdout","time":2468.85190538,"data":"  \"mean\": [\n"}
+,{"stream_name":"stdout","time":2468.851908928,"data":"    0.485,\n"}
+,{"stream_name":"stdout","time":2468.85191243,"data":"    0.456,\n"}
+,{"stream_name":"stdout","time":2468.851915873,"data":"    0.406\n"}
+,{"stream_name":"stdout","time":2468.851919316,"data":"  ],\n"}
+,{"stream_name":"stdout","time":2468.85192282,"data":"  \"std\": [\n"}
+,{"stream_name":"stdout","time":2468.851926358,"data":"    0.229,\n"}
+,{"stream_name":"stdout","time":2468.851929808,"data":"    0.224,\n"}
+,{"stream_name":"stdout","time":2468.851933227,"data":"    0.225\n"}
+,{"stream_name":"stdout","time":2468.851936596,"data":"  ],\n"}
+,{"stream_name":"stdout","time":2468.851940064,"data":"  \"classes\": [\n"}
+,{"stream_name":"stdout","time":2468.851943769,"data":"    \"background\",\n"}
+,{"stream_name":"stdout","time":2468.851947329,"data":"    \"healthy_leaf\",\n"}
+,{"stream_name":"stdout","time":2468.851950936,"data":"    \"lesion\"\n"}
+,{"stream_name":"stdout","time":2468.851954548,"data":"  ],\n"}
+,{"stream_name":"stdout","time":2468.851958958,"data":"  \"class_weights\": [\n"}
+,{"stream_name":"stdout","time":2468.851962512,"data":"    1.0,\n"}
+,{"stream_name":"stdout","time":2468.851965996,"data":"    1.0,\n"}
+,{"stream_name":"stdout","time":2468.851969384,"data":"    4.0\n"}
+,{"stream_name":"stdout","time":2468.851972993,"data":"  ],\n"}
+,{"stream_name":"stdout","time":2468.851976463,"data":"  \"opset_version\": 17,\n"}
+,{"stream_name":"stdout","time":2468.85198008,"data":"  \"sha256\": \"b216b37c5ae2446b9e3f086af16c7937c9ea586d6f7bd1de6ca83ff0b16a1dbe\",\n"}
+,{"stream_name":"stdout","time":2468.85198391,"data":"  \"size_bytes\": 14446537,\n"}
+,{"stream_name":"stdout","time":2468.851987628,"data":"  \"size_mb\": 13.7773,\n"}
+,{"stream_name":"stdout","time":2468.8519912,"data":"  \"gate_b\": null,\n"}
+,{"stream_name":"stdout","time":2468.851994773,"data":"  \"gate_d\": {\n"}
+,{"stream_name":"stdout","time":2468.851998143,"data":"    \"input_size\": 384,\n"}
+,{"stream_name":"stdout","time":2468.852001941,"data":"    \"n_images\": 20,\n"}
+,{"stream_name":"stdout","time":2468.852005322,"data":"    \"max_abs_diff\": 7.193e-05,\n"}
+,{"stream_name":"stdout","time":2468.852008892,"data":"    \"argmax_match_rate\": 1.0,\n"}
+,{"stream_name":"stdout","time":2468.852012358,"data":"    \"max_abs_diff_limit\": 0.0001,\n"}
+,{"stream_name":"stdout","time":2468.852016061,"data":"    \"passed\": true,\n"}
+,{"stream_name":"stdout","time":2468.852019461,"data":"    \"per_image\": [\n"}
+,{"stream_name":"stdout","time":2468.852022939,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852026456,"data":"        \"key\": \"ds16/images/ds16_04.png\",\n"}
+,{"stream_name":"stdout","time":2468.85203028,"data":"        \"max_abs_diff\": 3.91e-05\n"}
+,{"stream_name":"stdout","time":2468.852033645,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852037014,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852040335,"data":"        \"key\": \"ds16/images/ds16_06.png\",\n"}
+,{"stream_name":"stdout","time":2468.852043959,"data":"        \"max_abs_diff\": 7.193e-05\n"}
+,{"stream_name":"stdout","time":2468.852047224,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852050582,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852054221,"data":"        \"key\": \"ds16/images/ds16_09.png\",\n"}
+,{"stream_name":"stdout","time":2468.852057744,"data":"        \"max_abs_diff\": 4.268e-05\n"}
+,{"stream_name":"stdout","time":2468.852065948,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852069505,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852072794,"data":"        \"key\": \"ds16/images/ds16_15.png\",\n"}
+,{"stream_name":"stdout","time":2468.852076598,"data":"        \"max_abs_diff\": 4.983e-05\n"}
+,{"stream_name":"stdout","time":2468.852080282,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.85208363,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852087222,"data":"        \"key\": \"ds16/images/ds16_19.png\",\n"}
+,{"stream_name":"stdout","time":2468.852090826,"data":"        \"max_abs_diff\": 5.329e-05\n"}
+,{"stream_name":"stdout","time":2468.8520944,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852097743,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852101032,"data":"        \"key\": \"ds18_diseased/images/ds18_1399.png\",\n"}
+,{"stream_name":"stdout","time":2468.852104591,"data":"        \"max_abs_diff\": 4.244e-05\n"}
+,{"stream_name":"stdout","time":2468.852108112,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852111348,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.85211471,"data":"        \"key\": \"ds18_diseased/images/ds18_1400.png\",\n"}
+,{"stream_name":"stdout","time":2468.852118242,"data":"        \"max_abs_diff\": 5.579e-05\n"}
+,{"stream_name":"stdout","time":2468.85212173,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852125042,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.85212834,"data":"        \"key\": \"ds18_diseased/images/ds18_1401.png\",\n"}
+,{"stream_name":"stdout","time":2468.852132292,"data":"        \"max_abs_diff\": 4.339e-05\n"}
+,{"stream_name":"stdout","time":2468.852135534,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852139034,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852142379,"data":"        \"key\": \"ds18_diseased/images/ds18_1402.png\",\n"}
+,{"stream_name":"stdout","time":2468.852145832,"data":"        \"max_abs_diff\": 4.959e-05\n"}
+,{"stream_name":"stdout","time":2468.8521494,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852152567,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852157043,"data":"        \"key\": \"ds18_diseased/images/ds18_1403.png\",\n"}
+,{"stream_name":"stdout","time":2468.85216072,"data":"        \"max_abs_diff\": 3.451e-05\n"}
+,{"stream_name":"stdout","time":2468.852164374,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852167806,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.85217121,"data":"        \"key\": \"ds18_diseased/images/ds18_1404.png\",\n"}
+,{"stream_name":"stdout","time":2468.852174816,"data":"        \"max_abs_diff\": 5.722e-05\n"}
+,{"stream_name":"stdout","time":2468.852178262,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852181538,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.85218484,"data":"        \"key\": \"ds18_diseased/images/ds18_1405.png\",\n"}
+,{"stream_name":"stdout","time":2468.852188512,"data":"        \"max_abs_diff\": 4.196e-05\n"}
+,{"stream_name":"stdout","time":2468.852192038,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.85219533,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852198814,"data":"        \"key\": \"ds18_diseased/images/ds18_1406.png\",\n"}
+,{"stream_name":"stdout","time":2468.852202549,"data":"        \"max_abs_diff\": 4.387e-05\n"}
+,{"stream_name":"stdout","time":2468.852206066,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852209524,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.8522226,"data":"        \"key\": \"ds18_diseased/images/ds18_1407.png\",\n"}
+,{"stream_name":"stdout","time":2468.852244894,"data":"        \"max_abs_diff\": 4.53e-05\n"}
+,{"stream_name":"stdout","time":2468.852248468,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852251781,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852255136,"data":"        \"key\": \"ds18_diseased/images/ds18_1408.png\",\n"}
+,{"stream_name":"stdout","time":2468.852258974,"data":"        \"max_abs_diff\": 6.431e-05\n"}
+,{"stream_name":"stdout","time":2468.852262484,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852265915,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852269377,"data":"        \"key\": \"ds18_diseased/images/ds18_1409.png\",\n"}
+,{"stream_name":"stdout","time":2468.852273065,"data":"        \"max_abs_diff\": 3.934e-05\n"}
+,{"stream_name":"stdout","time":2468.852276498,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852279899,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852283477,"data":"        \"key\": \"ds18_diseased/images/ds18_1410.png\",\n"}
+,{"stream_name":"stdout","time":2468.852287274,"data":"        \"max_abs_diff\": 4.67e-05\n"}
+,{"stream_name":"stdout","time":2468.85229107,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852294409,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852297976,"data":"        \"key\": \"ds18_diseased/images/ds18_1411.png\",\n"}
+,{"stream_name":"stdout","time":2468.852301843,"data":"        \"max_abs_diff\": 3.529e-05\n"}
+,{"stream_name":"stdout","time":2468.852305458,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852308849,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.85231228,"data":"        \"key\": \"ds18_diseased/images/ds18_1412.png\",\n"}
+,{"stream_name":"stdout","time":2468.852315914,"data":"        \"max_abs_diff\": 3.624e-05\n"}
+,{"stream_name":"stdout","time":2468.852319719,"data":"      },\n"}
+,{"stream_name":"stdout","time":2468.852323081,"data":"      {\n"}
+,{"stream_name":"stdout","time":2468.852326574,"data":"        \"key\": \"ds18_diseased/images/ds18_1413.png\",\n"}
+,{"stream_name":"stdout","time":2468.85233037,"data":"        \"max_abs_diff\": 4.864e-05\n"}
+,{"stream_name":"stdout","time":2468.852334109,"data":"      }\n"}
+,{"stream_name":"stdout","time":2468.852337616,"data":"    ],\n"}
+,{"stream_name":"stdout","time":2468.852341159,"data":"    \"stage\": \"gate_d\",\n"}
+,{"stream_name":"stdout","time":2468.852344927,"data":"    \"ts_utc\": \"2026-12-05T07:58:19+00:00\",\n"}
+,{"stream_name":"stdout","time":2468.852348734,"data":"    \"onnx_file\": \"leaftrace_unet.onnx\",\n"}
+,{"stream_name":"stdout","time":2468.852352385,"data":"    \"dynamic_hw\": false\n"}
+,{"stream_name":"stdout","time":2468.852355979,"data":"  },\n"}
+,{"stream_name":"stdout","time":2468.852359495,"data":"  \"bench_fp32\": {\n"}
+,{"stream_name":"stdout","time":2468.852363579,"data":"    \"model\": \"leaftrace_unet.onnx\",\n"}
+,{"stream_name":"stdout","time":2468.852367322,"data":"    \"input_size\": 384,\n"}
+,{"stream_name":"stdout","time":2468.852372032,"data":"    \"size_bytes\": 14446537,\n"}
+,{"stream_name":"stdout","time":2468.852375566,"data":"    \"size_mb\": 13.7773,\n"}
+,{"stream_name":"stdout","time":2468.852379071,"data":"    \"p50_ms\": 67.132,\n"}
+,{"stream_name":"stdout","time":2468.852382701,"data":"    \"p95_ms\": 70.782,\n"}
+,{"stream_name":"stdout","time":2468.852386429,"data":"    \"mean_ms\": 67.288,\n"}
+,{"stream_name":"stdout","time":2468.852390099,"data":"    \"repeats\": 50\n"}
+,{"stream_name":"stdout","time":2468.852397967,"data":"  },\n"}
+,{"stream_name":"stdout","time":2468.852401463,"data":"  \"int8\": null,\n"}
+,{"stream_name":"stdout","time":2468.852404998,"data":"  \"pip_freeze\": \"pip_freeze.txt\",\n"}
+,{"stream_name":"stdout","time":2468.852408651,"data":"  \"hf_upload\": null,\n"}
+,{"stream_name":"stdout","time":2468.852412232,"data":"  \"best_devval_lesion_dice\": 0.886476,\n"}
+,{"stream_name":"stdout","time":2468.852415943,"data":"  \"checkpoint\": {\n"}
+,{"stream_name":"stdout","time":2468.852419539,"data":"    \"file\": \"best.pt\",\n"}
+,{"stream_name":"stdout","time":2468.852423268,"data":"    \"role\": \"best\",\n"}
+,{"stream_name":"stdout","time":2468.852426754,"data":"    \"epoch\": 40,\n"}
+,{"stream_name":"stdout","time":2468.852430133,"data":"    \"select_metric\": \"real_dice\",\n"}
+,{"stream_name":"stdout","time":2468.852433772,"data":"    \"epoch_metrics\": {\n"}
+,{"stream_name":"stdout","time":2468.852437245,"data":"      \"epoch\": 40,\n"}
+,{"stream_name":"stdout","time":2468.852440754,"data":"      \"val_loss\": 0.102447,\n"}
+,{"stream_name":"stdout","time":2468.852444337,"data":"      \"val_lesion_dice\": 0.886476,\n"}
+,{"stream_name":"stdout","time":2468.852448215,"data":"      \"val_leaf_dice\": 0.987962,\n"}
+,{"stream_name":"stdout","time":2468.852451837,"data":"      \"real_n\": 5,\n"}
+,{"stream_name":"stdout","time":2468.852455287,"data":"      \"real_lesion_dice\": 0.497975,\n"}
+,{"stream_name":"stdout","time":2468.852458688,"data":"      \"real_ratio_mae_pp\": 8.742283,\n"}
+,{"stream_name":"stdout","time":2468.852462045,"data":"      \"devval_healthy_fp_rate\": 0.0,\n"}
+,{"stream_name":"stdout","time":2468.852465484,"data":"      \"devval_healthy_n\": 51\n"}
+,{"stream_name":"stdout","time":2468.852469001,"data":"    }\n"}
+,{"stream_name":"stdout","time":2468.852472319,"data":"  },\n"}
+,{"stream_name":"stdout","time":2468.852475863,"data":"  \"selection\": {\n"}
+,{"stream_name":"stdout","time":2468.852479333,"data":"    \"metric\": \"real_dice\",\n"}
+,{"stream_name":"stdout","time":2468.852484547,"data":"    \"requested_metric\": \"real_dice\",\n"}
+,{"stream_name":"stdout","time":2468.852488343,"data":"    \"fallback_to_val_dice\": false,\n"}
+,{"stream_name":"stdout","time":2468.852491972,"data":"    \"real_n\": 5,\n"}
+,{"stream_name":"stdout","time":2468.852495504,"data":"    \"mcid\": 0.02,\n"}
+,{"stream_name":"stdout","time":2468.852498896,"data":"    \"max_healthy_fp\": 0.05,\n"}
+,{"stream_name":"stdout","time":2468.852502551,"data":"    \"best_epoch\": 40,\n"}
+,{"stream_name":"stdout","time":2468.852505802,"data":"    \"best_real_lesion_dice\": 0.497975,\n"}
+,{"stream_name":"stdout","time":2468.852509823,"data":"    \"best_real_ratio_mae_pp\": 8.742283,\n"}
+,{"stream_name":"stdout","time":2468.852513459,"data":"    \"best_devval_lesion_dice\": 0.886476,\n"}
+,{"stream_name":"stdout","time":2468.852516701,"data":"    \"devval_healthy_fp_rate\": 0.0,\n"}
+,{"stream_name":"stdout","time":2468.852520601,"data":"    \"devval_healthy_n\": 51,\n"}
+,{"stream_name":"stdout","time":2468.852524546,"data":"    \"healthy_gate_passed\": true,\n"}
+,{"stream_name":"stdout","time":2468.852528362,"data":"    \"best_val_loss\": 0.102447,\n"}
+,{"stream_name":"stdout","time":2468.85253198,"data":"    \"n_replacements\": 5,\n"}
+,{"stream_name":"stdout","time":2468.852535566,"data":"    \"best_val_dice_epoch\": 50,\n"}
+,{"stream_name":"stdout","time":2468.852539294,"data":"    \"best_val_dice\": 0.890497\n"}
+,{"stream_name":"stdout","time":2468.852543146,"data":"  },\n"}
+,{"stream_name":"stdout","time":2468.852554261,"data":"  \"seed\": 20261127,\n"}
+,{"stream_name":"stdout","time":2468.852562305,"data":"  \"ts_utc\": \"2026-12-05T07:58:23+00:00\"\n"}
+,{"stream_name":"stdout","time":2468.852566477,"data":"}\n"}
+,{"stream_name":"stdout","time":2468.852569965,"data":"total 141088\n"}
+,{"stream_name":"stdout","time":2468.852573413,"data":"drwxr-xr-x 2 root root     4096 Dec  5 07:58 .\n"}
+,{"stream_name":"stdout","time":2468.852576895,"data":"drwxr-xr-x 4 root root     4096 Dec  5 07:17 ..\n"}
+,{"stream_name":"stdout","time":2468.852580531,"data":"-rw-r--r-- 1 root root 43310609 Dec  5 07:46 best.pt\n"}
+,{"stream_name":"stdout","time":2468.852584363,"data":"-rw-r--r-- 1 root root 43348435 Dec  5 07:52 best_val_dice.pt\n"}
+,{"stream_name":"stdout","time":2468.852588305,"data":"-rw-r--r-- 1 root root     2155 Dec  5 07:58 gate_d_report.json\n"}
+,{"stream_name":"stdout","time":2468.852591753,"data":"-rw-r--r-- 1 root root 43310161 Dec  5 07:58 last.pt\n"}
+,{"stream_name":"stdout","time":2468.852595436,"data":"-rw-r--r-- 1 root root 14446537 Dec  5 07:58 leaftrace_unet.onnx\n"}
+,{"stream_name":"stdout","time":2468.852599193,"data":"-rw-r--r-- 1 root root     4272 Dec  5 07:58 MODEL_MANIFEST.json\n"}
+,{"stream_name":"stdout","time":2468.852602973,"data":"-rw-r--r-- 1 root root    18148 Dec  5 07:58 pip_freeze.txt\n"}
+,{"stream_name":"stdout","time":2468.852606519,"data":"-rw-r--r-- 1 root root     5400 Dec  5 07:58 train_history.csv\n"}
+,{"stream_name":"stdout","time":2468.852610137,"data":"-rw-r--r-- 1 root root      939 Dec  5 07:58 train_report.json\n"}
+,{"stream_name":"stderr","time":2468.852991875,"data":"Cloning into 'LeafTrace'...\n"}
+,{"stream_name":"stderr","time":2468.853002881,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":2468.853007471,"data":"Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stderr","time":2468.85301267,"data":"/kaggle/working/LeafTrace/tools/phase4/train_unet_kaggle.py:843: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html\n"}
+,{"stream_name":"stderr","time":2468.8530197,"data":"  torch.onnx.export(\n"}
+,{"stream_name":"stderr","time":2468.853023218,"data":"\n"}
+,{"stream_name":"stderr","time":2468.853026575,"data":"Cloning into 'LeafTrace'...\n"}
+,{"stream_name":"stderr","time":2468.853029985,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":2468.853034058,"data":"Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.\n"}
+,{"stream_name":"stderr","time":2468.853039245,"data":"/kaggle/working/LeafTrace/tools/phase4/train_unet_kaggle.py:843: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html\n"}
+,{"stream_name":"stderr","time":2468.853044126,"data":"  torch.onnx.export(\n"}
+,{"stream_name":"stderr","time":2471.392125575,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2471.392160668,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2471.541402901,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2471.541428974,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2472.313886276,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":2472.388877504,"data":"[NbConvertApp] Writing 31998 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":2474.974694204,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2475.149276052,"data":"[NbConvertApp] Writing 308153 bytes to __results__.html\n"}
+]

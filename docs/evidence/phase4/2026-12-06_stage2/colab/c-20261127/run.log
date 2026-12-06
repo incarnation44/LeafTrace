@@ -1,0 +1,327 @@
+=== c-20261127: --loss nd02 --real-repeat 1 --seed 20261127
+argv: LeafTrace/tools/phase4/train_unet_kaggle.py --data-root /content/data --out-dir /content/runs/c-20261127 --mode train --select-metric real_dice --patience 1000 --loss nd02 --real-repeat 1 --seed 20261127
+=== stage: train ===
+train samples 2562 -> 2562 (real ds16 rows 15, repeat 1), loss nd02
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Unexpected keys (classifier.bias, classifier.weight, conv_head.bias, conv_head.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+{"epoch": 1, "train_loss": 0.209646, "val_lesion_dice": 0.765718, "real_lesion_dice": 0.418861, "real_ratio_mae_pp": 11.930714, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.765718, "best_epoch": 1, "bad_epochs": 0}
+{"epoch": 2, "train_loss": 0.091643, "val_lesion_dice": 0.792358, "real_lesion_dice": 0.459403, "real_ratio_mae_pp": 10.853469, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.792358, "best_epoch": 2, "bad_epochs": 0}
+{"epoch": 3, "train_loss": 0.079496, "val_lesion_dice": 0.803674, "real_lesion_dice": 0.470878, "real_ratio_mae_pp": 10.41787, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.803674, "best_epoch": 3, "bad_epochs": 0}
+{"epoch": 4, "train_loss": 0.0743, "val_lesion_dice": 0.817836, "real_lesion_dice": 0.488218, "real_ratio_mae_pp": 7.649577, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.817836, "best_epoch": 4, "bad_epochs": 0}
+{"epoch": 5, "train_loss": 0.070301, "val_lesion_dice": 0.791096, "real_lesion_dice": 0.469185, "real_ratio_mae_pp": 10.271578, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.817836, "best_epoch": 4, "bad_epochs": 1}
+{"epoch": 6, "train_loss": 0.068174, "val_lesion_dice": 0.824554, "real_lesion_dice": 0.477357, "real_ratio_mae_pp": 7.450238, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.824554, "best_epoch": 6, "bad_epochs": 0}
+{"epoch": 7, "train_loss": 0.06621, "val_lesion_dice": 0.836625, "real_lesion_dice": 0.477181, "real_ratio_mae_pp": 7.511371, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.836625, "best_epoch": 6, "bad_epochs": 0}
+{"epoch": 8, "train_loss": 0.065435, "val_lesion_dice": 0.832525, "real_lesion_dice": 0.43799, "real_ratio_mae_pp": 8.850291, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.836625, "best_epoch": 6, "bad_epochs": 1}
+{"epoch": 9, "train_loss": 0.064147, "val_lesion_dice": 0.831422, "real_lesion_dice": 0.403747, "real_ratio_mae_pp": 13.71279, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.836625, "best_epoch": 6, "bad_epochs": 2}
+{"epoch": 10, "train_loss": 0.062985, "val_lesion_dice": 0.840643, "real_lesion_dice": 0.494664, "real_ratio_mae_pp": 6.425359, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.840643, "best_epoch": 10, "bad_epochs": 0}
+{"epoch": 11, "train_loss": 0.06092, "val_lesion_dice": 0.835183, "real_lesion_dice": 0.469263, "real_ratio_mae_pp": 6.521497, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.840643, "best_epoch": 10, "bad_epochs": 1}
+{"epoch": 12, "train_loss": 0.060475, "val_lesion_dice": 0.832266, "real_lesion_dice": 0.479333, "real_ratio_mae_pp": 9.745613, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.840643, "best_epoch": 10, "bad_epochs": 2}
+{"epoch": 13, "train_loss": 0.060135, "val_lesion_dice": 0.836161, "real_lesion_dice": 0.486515, "real_ratio_mae_pp": 7.966207, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.840643, "best_epoch": 10, "bad_epochs": 3}
+{"epoch": 14, "train_loss": 0.059694, "val_lesion_dice": 0.828185, "real_lesion_dice": 0.525173, "real_ratio_mae_pp": 7.555381, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.840643, "best_epoch": 14, "bad_epochs": 4}
+{"epoch": 15, "train_loss": 0.057888, "val_lesion_dice": 0.847308, "real_lesion_dice": 0.436872, "real_ratio_mae_pp": 10.798407, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.847308, "best_epoch": 14, "bad_epochs": 0}
+{"epoch": 16, "train_loss": 0.05824, "val_lesion_dice": 0.847185, "real_lesion_dice": 0.471454, "real_ratio_mae_pp": 10.26741, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.847308, "best_epoch": 14, "bad_epochs": 1}
+{"epoch": 17, "train_loss": 0.058712, "val_lesion_dice": 0.856465, "real_lesion_dice": 0.491157, "real_ratio_mae_pp": 9.179893, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.856465, "best_epoch": 14, "bad_epochs": 0}
+{"epoch": 18, "train_loss": 0.056306, "val_lesion_dice": 0.850059, "real_lesion_dice": 0.498362, "real_ratio_mae_pp": 9.105463, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.856465, "best_epoch": 14, "bad_epochs": 1}
+{"epoch": 19, "train_loss": 0.056778, "val_lesion_dice": 0.841686, "real_lesion_dice": 0.470829, "real_ratio_mae_pp": 9.094394, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.856465, "best_epoch": 14, "bad_epochs": 2}
+{"epoch": 20, "train_loss": 0.055625, "val_lesion_dice": 0.862136, "real_lesion_dice": 0.482176, "real_ratio_mae_pp": 9.243817, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.862136, "best_epoch": 14, "bad_epochs": 0}
+{"epoch": 21, "train_loss": 0.055472, "val_lesion_dice": 0.859873, "real_lesion_dice": 0.46002, "real_ratio_mae_pp": 10.062568, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862136, "best_epoch": 14, "bad_epochs": 1}
+{"epoch": 22, "train_loss": 0.055135, "val_lesion_dice": 0.851488, "real_lesion_dice": 0.400518, "real_ratio_mae_pp": 13.003028, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862136, "best_epoch": 14, "bad_epochs": 2}
+{"epoch": 23, "train_loss": 0.054784, "val_lesion_dice": 0.84758, "real_lesion_dice": 0.424912, "real_ratio_mae_pp": 11.351598, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862136, "best_epoch": 14, "bad_epochs": 3}
+{"epoch": 24, "train_loss": 0.059419, "val_lesion_dice": 0.853493, "real_lesion_dice": 0.425906, "real_ratio_mae_pp": 12.1267, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862136, "best_epoch": 14, "bad_epochs": 4}
+{"epoch": 25, "train_loss": 0.055644, "val_lesion_dice": 0.862583, "real_lesion_dice": 0.475276, "real_ratio_mae_pp": 9.743583, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 0}
+{"epoch": 26, "train_loss": 0.053522, "val_lesion_dice": 0.843896, "real_lesion_dice": 0.46137, "real_ratio_mae_pp": 11.460383, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 1}
+{"epoch": 27, "train_loss": 0.052764, "val_lesion_dice": 0.853379, "real_lesion_dice": 0.419775, "real_ratio_mae_pp": 11.6308, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 2}
+{"epoch": 28, "train_loss": 0.052674, "val_lesion_dice": 0.854582, "real_lesion_dice": 0.440453, "real_ratio_mae_pp": 12.015287, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 3}
+{"epoch": 29, "train_loss": 0.05211, "val_lesion_dice": 0.857841, "real_lesion_dice": 0.455719, "real_ratio_mae_pp": 11.498567, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 4}
+{"epoch": 30, "train_loss": 0.051725, "val_lesion_dice": 0.856861, "real_lesion_dice": 0.489115, "real_ratio_mae_pp": 9.238631, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 5}
+{"epoch": 31, "train_loss": 0.051554, "val_lesion_dice": 0.85705, "real_lesion_dice": 0.472542, "real_ratio_mae_pp": 9.360928, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 6}
+{"epoch": 32, "train_loss": 0.052054, "val_lesion_dice": 0.858646, "real_lesion_dice": 0.480911, "real_ratio_mae_pp": 9.858241, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 7}
+{"epoch": 33, "train_loss": 0.051887, "val_lesion_dice": 0.860215, "real_lesion_dice": 0.475094, "real_ratio_mae_pp": 10.420882, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.862583, "best_epoch": 14, "bad_epochs": 8}
+{"epoch": 34, "train_loss": 0.050442, "val_lesion_dice": 0.864896, "real_lesion_dice": 0.441557, "real_ratio_mae_pp": 10.147432, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.864896, "best_epoch": 14, "bad_epochs": 0}
+{"epoch": 35, "train_loss": 0.050385, "val_lesion_dice": 0.857618, "real_lesion_dice": 0.412955, "real_ratio_mae_pp": 12.60902, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.864896, "best_epoch": 14, "bad_epochs": 1}
+{"epoch": 36, "train_loss": 0.050039, "val_lesion_dice": 0.8542, "real_lesion_dice": 0.388021, "real_ratio_mae_pp": 15.103302, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.864896, "best_epoch": 14, "bad_epochs": 2}
+{"epoch": 37, "train_loss": 0.049582, "val_lesion_dice": 0.856932, "real_lesion_dice": 0.443762, "real_ratio_mae_pp": 11.851117, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.864896, "best_epoch": 14, "bad_epochs": 3}
+{"epoch": 38, "train_loss": 0.049791, "val_lesion_dice": 0.869882, "real_lesion_dice": 0.460429, "real_ratio_mae_pp": 10.299402, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 0}
+{"epoch": 39, "train_loss": 0.049652, "val_lesion_dice": 0.860003, "real_lesion_dice": 0.442692, "real_ratio_mae_pp": 12.068021, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 1}
+{"epoch": 40, "train_loss": 0.049249, "val_lesion_dice": 0.865162, "real_lesion_dice": 0.442215, "real_ratio_mae_pp": 11.959081, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 2}
+{"epoch": 41, "train_loss": 0.049478, "val_lesion_dice": 0.861272, "real_lesion_dice": 0.467805, "real_ratio_mae_pp": 10.667913, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 3}
+{"epoch": 42, "train_loss": 0.049348, "val_lesion_dice": 0.858206, "real_lesion_dice": 0.463285, "real_ratio_mae_pp": 11.017146, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 4}
+{"epoch": 43, "train_loss": 0.048711, "val_lesion_dice": 0.860283, "real_lesion_dice": 0.42899, "real_ratio_mae_pp": 12.533431, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 5}
+{"epoch": 44, "train_loss": 0.048369, "val_lesion_dice": 0.862074, "real_lesion_dice": 0.465366, "real_ratio_mae_pp": 10.956391, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 6}
+{"epoch": 45, "train_loss": 0.04811, "val_lesion_dice": 0.855057, "real_lesion_dice": 0.459983, "real_ratio_mae_pp": 10.210467, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 7}
+{"epoch": 46, "train_loss": 0.047999, "val_lesion_dice": 0.862396, "real_lesion_dice": 0.476444, "real_ratio_mae_pp": 9.516688, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.869882, "best_epoch": 14, "bad_epochs": 8}
+{"epoch": 47, "train_loss": 0.048459, "val_lesion_dice": 0.870741, "real_lesion_dice": 0.448544, "real_ratio_mae_pp": 10.069278, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 0}
+{"epoch": 48, "train_loss": 0.04803, "val_lesion_dice": 0.865262, "real_lesion_dice": 0.476034, "real_ratio_mae_pp": 9.391961, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 1}
+{"epoch": 49, "train_loss": 0.04797, "val_lesion_dice": 0.861071, "real_lesion_dice": 0.445467, "real_ratio_mae_pp": 11.739787, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 2}
+{"epoch": 50, "train_loss": 0.048264, "val_lesion_dice": 0.868506, "real_lesion_dice": 0.446063, "real_ratio_mae_pp": 10.658517, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 3}
+{"epoch": 51, "train_loss": 0.047795, "val_lesion_dice": 0.868255, "real_lesion_dice": 0.44767, "real_ratio_mae_pp": 10.956536, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 4}
+{"epoch": 52, "train_loss": 0.047523, "val_lesion_dice": 0.870603, "real_lesion_dice": 0.452417, "real_ratio_mae_pp": 10.286431, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 5}
+{"epoch": 53, "train_loss": 0.047884, "val_lesion_dice": 0.868084, "real_lesion_dice": 0.446104, "real_ratio_mae_pp": 10.681913, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 6}
+{"epoch": 54, "train_loss": 0.047371, "val_lesion_dice": 0.867624, "real_lesion_dice": 0.458067, "real_ratio_mae_pp": 10.762147, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 7}
+{"epoch": 55, "train_loss": 0.047991, "val_lesion_dice": 0.868204, "real_lesion_dice": 0.464911, "real_ratio_mae_pp": 10.248133, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 8}
+{"epoch": 56, "train_loss": 0.047875, "val_lesion_dice": 0.866671, "real_lesion_dice": 0.468405, "real_ratio_mae_pp": 10.690141, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.870741, "best_epoch": 14, "bad_epochs": 9}
+{"epoch": 57, "train_loss": 0.047374, "val_lesion_dice": 0.870936, "real_lesion_dice": 0.467236, "real_ratio_mae_pp": 10.027472, "devval_healthy_fp_rate": 0.019608, "best_val_dice": 0.870936, "best_epoch": 14, "bad_epochs": 0}
+{"epoch": 58, "train_loss": 0.048037, "val_lesion_dice": 0.86492, "real_lesion_dice": 0.451386, "real_ratio_mae_pp": 10.603627, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.870936, "best_epoch": 14, "bad_epochs": 1}
+{"epoch": 59, "train_loss": 0.047387, "val_lesion_dice": 0.867053, "real_lesion_dice": 0.455091, "real_ratio_mae_pp": 10.523968, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.870936, "best_epoch": 14, "bad_epochs": 2}
+{"epoch": 60, "train_loss": 0.047288, "val_lesion_dice": 0.870169, "real_lesion_dice": 0.46597, "real_ratio_mae_pp": 10.006702, "devval_healthy_fp_rate": 0.0, "best_val_dice": 0.870936, "best_epoch": 14, "bad_epochs": 3}
+{
+  "stage": "train",
+  "best_devval_lesion_dice": 0.870936,
+  "devval_full1_count": 258,
+  "train_count": 2562,
+  "epochs_run": 60,
+  "epochs_max": 60,
+  "early_stopped": false,
+  "history_csv": "/content/runs/c-20261127/train_history.csv",
+  "best_pt": "/content/runs/c-20261127/best.pt",
+  "best_val_dice_pt": "/content/runs/c-20261127/best_val_dice.pt",
+  "last_pt": "/content/runs/c-20261127/last.pt",
+  "selection": {
+    "metric": "real_dice",
+    "requested_metric": "real_dice",
+    "fallback_to_val_dice": false,
+    "real_n": 5,
+    "mcid": 0.02,
+    "max_healthy_fp": 0.05,
+    "best_epoch": 14,
+    "best_real_lesion_dice": 0.525173,
+    "best_real_ratio_mae_pp": 7.555381,
+    "best_devval_lesion_dice": 0.828185,
+    "devval_healthy_fp_rate": 0.019608,
+    "devval_healthy_n": 51,
+    "healthy_gate_passed": true,
+    "best_val_loss": 0.112074,
+    "n_replacements": 7,
+    "best_val_dice_epoch": 57,
+    "best_val_dice": 0.870936
+  },
+  "args": {
+    "batch_size": 16,
+    "data_root": "/content/data",
+    "dev_fraction": 0.1,
+    "epochs": 60,
+    "exclude": [],
+    "export_ckpt": "best",
+    "export_dynamic_hw": false,
+    "export_sizes": null,
+    "gate_b_steps": 200,
+    "loss": "nd02",
+    "lr": 0.0003,
+    "mode": "train",
+    "num_workers": 2,
+    "out_dir": "/content/runs/c-20261127",
+    "patience": 1000,
+    "quantize_int8": false,
+    "real_repeat": 1,
+    "resume": false,
+    "seed": 20261127,
+    "select_max_healthy_fp": 0.05,
+    "select_mcid": 0.02,
+    "select_metric": "real_dice",
+    "train_size": 256,
+    "upload_hf_repo": null
+  },
+  "argv": [
+    "LeafTrace/tools/phase4/train_unet_kaggle.py",
+    "--data-root",
+    "/content/data",
+    "--out-dir",
+    "/content/runs/c-20261127",
+    "--mode",
+    "train",
+    "--select-metric",
+    "real_dice",
+    "--patience",
+    "1000",
+    "--loss",
+    "nd02",
+    "--real-repeat",
+    "1",
+    "--seed",
+    "20261127"
+  ],
+  "base_train_count": 2562,
+  "real_train_rows": 15
+}
+argv: LeafTrace/tools/phase4/train_unet_kaggle.py --data-root /content/data --out-dir /content/runs/c-20261127 --mode export
+=== stage: export ===
+/content/LeafTrace/tools/phase4/train_unet_kaggle.py:907: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(
+{
+  "model": "leaftrace_unet.onnx",
+  "encoder": "tu-tf_mobilenetv3_small_100",
+  "encoder_weights": true,
+  "input_size": 256,
+  "input_name": "input",
+  "output_name": "logits",
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "classes": [
+    "background",
+    "healthy_leaf",
+    "lesion"
+  ],
+  "class_weights": [
+    1.0,
+    1.0,
+    4.0
+  ],
+  "opset_version": 17,
+  "sha256": "258c60978a64287cae529e9efbe72fb75534d1ee91e372afebae733bfed332cf",
+  "size_bytes": 14446537,
+  "size_mb": 13.7773,
+  "gate_b": null,
+  "gate_d": {
+    "input_size": 256,
+    "n_images": 20,
+    "max_abs_diff": 3.624e-05,
+    "argmax_match_rate": 1.0,
+    "max_abs_diff_limit": 0.0001,
+    "passed": true,
+    "per_image": [
+      {
+        "key": "ds16/images/ds16_04.png",
+        "max_abs_diff": 2.241e-05
+      },
+      {
+        "key": "ds16/images/ds16_06.png",
+        "max_abs_diff": 2.527e-05
+      },
+      {
+        "key": "ds16/images/ds16_09.png",
+        "max_abs_diff": 3.624e-05
+      },
+      {
+        "key": "ds16/images/ds16_15.png",
+        "max_abs_diff": 2.027e-05
+      },
+      {
+        "key": "ds16/images/ds16_19.png",
+        "max_abs_diff": 3.242e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1399.png",
+        "max_abs_diff": 1.812e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1400.png",
+        "max_abs_diff": 3.052e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1401.png",
+        "max_abs_diff": 1.86e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1402.png",
+        "max_abs_diff": 1.907e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1403.png",
+        "max_abs_diff": 2.003e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1404.png",
+        "max_abs_diff": 2.527e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1405.png",
+        "max_abs_diff": 1.884e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1406.png",
+        "max_abs_diff": 3.624e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1407.png",
+        "max_abs_diff": 2.313e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1408.png",
+        "max_abs_diff": 1.955e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1409.png",
+        "max_abs_diff": 2.337e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1410.png",
+        "max_abs_diff": 2.611e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1411.png",
+        "max_abs_diff": 1.907e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1412.png",
+        "max_abs_diff": 1.907e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1413.png",
+        "max_abs_diff": 2.05e-05
+      }
+    ],
+    "stage": "gate_d",
+    "ts_utc": "2026-12-05T12:34:08+00:00",
+    "onnx_file": "leaftrace_unet.onnx"
+  },
+  "bench_fp32": {
+    "model": "leaftrace_unet.onnx",
+    "input_size": 256,
+    "size_bytes": 14446537,
+    "size_mb": 13.7773,
+    "p50_ms": 51.747,
+    "p95_ms": 86.539,
+    "mean_ms": 59.138,
+    "repeats": 50
+  },
+  "int8": null,
+  "pip_freeze": "pip_freeze.txt",
+  "hf_upload": null,
+  "best_devval_lesion_dice": 0.828185,
+  "checkpoint": {
+    "file": "best.pt",
+    "role": "best",
+    "epoch": 14,
+    "select_metric": "real_dice",
+    "epoch_metrics": {
+      "epoch": 14,
+      "val_loss": 0.112074,
+      "val_lesion_dice": 0.828185,
+      "val_leaf_dice": 0.986363,
+      "real_n": 5,
+      "real_lesion_dice": 0.525173,
+      "real_ratio_mae_pp": 7.555381,
+      "devval_healthy_fp_rate": 0.019608,
+      "devval_healthy_n": 51
+    }
+  },
+  "selection": {
+    "metric": "real_dice",
+    "requested_metric": "real_dice",
+    "fallback_to_val_dice": false,
+    "real_n": 5,
+    "mcid": 0.02,
+    "max_healthy_fp": 0.05,
+    "best_epoch": 14,
+    "best_real_lesion_dice": 0.525173,
+    "best_real_ratio_mae_pp": 7.555381,
+    "best_devval_lesion_dice": 0.828185,
+    "devval_healthy_fp_rate": 0.019608,
+    "devval_healthy_n": 51,
+    "healthy_gate_passed": true,
+    "best_val_loss": 0.112074,
+    "n_replacements": 7,
+    "best_val_dice_epoch": 57,
+    "best_val_dice": 0.870936
+  },
+  "seed": 20261127,
+  "ts_utc": "2026-12-05T12:34:12+00:00"
+}
