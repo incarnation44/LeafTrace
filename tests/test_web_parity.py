@@ -184,7 +184,8 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
         got = run.out(f"pp{i}", "x", np.float32).reshape(1, 3, 256, 256)
         ref = preprocess_unet_rgb(img, 256)
         sh, sw = img.shape[:2]
-        if min(sw, sh) >= 256:
+        lb = letterbox_box(sh, sw, 256, 256)
+        if lb.pad_w >= 256 and lb.pad_h >= 256:
             np.testing.assert_array_equal(got, ref)  # 축소 경로는 비트 단위 일치
         else:
             # 확대(cv2 쌍선형) 경로: 화소값 ±1 이내

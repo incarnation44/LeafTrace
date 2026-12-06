@@ -35,6 +35,8 @@ test('serve.mjs starts when run directly', async () => {
     const res = await fetch(`http://127.0.0.1:${port}/index.html`);
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('cross-origin-embedder-policy'), 'require-corp');
+    const bad = await fetch(`http://127.0.0.1:${port}/%E0%A4%A`);
+    assert.equal(bad.status, 400);
   } finally {
     child.kill();
   }

@@ -153,9 +153,10 @@ function setGauge(q) {
   const m = ratioToGaugePct(q.ratio_pct);
   const lo = ratioToGaugePct(q.ratio_lo);
   const hi = ratioToGaugePct(q.ratio_hi);
+  const w = Math.max(0.6, hi - lo);
   marker.style.left = `${m}%`;
-  band.style.left = `${lo}%`;
-  band.style.width = `${Math.max(0.6, hi - lo)}%`;
+  band.style.left = `${Math.min(lo, 100 - w)}%`;
+  band.style.width = `${w}%`;
   $('gauge').title = `현재 ${formatPct(q.ratio_pct)}, 범위 ${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}`;
 }
 
@@ -229,6 +230,8 @@ function renderHistory() {
     span.textContent = label;
     b.append(img, span);
     b.addEventListener('click', () => {
+      if (state.busy) return;
+      showError('');
       state.last = h;
       showResult();
     });
@@ -285,17 +288,18 @@ function savePng() {
   ctx.fillRect(0, h, w, band);
   const font = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
   const pad = Math.round(16 * scale);
+  const maxTextW = Math.max(1, w - pad * 2);
   ctx.fillStyle = '#ffffff';
   ctx.font = `700 ${Math.round(22 * scale)}px ${font}`;
   ctx.textBaseline = 'top';
   const main = q.status === 'ok'
     ? `병반 면적 비율 ${formatPct(q.ratio_pct)}  (범위 ${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}, 병반 ${q.lesion_count}개, ${q.grade})`
     : '잎을 찾지 못했습니다';
-  ctx.fillText(main, pad, h + Math.round(12 * scale));
+  ctx.fillText(main, pad, h + Math.round(12 * scale), maxTextW);
   ctx.fillStyle = '#94a3b8';
   ctx.font = `400 ${Math.round(13 * scale)}px ${font}`;
   const stamp = at.toISOString().replace('T', ' ').slice(0, 19);
-  ctx.fillText(`LeafTrace · 비진단 측정 기록 ${DISCLAIMER_CODE} · ${image.name} · ${stamp} UTC · 모델 ${state.engine.modelSha256.slice(0, 16)}`, pad, h + Math.round(46 * scale));
+  ctx.fillText(`LeafTrace · 비진단 측정 기록 ${DISCLAIMER_CODE} · ${image.name} · ${stamp} UTC · 모델 ${state.engine.modelSha256.slice(0, 16)}`, pad, h + Math.round(46 * scale), maxTextW);
   c.toBlob((blob) => blob && download(blob, `leaftrace_${image.sha256.slice(0, 12)}.png`), 'image/png');
 }
 

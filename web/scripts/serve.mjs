@@ -43,7 +43,8 @@ export function startServer(dir, port = 8788) {
   let rules = [];
   try { rules = parseHeaders(readFileSync(join(root, '_headers'), 'utf8')); } catch { /* 없음 */ }
   const server = createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let urlPath;
+    try { urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end('bad request'); return; }
     let file = normalize(join(root, urlPath));
     if (!file.startsWith(root + sep) && file !== root) { res.writeHead(403).end(); return; }
     try { if (statSync(file).isDirectory()) file = join(file, 'index.html'); } catch { /* 아래에서 404 */ }
