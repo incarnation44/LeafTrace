@@ -1904,3 +1904,22 @@ def test_gate_c_baseline_model_diff_is_zero_for_same_model() -> None:
     parser = module.build_parser()
     args = parser.parse_args(["gate-c", "--model", "m.onnx", "--baseline-model", "b.onnx"])
     assert args.baseline_model == "b.onnx"
+
+
+def test_gate_c_baseline_block_skips_no_lesion_cases() -> None:
+    """A no-lesion case (Dice None) must not reach mean/round/bootstrap in the baseline block."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_baseline_none")
+    unet = [0.6, None, 0.8, 0.4]
+    base = [0.5, None, 0.7, None]
+    groups = ["g1", "g2", "g3", "g4"]
+    diff = module.baseline_model_diff(unet, base, groups, n_resamples=200)
+    assert diff["point"] == pytest.approx(0.1, abs=1e-4)
+    block = module.build_baseline_block(
+        "b.onnx", "0" * 64, unet, base, groups, n_resamples=200
+    )
+    assert block["lesion_dice_mean"] == pytest.approx(0.6, abs=1e-4)
+    assert block["lesion_dice_n"] == 2
+    assert block["per_case_baseline_dice"] == [0.5, None, 0.7, None]
+    assert block["unet_minus_baseline_dice"] == diff
+    with pytest.raises(ValueError):
+        module.baseline_model_diff([None], [0.3], ["g1"], n_resamples=10)

@@ -369,9 +369,14 @@ def _eval_case_metrics(
     return {"unet": unet_summary, "comparison": comparison, "paired_diffs": paired}
 
 
-def _unet_case_dice(runner: UnetOnnxRunner, cases: list[dict[str, Any]]) -> list[float]:
-    """Per-case lesion Dice (auto leaf) of one U-Net, in ``cases`` order."""
-    dices: list[float] = []
+def _unet_case_dice(
+    runner: UnetOnnxRunner, cases: list[dict[str, Any]]
+) -> list[float | None]:
+    """Per-case lesion Dice (auto leaf) of one U-Net, in ``cases`` order.
+
+    ``None`` marks a case where Dice is undefined (no lesion in GT and prediction).
+    """
+    dices: list[float | None] = []
     for case in cases:
         rgb = case["rgb"]
         gt = case["gt_012"]
@@ -385,18 +390,47 @@ def _unet_case_dice(runner: UnetOnnxRunner, cases: list[dict[str, Any]]) -> list
 
 
 def baseline_model_diff(
-    unet_dice: list[float],
-    baseline_dice: list[float],
+    unet_dice: list[float | None],
+    baseline_dice: list[float | None],
     groups: list[str],
     *,
     n_resamples: int,
 ) -> dict[str, float]:
-    """Paired cluster-bootstrap CI of ``unet - baseline`` lesion Dice on the same cases."""
+    """Paired cluster-bootstrap CI of ``unet - baseline`` lesion Dice on the same cases.
+
+    Cases where either model has an undefined Dice (None) are dropped before pairing.
+    """
+    a_vals, b_vals, pair_groups = paired_defined_lesion_dice(unet_dice, baseline_dice, groups)
+    if not a_vals:
+        raise ValueError("no case has a defined lesion Dice for both models")
     return _round_ci(
         paired_cluster_bootstrap_diff(
-            unet_dice, baseline_dice, groups, n_resamples=n_resamples, seed=SEED
+            a_vals, b_vals, pair_groups, n_resamples=n_resamples, seed=SEED
         )
     )
+
+
+def build_baseline_block(
+    file_name: str,
+    sha256: str,
+    unet_dice: list[float | None],
+    baseline_dice: list[float | None],
+    groups: list[str],
+    *,
+    n_resamples: int,
+) -> dict[str, Any]:
+    """Report block for ``--baseline-model``; undefined (no-lesion) Dice cases are skipped."""
+    base_defined, _ = defined_lesion_dice(baseline_dice, groups)
+    return {
+        "file": file_name,
+        "sha256": sha256,
+        "lesion_dice_mean": _round_opt(float(np.mean(base_defined)) if base_defined else None),
+        "lesion_dice_n": len(base_defined),
+        "unet_minus_baseline_dice": baseline_model_diff(
+            unet_dice, baseline_dice, groups, n_resamples=n_resamples
+        ),
+        "per_case_baseline_dice": [_round_opt(v) for v in baseline_dice],
+    }
 
 
 def _load_healthy_paths(split_csv: Path, pv_dir: Path, limit: int) -> list[Path]:
@@ -590,15 +624,14 @@ def run_gate_c(args: argparse.Namespace) -> int:
         base_dice = _unet_case_dice(base_runner, cases)
         exact_unet = _unet_case_dice(runner, cases)
         groups = [str(c["leaf_id"]) for c in cases]
-        baseline_block = {
-            "file": base_runner.model_path.name,
-            "sha256": base_runner.model_sha,
-            "lesion_dice_mean": round(float(np.mean(base_dice)), 4),
-            "unet_minus_baseline_dice": baseline_model_diff(
-                exact_unet, base_dice, groups, n_resamples=args.n_resamples
-            ),
-            "per_case_baseline_dice": [round(v, 4) for v in base_dice],
-        }
+        baseline_block = build_baseline_block(
+            base_runner.model_path.name,
+            base_runner.model_sha,
+            exact_unet,
+            base_dice,
+            groups,
+            n_resamples=args.n_resamples,
+        )
         metrics["paired_diffs"]["unet_minus_baseline_model_dice"] = baseline_block[
             "unet_minus_baseline_dice"
         ]
