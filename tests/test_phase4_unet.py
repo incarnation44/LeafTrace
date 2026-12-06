@@ -1511,6 +1511,17 @@ def test_export_sizes_parse_and_multiple_of_32() -> None:
         module.main(["--mode", "export", "--export-sizes", "256,300"])
 
 
+def test_train_size_parse_default_and_validation() -> None:
+    """--train-size defaults to 256 and rejects sizes that are not multiples of 32."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_train_size")
+
+    parser = module.build_parser()
+    assert parser.parse_args(["--mode", "train"]).train_size == 256
+    assert parser.parse_args(["--train-size", "512"]).train_size == 512
+    with pytest.raises(SystemExit):
+        module.main(["--mode", "train", "--train-size", "300"])
+
+
 def test_export_size_artifact_names_keep_v1_for_256() -> None:
     """256 keeps the v1 file names; 384/512/dynamic get their own suffixed set."""
     module = _load_module(TRAIN_SCRIPT, "phase4_train_export_names")
@@ -1826,3 +1837,89 @@ def test_preprocess_unet_rgb_accepts_height_width_pair() -> None:
         preprocess_unet_rgb(rgb, size=0)
     with pytest.raises(ValueError):
         preprocess_unet_rgb(rgb, size=(0, 256))
+
+
+def test_real_repeat_and_loss_options() -> None:
+    """--real-repeat copies only ds16 full=1 rows; --loss maps to the two loss functions."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_stage2_opts")
+    p = Path("x.png")
+    samples = [
+        module.Sample(key="a", image=p, mask=p, split="train", full=1, source_type="ds16"),
+        module.Sample(key="b", image=p, mask=p, split="train", full=1, source_type="ds18"),
+        module.Sample(key="c", image=p, mask=p, split="train", full=0, source_type="ds16"),
+    ]
+    assert module.repeat_real_samples(samples, 1) == samples
+    assert module.repeat_real_samples(samples, 0) == samples
+    out = module.repeat_real_samples(samples, 4)
+    assert len(out) == 6
+    assert [s.key for s in out[3:]] == ["a", "a", "a"]
+
+    assert module.train_loss_fn("nd02") is module.nd02_loss
+    assert module.train_loss_fn("focal_tversky") is module.focal_tversky_loss
+    with pytest.raises(ValueError):
+        module.train_loss_fn("dice")
+
+    parser = module.build_parser()
+    defaults = parser.parse_args(["--mode", "train"])
+    assert defaults.loss == "nd02"
+    assert defaults.real_repeat == 1
+    custom = parser.parse_args(["--loss", "focal_tversky", "--real-repeat", "19"])
+    assert (custom.loss, custom.real_repeat) == ("focal_tversky", 19)
+
+
+def test_focal_tversky_penalises_missed_lesion_more() -> None:
+    """Missing lesion pixels costs more than the same number of false lesion pixels."""
+    torch = pytest.importorskip("torch")
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_focal_tversky")
+
+    target = torch.ones(1, 8, 8, dtype=torch.long)
+    target[0, 2:6, 2:6] = 2
+    full = torch.ones(1)
+
+    def logits_for(pred: object) -> object:
+        return torch.nn.functional.one_hot(pred, 3).permute(0, 3, 1, 2).float() * 20.0
+
+    missed = target.clone()
+    missed[0, 2:4, 2:6] = 1  # 8 lesion pixels predicted as leaf
+    extra = target.clone()
+    extra[0, 0, 0:8] = 2  # 8 leaf pixels predicted as lesion
+    perfect = module.focal_tversky_loss(logits_for(target), target, full)
+    loss_missed = module.focal_tversky_loss(logits_for(missed), target, full)
+    loss_extra = module.focal_tversky_loss(logits_for(extra), target, full)
+    assert float(perfect) < float(loss_extra) < float(loss_missed)
+    partial = torch.zeros(1)
+    assert torch.isclose(
+        module.focal_tversky_loss(logits_for(target), target, partial),
+        module.nd02_loss(logits_for(target), target, partial),
+    )
+
+
+def test_gate_c_baseline_model_diff_is_zero_for_same_model() -> None:
+    """The paired baseline CI is exactly zero when both models score the same."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_baseline_diff")
+    dices = [0.1, 0.5, 0.7, 0.2]
+    groups = ["g1", "g2", "g3", "g4"]
+    diff = module.baseline_model_diff(dices, dices, groups, n_resamples=200)
+    assert diff == {"point": 0.0, "ci_lo": 0.0, "ci_hi": 0.0}
+    parser = module.build_parser()
+    args = parser.parse_args(["gate-c", "--model", "m.onnx", "--baseline-model", "b.onnx"])
+    assert args.baseline_model == "b.onnx"
+
+
+def test_gate_c_baseline_block_skips_no_lesion_cases() -> None:
+    """A no-lesion case (Dice None) must not reach mean/round/bootstrap in the baseline block."""
+    module = _load_module(EVAL_SCRIPT, "phase4_eval_baseline_none")
+    unet = [0.6, None, 0.8, 0.4]
+    base = [0.5, None, 0.7, None]
+    groups = ["g1", "g2", "g3", "g4"]
+    diff = module.baseline_model_diff(unet, base, groups, n_resamples=200)
+    assert diff["point"] == pytest.approx(0.1, abs=1e-4)
+    block = module.build_baseline_block(
+        "b.onnx", "0" * 64, unet, base, groups, n_resamples=200
+    )
+    assert block["lesion_dice_mean"] == pytest.approx(0.6, abs=1e-4)
+    assert block["lesion_dice_n"] == 2
+    assert block["per_case_baseline_dice"] == [0.5, None, 0.7, None]
+    assert block["unet_minus_baseline_dice"] == diff
+    with pytest.raises(ValueError):
+        module.baseline_model_diff([None], [0.3], ["g1"], n_resamples=10)

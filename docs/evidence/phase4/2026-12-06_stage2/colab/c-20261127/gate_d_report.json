@@ -1,0 +1,93 @@
+{
+  "input_size": 256,
+  "n_images": 20,
+  "max_abs_diff": 3.624e-05,
+  "argmax_match_rate": 1.0,
+  "max_abs_diff_limit": 0.0001,
+  "passed": true,
+  "per_image": [
+    {
+      "key": "ds16/images/ds16_04.png",
+      "max_abs_diff": 2.241e-05
+    },
+    {
+      "key": "ds16/images/ds16_06.png",
+      "max_abs_diff": 2.527e-05
+    },
+    {
+      "key": "ds16/images/ds16_09.png",
+      "max_abs_diff": 3.624e-05
+    },
+    {
+      "key": "ds16/images/ds16_15.png",
+      "max_abs_diff": 2.027e-05
+    },
+    {
+      "key": "ds16/images/ds16_19.png",
+      "max_abs_diff": 3.242e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1399.png",
+      "max_abs_diff": 1.812e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1400.png",
+      "max_abs_diff": 3.052e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1401.png",
+      "max_abs_diff": 1.86e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1402.png",
+      "max_abs_diff": 1.907e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1403.png",
+      "max_abs_diff": 2.003e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1404.png",
+      "max_abs_diff": 2.527e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1405.png",
+      "max_abs_diff": 1.884e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1406.png",
+      "max_abs_diff": 3.624e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1407.png",
+      "max_abs_diff": 2.313e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1408.png",
+      "max_abs_diff": 1.955e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1409.png",
+      "max_abs_diff": 2.337e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1410.png",
+      "max_abs_diff": 2.611e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1411.png",
+      "max_abs_diff": 1.907e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1412.png",
+      "max_abs_diff": 1.907e-05
+    },
+    {
+      "key": "ds18_diseased/images/ds18_1413.png",
+      "max_abs_diff": 2.05e-05
+    }
+  ],
+  "stage": "gate_d",
+  "ts_utc": "2026-12-05T12:34:08+00:00",
+  "onnx_file": "leaftrace_unet.onnx"
+}

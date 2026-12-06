@@ -1,0 +1,79 @@
+diff --git a/tools/phase4/train_unet_kaggle.py b/tools/phase4/train_unet_kaggle.py
+index 722b728..b4ab31a 100644
+--- a/tools/phase4/train_unet_kaggle.py
++++ b/tools/phase4/train_unet_kaggle.py
+@@ -728,12 +728,13 @@ def _make_loader(
+     shuffle: bool,
+     num_workers: int,
+     seed: int = SEED,
++    size: int = INPUT_SIZE,
+ ) -> object:
+     torch = _torch()
+     generator = torch.Generator()
+     generator.manual_seed(seed)
+     return torch.utils.data.DataLoader(
+-        LeafMaskDataset(samples, augment=augment, seed=seed),
++        LeafMaskDataset(samples, augment=augment, seed=seed, size=size),
+         batch_size=batch_size,
+         shuffle=shuffle,
+         num_workers=num_workers,
+@@ -1506,6 +1507,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+         max_healthy_fp=float(getattr(args, "select_max_healthy_fp", SELECT_MAX_HEALTHY_FP)),
+     )
+ 
++    train_size = validate_export_size(getattr(args, "train_size", INPUT_SIZE))
+     device = _device()
+     model = build_model(pretrained=True).to(device)
+     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+@@ -1520,6 +1522,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+         shuffle=True,
+         num_workers=args.num_workers,
+         seed=args.seed,
++        size=train_size,
+     )
+     dev_loader = _make_loader(
+         dev_full,
+@@ -1528,6 +1531,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+         shuffle=False,
+         num_workers=args.num_workers,
+         seed=args.seed,
++        size=train_size,
+     )
+ 
+     last_path = out_dir / CHECKPOINT_FILES["last"]
+@@ -1590,7 +1594,7 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
+                 "bad": progress.bad,
+                 "ep": epoch + 1,
+                 "encoder": ENCODER_NAME,
+-                "input_size": INPUT_SIZE,
++                "input_size": train_size,
+                 "classes": NUM_CLASSES,
+                 "seed": args.seed,
+                 "val_lesion_dice": record["val_lesion_dice"],
+@@ -1966,6 +1970,15 @@ def build_parser() -> argparse.ArgumentParser:
+     )
+     parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
+     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
++    parser.add_argument(
++        "--train-size",
++        type=int,
++        default=INPUT_SIZE,
++        help=(
++            "Square training/validation input size, a multiple of 32 (default 256). "
++            "Stored as the checkpoint input_size, so export keeps it as the base size"
++        ),
++    )
+     parser.add_argument("--patience", type=int, default=DEFAULT_PATIENCE)
+     parser.add_argument("--lr", type=float, default=DEFAULT_LR)
+     parser.add_argument("--num-workers", type=int, default=2)
+@@ -2034,6 +2047,10 @@ def main(argv: list[str] | None = None) -> int:
+     """Dispatch the requested stage(s)."""
+     parser = build_parser()
+     args = parser.parse_args(argv)
++    try:
++        validate_export_size(args.train_size)
++    except (TypeError, ValueError) as exc:
++        parser.error(f"--train-size: {exc}")
+     if args.export_sizes is not None:
+         # Fail before training starts instead of at the export stage.
+         try:

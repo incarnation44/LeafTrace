@@ -1,0 +1,179 @@
+{
+  "model": "leaftrace_unet.onnx",
+  "encoder": "tu-tf_mobilenetv3_small_100",
+  "encoder_weights": true,
+  "input_size": 384,
+  "input_name": "input",
+  "output_name": "logits",
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "classes": [
+    "background",
+    "healthy_leaf",
+    "lesion"
+  ],
+  "class_weights": [
+    1.0,
+    1.0,
+    4.0
+  ],
+  "opset_version": 17,
+  "sha256": "b216b37c5ae2446b9e3f086af16c7937c9ea586d6f7bd1de6ca83ff0b16a1dbe",
+  "size_bytes": 14446537,
+  "size_mb": 13.7773,
+  "gate_b": null,
+  "gate_d": {
+    "input_size": 384,
+    "n_images": 20,
+    "max_abs_diff": 7.193e-05,
+    "argmax_match_rate": 1.0,
+    "max_abs_diff_limit": 0.0001,
+    "passed": true,
+    "per_image": [
+      {
+        "key": "ds16/images/ds16_04.png",
+        "max_abs_diff": 3.91e-05
+      },
+      {
+        "key": "ds16/images/ds16_06.png",
+        "max_abs_diff": 7.193e-05
+      },
+      {
+        "key": "ds16/images/ds16_09.png",
+        "max_abs_diff": 4.268e-05
+      },
+      {
+        "key": "ds16/images/ds16_15.png",
+        "max_abs_diff": 4.983e-05
+      },
+      {
+        "key": "ds16/images/ds16_19.png",
+        "max_abs_diff": 5.329e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1399.png",
+        "max_abs_diff": 4.244e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1400.png",
+        "max_abs_diff": 5.579e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1401.png",
+        "max_abs_diff": 4.339e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1402.png",
+        "max_abs_diff": 4.959e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1403.png",
+        "max_abs_diff": 3.451e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1404.png",
+        "max_abs_diff": 5.722e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1405.png",
+        "max_abs_diff": 4.196e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1406.png",
+        "max_abs_diff": 4.387e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1407.png",
+        "max_abs_diff": 4.53e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1408.png",
+        "max_abs_diff": 6.431e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1409.png",
+        "max_abs_diff": 3.934e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1410.png",
+        "max_abs_diff": 4.67e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1411.png",
+        "max_abs_diff": 3.529e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1412.png",
+        "max_abs_diff": 3.624e-05
+      },
+      {
+        "key": "ds18_diseased/images/ds18_1413.png",
+        "max_abs_diff": 4.864e-05
+      }
+    ],
+    "stage": "gate_d",
+    "ts_utc": "2026-12-05T07:58:19+00:00",
+    "onnx_file": "leaftrace_unet.onnx",
+    "dynamic_hw": false
+  },
+  "bench_fp32": {
+    "model": "leaftrace_unet.onnx",
+    "input_size": 384,
+    "size_bytes": 14446537,
+    "size_mb": 13.7773,
+    "p50_ms": 67.132,
+    "p95_ms": 70.782,
+    "mean_ms": 67.288,
+    "repeats": 50
+  },
+  "int8": null,
+  "pip_freeze": "pip_freeze.txt",
+  "hf_upload": null,
+  "best_devval_lesion_dice": 0.886476,
+  "checkpoint": {
+    "file": "best.pt",
+    "role": "best",
+    "epoch": 40,
+    "select_metric": "real_dice",
+    "epoch_metrics": {
+      "epoch": 40,
+      "val_loss": 0.102447,
+      "val_lesion_dice": 0.886476,
+      "val_leaf_dice": 0.987962,
+      "real_n": 5,
+      "real_lesion_dice": 0.497975,
+      "real_ratio_mae_pp": 8.742283,
+      "devval_healthy_fp_rate": 0.0,
+      "devval_healthy_n": 51
+    }
+  },
+  "selection": {
+    "metric": "real_dice",
+    "requested_metric": "real_dice",
+    "fallback_to_val_dice": false,
+    "real_n": 5,
+    "mcid": 0.02,
+    "max_healthy_fp": 0.05,
+    "best_epoch": 40,
+    "best_real_lesion_dice": 0.497975,
+    "best_real_ratio_mae_pp": 8.742283,
+    "best_devval_lesion_dice": 0.886476,
+    "devval_healthy_fp_rate": 0.0,
+    "devval_healthy_n": 51,
+    "healthy_gate_passed": true,
+    "best_val_loss": 0.102447,
+    "n_replacements": 5,
+    "best_val_dice_epoch": 50,
+    "best_val_dice": 0.890497
+  },
+  "seed": 20261127,
+  "ts_utc": "2026-12-05T07:58:23+00:00"
+}
