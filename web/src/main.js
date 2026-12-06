@@ -8,9 +8,9 @@ import { decodeImageFile, IMAGE_ERROR_TEXT } from './image.js';
 import { renderOverlay } from './overlay.js';
 import { meanConfidence } from './pipeline.js';
 import { loadPostprocessBackend } from './postprocess.js';
+import { pushHistory } from './history.js';
 import { buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, summaryText } from './record.js';
 
-const HISTORY_MAX = 8;
 const $ = (id) => document.getElementById(id);
 // e2e.mjs가 읽는 상태: engine, backend, last{image,result,mc}, busy
 const state = { engine: null, backend: null, last: null, busy: false, history: [], seq: 0 };
@@ -205,8 +205,8 @@ function makeThumb(entry, size = 160) {
 
 function addHistory(entry) {
   entry.thumb = makeThumb(entry);
-  state.history.unshift(entry);
-  state.history.length = Math.min(state.history.length, HISTORY_MAX);
+  // 원본 RGB는 지금 보고 있는 결과(state.last)만 들고, 목록에는 넣지 않는다
+  pushHistory(state.history, entry);
   renderHistory();
 }
 
