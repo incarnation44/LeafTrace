@@ -213,12 +213,19 @@ class Blacklist:
                 if value:
                     index[key].add(value)
 
+    @staticmethod
+    def _row_value(row: dict[str, str], field_name: str) -> str:
+        raw = row.get(field_name) or row.get(f"source_{field_name}")
+        if not raw and field_name == "seg_sha256":
+            raw = row.get("source_sha256")
+        return (raw or "").strip()
+
     def hits(self, row: dict[str, str]) -> dict[str, list[str]]:
         found: dict[str, list[str]] = {}
         for source, index in self.sources.items():
             fields = []
             for field_name, key in _FIELD_KEYS.items():
-                value = (row.get(field_name) or "").strip()
+                value = self._row_value(row, field_name)
                 if value and value in index[key]:
                     fields.append(field_name)
             if fields:
@@ -229,7 +236,7 @@ class Blacklist:
         index = self.sources.get(source, {key: set() for key in _FIELD_KEYS.values()})
         counts = {}
         for field_name, key in _FIELD_KEYS.items():
-            values = {(r.get(field_name) or "").strip() for r in rows}
+            values = {self._row_value(r, field_name) for r in rows}
             values.discard("")
             counts[key] = len(values & index[key])
         return counts
