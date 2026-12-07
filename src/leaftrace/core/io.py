@@ -35,6 +35,11 @@ def decode_bytes_srgb(raw: bytes, display_path: str) -> LoadedImage:
     safe_path = sanitize_display_path(display_path)
     try:
         with Image.open(BytesIO(raw)) as img:
+            raw_w, raw_h = img.size
+            if min(raw_w, raw_h) < MIN_SHORT_SIDE_PX:
+                raise ValueError("ERR_IMAGE_TOO_SMALL")
+            if max(raw_w, raw_h) > MAX_LONG_SIDE_PX:
+                raise ValueError("ERR_IMAGE_TOO_LARGE")
             src_mode = img.mode
             exif = img.getexif()
             orientation = int(exif.get(274, 1)) if exif else 1
@@ -42,7 +47,11 @@ def decode_bytes_srgb(raw: bytes, display_path: str) -> LoadedImage:
             oriented = ImageOps.exif_transpose(img)
             oriented.load()
             rgb_img = oriented.convert("RGB")
+    except Image.DecompressionBombError as exc:
+        raise ValueError("ERR_IMAGE_TOO_LARGE") from exc
     except _DECODE_ERRORS as exc:
+        if str(exc) in ("ERR_IMAGE_TOO_SMALL", "ERR_IMAGE_TOO_LARGE"):
+            raise
         raise ValueError(f"ERR_DECODE_FAILED:{type(exc).__name__}") from exc
 
     import numpy as np

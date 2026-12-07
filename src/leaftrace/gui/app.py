@@ -210,7 +210,7 @@ class LeafTraceMainWindow(QMainWindow):
         self.environment_tab.set_db_path(self._db_path)
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        self.input_tab.stop_worker()
+        self.input_tab.stop_worker(timeout_ms=None)
         super().closeEvent(event)
 
 

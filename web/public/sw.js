@@ -29,7 +29,9 @@ self.addEventListener('fetch', (event) => {
     const hit = await cache.match(isPage ? './' : req, { ignoreSearch: isPage });
     if (hit) return hit;
     const res = await fetch(req);
-    if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+    if (res.status === 200 && res.type === 'basic') {
+      event.waitUntil(cache.put(req, res.clone()).catch(() => {}));
+    }
     return res;
   })());
 });

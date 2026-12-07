@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import importlib.metadata
+import os
 import platform
 import sqlite3
+import tempfile
 import threading
+from contextlib import closing
 from pathlib import Path
 
 import cv2
@@ -530,6 +533,15 @@ class InputTab(QWidget):
             self.db_updated.emit()
         return res
 
+    def _set_batch_controls_enabled(self, enabled: bool) -> None:
+        self.btn_batch_run.setEnabled(enabled)
+        self.btn_analyze_one.setEnabled(enabled)
+        self.btn_clear.setEnabled(enabled)
+        self.btn_add_file.setEnabled(enabled)
+        self.btn_add_folder.setEnabled(enabled)
+        self.btn_db_browse.setEnabled(enabled)
+        self.btn_cancel.setEnabled(not enabled)
+
     def start_batch(self) -> bool:
         """Launch background QThread batch analysis over all queued files."""
         if not self._files:
@@ -547,9 +559,7 @@ class InputTab(QWidget):
 
         self.progress_bar.setRange(0, len(self._files))
         self.progress_bar.setValue(0)
-        self.btn_batch_run.setEnabled(False)
-        self.btn_analyze_one.setEnabled(False)
-        self.btn_cancel.setEnabled(True)
+        self._set_batch_controls_enabled(False)
         self.batch_status_label.setText(f"진행 중 (0/{len(self._files)})")
 
         thread = QThread(self)
@@ -585,24 +595,24 @@ class InputTab(QWidget):
             self.btn_cancel.setEnabled(False)
             self.batch_status_label.setText("취소 요청됨...")
 
-    def stop_worker(self, timeout_ms: int = 5000) -> None:
+    def stop_worker(self, timeout_ms: int | None = 5000) -> bool:
         """Cancel and join any active batch QThread cleanly before widget destruction."""
         if self._worker is not None:
             self._worker.request_cancel()
         thread = self._worker_thread
         if thread is None:
-            return
+            return True
         # Qt6 isRunning() already reports False while the thread is still inside its
         # finish routine, so always join; wait() returns at once for an exited thread.
         thread.quit()
-        if not thread.wait(timeout_ms):
-            return
+        finished = thread.wait() if timeout_ms is None else thread.wait(timeout_ms)
+        if not finished:
+            return False
         was_running = self._batch_running
         self._release_worker()
         if was_running:
-            self.btn_batch_run.setEnabled(True)
-            self.btn_analyze_one.setEnabled(True)
-            self.btn_cancel.setEnabled(False)
+            self._set_batch_controls_enabled(True)
+        return True
 
     def _update_table_row(self, path_key: str, res: AnalysisResult) -> None:
         row = self._file_rows.get(path_key)
@@ -705,9 +715,7 @@ class InputTab(QWidget):
         if self._worker is None or self.sender() is not self._worker:
             return
         self._batch_running = False
-        self.btn_batch_run.setEnabled(True)
-        self.btn_analyze_one.setEnabled(True)
-        self.btn_cancel.setEnabled(False)
+        self._set_batch_controls_enabled(True)
         status = "취소됨" if cancelled else "완료"
         summary = f"일괄 분석 {status}: 정상 {ok_count}건, 오류 {err_count}건"
         self.batch_status_label.setText(summary)
@@ -762,6 +770,7 @@ class AnalysisTab(QWidget):
 
         self._orig_result: AnalysisResult | None = None
         self._orig_masks: MaskTriplet | None = None
+        self._orig_confidence: np.ndarray | None = None
         self._current_result: AnalysisResult | None = None
         self._current_masks: MaskTriplet | None = None
         self._compare_result: AnalysisResult | None = None
@@ -1069,12 +1078,22 @@ class AnalysisTab(QWidget):
         if self._current_result is None:
             self._show_notice("저장할 분석 결과가 없습니다. 먼저 이미지를 분석하세요.", is_warning=True)
             return False
+        if self.active_engine == "python_unet" and self._current_result.engine != "python_unet":
+            self._show_notice(
+                "U-Net 모델이 로드되지 않아 현재 표시된 규칙 엔진 결과를 저장하지 않았습니다.",
+                is_warning=True,
+            )
+            return False
         records = [self._current_result.to_record_dict()]
         saved_ids = [self._current_result.result_id]
         if self.active_engine == "compare_both" and self._compare_result is not None:
             records.append(self._compare_result.to_record_dict())
             saved_ids.append(self._compare_result.result_id)
-        insert_results(self._db_path, records)
+        try:
+            insert_results(self._db_path, records)
+        except (OSError, ValueError, sqlite3.Error) as exc:
+            self._show_notice(f"SQLite DB 저장 실패: {exc}", is_warning=True)
+            return False
         self._show_notice(
             f"SQLite DB에 {len(records)}건 저장되었습니다 (result_id={', '.join(saved_ids)}).",
             is_warning=False,
@@ -1138,6 +1157,7 @@ class AnalysisTab(QWidget):
             )
             self._orig_result = orig_res
             self._orig_masks = orig_masks
+            self._orig_confidence = None
             self._compare_result = None
             self._compare_masks = None
             self._current_confidence = None
@@ -1157,23 +1177,14 @@ class AnalysisTab(QWidget):
             self._clear_notice()
             self._orig_result = orig_res
             self._orig_masks = orig_masks
+            self._orig_confidence = orig_conf
             self._compare_result = None
             self._compare_masks = None
             self._current_confidence = orig_conf
             self._reanalyze_for_lighting()
             return
 
-        # compare_both: validate U-Net availability before refreshing both tracks
-        try:
-            self._run_unet_with_confidence(
-                self._base_rgb,
-                condition="original",
-                file_sha256=self._base_sha256,
-            )
-        except (FileNotFoundError, NotImplementedError, RuntimeError) as exc:
-            self._show_notice(str(exc), is_warning=True)
-            return
-        self._clear_notice()
+        # compare_both: run both tracks once inside _reanalyze_for_lighting
         self._reanalyze_for_lighting()
 
     def _reanalyze_for_lighting(self) -> None:
@@ -1214,21 +1225,26 @@ class AnalysisTab(QWidget):
             if self._orig_result is None or self._orig_masks is None:
                 self._reanalyze_all()
                 return
-            try:
-                res, masks, conf = self._run_unet_with_confidence(
-                    lit_rgb,
-                    condition=mode,
-                    file_sha256=sha_for_mode,
-                )
-            except (FileNotFoundError, NotImplementedError, RuntimeError) as exc:
-                self._show_notice(str(exc), is_warning=True)
-                return
             self._clear_notice()
             self._compare_result = None
             self._compare_masks = None
-            self._current_result = res
-            self._current_masks = masks
-            self._current_confidence = conf
+            if mode == "original" and self._orig_result.engine == "python_unet":
+                self._current_result = self._orig_result
+                self._current_masks = self._orig_masks
+                self._current_confidence = self._orig_confidence
+            else:
+                try:
+                    res, masks, conf = self._run_unet_with_confidence(
+                        lit_rgb,
+                        condition=mode,
+                        file_sha256=sha_for_mode,
+                    )
+                except (FileNotFoundError, NotImplementedError, RuntimeError) as exc:
+                    self._show_notice(str(exc), is_warning=True)
+                    return
+                self._current_result = res
+                self._current_masks = masks
+                self._current_confidence = conf
 
         else:
             # compare_both: run python_rule and python_unet on the same illuminated image
@@ -1396,9 +1412,14 @@ class AnalysisTab(QWidget):
             work_rgb, leaf_mask, lesion_mask, opacity=opacity
         )
         self.canvas_original.title_label.setText("원본 / 적용 조명")
+        displayed_engine = (
+            self._current_result.engine
+            if self._current_result is not None
+            else self.active_engine
+        )
         self.canvas_original.set_rgb(
             work_rgb,
-            subtitle=f"{self._base_file_path} | 조명: {mode_label} | 엔진: {self.active_engine}",
+            subtitle=f"{self._base_file_path} | 조명: {mode_label} | 엔진: {displayed_engine}",
         )
         self.canvas_overlay.title_label.setText("접근성 오버레이 (색각 안전)")
         self.canvas_overlay.set_rgb(
@@ -1455,7 +1476,7 @@ class AnalysisTab(QWidget):
                     self.set_unet_model(resolved)
                 except Exception as exc:  # noqa: BLE001
                     self._show_notice(f"U-Net 모델 로드 실패: {exc}", is_warning=True)
-                    return
+                return
             else:
                 self._show_notice(
                     "U-Net ONNX 모델 파일이 없습니다. "
@@ -1680,11 +1701,14 @@ class HistoryTab(QWidget):
 
     def reload(self) -> int:
         """Reload all 32-column records from SQLite and reapply filters."""
-        if self._db_path.is_file():
-            self._all_rows = fetch_results(self._db_path)
-        else:
+        try:
             init_db(self._db_path)
+            self._all_rows = fetch_results(self._db_path)
+        except (OSError, ValueError, sqlite3.Error) as exc:
             self._all_rows = []
+            self.apply_filters()
+            self.status_label.setText(f"DB 읽기 오류: {exc}")
+            return 0
         self.apply_filters()
         return len(self._all_rows)
 
@@ -1773,9 +1797,28 @@ class HistoryTab(QWidget):
     def export_filtered_sqlite(self, sqlite_path: str | Path) -> int:
         """Write currently filtered rows into a standalone SQLite database copy."""
         target = Path(sqlite_path)
-        if target.exists() and target.resolve() != self._db_path.resolve():
-            target.unlink()
-        count = insert_results(target, self._filtered_rows)
+        if target.resolve() == self._db_path.resolve():
+            raise ValueError("현재 활성 DB 경로에는 사본을 덮어쓸 수 없습니다.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(
+            dir=target.parent, prefix=f".{target.stem}_", suffix=".tmp.sqlite"
+        )
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        try:
+            count = insert_results(tmp_path, self._filtered_rows)
+            with closing(sqlite3.connect(tmp_path, timeout=30.0)) as conn:
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                conn.execute("PRAGMA journal_mode=DELETE")
+            for suffix in ("-wal", "-shm"):
+                sidecar = Path(f"{target}{suffix}")
+                if sidecar.exists():
+                    sidecar.unlink()
+            os.replace(tmp_path, target)
+        finally:
+            for p in (tmp_path, Path(f"{tmp_path}-wal"), Path(f"{tmp_path}-shm")):
+                if p.exists():
+                    p.unlink(missing_ok=True)
         self.status_label.setText(f"SQLite 사본 저장 완료 ({count}건): {target.name}")
         return count
 
@@ -1785,7 +1828,10 @@ class HistoryTab(QWidget):
             self, "필터 결과 CSV 내보내기", "leaftrace_export.csv", "CSV (*.csv)"
         )
         if out_path:
-            self.export_filtered_csv(out_path)
+            try:
+                self.export_filtered_csv(out_path)
+            except (OSError, ValueError) as exc:
+                self.status_label.setText(f"CSV 내보내기 실패: {exc}")
 
     @Slot()
     def _on_export_sqlite(self) -> None:
@@ -1793,7 +1839,10 @@ class HistoryTab(QWidget):
             self, "필터 결과 SQLite 사본 저장", "leaftrace_copy.sqlite", "SQLite (*.sqlite *.db)"
         )
         if out_path:
-            self.export_filtered_sqlite(out_path)
+            try:
+                self.export_filtered_sqlite(out_path)
+            except (OSError, ValueError, sqlite3.Error) as exc:
+                self.status_label.setText(f"SQLite 사본 저장 실패: {exc}")
 
 
 class EnvironmentTab(QWidget):
