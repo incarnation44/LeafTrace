@@ -143,7 +143,7 @@ function updateXrayUI() {
     const sign = diff > 0.005 ? '+' : '';
     deltaText = ` · 정본 대비 ${sign}${diff.toFixed(1)}%p`;
   }
-  $('xrayReadout').textContent = `탐색 ${formatPct(stats.ratioPct)} (${stats.grade})${deltaText} · 재추론 0ms`;
+  $('xrayReadout').textContent = `탐색 면적 ${formatPct(stats.ratioPct)} (${stats.grade})${deltaText} · 재추론 0ms`;
 }
 
 function putRgba(canvas, rgba, w, h) {
