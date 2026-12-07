@@ -443,13 +443,54 @@ def letterbox_square(arr: np.ndarray, fill: int | tuple[int, ...] | None = None)
     return canvas
 
 
+# Integer area downscale copy of leaftrace.core.int_area.resize_area_int, so a source
+# larger than ``size`` is reduced with the same pixels as inference and DS-18
+# (tests/test_phase4_unet.py checks the copy matches).
+
+
+def _integrate_area(arr: np.ndarray, out_len: int) -> np.ndarray:
+    in_len = arr.shape[0]
+    cumsum = np.zeros((in_len + 1, *arr.shape[1:]), dtype=np.int64)
+    np.cumsum(arr, axis=0, out=cumsum[1:])
+    pos = np.arange(out_len + 1, dtype=np.int64) * in_len
+    quot, rem = pos // out_len, pos % out_len
+    padded = np.concatenate([arr, np.zeros_like(arr[:1])], axis=0)
+    rem_view = rem.reshape((-1, *(1 for _ in range(arr.ndim - 1))))
+    return np.diff(out_len * cumsum[quot] + rem_view * padded[quot], axis=0)
+
+
+def resize_area_int(rgb: np.ndarray, width: int, height: int) -> np.ndarray:
+    """Downscale an (H, W, 3) uint8 image with exact integer area integration."""
+    arr = np.asarray(rgb)
+    if arr.ndim != 3 or arr.shape[2] != 3 or arr.dtype != np.uint8:
+        raise ValueError("rgb must have shape (H, W, 3) and dtype uint8")
+    src_h, src_w = arr.shape[:2]
+    if not (0 < width <= src_w and 0 < height <= src_h):
+        raise ValueError(
+            f"Target size ({width}, {height}) must be positive and <= ({src_w}, {src_h})"
+        )
+    if width == src_w and height == src_h:
+        return arr.copy()
+    acc = _integrate_area(arr.astype(np.int64), height)
+    acc = _integrate_area(acc.swapaxes(0, 1), width).swapaxes(0, 1)
+    denom = src_w * src_h
+    return ((acc + denom // 2) // denom).astype(np.uint8)
+
+
 def normalize_rgb(rgb: np.ndarray, size: int = INPUT_SIZE) -> np.ndarray:
-    """Letterbox to a square, resize to ``size`` and normalize to float32 CHW input."""
+    """Letterbox to a square, resize to ``size`` and normalize to float32 CHW input.
+
+    Larger sources use the integer area kernel and smaller ones bilinear upscaling,
+    the same rule as ``leaftrace.unet.preprocess_unet_rgb`` (SPEC-unet-preprocess.md).
+    """
     import cv2
 
-    src = letterbox_square(np.asarray(rgb, dtype=np.uint8))
+    src = np.ascontiguousarray(letterbox_square(np.asarray(rgb, dtype=np.uint8)))
     if src.shape[0] != size or src.shape[1] != size:
-        src = cv2.resize(src, (size, size), interpolation=cv2.INTER_LINEAR)
+        if src.shape[0] >= size and src.shape[1] >= size:
+            src = resize_area_int(src, size, size)
+        else:
+            src = cv2.resize(src, (size, size), interpolation=cv2.INTER_LINEAR)
     x = src.astype(np.float32) / 255.0
     mean = np.asarray(IMAGENET_MEAN, dtype=np.float32)
     std = np.asarray(IMAGENET_STD, dtype=np.float32)
@@ -674,11 +715,15 @@ def check_resume_compatible(
     loss: str,
     real_repeat: int,
     aug_preset: str = DEFAULT_AUG_PRESET,
+    seed: int | None = None,
+    select_metric: str | None = None,
 ) -> None:
     """Refuse ``--resume`` when ``last.pt`` was trained with other settings.
 
     Checkpoints written before a key existed are treated as the v1/B1 default
     (U-Net + MobileNetV3-Small, 256, ``nd02``, real repeat 1, ``default`` aug).
+    ``seed`` and ``select_metric`` are compared only when both the caller and the
+    checkpoint have them, since old checkpoints did not store them.
     """
     stored = {
         "backbone": checkpoint_backbone(checkpoint),
@@ -694,9 +739,43 @@ def check_resume_compatible(
         "real_repeat": max(1, int(real_repeat)),
         "aug_preset": str(aug_preset),
     }
+    if seed is not None and checkpoint.get("seed") is not None:
+        stored["seed"] = int(checkpoint["seed"])  # type: ignore[arg-type]
+        wanted["seed"] = int(seed)
+    if select_metric is not None and checkpoint.get("select_metric") is not None:
+        stored["select_metric"] = str(checkpoint["select_metric"])
+        wanted["select_metric"] = str(select_metric)
     diff = [f"{k}: last.pt {stored[k]!r} != args {wanted[k]!r}" for k in stored if stored[k] != wanted[k]]
     if diff:
         raise RuntimeError("--resume settings differ from last.pt: " + "; ".join(diff))
+
+
+def restore_schedule_state(
+    checkpoint: dict[str, object], scheduler: object, scaler: object, *, epochs_run: int
+) -> str:
+    """Restore the LR scheduler and AMP GradScaler of a resumed run.
+
+    Checkpoints that stored them are loaded as is. Older ones only stored the
+    epoch count, so the learning rate is reset to ``initial_lr`` and the cosine
+    scheduler is stepped forward ``epochs_run`` times, which retraces the LRs of
+    the original run; the GradScaler keeps its fresh state.
+    Returns ``"stored"`` or ``"replayed"``.
+    """
+    if checkpoint.get("scheduler") is not None:
+        scheduler.load_state_dict(checkpoint["scheduler"])  # type: ignore[attr-defined]
+        if checkpoint.get("scaler") is not None:
+            scaler.load_state_dict(checkpoint["scaler"])  # type: ignore[attr-defined]
+        return "stored"
+    import warnings
+
+    for group in scheduler.optimizer.param_groups:  # type: ignore[attr-defined]
+        group["lr"] = group.get("initial_lr", group["lr"])
+    with warnings.catch_warnings():
+        # scheduler.step() before optimizer.step() warns; here it only replays epochs.
+        warnings.simplefilter("ignore", UserWarning)
+        for _ in range(max(0, int(epochs_run))):
+            scheduler.step()  # type: ignore[attr-defined]
+    return "replayed"
 
 
 def nd02_loss(logits: object, target: object, full: object) -> object:
@@ -1480,7 +1559,8 @@ def run_cost(args: argparse.Namespace) -> dict[str, object]:
         print(json.dumps(row, ensure_ascii=False), flush=True)
 
     ref_t = max(threads)
-    b1_ms = float(rows[0][f"cpu_p95_ms_t{ref_t}"])
+    b1_row = next(row for row in rows if row["backbone"] == DEFAULT_BACKBONE)
+    b1_ms = float(b1_row[f"cpu_p95_ms_t{ref_t}"])
     for row in rows:
         est = estimate_web_p95(float(row[f"cpu_p95_ms_t{ref_t}"]), b1_ms)
         row["ratio_to_b1"] = round(float(row[f"cpu_p95_ms_t{ref_t}"]) / b1_ms, 2)
@@ -1998,6 +2078,9 @@ def run_gate_b(args: argparse.Namespace) -> dict[str, object]:
     report = {
         "stage": "gate_b",
         "ts_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "backbone": str(getattr(args, "backbone", None) or DEFAULT_BACKBONE),
+        "arch": arch,
+        "encoder": encoder,
         "n_samples": len(pool),
         "steps": step,
         "steps_requested": steps_target,
@@ -2127,10 +2210,15 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
             loss=loss_name,
             real_repeat=real_repeat,
             aug_preset=aug_preset,
+            seed=args.seed,
+            select_metric=select_metric,
         )
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
         progress.load_checkpoint(checkpoint)
+        restore_schedule_state(
+            checkpoint, scheduler, scaler, epochs_run=progress.epochs_run
+        )
 
     history_path = out_dir / "train_history.csv"
     new_history = _prepare_history(history_path, bool(args.resume))
@@ -2179,6 +2267,8 @@ def run_train(args: argparse.Namespace) -> dict[str, object]:
             checkpoint = {
                 "model": model.state_dict(),
                 "optimizer": optimizer.state_dict(),
+                "scheduler": scheduler.state_dict(),
+                "scaler": scaler.state_dict(),
                 "best": progress.best_val,
                 "bad": progress.bad,
                 "ep": epoch + 1,
