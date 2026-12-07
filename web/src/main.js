@@ -118,9 +118,18 @@ function currentMode() {
 }
 
 function putRgba(canvas, rgba, w, h) {
-  canvas.width = w;
-  canvas.height = h;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
   canvas.getContext('2d').putImageData(new ImageData(rgba, w, h), 0, 0);
+}
+
+function drawBase() {
+  if (!state.last) return;
+  const { result } = state.last;
+  const { workW: w, workH: h } = result;
+  putRgba($('viewBase'), renderOverlay(result.work, result.masks, w, h, { mode: 'original' }), w, h);
 }
 
 function drawStage() {
@@ -129,7 +138,6 @@ function drawStage() {
   const { workW: w, workH: h } = result;
   const mode = currentMode();
   const alpha = Number($('alpha').value) / 100;
-  putRgba($('viewBase'), renderOverlay(result.work, result.masks, w, h, { mode: 'original' }), w, h);
   const top = renderOverlay(result.work, result.masks, w, h, { mode: mode === 'mask' ? 'mask' : 'overlay', alpha });
   putRgba($('view'), top, w, h);
   applySplit();
@@ -186,6 +194,7 @@ function showResult() {
   setGauge(q);
   $('saveJson').disabled = false;
   $('savePng').disabled = false;
+  drawBase();
   drawStage();
   markHistory();
 }

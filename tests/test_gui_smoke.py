@@ -431,3 +431,108 @@ def test_gui_unet_engine_compare_both_and_confidence_map(
     finally:
         win.close()
         qapp.processEvents()
+
+
+def test_gui_unet_single_inference_and_stale_engine_guard(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """Each engine switch runs U-Net at most once, and missing-model state blocks mislabeling/save."""
+    db_path = tmp_path / "gui_unet_count.sqlite"
+    fake_sha = "b2c3d4e5" * 8
+    profile = load_profile()
+
+    class _CountingSession(_FakeOrtSession):
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def run(self, outputs: list[str], feeds: dict[str, np.ndarray]) -> list[np.ndarray]:
+            self.calls += 1
+            return super().run(outputs, feeds)
+
+    sess = _CountingSession()
+    fake_runner = UnetOnnxRunner(
+        tmp_path / "leaftrace_unet.onnx",
+        profile,
+        session=sess,
+        model_sha=fake_sha,
+    )
+
+    win = LeafTraceMainWindow(db_path=db_path, profile=profile)
+    try:
+        src = _make_synthetic_leaf_rgb(lesion_radius=20.0)
+        win.analysis_tab.load_image_rgb(src, file_path="count_leaf.png")
+        win.analysis_tab.set_unet_runner(fake_runner)
+        assert sess.calls == 0
+
+        # Switching to python_unet on original lighting runs U-Net ONCE (not twice).
+        win.analysis_tab.set_engine("python_unet")
+        assert sess.calls == 1
+
+        # Switching to compare_both runs U-Net ONCE (not twice).
+        win.analysis_tab.set_engine("compare_both")
+        assert sess.calls == 2
+
+        # Clearing runner & switching to python_unet without a model must not mislabel or save stale rule.
+        win.analysis_tab.set_engine("python_rule")
+        win.analysis_tab.set_unet_runner(None)
+        win.analysis_tab.set_engine("python_unet")
+        win.analysis_tab.opacity_slider.setValue(60)
+        assert "엔진: python_rule" in win.analysis_tab.canvas_original.subtitle_label.text()
+        assert win.analysis_tab.save_current_result() is False
+        assert fetch_results(db_path) == []
+    finally:
+        win.close()
+        qapp.processEvents()
+
+
+def test_gui_batch_locks_controls_and_sqlite_export_safety(
+    qapp: QApplication, tmp_path: Path
+) -> None:
+    """Batch run disables queue/DB mutation controls; SQLite export/reload handles edge cases."""
+    db_path = tmp_path / "gui_safety.sqlite"
+    empty_db = tmp_path / "empty_zero_bytes.sqlite"
+    empty_db.write_bytes(b"")
+    img_a = tmp_path / "leaf_safe.png"
+    Image.fromarray(_make_synthetic_leaf_rgb(lesion_radius=20.0)).save(img_a)
+
+    win = LeafTraceMainWindow(db_path=db_path)
+    try:
+        # Reloading an existing 0-byte SQLite file initializes schema cleanly without crashing.
+        win.history_tab.set_db_path(empty_db)
+        assert win.history_tab.reload() == 0
+        win.history_tab.set_db_path(db_path)
+
+        win.input_tab.analyze_single_file(img_a, save_to_db=True)
+        win.history_tab.reload()
+        assert len(win.history_tab.filtered_rows) == 1
+
+        # Exporting onto the active DB path is rejected.
+        with pytest.raises(ValueError, match="활성 DB"):
+            win.history_tab.export_filtered_sqlite(db_path)
+
+        # Exporting over an existing path with stale -wal/-shm sidecars cleans them cleanly.
+        copy_db = tmp_path / "copy_out.sqlite"
+        copy_db.write_bytes(b"stale-db")
+        wal = Path(f"{copy_db}-wal")
+        shm = Path(f"{copy_db}-shm")
+        wal.write_bytes(b"stale-wal")
+        shm.write_bytes(b"stale-shm")
+        assert win.history_tab.export_filtered_sqlite(copy_db) == 1
+        assert not wal.exists()
+        assert not shm.exists()
+        assert len(fetch_results(copy_db)) == 1
+
+        # Starting batch disables queue/DB buttons; stopping re-enables them.
+        assert win.input_tab.start_batch() is True
+        assert not win.input_tab.btn_clear.isEnabled()
+        assert not win.input_tab.btn_add_file.isEnabled()
+        assert not win.input_tab.btn_add_folder.isEnabled()
+        assert not win.input_tab.btn_db_browse.isEnabled()
+        assert win.input_tab.stop_worker(timeout_ms=None) is True
+        assert win.input_tab.btn_clear.isEnabled()
+        assert win.input_tab.btn_add_file.isEnabled()
+        assert win.input_tab.btn_add_folder.isEnabled()
+        assert win.input_tab.btn_db_browse.isEnabled()
+    finally:
+        win.close()
+        qapp.processEvents()

@@ -150,3 +150,32 @@ test('ui keeps ids used by e2e and has no inline styles or handlers', () => {
   assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/i); // 인라인 스크립트 없음
   assert.doesNotMatch(css, /https?:\/\//i); // 외부 CDN 없음
 });
+
+test('sw.js runtime cache guards status 200 and awaits via waitUntil', () => {
+  const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /res\.status === 200/);
+  assert.match(sw, /event\.waitUntil\(cache\.put\(/);
+});
+
+test('decodeImageFile closes ImageBitmap when OffscreenCanvas context fails', async () => {
+  const { decodeImageFile, ImageError } = await import('../src/image.js');
+  let closed = false;
+  const origCreate = globalThis.createImageBitmap;
+  const origCanvas = globalThis.OffscreenCanvas;
+  globalThis.createImageBitmap = async () => ({
+    width: 128,
+    height: 128,
+    close() { closed = true; },
+  });
+  globalThis.OffscreenCanvas = class {
+    getContext() { return null; }
+  };
+  try {
+    const fakeFile = { name: 'x.png', type: 'image/png', arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    await assert.rejects(() => decodeImageFile(fakeFile), (err) => err instanceof ImageError && err.code === 'ERR_DECODE_FAILED');
+    assert.equal(closed, true);
+  } finally {
+    globalThis.createImageBitmap = origCreate;
+    globalThis.OffscreenCanvas = origCanvas;
+  }
+});

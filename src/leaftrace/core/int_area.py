@@ -5,17 +5,36 @@ import numpy as np
 
 from leaftrace.constants import WORK_LONG_SIDE_PX
 
+_STRIP_OUT_ROWS = 64
+
+
+def _integrate_slice(
+    arr: np.ndarray,
+    in_len: int,
+    out_len: int,
+    out_start: int,
+    out_end: int,
+) -> np.ndarray:
+    """Compute exact integer area sums along axis 0 for output indices [out_start, out_end)."""
+    pos = np.arange(out_start, out_end + 1, dtype=np.int64) * in_len
+    quot, rem = pos // out_len, pos % out_len
+    q0 = int(quot[0])
+    q_end = min(int(quot[-1]) + (1 if int(rem[-1]) > 0 else 0), in_len)
+    strip = arr[q0:q_end]
+    strip_len = strip.shape[0]
+    cumsum = np.zeros((strip_len + 1, *arr.shape[1:]), dtype=np.int64)
+    if strip_len > 0:
+        np.cumsum(strip, axis=0, dtype=np.int64, out=cumsum[1:])
+    local_q = quot - q0
+    safe_q = np.minimum(local_q, max(strip_len - 1, 0))
+    rem_view = rem.reshape((-1, *(1 for _ in range(arr.ndim - 1))))
+    tail = strip[safe_q].astype(np.int64, copy=False) if strip_len > 0 else 0
+    return np.diff(out_len * cumsum[local_q] + rem_view * tail, axis=0)
+
 
 def _integrate(arr: np.ndarray, out_len: int) -> np.ndarray:
     """Compute division-free integer area sums along axis 0."""
-    in_len = arr.shape[0]
-    cumsum = np.zeros((in_len + 1, *arr.shape[1:]), dtype=np.int64)
-    np.cumsum(arr, axis=0, out=cumsum[1:])
-    pos = np.arange(out_len + 1, dtype=np.int64) * in_len
-    quot, rem = pos // out_len, pos % out_len
-    padded = np.concatenate([arr, np.zeros_like(arr[:1])], axis=0)
-    rem_view = rem.reshape((-1, *(1 for _ in range(arr.ndim - 1))))
-    return np.diff(out_len * cumsum[quot] + rem_view * padded[quot], axis=0)
+    return _integrate_slice(arr, arr.shape[0], out_len, 0, out_len)
 
 
 def resize_area_int(rgb: np.ndarray, width: int, height: int) -> np.ndarray:
@@ -31,10 +50,15 @@ def resize_area_int(rgb: np.ndarray, width: int, height: int) -> np.ndarray:
     if width == src_w and height == src_h:
         return arr.copy()
 
-    acc = _integrate(arr.astype(np.int64), height)
-    acc = _integrate(acc.swapaxes(0, 1), width).swapaxes(0, 1)
     denom = src_w * src_h
-    return ((acc + denom // 2) // denom).astype(np.uint8)
+    half = denom // 2
+    out = np.empty((height, width, 3), dtype=np.uint8)
+    for y0 in range(0, height, _STRIP_OUT_ROWS):
+        y1 = min(y0 + _STRIP_OUT_ROWS, height)
+        acc_y = _integrate_slice(arr, src_h, height, y0, y1)
+        acc_xy = _integrate(acc_y.swapaxes(0, 1), width).swapaxes(0, 1)
+        out[y0:y1] = ((acc_xy + half) // denom).astype(np.uint8)
+    return out
 
 
 def work_size(width: int, height: int, limit: int = WORK_LONG_SIDE_PX) -> tuple[int, int]:
