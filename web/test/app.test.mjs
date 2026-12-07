@@ -150,3 +150,67 @@ test('ui keeps ids used by e2e and has no inline styles or handlers', () => {
   assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/i); // 인라인 스크립트 없음
   assert.doesNotMatch(css, /https?:\/\//i); // 외부 CDN 없음
 });
+
+test('sw.js runtime cache guards status 200 and awaits via waitUntil', () => {
+  const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /res\.status === 200/);
+  assert.match(sw, /event\.waitUntil\(cache\.put\(/);
+});
+
+test('decodeImageFile closes ImageBitmap when OffscreenCanvas context fails', async () => {
+  const { decodeImageFile, ImageError } = await import('../src/image.js');
+  let closed = false;
+  const origCreate = globalThis.createImageBitmap;
+  const origCanvas = globalThis.OffscreenCanvas;
+  globalThis.createImageBitmap = async () => ({
+    width: 128,
+    height: 128,
+    close() { closed = true; },
+  });
+  globalThis.OffscreenCanvas = class {
+    getContext() { return null; }
+  };
+  try {
+    const fakeFile = { name: 'x.png', type: 'image/png', arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer };
+    await assert.rejects(() => decodeImageFile(fakeFile), (err) => err instanceof ImageError && err.code === 'ERR_DECODE_FAILED');
+    assert.equal(closed, true);
+  } finally {
+    globalThis.createImageBitmap = origCreate;
+    globalThis.OffscreenCanvas = origCanvas;
+  }
+});
+
+test('renderOverlay xray mode dims background and moves white contour with threshold', () => {
+  const w = 5, h = 5, n = w * h;
+  const rgb = new Uint8Array(n * 3).fill(100);
+  const leaf = new Uint8Array(n);
+  const mid = new Uint8Array(n);
+  const lesionProb = new Uint8Array(n);
+  // 중앙 3x3 잎(확률 0.45), 정중앙 1px은 높은 병반 확률(0.85)
+  for (let y = 1; y <= 3; y++) {
+    for (let x = 1; x <= 3; x++) {
+      const idx = y * w + x;
+      leaf[idx] = 1;
+      lesionProb[idx] = (x === 2 && y === 2) ? 217 : 115;
+    }
+  }
+  const masks = { leaf, mid, lesionProb };
+  const loose = renderOverlay(rgb, masks, w, h, { mode: 'xray', alpha: 0.6, threshold: 0.35 });
+  const strict = renderOverlay(rgb, masks, w, h, { mode: 'xray', alpha: 0.6, threshold: 0.65 });
+
+  // 배경(0,0)은 어둡게 눌림
+  assert.equal(loose[0], 32);
+  // 기준 0.35: (1,1)이 활성 경계이므로 흰색 [255,255,255,255], (2,2)는 내부라 히트맵 색
+  const corner = (1 * w + 1) * 4;
+  const center = (2 * w + 2) * 4;
+  assert.deepEqual([...loose.slice(corner, corner + 4)], [255, 255, 255, 255]);
+  assert.notDeepEqual([...loose.slice(center, center + 4)], [255, 255, 255, 255]);
+  // 기준 0.65: 정중앙 (2,2)만 활성이 되어 흰 경계가 중앙으로 수축
+  assert.deepEqual([...strict.slice(center, center + 4)], [255, 255, 255, 255]);
+  assert.notDeepEqual([...strict.slice(corner, corner + 4)], [255, 255, 255, 255]);
+
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  for (const id of ['xrayBar', 'xrayThr', 'xrayThrVal', 'xrayReadout']) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+});

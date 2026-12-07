@@ -1341,6 +1341,9 @@ def test_run_gate_b_is_seeded_deterministic_and_restores_flags(
     assert first["seed"] == module.SEED
     assert first["deterministic_kernels"] is True
     assert first["steps_v1"] == 120
+    assert (first["backbone"], first["arch"], first["encoder"]) == (
+        "b1", "unet", module.ENCODER_NAME
+    )
     # Flags are restored so a following train stage runs as before.
     assert fake_torch.backends.cudnn.deterministic is False
     assert fake_torch.backends.cudnn.benchmark is True
@@ -2395,3 +2398,145 @@ def test_run_train_resume_preserves_lr_scheduler_and_scaler(
     legacy_resume.patience = 20
     module.run_train(legacy_resume)
     assert _read_lrs(legacy_dir) == pytest.approx(expected_lrs, rel=1e-6, abs=1e-9)
+
+
+def test_train_script_area_resize_copy_matches_core() -> None:
+    from leaftrace.core.int_area import resize_area_int
+
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_area_copy")
+    rng = np.random.default_rng(20261206)
+    for h, w, oh, ow in ((300, 300, 256, 256), (517, 389, 256, 128), (64, 64, 64, 64)):
+        img = rng.integers(0, 256, size=(h, w, 3), dtype=np.uint8)
+        np.testing.assert_array_equal(
+            module.resize_area_int(img, ow, oh), resize_area_int(img, ow, oh)
+        )
+
+
+@pytest.mark.parametrize("shape", [(512, 512), (600, 400), (300, 700), (100, 100), (120, 300)])
+def test_train_normalize_rgb_matches_inference_preprocess(shape: tuple[int, int]) -> None:
+    """Training input equals the inference tensor for larger and smaller sources."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_normalize_match")
+    rng = np.random.default_rng(sum(shape))
+    img = rng.integers(0, 256, size=(*shape, 3), dtype=np.uint8)
+    got = module.normalize_rgb(img, 256)
+    ref = preprocess_unet_rgb(img, 256)[0]
+    np.testing.assert_array_equal(got, ref)
+
+
+def test_check_resume_compatible_rejects_seed_and_select_metric() -> None:
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_resume_seed")
+    b1 = {"arch": "unet", "encoder": module.ENCODER_NAME, "train_size": 256,
+          "loss": "nd02", "real_repeat": 1}
+    ckpt = {"arch": "unet", "encoder": module.ENCODER_NAME, "input_size": 256,
+            "loss": "nd02", "real_repeat": 1, "seed": 20261127, "select_metric": "real_dice"}
+    module.check_resume_compatible(ckpt, **b1, seed=20261127, select_metric="real_dice")
+    with pytest.raises(RuntimeError, match="seed"):
+        module.check_resume_compatible(ckpt, **b1, seed=20261128, select_metric="real_dice")
+    with pytest.raises(RuntimeError, match="select_metric"):
+        module.check_resume_compatible(ckpt, **b1, seed=20261127, select_metric="val_dice")
+    # Checkpoints without the keys (older runs) are still accepted.
+    module.check_resume_compatible(
+        {k: v for k, v in ckpt.items() if k not in ("seed", "select_metric")},
+        **b1, seed=20261128, select_metric="val_dice",
+    )
+
+
+class _FakeCosine:
+    """Recursive CosineAnnealingLR update (eta_min 0), as torch applies it per step."""
+
+    def __init__(self, lr: float, t_max: int) -> None:
+        self.optimizer = SimpleNamespace(param_groups=[{"lr": lr, "initial_lr": lr}])
+        self.t_max = t_max
+        self.last_epoch = 0
+        self.loaded: object = None
+
+    def step(self) -> None:
+        import math
+
+        self.last_epoch += 1
+        e, t = self.last_epoch, self.t_max
+        for g in self.optimizer.param_groups:
+            g["lr"] = (1 + math.cos(math.pi * e / t)) / (1 + math.cos(math.pi * (e - 1) / t)) * g["lr"]
+
+    def load_state_dict(self, state: object) -> None:
+        self.loaded = state
+
+
+def test_restore_schedule_state_loads_stored_states() -> None:
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_sched_stored")
+    sched = _FakeCosine(3e-4, 60)
+    scaler = SimpleNamespace(loaded=None)
+    scaler.load_state_dict = lambda state: setattr(scaler, "loaded", state)
+    mode = module.restore_schedule_state(
+        {"scheduler": {"last_epoch": 7}, "scaler": {"scale": 1024.0}}, sched, scaler, epochs_run=7
+    )
+    assert mode == "stored"
+    assert sched.loaded == {"last_epoch": 7} and scaler.loaded == {"scale": 1024.0}
+
+
+def test_restore_schedule_state_replays_old_checkpoints() -> None:
+    """Old last.pt: LR is replayed from initial_lr, not decayed twice."""
+    import math
+
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_sched_replay")
+    sched = _FakeCosine(3e-4, 60)
+    # optimizer.load_state_dict already put the decayed LR of epoch 20 back.
+    sched.optimizer.param_groups[0]["lr"] = 1.23e-4
+    mode = module.restore_schedule_state({}, sched, None, epochs_run=20)
+    assert mode == "replayed"
+    expected = 3e-4 * (1 + math.cos(math.pi * 20 / 60)) / 2
+    assert sched.optimizer.param_groups[0]["lr"] == pytest.approx(expected, rel=1e-12)
+    assert sched.last_epoch == 20
+
+
+def test_run_cost_scales_by_b1_row_wherever_it_is(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Web P95 estimates divide by the b1 row even when b1 is not listed first."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_cost_b1")
+    p95 = {"b1": 10.0, "unet_mnv3l": 30.0}
+
+    class _Model:
+        def __init__(self, encoder: str) -> None:
+            self.encoder = encoder
+
+        def eval(self) -> _Model:
+            return self
+
+        def parameters(self) -> list[object]:
+            return []
+
+        def __call__(self, x: object) -> object:
+            return SimpleNamespace(cpu=lambda: SimpleNamespace(numpy=lambda: np.zeros((1, 3, 2, 2))))
+
+    fake_torch = SimpleNamespace(
+        manual_seed=lambda seed: None,
+        no_grad=lambda: __import__("contextlib").nullcontext(),
+        from_numpy=lambda x: x,
+        __version__="fake",
+    )
+    monkeypatch.setattr(module, "_torch", lambda: fake_torch)
+    monkeypatch.setattr(module, "build_model", lambda **kw: _Model(kw["encoder"]))
+    monkeypatch.setattr(module, "count_macs", lambda model: 0)
+
+    def fake_export(model: _Model, path: Path) -> Path:
+        path.write_bytes(model.encoder.encode())
+        return path
+
+    monkeypatch.setattr(module, "export_onnx", fake_export)
+    monkeypatch.setattr(
+        module, "_ort_session",
+        lambda path: SimpleNamespace(run=lambda names, feeds: [np.zeros((1, 3, 2, 2))]),
+    )
+
+    def fake_bench(path: Path, **kw: object) -> dict[str, float]:
+        name = path.stem.removeprefix("cost_")
+        return {"p50_ms": p95[name], "p95_ms": p95[name]}
+
+    monkeypatch.setattr(module, "benchmark_onnx", fake_bench)
+    args = SimpleNamespace(out_dir=str(tmp_path), cost_backbones="unet_mnv3l,b1", cost_threads="4")
+    report = module.run_cost(args)
+    by_name = {row["backbone"]: row for row in report["rows"]}
+    assert [row["backbone"] for row in report["rows"]] == ["unet_mnv3l", "b1"]
+    assert by_name["b1"]["ratio_to_b1"] == 1.0
+    assert by_name["unet_mnv3l"]["ratio_to_b1"] == 3.0

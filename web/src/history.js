@@ -8,9 +8,18 @@ export function slimImage(image) {
   return { name, width, height, sha256 };
 }
 
-// list 맨 앞에 넣고 max개로 자른다. 넣은 항목(원본 RGB 없음)을 돌려준다.
+export function slimResult(result) {
+  if (!result || !result.masks) return result;
+  const { leaf, mid, lesionProb } = result.masks;
+  const kept = lesionProb ? { leaf, mid, lesionProb } : { leaf, mid };
+  const keys = Object.keys(result.masks);
+  if (keys.length === Object.keys(kept).length && keys.every((k) => k in kept)) return result;
+  return { ...result, masks: kept };
+}
+
+// list 맨 앞에 넣고 max개로 자른다. 넣은 항목(원본 RGB·미사용 마스크 없음)을 돌려준다.
 export function pushHistory(list, entry, max = HISTORY_MAX) {
-  const slim = { ...entry, image: slimImage(entry.image) };
+  const slim = { ...entry, image: slimImage(entry.image), result: slimResult(entry.result) };
   list.unshift(slim);
   if (list.length > max) list.length = max;
   return slim;

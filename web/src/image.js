@@ -35,17 +35,25 @@ export async function decodeImageFile(file) {
   } catch {
     throw new ImageError('ERR_DECODE_FAILED');
   }
-  const { width, height } = bitmap;
-  const bad = checkImageBounds(width, height);
-  if (bad) {
+  let width, height, rgba;
+  try {
+    ({ width, height } = bitmap);
+    const bad = checkImageBounds(width, height);
+    if (bad) throw new ImageError(bad);
+    let ctx;
+    try {
+      const canvas = new OffscreenCanvas(width, height);
+      ctx = canvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
+      if (!ctx) throw new ImageError('ERR_DECODE_FAILED');
+      ctx.drawImage(bitmap, 0, 0);
+      rgba = ctx.getImageData(0, 0, width, height, { colorSpace: 'srgb' }).data;
+    } catch (err) {
+      if (err instanceof ImageError) throw err;
+      throw new ImageError('ERR_DECODE_FAILED');
+    }
+  } finally {
     bitmap.close();
-    throw new ImageError(bad);
   }
-  const canvas = new OffscreenCanvas(width, height);
-  const ctx = canvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
-  ctx.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  const rgba = ctx.getImageData(0, 0, width, height, { colorSpace: 'srgb' }).data;
   return { rgb: rgbaToRgb(rgba), width, height, name: file.name || 'image', sha256 };
 }
 

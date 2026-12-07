@@ -6,7 +6,7 @@ import { createEngine } from './engine.js';
 import { ratioToGaugePct } from './gauge.js';
 import { decodeImageFile, IMAGE_ERROR_TEXT } from './image.js';
 import { renderOverlay } from './overlay.js';
-import { meanConfidence } from './pipeline.js';
+import { meanConfidence, thresholdLesionStats } from './pipeline.js';
 import { loadPostprocessBackend } from './postprocess.js';
 import { pushHistory } from './history.js';
 import { buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, summaryText } from './record.js';
@@ -117,10 +117,48 @@ function currentMode() {
   return document.querySelector('input[name="mode"]:checked').value;
 }
 
+function currentThreshold() {
+  return Number($('xrayThr').value) / 100;
+}
+
+function updateXrayUI() {
+  const isXray = currentMode() === 'xray' && Boolean(state.last);
+  $('xrayBar').hidden = !isXray;
+  if (!isXray) return;
+  const thrPct = Number($('xrayThr').value);
+  $('xrayThrVal').textContent = `${thrPct}%`;
+  for (const btn of document.querySelectorAll('#xrayBar .chip')) {
+    btn.setAttribute('aria-pressed', Number(btn.dataset.thr) === thrPct ? 'true' : 'false');
+  }
+  const { result } = state.last;
+  const stats = thresholdLesionStats(result.masks.leaf, result.masks.lesionProb, thrPct / 100);
+  if (stats.ratioPct === null) {
+    $('xrayReadout').textContent = '탐색: 잎 영역 없음';
+    return;
+  }
+  const base = result.quant.status === 'ok' ? result.quant.ratio_pct : null;
+  let deltaText = '';
+  if (base !== null) {
+    const diff = stats.ratioPct - base;
+    const sign = diff > 0.005 ? '+' : '';
+    deltaText = ` · 정본 대비 ${sign}${diff.toFixed(1)}%p`;
+  }
+  $('xrayReadout').textContent = `탐색 면적 ${formatPct(stats.ratioPct)} (${stats.grade})${deltaText} · 재추론 0ms`;
+}
+
 function putRgba(canvas, rgba, w, h) {
-  canvas.width = w;
-  canvas.height = h;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
   canvas.getContext('2d').putImageData(new ImageData(rgba, w, h), 0, 0);
+}
+
+function drawBase() {
+  if (!state.last) return;
+  const { result } = state.last;
+  const { workW: w, workH: h } = result;
+  putRgba($('viewBase'), renderOverlay(result.work, result.masks, w, h, { mode: 'original' }), w, h);
 }
 
 function drawStage() {
@@ -129,10 +167,12 @@ function drawStage() {
   const { workW: w, workH: h } = result;
   const mode = currentMode();
   const alpha = Number($('alpha').value) / 100;
-  putRgba($('viewBase'), renderOverlay(result.work, result.masks, w, h, { mode: 'original' }), w, h);
-  const top = renderOverlay(result.work, result.masks, w, h, { mode: mode === 'mask' ? 'mask' : 'overlay', alpha });
+  const threshold = currentThreshold();
+  const renderMode = mode === 'mask' ? 'mask' : mode === 'xray' ? 'xray' : 'overlay';
+  const top = renderOverlay(result.work, result.masks, w, h, { mode: renderMode, alpha, threshold });
   putRgba($('view'), top, w, h);
   applySplit();
+  updateXrayUI();
 }
 
 function applySplit() {
@@ -186,6 +226,7 @@ function showResult() {
   setGauge(q);
   $('saveJson').disabled = false;
   $('savePng').disabled = false;
+  drawBase();
   drawStage();
   markHistory();
 }
@@ -282,7 +323,18 @@ function savePng() {
   c.height = h + band;
   const ctx = c.getContext('2d');
   const overlay = document.createElement('canvas');
-  putRgba(overlay, renderOverlay(result.work, result.masks, w, h, { mode: 'overlay', alpha: Number($('alpha').value) / 100 }), w, h);
+  const isXray = currentMode() === 'xray';
+  const thrPct = Number($('xrayThr').value);
+  putRgba(
+    overlay,
+    renderOverlay(result.work, result.masks, w, h, {
+      mode: isXray ? 'xray' : 'overlay',
+      alpha: Number($('alpha').value) / 100,
+      threshold: thrPct / 100,
+    }),
+    w,
+    h,
+  );
   ctx.drawImage(overlay, 0, 0);
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, h, w, band);
@@ -292,8 +344,9 @@ function savePng() {
   ctx.fillStyle = '#ffffff';
   ctx.font = `700 ${Math.round(22 * scale)}px ${font}`;
   ctx.textBaseline = 'top';
+  const xraySuffix = isXray ? ` · X-Ray 기준 ${thrPct}%` : '';
   const main = q.status === 'ok'
-    ? `병반 면적 비율 ${formatPct(q.ratio_pct)}  (범위 ${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}, 병반 ${q.lesion_count}개, ${q.grade})`
+    ? `병반 면적 비율 ${formatPct(q.ratio_pct)}  (범위 ${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}, 병반 ${q.lesion_count}개, ${q.grade})${xraySuffix}`
     : '잎을 찾지 못했습니다';
   ctx.fillText(main, pad, h + Math.round(12 * scale), maxTextW);
   ctx.fillStyle = '#94a3b8';
@@ -321,6 +374,13 @@ function wire() {
   }
   for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', drawStage);
   $('alpha').addEventListener('input', drawStage);
+  $('xrayThr').addEventListener('input', drawStage);
+  for (const btn of document.querySelectorAll('#xrayBar .chip')) {
+    btn.addEventListener('click', () => {
+      $('xrayThr').value = btn.dataset.thr;
+      drawStage();
+    });
+  }
   $('split').addEventListener('input', applySplit);
   $('saveJson').addEventListener('click', saveJson);
   $('savePng').addEventListener('click', savePng);

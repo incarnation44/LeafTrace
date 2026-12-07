@@ -42,44 +42,30 @@ export function checkImageBounds(width, height) {
   return null;
 }
 
-// [outer][inLen][inner] 배열을 가운데 축으로 정수 면적 적분한다.
-// int_area._integrate와 같은 F(j) = outLen*cumsum[q_j] + r_j*row[q_j] 식을 행 순서로 흘려 계산한다.
-// 값은 최대 약 1.8e13이라 float64로도 정수가 정확히 표현된다.
-function integrateAxis(src, outer, inLen, inner, outLen) {
-  const dst = new Float64Array(outer * outLen * inner);
-  const running = new Float64Array(inner);
-  const prevF = new Float64Array(inner);
-  const rowStride = inner;
-  const blockIn = inLen * inner;
-  const blockOut = outLen * inner;
-  for (let o = 0; o < outer; o++) {
-    running.fill(0);
-    const base = o * blockIn;
-    let k = 0;
-    for (let j = 0; j <= outLen; j++) {
-      const pos = j * inLen;
-      const q = Math.floor(pos / outLen);
-      const r = pos - q * outLen;
-      while (k < q) {
-        const off = base + k * rowStride;
-        for (let c = 0; c < inner; c++) running[c] += src[off + c];
-        k++;
-      }
-      const rowOff = base + q * rowStride;
-      const outOff = o * blockOut + (j - 1) * inner;
-      for (let c = 0; c < inner; c++) {
-        const pad = q < inLen ? src[rowOff + c] : 0;
-        const F = outLen * running[c] + r * pad;
-        if (j > 0) dst[outOff + c] = F - prevF[c];
-        prevF[c] = F;
-      }
-    }
+// 정수 면적 축소용 1축 구간 가중치.
+// rust/lt_core/src/int_area.rs의 weights()와 같은 식:
+// F(j+1)-F(j)를 전개해 중간 행(q0..q1-1)은 outLen, q0은 -r0, q1(<inLen)은 +r1을 더한다.
+function axisWeights(inLen, outLen) {
+  const q0 = new Int32Array(outLen);
+  const q1 = new Int32Array(outLen);
+  const r0 = new Int32Array(outLen);
+  const r1 = new Int32Array(outLen);
+  for (let j = 0; j < outLen; j++) {
+    const p0 = j * inLen;
+    const p1 = (j + 1) * inLen;
+    const a = Math.floor(p0 / outLen);
+    const b = Math.floor(p1 / outLen);
+    q0[j] = a;
+    q1[j] = b;
+    r0[j] = p0 - a * outLen;
+    r1[j] = p1 - b * outLen;
   }
-  return dst;
+  return { q0, q1, r0, r1 };
 }
 
 /**
  * (H, W, 3) uint8 RGB를 정수 면적 적분으로 축소한다. int_area.resize_area_int와 비트 단위로 같다.
+ * 출력 행마다 1행 누적 버퍼(srcW*3)만 써 큰 사진에서도 중간 메모리가 수백 KB에 머문다.
  * @param {Uint8Array|Uint8ClampedArray} rgb 길이 srcW*srcH*3
  */
 export function resizeAreaInt(rgb, srcW, srcH, width, height) {
@@ -88,14 +74,48 @@ export function resizeAreaInt(rgb, srcW, srcH, width, height) {
     throw new RangeError(`Target size (${width}, ${height}) must be positive and <= (${srcW}, ${srcH})`);
   }
   if (width === srcW && height === srcH) return Uint8Array.from(rgb);
-  // 1단계: 세로 축(H) 적분. 배열 모양 [1][srcH][srcW*3]
-  const pass1 = integrateAxis(rgb, 1, srcH, srcW * 3, height);
-  // 2단계: 가로 축(W) 적분. 배열 모양 [height][srcW][3]
-  const pass2 = integrateAxis(pass1, height, srcW, 3, width);
+  const lanes = srcW * 3;
   const denom = srcW * srcH;
   const half = Math.floor(denom / 2);
   const out = new Uint8Array(width * height * 3);
-  for (let i = 0; i < out.length; i++) out[i] = Math.floor((pass2[i] + half) / denom);
+  const acc = new Float64Array(lanes);
+  const cols = axisWeights(srcW, width);
+  for (let y = 0; y < height; y++) {
+    const p0 = y * srcH;
+    const p1 = (y + 1) * srcH;
+    const y0 = Math.floor(p0 / height);
+    const y1 = Math.floor(p1 / height);
+    const r0 = p0 - y0 * height;
+    const r1 = p1 - y1 * height;
+    acc.fill(0);
+    for (let i = y0; i < y1; i++) {
+      const off = i * lanes;
+      for (let k = 0; k < lanes; k++) acc[k] += height * rgb[off + k];
+    }
+    if (r0 !== 0) {
+      const off = y0 * lanes;
+      for (let k = 0; k < lanes; k++) acc[k] -= r0 * rgb[off + k];
+    }
+    if (r1 !== 0 && y1 < srcH) {
+      const off = y1 * lanes;
+      for (let k = 0; k < lanes; k++) acc[k] += r1 * rgb[off + k];
+    }
+    const rowBase = y * width * 3;
+    for (let x = 0; x < width; x++) {
+      const c0 = cols.q0[x];
+      const c1 = cols.q1[x];
+      const s0 = cols.r0[x];
+      const s1 = cols.r1[x];
+      const dstOff = rowBase + x * 3;
+      for (let c = 0; c < 3; c++) {
+        let v = 0;
+        for (let i = c0; i < c1; i++) v += width * acc[i * 3 + c];
+        if (s0 !== 0) v -= s0 * acc[c0 * 3 + c];
+        if (s1 !== 0 && c1 < srcW) v += s1 * acc[c1 * 3 + c];
+        out[dstOff + c] = Math.floor((v + half) / denom);
+      }
+    }
+  }
   return out;
 }
 
@@ -312,6 +332,7 @@ export function decodeMasks(probs, inH, inW, outH, outW, {
   }
   const leaf = new Uint8Array(n), lo = new Uint8Array(n), mid = new Uint8Array(n), hi = new Uint8Array(n);
   const confidence = new Float32Array(n);
+  const lesionProb = new Uint8Array(n);
   const [p0, p1, p2] = ch;
   for (let i = 0; i < n; i++) {
     let pred = 0, best = p0[i];
@@ -324,8 +345,9 @@ export function decodeMasks(probs, inH, inW, outH, outW, {
     lo[i] = pred === 2 && pl >= lesionLoThr ? 1 : 0;
     hi[i] = isLeaf && (pred === 2 || pl >= lesionHiThr) ? 1 : 0;
     confidence[i] = Math.min(1, Math.max(0, best));
+    lesionProb[i] = Math.round(Math.min(1, Math.max(0, pl)) * 255);
   }
-  return { leaf, lo, mid, hi, confidence };
+  return { leaf, lo, mid, hi, confidence, lesionProb };
 }
 
 /** 8-연결 성분 수(배경 제외). cv2.connectedComponents(connectivity=8) - 1과 같다. */
@@ -413,6 +435,32 @@ export function quantifyMasks(leaf, lo, mid, hi, w, h) {
     grade: gradeFromRatio(ratioMid),
     grade_ambig: gradeFromRatio(ratioLo) !== gradeFromRatio(ratioHi),
   };
+}
+
+/**
+ * X-Ray 탐색용: 재추론 없이 저장된 병반 확률(0~255 또는 0~1)에 임의 기준 확률을 적용해
+ * 잎 대비 병반 면적 비율(%)과 구간(G0~G4)을 즉시 계산한다.
+ * 정본 계측(quantifyMasks)을 바꾸지 않는 탐색 보조 계산이다.
+ */
+export function thresholdLesionStats(leaf, lesionProb, thr) {
+  const n = leaf.length;
+  const clamped = Math.min(1, Math.max(0, thr));
+  const isFloat = lesionProb instanceof Float32Array;
+  const thrByte = Math.ceil(clamped * 255 - 1e-9);
+  let leafPx = 0;
+  let lesionPx = 0;
+  for (let i = 0; i < n; i++) {
+    if (!leaf[i]) continue;
+    leafPx++;
+    if (lesionProb && (isFloat ? lesionProb[i] >= clamped : lesionProb[i] >= thrByte)) {
+      lesionPx++;
+    }
+  }
+  if (leafPx === 0 || leafPx < MIN_LEAF_AREA_RATIO * n) {
+    return { leafPx, lesionPx: 0, ratioPct: null, grade: null };
+  }
+  const ratioPct = roundPy6((100.0 * lesionPx) / leafPx);
+  return { leafPx, lesionPx, ratioPct, grade: gradeFromRatio(ratioPct) };
 }
 
 /** 잎 영역 평균 신뢰도(잎이 없으면 전체 평균). */

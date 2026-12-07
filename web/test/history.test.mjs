@@ -53,3 +53,21 @@ test('history is capped and newest first', () => {
 test('slimImage tolerates missing image', () => {
   assert.equal(slimImage(undefined), undefined);
 });
+
+test('history drops unused lo/hi/confidence masks while keeping leaf, mid, and lesionProb', () => {
+  const list = [];
+  const leaf = new Uint8Array(16).fill(1);
+  const mid = new Uint8Array(16);
+  const lo = new Uint8Array(16);
+  const hi = new Uint8Array(16);
+  const confidence = new Float32Array(16).fill(0.9);
+  const lesionProb = new Uint8Array(16).fill(128);
+  const e = entry(1, 16);
+  e.result.masks = { leaf, mid, lo, hi, confidence, lesionProb };
+  const slim = pushHistory(list, e);
+  assert.deepEqual(Object.keys(slim.result.masks).sort(), ['leaf', 'lesionProb', 'mid']);
+  assert.equal(slim.result.masks.leaf, leaf);
+  assert.equal(slim.result.masks.mid, mid);
+  assert.equal(slim.result.masks.lesionProb, lesionProb);
+  assert.equal(e.result.masks.confidence, confidence);
+});

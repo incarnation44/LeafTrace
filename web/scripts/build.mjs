@@ -38,11 +38,13 @@ cpSync(join(ROOT, 'public'), out, { recursive: true });
 cpSync(join(ROOT, 'src'), join(out, 'src'), { recursive: true });
 
 const ortDist = join(ROOT, 'node_modules', 'onnxruntime-web', 'dist');
-mkdirSync(join(out, 'ort'), { recursive: true });
-for (const f of ORT_FILES) cpSync(join(ortDist, f), join(out, 'ort', f));
 const ortVersion = JSON.parse(readFileSync(join(ROOT, 'node_modules', 'onnxruntime-web', 'package.json'), 'utf8')).version;
+const ortRelDir = `ort/${ortVersion}`;
+mkdirSync(join(out, ortRelDir), { recursive: true });
+for (const f of ORT_FILES) cpSync(join(ortDist, f), join(out, ortRelDir, f));
 
 const config = JSON.parse(readFileSync(join(ROOT, 'public', 'config.json'), 'utf8'));
+config.ortBaseUrl = `./${ortRelDir}/`;
 if (modelPath) {
   const buf = readFileSync(modelPath);
   mkdirSync(join(out, 'model'), { recursive: true });

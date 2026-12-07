@@ -126,3 +126,80 @@ def test_pipeline_import_isolation() -> None:
     )
     proc = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
+
+
+def test_decode_bytes_srgb_rejects_oversized_and_decompression_bomb() -> None:
+    """Oversized and DecompressionBomb PNGs must fail cleanly with ERR_IMAGE_TOO_LARGE."""
+    from io import BytesIO
+
+    from leaftrace.core.io import decode_bytes_srgb
+
+    def _png_bytes(w: int, h: int, mode: str = "1") -> bytes:
+        buf = BytesIO()
+        Image.new(mode, (w, h), 0).save(buf, format="PNG")
+        return buf.getvalue()
+
+    with pytest.raises(ValueError, match="ERR_IMAGE_TOO_SMALL"):
+        decode_bytes_srgb(_png_bytes(32, 32, mode="RGB"), "tiny.png")
+
+    with pytest.raises(ValueError, match="ERR_IMAGE_TOO_LARGE"):
+        decode_bytes_srgb(_png_bytes(9000, 9000, mode="1"), "large.png")
+
+    # 14000x14000 (196 MP) triggers Pillow's DecompressionBombError on open.
+    bomb_bytes = _png_bytes(14000, 14000, mode="1")
+    with pytest.raises(ValueError, match="ERR_IMAGE_TOO_LARGE"):
+        decode_bytes_srgb(bomb_bytes, "bomb.png")
+
+    res = analyze_image(bomb_bytes, display_path="bomb.png")
+    assert res.status == "error"
+    assert res.error_code == "ERR_IMAGE_TOO_LARGE"
+
+
+def test_resize_area_int_strip_matches_exact_formula() -> None:
+    """Strip-chunked resize_area_int must stay bit-for-bit identical to full-frame integration."""
+    from leaftrace.core.int_area import resize_area_int
+
+    def _reference(rgb: np.ndarray, width: int, height: int) -> np.ndarray:
+        def _full_int(arr: np.ndarray, out_len: int) -> np.ndarray:
+            in_len = arr.shape[0]
+            cs = np.zeros((in_len + 1, *arr.shape[1:]), dtype=np.int64)
+            np.cumsum(arr, axis=0, out=cs[1:])
+            pos = np.arange(out_len + 1, dtype=np.int64) * in_len
+            q, r = pos // out_len, pos % out_len
+            pad = np.concatenate([arr, np.zeros_like(arr[:1])], axis=0)
+            rv = r.reshape((-1, *(1 for _ in range(arr.ndim - 1))))
+            return np.diff(out_len * cs[q] + rv * pad[q], axis=0)
+
+        acc = _full_int(rgb.astype(np.int64), height)
+        acc = _full_int(acc.swapaxes(0, 1), width).swapaxes(0, 1)
+        denom = rgb.shape[1] * rgb.shape[0]
+        return ((acc + denom // 2) // denom).astype(np.uint8)
+
+    rng = np.random.default_rng(42)
+    for src_h, src_w, dst_h, dst_w in (
+        (211, 317, 91, 137),
+        (199, 130, 65, 77),
+        (128, 128, 64, 64),
+    ):
+        rgb = rng.integers(0, 256, size=(src_h, src_w, 3), dtype=np.uint8)
+        assert np.array_equal(resize_area_int(rgb, dst_w, dst_h), _reference(rgb, dst_w, dst_h))
+
+
+def test_sqlite_io_closes_handles_and_rejects_incompatible_user_version(tmp_path: Path) -> None:
+    """SQLite helpers must close connections (unlinkable on Windows) and guard user_version."""
+    from contextlib import closing
+
+    from leaftrace.record.sqlite_io import init_db
+
+    db_path = tmp_path / "closed.sqlite"
+    init_db(db_path)
+    assert fetch_results(db_path) == []
+    db_path.unlink()
+    assert not db_path.exists()
+
+    bad_ver_db = tmp_path / "future_schema.sqlite"
+    with closing(sqlite3.connect(bad_ver_db)) as conn:
+        conn.execute("PRAGMA user_version=99")
+        conn.commit()
+    with pytest.raises(ValueError, match="user_version=99"):
+        init_db(bad_ver_db)
