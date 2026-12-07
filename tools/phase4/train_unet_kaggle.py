@@ -1701,6 +1701,7 @@ def should_replace_best(
     metric: str = "real_dice",
     mcid: float = SELECT_MCID,
     max_healthy_fp: float = SELECT_MAX_HEALTHY_FP,
+    peak_real_dice: float | None = None,
 ) -> bool:
     """Decide whether ``candidate`` epoch metrics should replace the current best.
 
@@ -1734,7 +1735,18 @@ def should_replace_best(
     if cand_ok != cur_ok:
         return cand_ok
 
-    delta = _num(candidate, "real_lesion_dice", -inf) - _num(current, "real_lesion_dice", -inf)
+    cand_dice = _num(candidate, "real_lesion_dice", -inf)
+    cur_dice = _num(current, "real_lesion_dice", -inf)
+    if (
+        cand_ok
+        and cur_ok
+        and peak_real_dice is not None
+        and math.isfinite(peak_real_dice)
+        and cand_dice <= peak_real_dice - mcid + _TIE_EPS
+    ):
+        return False
+
+    delta = cand_dice - cur_dice
     if math.isnan(delta):  # both missing -> treat as tie
         delta = 0.0
     if delta >= mcid - _TIE_EPS:
@@ -1788,6 +1800,7 @@ class TrainProgress:
         bad: int = 0,
         selected: dict[str, object] | None = None,
         n_replacements: int = 0,
+        best_real_dice: float | None = None,
     ) -> None:
         self.select_metric = select_metric
         self.requested_metric = requested_metric or select_metric
@@ -1802,6 +1815,20 @@ class TrainProgress:
         self.bad = int(bad)
         self.selected = dict(selected) if selected else None
         self.n_replacements = int(n_replacements)
+        self.best_real_dice = (
+            float(best_real_dice)
+            if best_real_dice is not None
+            else self._passing_real_dice(self.selected)
+        )
+
+    def _passing_real_dice(self, record: dict[str, object] | None) -> float | None:
+        if not record:
+            return None
+        fp = _num(record, "devval_healthy_fp_rate", float("inf"))
+        if fp > self.max_healthy_fp + _TIE_EPS:
+            return None
+        dice = _num(record, "real_lesion_dice", float("-inf"))
+        return dice if math.isfinite(dice) else None
 
     def update(self, record: dict[str, object]) -> tuple[bool, bool]:
         """Register one finished epoch; return ``(val_improved, best_replaced)``."""
@@ -1814,12 +1841,20 @@ class TrainProgress:
             self.bad = 0
         else:
             self.bad += 1
+        passing_dice = self._passing_real_dice(record)
+        if passing_dice is not None:
+            self.best_real_dice = (
+                passing_dice
+                if self.best_real_dice is None
+                else max(self.best_real_dice, passing_dice)
+            )
         replaced = should_replace_best(
             self.selected,
             record,
             metric=self.select_metric,
             mcid=self.mcid,
             max_healthy_fp=self.max_healthy_fp,
+            peak_real_dice=self.best_real_dice,
         )
         if replaced:
             self.selected = dict(record)
@@ -1838,6 +1873,7 @@ class TrainProgress:
             "bad": self.bad,
             "selected": self.selected,
             "n_replacements": self.n_replacements,
+            "best_real_dice": self.best_real_dice,
         }
 
     def load_checkpoint(self, checkpoint: dict[str, object]) -> None:
@@ -1851,6 +1887,12 @@ class TrainProgress:
             selected = state.get("selected")
             self.selected = dict(selected) if isinstance(selected, dict) else None
             self.n_replacements = int(state.get("n_replacements", 0))
+            saved_peak = state.get("best_real_dice")
+            self.best_real_dice = (
+                float(saved_peak)
+                if isinstance(saved_peak, (int, float))
+                else self._passing_real_dice(self.selected)
+            )
             return
         self.epochs_run = int(checkpoint.get("ep", 0))  # type: ignore[arg-type]
         self.best_val = float(checkpoint.get("best", -1.0))  # type: ignore[arg-type]

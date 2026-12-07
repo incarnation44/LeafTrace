@@ -2097,6 +2097,309 @@ def test_error_targeted_kaggle_notebook_and_parser_flags() -> None:
         assert bad not in code.lower()
 
 
+def test_train_progress_prevents_mcid_downward_dice_ratchet() -> None:
+    """MCID tie-break must anchor to peak passing real Dice so best.pt cannot drift downward."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_mcid_ratchet")
+    progress = module.TrainProgress(
+        select_metric="real_dice",
+        requested_metric="real_dice",
+        real_n=5,
+        patience=20,
+        mcid=0.02,
+    )
+
+    # Failing healthy gate with high Dice must NOT raise the passing peak.
+    progress.update(
+        _rec(1, real_lesion_dice=0.90, real_ratio_mae_pp=1.0, devval_healthy_fp_rate=0.20)
+    )
+    assert progress.selected["epoch"] == 1
+
+    # First passing epoch sets peak = 0.60.
+    _, rep2 = progress.update(
+        _rec(2, real_lesion_dice=0.600, real_ratio_mae_pp=10.0, devval_healthy_fp_rate=0.01)
+    )
+    assert rep2 is True
+    assert progress.selected["epoch"] == 2
+
+    # Within MCID (0.585 > 0.600 - 0.02) and lower MAE -> allowed to replace.
+    _, rep3 = progress.update(
+        _rec(3, real_lesion_dice=0.585, real_ratio_mae_pp=8.0, devval_healthy_fp_rate=0.01)
+    )
+    assert rep3 is True
+    assert progress.selected["epoch"] == 3
+
+    # Pairwise delta vs ep3 is -0.015 (within 0.02), BUT vs peak 0.600 it is -0.030 -> MUST reject.
+    _, rep4 = progress.update(
+        _rec(4, real_lesion_dice=0.570, real_ratio_mae_pp=6.0, devval_healthy_fp_rate=0.01)
+    )
+    assert rep4 is False
+    assert progress.selected["epoch"] == 3
+
+    # Peak survives checkpoint state_dict / load_checkpoint round-trip.
+    restored = module.TrainProgress(
+        select_metric="real_dice",
+        requested_metric="real_dice",
+        real_n=5,
+        patience=20,
+        mcid=0.02,
+    )
+    restored.load_checkpoint({"progress": progress.state_dict()})
+    _, rep5 = restored.update(
+        _rec(5, real_lesion_dice=0.575, real_ratio_mae_pp=2.0, devval_healthy_fp_rate=0.01)
+    )
+    assert rep5 is False
+    assert restored.selected["epoch"] == 3
+
+
+def test_run_train_resume_preserves_lr_scheduler_and_scaler(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Resuming from last.pt must continue CosineAnnealingLR and GradScaler without LR jump."""
+    import csv
+    import math
+    import pickle
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_resume_sched")
+
+    class _FakeTensor:
+        def __init__(self, val: float = 0.25) -> None:
+            self.val = float(val)
+
+        def to(self, _device: object, non_blocking: bool = False) -> _FakeTensor:
+            return self
+
+        def backward(self) -> None:
+            return None
+
+        def item(self) -> float:
+            return self.val
+
+    class _FakeModel:
+        def __init__(self) -> None:
+            self.weight = 1.0
+
+        def to(self, _device: object) -> _FakeModel:
+            return self
+
+        def parameters(self) -> list[float]:
+            return [self.weight]
+
+        def train(self) -> None:
+            return None
+
+        def __call__(self, _x: object) -> _FakeTensor:
+            return _FakeTensor(0.25)
+
+        def state_dict(self) -> dict[str, float]:
+            return {"w": self.weight}
+
+        def load_state_dict(self, state: dict[str, float]) -> None:
+            self.weight = float(state["w"])
+
+    class _FakeAdamW:
+        def __init__(self, _params: object, lr: float, weight_decay: float = 0.0) -> None:
+            self.param_groups = [{"lr": float(lr), "initial_lr": float(lr)}]
+            self.weight_decay = weight_decay
+
+        def zero_grad(self, set_to_none: bool = False) -> None:
+            return None
+
+        def step(self) -> None:
+            return None
+
+        def state_dict(self) -> dict[str, object]:
+            return {"param_groups": [dict(g) for g in self.param_groups]}
+
+        def load_state_dict(self, state: dict[str, object]) -> None:
+            self.param_groups = [dict(g) for g in state["param_groups"]]
+
+    class _FakeCosineAnnealingLR:
+        def __init__(self, optimizer: _FakeAdamW, T_max: int, eta_min: float = 0.0) -> None:
+            self.optimizer = optimizer
+            self.T_max = int(T_max)
+            self.eta_min = float(eta_min)
+            self.base_lrs = [float(g["lr"]) for g in optimizer.param_groups]
+            self.last_epoch = 0
+
+        def step(self) -> None:
+            self.last_epoch += 1
+            for group, base in zip(self.optimizer.param_groups, self.base_lrs, strict=True):
+                group["lr"] = self.eta_min + 0.5 * (base - self.eta_min) * (
+                    1.0 + math.cos(math.pi * self.last_epoch / float(self.T_max))
+                )
+
+        def state_dict(self) -> dict[str, object]:
+            return {
+                "T_max": self.T_max,
+                "eta_min": self.eta_min,
+                "base_lrs": list(self.base_lrs),
+                "last_epoch": self.last_epoch,
+            }
+
+        def load_state_dict(self, state: dict[str, object]) -> None:
+            self.T_max = int(state["T_max"])
+            self.eta_min = float(state["eta_min"])
+            self.base_lrs = [float(v) for v in state["base_lrs"]]
+            self.last_epoch = int(state["last_epoch"])
+
+    scaler_restored: list[float] = []
+
+    class _FakeGradScaler:
+        def __init__(self, _dev: str, enabled: bool = False) -> None:
+            self.enabled = enabled
+            self.scale_val = 65536.0
+
+        def scale(self, loss: _FakeTensor) -> _FakeTensor:
+            return loss
+
+        def step(self, optimizer: _FakeAdamW) -> None:
+            optimizer.step()
+
+        def update(self) -> None:
+            self.scale_val *= 0.5
+
+        def state_dict(self) -> dict[str, float]:
+            return {"scale": self.scale_val}
+
+        def load_state_dict(self, state: dict[str, float]) -> None:
+            self.scale_val = float(state["scale"])
+            scaler_restored.append(self.scale_val)
+
+    fake_torch = SimpleNamespace(
+        optim=SimpleNamespace(
+            AdamW=_FakeAdamW,
+            lr_scheduler=SimpleNamespace(CosineAnnealingLR=_FakeCosineAnnealingLR),
+        ),
+        amp=SimpleNamespace(GradScaler=_FakeGradScaler),
+        autocast=lambda device_type="cpu", enabled=False: nullcontext(),
+        save=lambda obj, path: Path(path).write_bytes(pickle.dumps(obj)),
+        load=lambda path, map_location=None, weights_only=False: pickle.loads(
+            Path(path).read_bytes()
+        ),
+    )
+
+    class _FakeLoader:
+        def __init__(self) -> None:
+            self.dataset = SimpleNamespace(set_epoch=lambda _ep: None)
+
+        def __iter__(self):
+            yield (_FakeTensor(), _FakeTensor(), _FakeTensor())
+
+    sample_train = module.Sample(
+        key="t1",
+        split="train",
+        image=tmp_path / "t.png",
+        mask=tmp_path / "tm.png",
+        full=1,
+        source_type="ds16",
+    )
+    sample_dev = module.Sample(
+        key="d1",
+        split="devval",
+        image=tmp_path / "d.png",
+        mask=tmp_path / "dm.png",
+        full=1,
+        source_type="ds16",
+    )
+
+    monkeypatch.setattr(module, "_torch", lambda: fake_torch)
+    monkeypatch.setattr(module, "set_seed", lambda *_a, **_kw: None)
+    monkeypatch.setattr(module, "discover_samples", lambda *_a, **_kw: [sample_train, sample_dev])
+    monkeypatch.setattr(module, "split_train_dev", lambda *_a, **_kw: ([sample_train], [sample_dev]))
+    monkeypatch.setattr(module, "_device", lambda: SimpleNamespace(type="cpu"))
+    monkeypatch.setattr(module, "build_model", lambda **_kw: _FakeModel())
+    monkeypatch.setattr(module, "_make_loader", lambda *_a, **_kw: _FakeLoader())
+    monkeypatch.setattr(module, "train_loss_fn", lambda _name: (lambda *_a: _FakeTensor(0.25)))
+    monkeypatch.setattr(
+        module,
+        "evaluate",
+        lambda *_a, **_kw: module.EvalMetrics(
+            loss=0.2,
+            leaf_dice=0.9,
+            lesion_dice=0.5,
+            n=1,
+            healthy_fp_rate=0.0,
+            n_healthy=1,
+            real_n=1,
+            real_lesion_dice=0.5,
+            real_ratio_mae_pp=5.0,
+        ),
+    )
+
+    def _make_args(out_dir: Path, *, epochs: int, resume: bool) -> SimpleNamespace:
+        return SimpleNamespace(
+            data_root=str(tmp_path),
+            out_dir=str(out_dir),
+            exclude=(),
+            dev_fraction=0.15,
+            seed=42,
+            epochs=epochs,
+            batch_size=1,
+            lr=3e-4,
+            patience=20,
+            num_workers=0,
+            resume=resume,
+            backbone="b1",
+            arch=None,
+            encoder=None,
+            train_size=256,
+            loss="nd02",
+            real_repeat=1,
+            aug_preset="default",
+            select_metric="real_dice",
+            select_mcid=0.02,
+            select_max_healthy_fp=0.05,
+        )
+
+    def _read_lrs(out_dir: Path) -> list[float]:
+        with (out_dir / "train_history.csv").open(encoding="utf-8") as fp:
+            return [float(r["lr"]) for r in csv.DictReader(fp)]
+
+    # 1. Continuous 4-epoch reference run.
+    full_dir = tmp_path / "full"
+    module.run_train(_make_args(full_dir, epochs=4, resume=False))
+    expected_lrs = _read_lrs(full_dir)
+    assert len(expected_lrs) == 4
+    assert expected_lrs[2] < expected_lrs[1] < expected_lrs[0]
+
+    # 2. Split 2 + 2 resumed run (total T_max=4 via early stop at epoch 2, then resume to 4).
+    part_dir = tmp_path / "part"
+    stop_args = _make_args(part_dir, epochs=4, resume=False)
+    stop_args.patience = 1  # ep1 improves (bad=0), ep2 equal (bad=1) -> stops after ep2 with T_max=4.
+    module.run_train(stop_args)
+    assert len(_read_lrs(part_dir)) == 2
+
+    ckpt = pickle.loads((part_dir / "last.pt").read_bytes())
+    assert "scheduler" in ckpt
+    assert "scaler" in ckpt
+    assert ckpt["scheduler"]["last_epoch"] == 2
+
+    scaler_restored.clear()
+    resume_args = _make_args(part_dir, epochs=4, resume=True)
+    resume_args.patience = 20
+    module.run_train(resume_args)
+    resumed_lrs = _read_lrs(part_dir)
+    assert resumed_lrs == pytest.approx(expected_lrs, rel=1e-6, abs=1e-9)
+    assert scaler_restored == [16384.0]
+
+    # 3. Legacy last.pt without "scheduler"/"scaler" keys still advances LR instead of resetting to ep0.
+    legacy_dir = tmp_path / "legacy"
+    legacy_stop = _make_args(legacy_dir, epochs=4, resume=False)
+    legacy_stop.patience = 1
+    module.run_train(legacy_stop)
+    legacy_ckpt = pickle.loads((legacy_dir / "last.pt").read_bytes())
+    legacy_ckpt.pop("scheduler", None)
+    legacy_ckpt.pop("scaler", None)
+    (legacy_dir / "last.pt").write_bytes(pickle.dumps(legacy_ckpt))
+
+    legacy_resume = _make_args(legacy_dir, epochs=4, resume=True)
+    legacy_resume.patience = 20
+    module.run_train(legacy_resume)
+    assert _read_lrs(legacy_dir) == pytest.approx(expected_lrs, rel=1e-6, abs=1e-9)
+
+
 def test_train_script_area_resize_copy_matches_core() -> None:
     from leaftrace.core.int_area import resize_area_int
 

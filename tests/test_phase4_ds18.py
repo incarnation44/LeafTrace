@@ -19,6 +19,7 @@ from tools.phase4.build_ds18_package import (
     COLOR_PROFILE_V1,
     COLOR_PROFILES,
     MANIFEST_COLUMNS,
+    Blacklist,
     BuildConfig,
     Ds16Sample,
     LesionPatch,
@@ -827,3 +828,144 @@ def test_extra_real_dir_rejects_duplicates_devval_group_and_ds17(tmp_path: Path)
 def test_parse_args_extra_real_dir_repeatable() -> None:
     cfg = _parse_args(["--extra-real-dir", "dir_a", "--extra-real-dir", "dir_b"])
     assert cfg.extra_real_dirs == (Path("dir_a"), Path("dir_b"))
+
+
+def test_blacklist_overlap_detects_manifest_source_columns() -> None:
+    """Gate A leakage check must catch val/excluded/ds17 rows in manifest source_* columns."""
+    bl = Blacklist()
+    bl.add_rows(
+        "val",
+        [
+            {
+                "relpath": "Tomato___healthy/val_leaf.jpg",
+                "sha256": "sha_val_1",
+                "seg_sha256": "seg_val_1",
+                "leaf_id": "leaf_val_1",
+                "group_id": "grp_val_1",
+            }
+        ],
+    )
+    bl.add_rows(
+        "excluded_near_dup",
+        [
+            {
+                "relpath": "Tomato___Late_blight/dup_leaf.jpg",
+                "sha256": "sha_dup_1",
+                "seg_sha256": "seg_dup_1",
+                "leaf_id": "leaf_dup_1",
+                "group_id": "grp_dup_1",
+            }
+        ],
+    )
+    bl.add_rows(
+        "ds17_val20",
+        [
+            {
+                "relpath": "Tomato___Early_blight/ds17_leaf.jpg",
+                "sha256": "sha_ds17_1",
+                "leaf_id": "leaf_ds17_1",
+                "group_id": "grp_ds17_1",
+            }
+        ],
+    )
+
+    clean_manifest = [
+        dict(
+            zip(
+                MANIFEST_COLUMNS,
+                (
+                    "train",
+                    "images/ok.png",
+                    "masks/ok.png",
+                    "1",
+                    "ds16",
+                    "Tomato___healthy/clean_leaf.jpg",
+                    "leaf_clean_1",
+                    "grp_clean_1",
+                    "sha_clean_1",
+                ),
+                strict=True,
+            )
+        )
+    ]
+    for source in ("val", "excluded_near_dup", "ds17_val20"):
+        assert all(v == 0 for v in bl.overlap(clean_manifest, source).values())
+
+    leaked_val = [
+        *clean_manifest,
+        dict(
+            zip(
+                MANIFEST_COLUMNS,
+                (
+                    "train",
+                    "images/leaked_val.png",
+                    "masks/leaked_val.png",
+                    "1",
+                    "ds18_healthy",
+                    "Tomato___healthy/val_leaf.jpg",
+                    "leaf_val_1",
+                    "grp_val_1",
+                    "sha_val_1",
+                ),
+                strict=True,
+            )
+        ),
+    ]
+    val_hits = bl.overlap(leaked_val, "val")
+    assert val_hits["relpaths"] == 1
+    assert val_hits["sha256s"] == 1
+    assert val_hits["leaf_ids"] == 1
+    assert val_hits["group_ids"] == 1
+
+    leaked_dup = [
+        dict(
+            zip(
+                MANIFEST_COLUMNS,
+                (
+                    "train",
+                    "images/leaked_dup.png",
+                    "masks/leaked_dup.png",
+                    "0",
+                    "pv_seg_partial",
+                    "Tomato___Late_blight/dup_leaf.jpg",
+                    "leaf_dup_1",
+                    "grp_dup_1",
+                    "seg_dup_1",
+                ),
+                strict=True,
+            )
+        )
+    ]
+    dup_hits = bl.overlap(leaked_dup, "excluded_near_dup")
+    assert dup_hits["relpaths"] == 1
+    assert dup_hits["seg_sha256s"] == 1
+    assert dup_hits["leaf_ids"] == 1
+    assert dup_hits["group_ids"] == 1
+
+    leaked_ds17 = [
+        dict(
+            zip(
+                MANIFEST_COLUMNS,
+                (
+                    "devval",
+                    "images/leaked_ds17.png",
+                    "masks/leaked_ds17.png",
+                    "1",
+                    "ds16",
+                    "Tomato___Early_blight/ds17_leaf.jpg",
+                    "leaf_ds17_1",
+                    "grp_ds17_1",
+                    "sha_ds17_1",
+                ),
+                strict=True,
+            )
+        )
+    ]
+    ds17_hits = bl.overlap(leaked_ds17, "ds17_val20")
+    assert ds17_hits["relpaths"] == 1
+    assert ds17_hits["sha256s"] == 1
+    assert ds17_hits["leaf_ids"] == 1
+    assert ds17_hits["group_ids"] == 1
+    assert bl.hits(leaked_ds17[0]) == {
+        "ds17_val20": ["relpath", "sha256", "leaf_id", "group_id"]
+    }

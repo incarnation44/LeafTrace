@@ -120,3 +120,80 @@ def test_cost_helpers() -> None:
     assert m.estimate_web_p95(40.0, 20.0) == round(2 * m.B1_WEB_P95_MS, 1)
     with pytest.raises(ValueError):
         m.estimate_web_p95(1.0, 0.0)
+
+
+def test_run_cost_uses_b1_row_regardless_of_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """run_cost must scale web P95 against the b1 row even when b1 is not listed first."""
+    from contextlib import nullcontext
+
+    import numpy as np
+
+    m = _trainer()
+
+    class _FakeParam:
+        def numel(self) -> int:
+            return 1000
+
+    class _FakeOut:
+        def __init__(self, arr: np.ndarray) -> None:
+            self._arr = arr
+
+        def cpu(self) -> _FakeOut:
+            return self
+
+        def numpy(self) -> np.ndarray:
+            return self._arr
+
+    class _FakeModel:
+        def eval(self) -> _FakeModel:
+            return self
+
+        def parameters(self) -> list[_FakeParam]:
+            return [_FakeParam()]
+
+        def __call__(self, _x: object) -> _FakeOut:
+            return _FakeOut(np.zeros((1, 3, 256, 256), dtype=np.float32))
+
+    class _FakeSession:
+        def run(self, _outs: object, _feeds: object) -> list[np.ndarray]:
+            return [np.zeros((1, 3, 256, 256), dtype=np.float32)]
+
+    fake_torch = SimpleNamespace(
+        __version__="fake",
+        manual_seed=lambda _s: None,
+        no_grad=lambda: nullcontext(),
+        from_numpy=lambda arr: arr,
+    )
+    monkeypatch.setattr(m, "_torch", lambda: fake_torch)
+    monkeypatch.setattr(m, "build_model", lambda **_kw: _FakeModel())
+    monkeypatch.setattr(m, "count_macs", lambda _model: 1_000_000_000)
+
+    def _fake_export(_model: object, out_path: Path) -> Path:
+        out_path.write_bytes(b"fake-onnx")
+        return out_path
+
+    monkeypatch.setattr(m, "export_onnx", _fake_export)
+    monkeypatch.setattr(m, "_ort_session", lambda _p: _FakeSession())
+    monkeypatch.setattr(
+        m,
+        "benchmark_onnx",
+        lambda path, **_kw: (
+            {"p50_ms": 15.0, "p95_ms": 20.0}
+            if Path(path).stem.endswith("_b1")
+            else {"p50_ms": 30.0, "p95_ms": 40.0}
+        ),
+    )
+
+    args = SimpleNamespace(
+        out_dir=tmp_path,
+        cost_backbones="unet_mnv3l,b1",
+        cost_threads="1,4",
+    )
+    report = m.run_cost(args)
+    by_name = {row["backbone"]: row for row in report["rows"]}
+    assert by_name["b1"]["ratio_to_b1"] == 1.0
+    assert by_name["b1"]["web_p95_est_ms"] == m.B1_WEB_P95_MS
+    assert by_name["unet_mnv3l"]["ratio_to_b1"] == 2.0
+    assert by_name["unet_mnv3l"]["web_p95_est_ms"] == round(2.0 * m.B1_WEB_P95_MS, 1)
