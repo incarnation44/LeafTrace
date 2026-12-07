@@ -75,8 +75,31 @@
             <label><input type="radio" name="mode" value="overlay" checked><span>겹쳐 보기</span></label>
             <label><input type="radio" name="mode" value="split"><span>분할 비교</span></label>
             <label><input type="radio" name="mode" value="mask"><span>영역만</span></label>
+            <label><input type="radio" name="mode" value="xray"><span>X-Ray</span></label>
           </div>
           <label class="opacity">투명도 <input id="alpha" type="range" min="0" max="100" value="55" aria-label="겹쳐 칠하기 진하기"></label>
+        </div>
+      </div>
+      <div class="xray-bar" id="xrayBar" hidden>
+        <div class="xray-row">
+          <label class="xray-ctrl" for="xrayThr">
+            <span>병반 확신도 기준</span>
+            <strong id="xrayThrVal" class="num">50%</strong>
+            <input id="xrayThr" type="range" min="5" max="95" step="1" value="50" aria-label="병반 확신도 기준 확률">
+          </label>
+          <div class="xray-presets" role="group" aria-label="확신도 기준 빠른 선택">
+            <button type="button" class="chip" data-thr="35" aria-pressed="false">느슨 35%</button>
+            <button type="button" class="chip" data-thr="50" aria-pressed="true">기본 50%</button>
+            <button type="button" class="chip" data-thr="65" aria-pressed="false">엄격 65%</button>
+          </div>
+        </div>
+        <div class="xray-meta">
+          <span id="xrayReadout" class="xray-readout num">-</span>
+          <div class="xray-scale" aria-label="병반 확률 색상 척도">
+            <span class="xray-grad" aria-hidden="true"></span>
+            <span class="xray-ticks num"><span>0%</span><span>35%</span><span>65%</span><span>100%</span></span>
+            <span class="xray-contour-note"><span class="sw sw-contour"></span>선택 기준 경계</span>
+          </div>
         </div>
       </div>
       <input id="fileInput" type="file" accept="image/*" hidden>
