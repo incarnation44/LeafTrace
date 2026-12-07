@@ -10,10 +10,11 @@ export function slimImage(image) {
 
 export function slimResult(result) {
   if (!result || !result.masks) return result;
-  const { leaf, mid } = result.masks;
+  const { leaf, mid, lesionProb } = result.masks;
+  const kept = lesionProb ? { leaf, mid, lesionProb } : { leaf, mid };
   const keys = Object.keys(result.masks);
-  if (keys.length <= 2 && keys.every((k) => k === 'leaf' || k === 'mid')) return result;
-  return { ...result, masks: { leaf, mid } };
+  if (keys.length === Object.keys(kept).length && keys.every((k) => k in kept)) return result;
+  return { ...result, masks: kept };
 }
 
 // list 맨 앞에 넣고 max개로 자른다. 넣은 항목(원본 RGB·미사용 마스크 없음)을 돌려준다.

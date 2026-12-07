@@ -76,3 +76,23 @@ test('quantifyMasks reports no_leaf for tiny leaves and grades ratios', () => {
   assert.equal(P.gradeFromRatio(0.5), 'G0');
   assert.equal(P.gradeFromRatio(30), 'G4');
 });
+
+test('decodeMasks emits lesionProb and thresholdLesionStats reacts monotonically', () => {
+  const hw = 4;
+  // 화소별 [배경, 잎, 병반] 확률: 3개 잎 화소(병반 확률 0.1, 0.4, 0.8)
+  const px = [[0.9, 0.05, 0.05], [0.1, 0.8, 0.1], [0.1, 0.5, 0.4], [0.05, 0.15, 0.8]];
+  const probs = new Float32Array(3 * hw);
+  px.forEach((p, i) => p.forEach((v, c) => { probs[c * hw + i] = v; }));
+  const m = P.decodeMasks(probs, 2, 2, 2, 2);
+  assert.ok(m.lesionProb instanceof Uint8Array);
+  assert.deepEqual([...m.lesionProb], [13, 26, 102, 204]);
+
+  const loose = P.thresholdLesionStats(m.leaf, m.lesionProb, 0.35);
+  const strict = P.thresholdLesionStats(m.leaf, m.lesionProb, 0.65);
+  const veryStrict = P.thresholdLesionStats(m.leaf, m.lesionProb, 0.90);
+  assert.equal(loose.lesionPx, 2);
+  assert.equal(strict.lesionPx, 1);
+  assert.equal(veryStrict.lesionPx, 0);
+  assert.ok(loose.ratioPct > strict.ratioPct && strict.ratioPct > veryStrict.ratioPct);
+  assert.equal(P.thresholdLesionStats(new Uint8Array(4), m.lesionProb, 0.5).ratioPct, null);
+});

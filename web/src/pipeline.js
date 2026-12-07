@@ -332,6 +332,7 @@ export function decodeMasks(probs, inH, inW, outH, outW, {
   }
   const leaf = new Uint8Array(n), lo = new Uint8Array(n), mid = new Uint8Array(n), hi = new Uint8Array(n);
   const confidence = new Float32Array(n);
+  const lesionProb = new Uint8Array(n);
   const [p0, p1, p2] = ch;
   for (let i = 0; i < n; i++) {
     let pred = 0, best = p0[i];
@@ -344,8 +345,9 @@ export function decodeMasks(probs, inH, inW, outH, outW, {
     lo[i] = pred === 2 && pl >= lesionLoThr ? 1 : 0;
     hi[i] = isLeaf && (pred === 2 || pl >= lesionHiThr) ? 1 : 0;
     confidence[i] = Math.min(1, Math.max(0, best));
+    lesionProb[i] = Math.round(Math.min(1, Math.max(0, pl)) * 255);
   }
-  return { leaf, lo, mid, hi, confidence };
+  return { leaf, lo, mid, hi, confidence, lesionProb };
 }
 
 /** 8-연결 성분 수(배경 제외). cv2.connectedComponents(connectivity=8) - 1과 같다. */
@@ -433,6 +435,32 @@ export function quantifyMasks(leaf, lo, mid, hi, w, h) {
     grade: gradeFromRatio(ratioMid),
     grade_ambig: gradeFromRatio(ratioLo) !== gradeFromRatio(ratioHi),
   };
+}
+
+/**
+ * X-Ray 탐색용: 재추론 없이 저장된 병반 확률(0~255 또는 0~1)에 임의 기준 확률을 적용해
+ * 잎 대비 병반 면적 비율(%)과 구간(G0~G4)을 즉시 계산한다.
+ * 정본 계측(quantifyMasks)을 바꾸지 않는 탐색 보조 계산이다.
+ */
+export function thresholdLesionStats(leaf, lesionProb, thr) {
+  const n = leaf.length;
+  const clamped = Math.min(1, Math.max(0, thr));
+  const isFloat = lesionProb instanceof Float32Array;
+  const thrByte = Math.ceil(clamped * 255 - 1e-9);
+  let leafPx = 0;
+  let lesionPx = 0;
+  for (let i = 0; i < n; i++) {
+    if (!leaf[i]) continue;
+    leafPx++;
+    if (lesionProb && (isFloat ? lesionProb[i] >= clamped : lesionProb[i] >= thrByte)) {
+      lesionPx++;
+    }
+  }
+  if (leafPx === 0 || leafPx < MIN_LEAF_AREA_RATIO * n) {
+    return { leafPx, lesionPx: 0, ratioPct: null, grade: null };
+  }
+  const ratioPct = roundPy6((100.0 * lesionPx) / leafPx);
+  return { leafPx, lesionPx, ratioPct, grade: gradeFromRatio(ratioPct) };
 }
 
 /** 잎 영역 평균 신뢰도(잎이 없으면 전체 평균). */
