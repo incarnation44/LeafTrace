@@ -5,6 +5,7 @@ Node가 없으면 건너뛴다. 모델 파일 없이 합성 입력·합성 logit
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -223,3 +224,203 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
         assert abs(got["leaf_px"] - ref["leaf_px"]) <= 2
         assert got["lesion_count"] == ref["lesion_count"]
         assert got["grade"] == ref["grade"]
+
+
+# ── Rust lt_unet_post(웹 U-Net 후처리)와 32열 CSV 대조 ─────────────────────────────
+
+_WASM_DEFAULT = REPO_ROOT / "rust" / "target" / "wasm32-unknown-unknown" / "release" / "lt_core.wasm"
+
+
+def _core_wasm() -> Path | None:
+    raw = os.environ.get("LT_CORE_WASM")
+    path = Path(raw) if raw else _WASM_DEFAULT
+    return path if path.is_file() else None
+
+
+class _FakeSession:
+    """UnetOnnxRunner에 꽂는 가짜 세션: 미리 정한 logits를 돌려준다."""
+
+    def __init__(self, logits: np.ndarray) -> None:
+        self.logits = logits
+
+    def run(self, _names, _feeds):
+        return [self.logits]
+
+
+def _leafy_rgb(rng: np.random.Generator, w: int, h: int) -> np.ndarray:
+    """종이 배경 위 초록 타원 잎과 갈색 점(QC 계산이 의미 있게 나오는 합성 작업 사진)."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.hypot((yy - h / 2) / (0.35 * h), (xx - w / 2) / (0.3 * w))
+    img = np.empty((h, w, 3), dtype=np.float32)
+    img[...] = (225.0, 222.0, 214.0)
+    leaf = r <= 1.0
+    img[leaf] = (70.0, 135.0, 55.0)
+    for _ in range(4):
+        ly, lx = rng.uniform(0.35, 0.65) * h, rng.uniform(0.35, 0.65) * w
+        spot = np.hypot(yy - ly, xx - lx) <= rng.uniform(0.02, 0.06) * min(h, w)
+        img[spot & leaf] = (120.0, 85.0, 40.0)
+    img += rng.normal(0.0, 6.0, size=img.shape)
+    return np.clip(np.rint(img), 0, 255).astype(np.uint8)
+
+
+def _two_leaf_logits(h: int, w: int) -> np.ndarray:
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.minimum(
+        np.hypot((yy - h / 2) / (0.3 * h), (xx - w / 4) / (0.18 * w)),
+        np.hypot((yy - h / 2) / (0.3 * h), (xx - 3 * w / 4) / (0.18 * w)),
+    )
+    bg, leaf = 4.0 * (r - 1.0), 4.0 * (1.0 - r)
+    lesion = np.full((h, w), -6.0, dtype=np.float32)
+    return np.stack([bg, leaf, lesion]).astype(np.float32)[None, ...]
+
+
+def _python_unet(rgb: np.ndarray, logits: np.ndarray, file_sha: str):
+    from leaftrace.unet.ort_runner import UnetOnnxRunner
+
+    runner = UnetOnnxRunner("model.onnx", session=_FakeSession(logits), model_sha="e" * 64)
+    result, _triplet, _conf = runner._analyze_core(rgb, file_path="leaf.jpg", file_sha256=file_sha)
+    leaf, lo, mid, hi, _ = decode_unet_masks(softmax_logits(logits), rgb.shape[0], rgb.shape[1])
+    return result, (leaf, lo, mid, hi)
+
+
+def test_web_record_constants_match_python(tmp_path: Path) -> None:
+    from leaftrace.core.pipeline import load_profile
+
+    res = _Run(tmp_path).run()
+    prof = load_profile()
+    assert tuple(res["constants"]["COLS"]) == C.COLS
+    assert res["constants"]["PARAMS_HASH"] == prof.params_hash
+    assert res["constants"]["PROFILE_VERSION"] == prof.version
+
+
+@pytest.mark.skipif(_core_wasm() is None, reason="lt_core.wasm not built (cargo build --target wasm32-unknown-unknown)")
+def test_unet_post_matches_python(tmp_path: Path) -> None:
+    import cv2 as _cv2
+
+    from leaftrace.record.schema import validate_record
+
+    rng = np.random.default_rng(C.SEED + 7)
+    run = _Run(tmp_path)
+    wasm = _core_wasm()
+    assert wasm is not None
+
+    base = _leafy_rgb(rng, 1024, 768)
+    cases: dict[str, tuple[np.ndarray, np.ndarray]] = {
+        "normal": (base, _smooth_logits(rng, 256, 256)),
+        "portrait": (_leafy_rgb(rng, 683, 1024), _smooth_logits(rng, 256, 256)),
+        "blur": (_cv2.GaussianBlur(base, (0, 0), 9), _smooth_logits(rng, 256, 256)),
+        "bright": (np.clip(base.astype(np.int16) + 140, 0, 255).astype(np.uint8), _smooth_logits(rng, 256, 256)),
+        "border": (base, (_smooth_logits(rng, 256, 256) * np.float32(0.25) + np.array([-3, 3, 0], np.float32)[None, :, None, None]).astype(np.float32)),
+        "two_leaves": (base, _two_leaf_logits(256, 256)),
+        "no_leaf": (base, np.stack([np.full((256, 256), 9.0), np.full((256, 256), -9.0), np.full((256, 256), -9.0)]).astype(np.float32)[None, ...]),
+        "identity": (_leafy_rgb(rng, 256, 256), _smooth_logits(rng, 256, 256)),
+        "gray": (np.clip(rng.normal(128.0, 25.0, size=(600, 800, 1)).repeat(3, axis=2), 0, 255).astype(np.uint8),
+                 _smooth_logits(rng, 256, 256)),
+    }
+    file_sha = "f" * 64
+    for cid, (rgb, lg) in cases.items():
+        h, w = rgb.shape[:2]
+        meta = {"file_path": "leaf.jpg", "file_sha256": file_sha, "model_sha": "e" * 64, "result_id": "a" * 16,
+                "run_id": "b" * 12, "ts_utc": "2026-12-09T00:00:00+00:00", "image_w": w, "image_h": h}
+        run.add("unet_post", cid, args={"in_h": 256, "in_w": 256, "w": w, "h": h, "meta": meta},
+                input=rgb, logits=lg[0])
+    spec_cases = run.cases
+    (tmp_path / "spec.json").write_text(json.dumps({"wasm": str(wasm), "cases": spec_cases}), encoding="utf-8")
+    assert NODE is not None
+    subprocess.run([NODE, str(CLI), str(tmp_path)], check=True, timeout=600)
+    res = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))
+
+    seen_flags: set[str] = set()
+    worst = 0
+    for cid, (rgb, lg) in cases.items():
+        h, w = rgb.shape[:2]
+        ref, ref_masks = _python_unet(rgb, lg, file_sha)
+        got = res["cases"][cid]
+        rec = got["record"]
+        validate_record(rec)
+        assert list(rec) == list(C.COLS)
+
+        # 마스크: cv2 float 보간과 ulp 차이로 경계 몇 화소만 다를 수 있다(decode 대조와 같은 한도)
+        for j, key in enumerate(["leaf", "lo", "mid", "hi"]):
+            m = run.out(cid, key, np.uint8).reshape(h, w).astype(bool)
+            mismatch = int(np.sum(m != ref_masks[j]))
+            worst = max(worst, mismatch)
+            assert mismatch <= max(2, (w * h) // 100000), (cid, key, mismatch)
+
+        # QC 9종·구간·상태는 완전 일치
+        assert rec["qc_flags"] == ",".join(ref.qc_flags), (cid, rec["qc_flags"], ref.qc_flags)
+        assert got["qc_flags"] == list(ref.qc_flags)
+        seen_flags.update(ref.qc_flags)
+        assert rec["status"] == ref.status
+        assert rec["grade"] == ref.grade
+        assert rec["lesion_count"] == ref.lesion_count
+        if ref.status == "no_leaf":
+            assert rec["ratio_pct"] is rec["ratio_lo"] is rec["ratio_hi"] is rec["grade"] is None
+        else:
+            for k in ("ratio_pct", "ratio_lo", "ratio_hi"):
+                assert abs(rec[k] - getattr(ref, k)) <= 0.001, (cid, k)
+        assert abs(rec["leaf_px"] - ref.leaf_px) <= 2
+        assert abs(rec["lesion_px"] - ref.lesion_px) <= 2
+
+        # 기록 열
+        ref_rec = ref.to_record_dict()
+        for k in ("schema_version", "leaf_method", "lesion_method", "params_hash", "work_w", "work_h",
+                  "image_w", "image_h", "file_sha256", "model_sha", "disclaimer_code", "px_per_cm"):
+            assert rec[k] == ref_rec[k], (cid, k)
+        assert rec["engine"] == "wasm_unet"
+        extra = json.loads(rec["extra_json"])
+        assert extra["qc_flags_available"] is True
+        assert extra["profile_version"] == ref.extra["profile_version"]
+        assert extra["multi_leaf_count"] == ref.extra["multi_leaf_count"]
+        assert abs(extra["specular_ratio"] - ref.extra["specular_ratio"]) <= 1e-4
+        assert abs(extra["mean_confidence"] - ref.extra["mean_confidence"]) <= 1e-4
+        assert extra["model_sha16"] == ref.extra["model_sha16"]
+
+    # 합성 사례가 QC 판정을 실제로 여러 갈래 지나가는지(같은 '없음'끼리만 비교하지 않도록)
+    assert {"BLUR", "LOW_CHROMA", "MULTI_LEAF", "LEAF_TOUCHES_BORDER"} <= seen_flags, seen_flags
+    print(f"unet_post parity: {len(cases)} cases, flags seen {sorted(seen_flags)}, worst mask mismatch {worst} px")
+
+
+def test_web_csv_roundtrip(tmp_path: Path) -> None:
+    from leaftrace.record.csv_io import read_csv
+    from leaftrace.record.schema import validate_record
+
+    rng = np.random.default_rng(C.SEED + 11)
+    run = _Run(tmp_path)
+    rgb = _leafy_rgb(rng, 320, 240)
+    lg = _smooth_logits(rng, 256, 256)
+    rows = [
+        {"result_id": "a" * 16, "file_path": "leaf_01.jpg", "sample_id": "S1", "leaf_id": "L1", "condition": "default"},
+        {"result_id": "b" * 16, "file_path": "=cmd|' /C calc'!A0.jpg", "sample_id": "+S2", "leaf_id": "-3",
+         "condition": "@field"},
+        {"result_id": "c" * 16, "file_path": "잎, \"따옴표\".png", "sample_id": "A,B", "leaf_id": "", "condition": "x\ny"},
+        {"result_id": "d" * 16, "file_path": "empty.jpg", "sample_id": "", "leaf_id": "", "condition": "default",
+         "no_leaf": True},
+    ]
+    run.add("record_csv", "csv", args={"in_h": 256, "in_w": 256, "w": 320, "h": 240, "run_id": "r" * 12, "rows": rows},
+            input=rgb, logits=lg[0])
+    wasm = _core_wasm()
+    spec = {"cases": run.cases, **({"wasm": str(wasm)} if wasm else {})}
+    (tmp_path / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
+    assert NODE is not None
+    subprocess.run([NODE, str(CLI), str(tmp_path)], check=True, timeout=600)
+
+    raw_bytes = (tmp_path / "out_csv_raw.csv").read_bytes()
+    assert not raw_bytes.startswith(b"\xef\xbb\xbf")
+    jsonl = [json.loads(line) for line in (tmp_path / "out_csv.jsonl").read_text(encoding="utf-8").splitlines()]
+    raw = read_csv(tmp_path / "out_csv_raw.csv")
+    safe = read_csv(tmp_path / "out_csv_safe.csv")
+    assert len(raw) == len(safe) == len(jsonl) == len(rows)
+    for r_raw, r_safe, r_json in zip(raw, safe, jsonl, strict=True):
+        validate_record(r_raw)
+        validate_record(r_safe)
+        validate_record(r_json)
+        assert r_raw == r_json
+        for col in C.COLS:
+            v = r_raw[col]
+            if isinstance(v, str) and v.startswith(("=", "+", "-", "@")):
+                assert r_safe[col] == "'" + v, col
+            else:
+                assert r_safe[col] == v, col
+    assert raw[3]["status"] == "no_leaf"
+    assert raw[3]["ratio_pct"] is None and raw[3]["grade"] is None

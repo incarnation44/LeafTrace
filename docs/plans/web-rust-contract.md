@@ -1,7 +1,7 @@
 # 웹 데모 후처리와 Rust 코어 규격 정리 계획
 
 - 날짜: 2026-12-05
-- 상태: 계획(아직 구현 안 함)
+- 상태: 2번(`lt_unet_post`)·4번(대조)·3번(웹 규격) 구현(2026-12-09). 1번(규칙 엔진 어댑터)은 남음
 - 관련: `web/src/postprocess.js`, `rust/lt_core/src/wasm_api.rs`, ADR-009(호스팅), ADR-010(Rust 코어 대조)
 
 ## 1. 지금 상태: 두 규격이 서로 다른 일을 한다
@@ -50,3 +50,11 @@
 | `GATE_ZEROED` | 규칙 엔진 게이트로 0 처리 | U-Net 경로에는 해당 없음(Python U-Net도 항상 false) |
 
 따라서 웹 결과는 흐린 사진이나 반사가 심한 사진에서도 경고 없이 값을 낸다. QC가 붙기 전까지 웹 수치는 데모용이며 기록 정본으로 쓰지 않는다.
+
+
+## 5. 구현 결과(2026-12-09)
+
+- `rust/lt_core/src/unet_post.rs` + `wasm_api.rs`의 `lt_unet_post(logits_ptr, in_h, in_w, work_rgb_ptr, w, h, meta_ptr, meta_len)`. 슬롯 0 기록, 3~6 잎·lo·mid·hi, 7 정량, 8 QC, 10 오류, 11 확신도(f32le), 12 병반 확률(f32le).
+- 웹 어댑터 `web/src/core_wasm.js`. `postprocess.js` 규격에 `analyzeUnet`이 더해졌고 단계별 4함수는 호환용으로 남았다.
+- 대조: `tests/test_web_parity.py::test_unet_post_matches_python`(합성 9사례, 마스크·QC 플래그·구간 완전 일치, 비율 차이 0.001 이내). `tools.phase5.run_port_checks`가 새로 만든 wasm으로 이 시험을 skip 없이 돌린다.
+- 4절 표의 "미계산"은 JS 후처리 경로(Rust 코어 없음)에만 해당한다.

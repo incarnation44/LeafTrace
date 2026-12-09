@@ -7,9 +7,12 @@ export const DEFAULT_CONFIG = Object.freeze({
   modelSha256: null,
   // 0이면 min(hardwareConcurrency, 6). 교차 출처 격리가 꺼져 있으면 1로 내린다.
   numThreads: 0,
-  // 후처리 구현: 'js'(기본) 또는 'wasm'(Rust 코어, wasmModuleUrl 필요)
+  // 후처리 구현: 'js'(기본) 또는 'wasm'(Rust 코어 lt_unet_post, QC 9종 포함).
+  // build.mjs --wasm으로 빌드하면 config.json에 'wasm'과 lt_core.wasm 해시가 들어간다.
   postprocess: 'js',
-  wasmModuleUrl: './wasm/leaftrace_core_web.js',
+  wasmModuleUrl: './src/core_wasm.js',
+  coreWasmUrl: './wasm/lt_core.wasm',
+  coreWasmSha256: null,
   ortBaseUrl: './ort/',
 });
 
@@ -50,6 +53,9 @@ export function resolveConfig(fileConfig, search, base) {
   cfg.modelUrl = sameOriginUrl(cfg.modelUrl, base) || new URL(DEFAULT_CONFIG.modelUrl, base).href;
   cfg.wasmModuleUrl = sameOriginUrl(cfg.wasmModuleUrl, base) || new URL(DEFAULT_CONFIG.wasmModuleUrl, base).href;
   cfg.ortBaseUrl = sameOriginUrl(cfg.ortBaseUrl, base) || new URL(DEFAULT_CONFIG.ortBaseUrl, base).href;
+  cfg.coreWasmUrl = sameOriginUrl(cfg.coreWasmUrl, base) || new URL(DEFAULT_CONFIG.coreWasmUrl, base).href;
+  if (typeof cfg.coreWasmSha256 === 'string') cfg.coreWasmSha256 = cfg.coreWasmSha256.trim().toLowerCase();
+  if (!SHA_RE.test(cfg.coreWasmSha256 || '')) cfg.coreWasmSha256 = null;
   if (typeof cfg.modelSha256 === 'string') cfg.modelSha256 = cfg.modelSha256.trim().toLowerCase();
   if (!SHA_RE.test(cfg.modelSha256 || '')) cfg.modelSha256 = null;
   if (!Number.isInteger(cfg.numThreads) || cfg.numThreads < 0 || cfg.numThreads > 16) cfg.numThreads = 0;

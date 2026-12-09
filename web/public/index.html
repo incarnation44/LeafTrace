@@ -6,6 +6,8 @@
   <title>LeafTrace · 잎 병반 면적 계측</title>
   <meta name="description" content="토마토 잎 사진에서 병반으로 보이는 영역의 면적 비율을 브라우저 안에서 재는 비진단 계측 도구">
   <meta name="theme-color" content="#14532d">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./tokens.css">
   <link rel="stylesheet" href="./app.css">
   <link rel="manifest" href="./manifest.webmanifest">
   <script type="module" src="./src/theme.js"></script>
@@ -56,7 +58,7 @@
     </summary>
     <div class="infobar-body">
       <p><strong>진단 도구가 아닙니다.</strong> 토마토 잎 한 장의 사진에서 병반처럼 보이는 영역이 잎 면적의 몇 %인지 재서 기록하는 측정 도구입니다. 병명을 알려 주거나 방제 방법을 권하지 않습니다. 병이 의심되면 농업기술센터 등 전문가에게 확인하세요.</p>
-      <p id="qcNote">이 웹 데모는 사진 품질 점검 9종(흐림, 과노출, 채도 부족, 반사광, 잎 여러 장, 배경 고르지 않음, 잎이 가장자리에 닿음, 구간 경계, 게이트 0 처리)을 아직 하지 않습니다. 흐리거나 반사가 심한 사진에서도 경고 없이 값이 나오므로 데모용으로만 보세요.</p>
+      <p id="qcNote">사진 품질 점검 9종(초점, 노출, 색, 반사광, 잎 수, 배경, 가장자리, 구간 경계, 게이트)은 Rust 코어를 불러왔을 때만 계산합니다.</p>
       <p>사진은 이 기기 안에서만 처리하며 서버로 보내지 않습니다.</p>
     </div>
   </details>
@@ -64,12 +66,32 @@
   <p id="offline" class="offline-bar" hidden>오프라인 상태입니다. 한 번 불러온 뒤에는 인터넷 없이도 계측할 수 있습니다.</p>
 
   <main class="workbench">
-    <section class="panel stage-panel" aria-label="사진과 영역 표시">
-      <div class="toolbar">
-        <div class="toolbar-group">
-          <button id="pickFile" class="btn btn-primary" type="button" disabled><svg class="ico"><use href="#i-image"/></svg>사진 고르기</button>
-          <button id="pickCamera" class="btn" type="button" disabled><svg class="ico"><use href="#i-camera"/></svg>카메라</button>
+    <aside class="panel inputs" id="inputPanel" aria-label="입력">
+      <h2 class="step"><span class="step-no">1</span>입력</h2>
+      <div class="input-btns">
+        <button id="pickFile" class="btn btn-primary" type="button" disabled><svg class="ico"><use href="#i-image"/></svg>사진 고르기</button>
+        <button id="pickCamera" class="btn" type="button" disabled><svg class="ico"><use href="#i-camera"/></svg>카메라</button>
+        <button id="pickSample" class="btn" type="button" disabled>합성 샘플로 해 보기</button>
+      </div>
+      <p class="fine">여러 장을 한 번에 고르거나 끌어다 놓으면 차례로 계측합니다(최대 50장).</p>
+      <div class="model-box" id="modelBox" data-state="loading" role="status" aria-live="polite">
+        <p class="model-msg" id="modelMsg">측정 모델을 불러오는 중입니다.</p>
+        <progress id="modelBar" max="1" value="0" aria-label="모델 받기 진행률"></progress>
+        <div class="model-actions" id="modelActions" hidden>
+          <button id="retryModel" class="btn" type="button">다시 받기</button>
+          <button id="useRule" class="btn" type="button" hidden>모델 없이 규칙 엔진으로</button>
         </div>
+      </div>
+      <ul class="tips">
+        <li>잎 한 장이 화면 대부분을 차지하게</li>
+        <li>단색 종이 위, 그림자·반사 없이</li>
+        <li>초점을 맞추고 흔들리지 않게</li>
+      </ul>
+    </aside>
+
+    <section class="panel stage-panel" aria-label="사진과 영역 표시">
+      <h2 class="step"><span class="step-no">2</span>분석 뷰</h2>
+      <div class="toolbar">
         <div class="toolbar-group view-controls" id="viewControls" hidden>
           <div class="segmented" role="radiogroup" aria-label="보기 방식">
             <label><input type="radio" name="mode" value="overlay" checked><span>겹쳐 보기</span></label>
@@ -78,6 +100,12 @@
             <label><input type="radio" name="mode" value="xray"><span>X-Ray</span></label>
           </div>
           <label class="opacity">투명도 <input id="alpha" type="range" min="0" max="100" value="55" aria-label="겹쳐 칠하기 진하기"></label>
+          <div class="zoom" role="group" aria-label="확대">
+            <button id="zoomOut" class="icon-btn" type="button" aria-label="축소">−</button>
+            <span id="zoomVal" class="num">100%</span>
+            <button id="zoomIn" class="icon-btn" type="button" aria-label="확대">+</button>
+            <button id="zoomFit" class="chip" type="button">맞춤</button>
+          </div>
         </div>
       </div>
       <div class="xray-bar" id="xrayBar" hidden>
@@ -104,14 +132,18 @@
           </div>
         </div>
       </div>
-      <input id="fileInput" type="file" accept="image/*" hidden>
+      <input id="fileInput" type="file" accept="image/*" multiple hidden>
       <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
 
       <div class="stage" id="drop">
         <div class="stage-empty" id="stageEmpty">
           <svg class="stage-empty-ico"><use href="#i-upload"/></svg>
           <p class="stage-empty-title">잎 사진을 여기에 끌어다 놓으세요</p>
-          <p class="stage-empty-sub">또는 위의 <b>사진 고르기</b>·<b>카메라</b>를 누르세요. JPG·PNG, 짧은 변 64px 이상</p>
+          <p class="stage-empty-sub">JPG·PNG, 짧은 변 64px 이상. 처음이면 합성 샘플로 흐름을 먼저 볼 수 있습니다.</p>
+          <div class="stage-empty-actions">
+            <button id="emptyPick" class="btn btn-primary" type="button" disabled>사진 고르기</button>
+            <button id="emptySample" class="btn" type="button" disabled>합성 샘플로 해 보기</button>
+          </div>
         </div>
         <div class="stage-view" id="stageView" hidden>
           <canvas id="viewBase" class="layer" aria-hidden="true"></canvas>
@@ -137,7 +169,7 @@
 
     <section class="panel dash" id="result" aria-label="계측 결과">
       <div class="dash-head">
-        <h2>계측 결과</h2>
+        <h2 class="step"><span class="step-no">3</span>계측 결과</h2>
         <span class="dash-file" id="fileName">아직 사진이 없습니다</span>
       </div>
       <p id="summary" class="summary">사진을 넣으면 잎 면적 중 병반으로 보이는 영역의 비율을 계산합니다.</p>
@@ -158,6 +190,16 @@
         <div class="gauge-ticks num"><span>0</span><span>1</span><span>5</span><span>15</span><span>30</span><span>100%</span></div>
       </div>
 
+      <figure class="sens" id="sens" hidden>
+        <figcaption><span>기준 확률별 면적비</span><span class="fine num" id="sensReadout">-</span></figcaption>
+        <svg id="sensChart" viewBox="0 0 240 48" preserveAspectRatio="none" role="img" aria-label="기준 확률 5~95%에서 병반 면적비 변화">
+          <line class="sens-base" x1="120" y1="0" x2="120" y2="48"></line>
+          <path id="sensPath" d=""></path>
+          <circle id="sensDot" r="3" cx="-10" cy="-10"></circle>
+        </svg>
+        <p class="fine">가로 5%~95%. 세로 막대가 기록 기준(50%)이고 점이 X-Ray 슬라이더 기준입니다. 기록값은 항상 50% 기준입니다.</p>
+      </figure>
+
       <div class="kpis">
         <div class="kpi"><div class="kpi-label">불확실 범위</div><div class="kpi-value num" id="range">-</div><div class="kpi-sub">엄격 ~ 느슨 기준</div></div>
         <div class="kpi"><div class="kpi-label">병반 덩어리</div><div class="kpi-value num" id="count">-</div><div class="kpi-sub">8방향 연결 기준</div></div>
@@ -170,9 +212,17 @@
         <div><dt>작업 해상도</dt><dd class="num"><span id="workSize">-</span><span class="fact-sub num" id="workSrc"></span></dd></div>
       </dl>
 
+      <section class="qc" aria-label="사진 품질 점검">
+        <p class="qc-verdict" id="qcVerdict" data-state="off">품질 점검 -</p>
+        <ul class="qc-list" id="qcList"></ul>
+      </section>
+
       <div class="actions">
         <button id="savePng" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>결과 PNG</button>
+        <button id="saveCsv" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>32열 CSV</button>
+        <button id="saveJsonl" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>JSONL</button>
         <button id="saveJson" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>기록 JSON</button>
+        <button id="printReport" class="btn" type="button" disabled>인쇄 리포트</button>
       </div>
 
       <p class="fine">면적 구간 G0~G4는 비율을 나눈 기록용 구간일 뿐 병의 심각도 판정이 아닙니다. 불확실 범위는 모델 확신도 기준을 엄격하게(낮은 값)·느슨하게(높은 값) 바꿨을 때의 비율입니다.</p>
@@ -183,6 +233,39 @@
       </div>
     </section>
   </main>
+
+  <section class="panel batch" id="batch" aria-label="여러 장 계측" hidden>
+    <div class="batch-head">
+      <h2>여러 장 계측</h2>
+      <span class="fine num" id="batchProgress">-</span>
+      <progress id="batchBar" max="1" value="0"></progress>
+      <button id="batchCancel" class="btn" type="button">멈추기</button>
+    </div>
+    <div class="batch-tools">
+      <label>보기 <select id="batchFilter">
+        <option value="all">전체</option>
+        <option value="attention">확인 필요(주의·제외·잎 없음·오류)</option>
+        <option value="exclude">기록 제외 권장</option>
+        <option value="no_leaf">잎 없음</option>
+        <option value="ok">통과</option>
+      </select></label>
+      <button id="batchCsv" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>전체 32열 CSV</button>
+    </div>
+    <div class="batch-scroll">
+      <table class="batch-table">
+        <thead><tr>
+          <th><button type="button" data-sort="idx">#</button></th>
+          <th><button type="button" data-sort="name">파일</button></th>
+          <th><button type="button" data-sort="ratio">병반 비율</button></th>
+          <th><button type="button" data-sort="grade">구간</button></th>
+          <th><button type="button" data-sort="qc">품질 점검</button></th>
+          <th><button type="button" data-sort="ms">처리 시간</button></th>
+        </tr></thead>
+        <tbody id="batchRows"></tbody>
+      </table>
+    </div>
+    <p class="fine">행을 누르면 그 사진을 다시 계측해 위 화면에 띄웁니다. 표에는 수치만 남기고 사진은 저장하지 않습니다.</p>
+  </section>
 
   <section class="below">
     <details class="panel-lite">
@@ -199,6 +282,8 @@
       <p id="backendNote" class="fine"></p>
     </details>
   </section>
+
+  <section id="report" class="report" aria-label="인쇄용 리포트" hidden></section>
 
   <footer class="foot">LeafTrace 웹 데모 · 측정 기록용 · NON_DIAGNOSTIC_V1</footer>
   <script type="module" src="./src/main.js"></script>

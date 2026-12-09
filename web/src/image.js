@@ -41,8 +41,9 @@ export async function decodeImageFile(file) {
     const bad = checkImageBounds(width, height);
     if (bad) throw new ImageError(bad);
     let ctx;
+    let canvas = null;
     try {
-      const canvas = new OffscreenCanvas(width, height);
+      canvas = new OffscreenCanvas(width, height);
       ctx = canvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
       if (!ctx) throw new ImageError('ERR_DECODE_FAILED');
       ctx.drawImage(bitmap, 0, 0);
@@ -50,6 +51,12 @@ export async function decodeImageFile(file) {
     } catch (err) {
       if (err instanceof ImageError) throw err;
       throw new ImageError('ERR_DECODE_FAILED');
+    } finally {
+      // 큰 사진(12MP면 RGBA 48MB)의 캔버스 메모리를 바로 돌려준다(배치에서 쌓이지 않게)
+      if (canvas) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     }
   } finally {
     bitmap.close();
