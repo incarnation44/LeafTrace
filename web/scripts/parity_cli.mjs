@@ -4,6 +4,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as P from '../src/pipeline.js';
+import { createCoreBackend, instantiateCore, unetPost } from '../src/core_wasm.js';
+import { createJsBackend } from '../src/postprocess.js';
+import { buildRecord, COLS, PARAMS_HASH, PROFILE_VERSION, toCsv, toJsonl, toRecord32 } from '../src/record.js';
 
 const dir = process.argv[2];
 if (!dir) {
@@ -11,6 +14,9 @@ if (!dir) {
   process.exit(2);
 }
 const spec = JSON.parse(readFileSync(join(dir, 'spec.json'), 'utf8'));
+
+// spec.wasm(lt_core.wasm 경로)이 있으면 Rust 코어 연산(unet_post)도 돌린다.
+const core = spec.wasm ? await instantiateCore(readFileSync(spec.wasm)) : null;
 
 const TYPES = { u8: Uint8Array, f32: Float32Array };
 const load = (name, dtype) => {
@@ -33,6 +39,9 @@ const results = {
     IMAGENET_STD: P.IMAGENET_STD,
     LESION_LO_THR: P.LESION_LO_THR,
     LESION_HI_THR: P.LESION_HI_THR,
+    COLS,
+    PARAMS_HASH,
+    PROFILE_VERSION,
   },
   cases: {},
 };
@@ -91,6 +100,49 @@ for (const c of spec.cases) {
         mean_confidence: P.meanConfidence(m.confidence, m.leaf),
       };
       save(c.id, 'mid', m.mid);
+      break;
+    }
+    case 'unet_post': {
+      // 작업 RGB + logits → Rust lt_unet_post. 마스크·확률은 파일로, 기록·정량·QC는 JSON으로.
+      if (!core) throw new Error('unet_post needs spec.wasm');
+      const r = unetPost(core, load(c.logits, 'f32'), a.in_h, a.in_w, load(c.input, 'u8'), a.w, a.h, a.meta || {});
+      for (const k of ['leaf', 'lo', 'mid', 'hi', 'confidence']) save(c.id, k, r.masks[k]);
+      results.cases[c.id] = { record: r.record32, quant: r.quant, qc_flags: r.qcFlags };
+      break;
+    }
+    case 'record_csv': {
+      // 웹이 만드는 32열 기록(JS 후처리, 있으면 Rust 코어)을 CSV(안전/원본)·JSONL로 쓴다.
+      const work = load(c.input, 'u8');
+      const logits = load(c.logits, 'f32');
+      const image = { width: a.w, height: a.h };
+      const engine = { modelSha256: 'e'.repeat(64), threads: 4, isolated: true, ortVersion: '1.31.1', inputHW: [a.in_h, a.in_w] };
+      const backends = [createJsBackend()];
+      if (core) backends.push(createCoreBackend(core));
+      const recs = [];
+      for (const [k, row] of a.rows.entries()) {
+        const backend = backends[k % backends.length];
+        const lg = row.no_leaf ? logits.map((v, i) => (i < a.in_h * a.in_w ? 9 : -9)) : logits;
+        const out = backend.analyzeUnet(lg, a.in_h, a.in_w, work, a.w, a.h, {
+          result_id: row.result_id, run_id: a.run_id, ts_utc: '2026-12-09T00:00:00+00:00', file_path: row.file_path,
+          file_sha256: 'f'.repeat(64), sample_id: row.sample_id, leaf_id: row.leaf_id, condition: row.condition,
+          model_sha: engine.modelSha256, ort_infer_ms: 1.25, preprocess_ms: 0.5, decode_resize_ms: 0, wasm_threads: 4,
+          cross_origin_isolated: true, ort_web_version: '1.31.1', image_w: a.w, image_h: a.h,
+        });
+        if (out.record32) {
+          recs.push(out.record32);
+          continue;
+        }
+        const result = { ...out, workW: a.w, workH: a.h, timings: { analyze_ms: 2.5, ort_infer_ms: 1.25, resize_ms: 0 } };
+        const rec = buildRecord({
+          file: { name: row.file_path, sha256: 'f'.repeat(64) }, image, result, engine, backendName: backend.name,
+          meanConfidence: P.meanConfidence(out.masks.confidence, out.masks.leaf), now: new Date('2026-12-09T00:00:00Z'),
+        });
+        recs.push(toRecord32(rec, { resultId: row.result_id, runId: a.run_id, sampleId: row.sample_id, leafId: row.leaf_id, condition: row.condition }));
+      }
+      writeFileSync(join(dir, `out_${c.id}_safe.csv`), toCsv(recs));
+      writeFileSync(join(dir, `out_${c.id}_raw.csv`), toCsv(recs, { spreadsheetSafe: false }));
+      writeFileSync(join(dir, `out_${c.id}.jsonl`), toJsonl(recs));
+      results.cases[c.id] = { n: recs.length, engines: recs.map((r) => JSON.parse(r.extra_json).postprocess) };
       break;
     }
     default:

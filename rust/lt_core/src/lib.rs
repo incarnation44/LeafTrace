@@ -3,6 +3,7 @@
 //! `wasm32-unknown-unknown`, and both builds must reproduce the Python outputs exactly.
 //!
 //! Stages: 1 int_area, 2 det_lab, 3 leaf_seg, 4 lesion_rule, 5 quantify, 6 qc, 7 record.
+//! `unet_post` runs stages 2, 5, 6 and 7 on U-Net logits instead of the rule stages 3-4.
 
 pub mod cvlite;
 pub mod det_lab;
@@ -18,6 +19,7 @@ pub mod quantify;
 pub mod record;
 pub mod selfcheck;
 pub mod sha256;
+pub mod unet_post;
 #[cfg(target_arch = "wasm32")]
 pub mod wasm_api;
 

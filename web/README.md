@@ -42,7 +42,7 @@ cd web && node scripts/e2e.mjs <사진> --offline   # Playwright 필요, 모델 
 
 ## Rust WASM 후처리 연결
 
-지금 Rust 코어(`rust/lt_core`)는 규칙 엔진용 `lt_analyze`만 내보내서 U-Net 후처리 자리에 바로 꽂히지 않습니다. 정리 계획은 [`docs/plans/web-rust-contract.md`](../docs/plans/web-rust-contract.md)에 있습니다. 규격을 채우는 모듈이 생기면 `config.json`에 `"postprocess": "wasm"`, `"wasmModuleUrl"`을 두고, 그 모듈이 `createPostprocessBackend()`를 내보내면 됩니다. 불러오기에 실패하면 JS 후처리로 돌아가고 화면 아래에 이유를 보여 줍니다.
+U-Net 후처리는 Rust 코어 `lt_unet_post`(softmax·확대·마스크·정량·QC 9종·32열 기록)를 씁니다. `node scripts/build.mjs --wasm <lt_core.wasm>`로 빌드하면 `dist/wasm/lt_core.wasm`과 해시가 `config.json`에 들어가고 `"postprocess": "wasm"`으로 켜집니다(`lt_core.wasm`은 `cd rust && cargo build --release --locked -p lt_core --lib --target wasm32-unknown-unknown`). `--wasm` 없이 빌드하거나 불러오기에 실패하면 JS 후처리로 돌아가고, QC는 "점검 꺼짐"으로 표시하며 기록의 `extra_json`에 `qc_flags_available: false`를 남깁니다. 규격은 [`docs/plans/web-rust-contract.md`](../docs/plans/web-rust-contract.md).
 
 ## 배포
 
@@ -50,8 +50,13 @@ Cloudflare Workers 정적 자산(ADR-009). `npm run build -- --model ...` 뒤 `n
 
 ## 아직 안 된 것
 
-- **QC 9종 미포함**: Python·Rust 코어의 품질 점검 9종(BLUR, OVEREXP, LOW_CHROMA, SPECULAR, MULTI_LEAF, BG_NONUNIFORM, LEAF_TOUCHES_BORDER, GRADE_AMBIG, GATE_ZEROED)을 웹은 하나도 계산하지 않습니다. JSON 기록에는 `qc_flags: null`, `extra.qc_flags_available: false`, `extra.qc_flags_missing`으로 남기고 화면에도 안내합니다. 그래서 웹 수치는 데모용이며 기록 정본으로 쓰지 않습니다.
-- **Rust 코어와 규격 불일치**: `src/postprocess.js`는 U-Net 후처리 단계별 규격이고, `rust/lt_core/src/wasm_api.rs`는 규칙 엔진 전체를 도는 `lt_analyze`라 그대로 꽂히지 않습니다. 정리 계획은 [`docs/plans/web-rust-contract.md`](../docs/plans/web-rust-contract.md).
+- **QC 9종은 Rust 코어가 있을 때만**: JS 후처리 경로(Rust 코어 없음)는 품질 점검 9종을 계산하지 않습니다. 이때 32열 기록의 `qc_flags`는 빈칸이고 `extra_json.qc_flags_available`이 `false`이며, 화면에 "점검 꺼짐"으로 보입니다. 이 기록은 정본으로 쓰지 않습니다.
+- **내보내기**: 결과마다 32열 CSV(UTF-8, BOM 없음, 수식 시작 문자 앞 작은따옴표)·JSONL·PNG. CSV는 Python `leaftrace.record.csv_io.read_csv` + `validate_record`로 읽히는지 `tests/test_web_parity.py`가 확인합니다.
+- **여러 장 계측**: 사진을 여러 장 고르거나 끌어다 놓으면(최대 50장) 한 장씩 차례로 계측해 표로 보여 줍니다. 정렬·필터(확인 필요, 기록 제외 권장, 잎 없음)와 전체 32열 CSV를 지원하고, 행을 누르면 그 사진을 다시 계측해 위 화면에 띄웁니다. 표에는 수치와 파일 핸들만 남기고 사진 픽셀은 저장하지 않습니다(`src/batch.js`).
+- **기준 확률별 면적비**: 저장된 병반 확률로 기준 5~95%의 면적비를 그립니다. 보기용이며 기록값은 항상 50% 기준입니다(`src/sensitivity.js`).
+- **안전 게이트 확장점**: `src/gate.js`의 `gateAdapter` 규격으로 비잎 사진 차단·불확실성 구간을 나중에 꽂습니다. 기본은 아무것도 막지 않습니다.
+- **화면 규격**: 3단 워크스테이션(입력 → 분석 뷰 → 결과), 토큰은 `public/tokens.css`, 규격은 [`docs/plans/web-ui-spec.md`](../docs/plans/web-ui-spec.md). 합성 샘플(`src/sample.js`)로 사진 없이 흐름을 볼 수 있고, 모델을 못 받으면 Rust 규칙 엔진(`src/rule_engine.js`, engine `wasm_rule`)으로 계측할 수 있습니다. 결과의 `인쇄 리포트`는 A4 한 장 흐름으로 인쇄됩니다(`src/report.js`).
+- **Playwright**: 저장소 의존성에 넣지 않습니다. 저장소 밖에 설치하고 `NODE_PATH=<그 폴더>/node_modules`로 알려 주며, 설치된 브라우저를 쓰려면 `PW_CHANNEL=msedge`(또는 `chrome`)를 줍니다.
 - Python은 ICC 색 변환을 하지 않으므로 웹도 하지 않습니다(`colorSpaceConversion: 'none'`). 브라우저마다 JPEG 복원이 조금 다를 수 있습니다.
 - 지문 방지 기능이 켜진 브라우저(Firefox `resistFingerprinting`, Brave 등)는 캔버스 화소에 잡음을 섞어 값이 조금 달라질 수 있습니다.
 - Edge, Firefox, Safari, 모바일 실기기는 아직 확인하지 않았습니다.

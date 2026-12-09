@@ -2,7 +2,8 @@
 
 Steps: Python dumps (DS-11 55 cases, extended 221 cases, numeric primitives) into a work
 folder outside the repository, `cargo build`, then the stage-by-stage checks natively and in
-WASM (Node). Writes <work>/port_check_summary.json and exits non-zero on any mismatch.
+WASM (Node), then the web U-Net post-processing parity (`tests/test_web_parity.py` against the
+fresh lt_core.wasm, no skips allowed). Writes <work>/port_check_summary.json and exits non-zero on any mismatch.
 
 Usage (repository root; needs cargo with the wasm32-unknown-unknown target and Node 18+):
     uv run python -m tools.phase5.run_port_checks --work <dir>
@@ -12,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -100,6 +102,16 @@ def main(argv: list[str] | None = None) -> int:
             "info": next((s["note"] for s in rep["sections"] if s["name"] == "info_hue_hypot"), ""),
         }
         ok &= res.returncode == 0 and rep["gate_mismatches"] == 0
+    # 웹 U-Net 후처리(lt_unet_post)·32열 CSV를 Python과 대조(tests/test_web_parity.py, 방금 만든 wasm)
+    web = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", str(REPO / "tests" / "test_web_parity.py")],
+        cwd=REPO, text=True, encoding="utf-8", errors="replace", capture_output=True, check=False,
+        env={**os.environ, "LT_CORE_WASM": str(WASM)},
+    )
+    (work / "web_parity.txt").write_text(web.stdout + web.stderr, encoding="utf-8")
+    web_ok = web.returncode == 0 and " skipped" not in web.stdout
+    results["web_parity"] = {"returncode": web.returncode, "tail": web.stdout.strip().splitlines()[-1:]}
+    ok &= web_ok
     idx = {name: json.loads((d / "INDEX.json").read_text(encoding="utf-8")) for name, d in dumps.items()}
     summary = {
         "ok": ok,

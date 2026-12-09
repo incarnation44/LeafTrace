@@ -22,7 +22,8 @@ test('narrow screens: no clipped values, one-line buttons, no tick or appbar ove
   const server = await startServer(dist, port);
   let browser;
   try {
-    browser = await chromium.launch();
+    // PW_CHANNEL=msedge 처럼 설치된 브라우저를 쓸 수 있다(Playwright 브라우저 내려받기 없이)
+    browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
     for (const width of [320, 360, 390, 561, 1280]) {
       for (const colorScheme of ['light', 'dark']) {
         const page = await browser.newPage({ viewport: { width, height: 800 }, colorScheme });

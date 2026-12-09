@@ -5,7 +5,8 @@
 //! 3. Read result slots with `lt_slot_ptr(i)` / `lt_slot_len(i)`:
 //!    0 record JSON (32 columns, COLS order), 1 work RGB, 2 Lab f64le, 3 leaf mask,
 //!    4 lesion lo, 5 mid, 6 hi, 7 quantify JSON, 8 qc flags JSON, 9 stable record JSON,
-//!    10 error text.
+//!    10 error text. `lt_unet_post` (U-Net logits) also uses 11 confidence f32le and
+//!    12 lesion probability f32le.
 //! 4. `lt_free(ptr, n)` for buffers allocated in step 1.
 //!
 //! The host must provide `env.lt_now_ms() -> f64` (e.g. `performance.now`).
@@ -13,6 +14,7 @@
 use crate::json::Json;
 use crate::leaf_seg::LeafMethod;
 use crate::record::{dumps_compact, dumps_pretty_sorted};
+use crate::unet_post::{build_unet_record, run_unet_post, UnetMeta};
 use crate::{
     build_record, default_profile, default_tables, qc_json, quantify_json, run_stages, RecordMeta,
 };
@@ -28,7 +30,7 @@ pub fn host_now_ms() -> f64 {
     unsafe { lt_now_ms() }
 }
 
-const N_SLOTS: usize = 11;
+const N_SLOTS: usize = 13;
 
 thread_local! {
     static SLOTS: RefCell<Vec<Vec<u8>>> = RefCell::new(vec![Vec::new(); N_SLOTS]);
@@ -216,5 +218,90 @@ pub unsafe extern "C" fn lt_int_area(
     }
     let (tw, th) = crate::int_area::work_size(w, h, crate::int_area::WORK_LONG_SIDE_PX);
     set(1, crate::int_area::resize_area_int(rgb, w, h, tw, th));
+    0
+}
+
+/// U-Net post-processing on model logits (`docs/plans/web-rust-contract.md` 2.2).
+/// `logits_ptr` holds 3*in_h*in_w float32 little-endian values (C, H, W); `work_rgb_ptr`
+/// holds w*h*3 bytes of the work image. Always fills slots 0 (record), 3..=6 (leaf, lo,
+/// mid, hi), 7 (quantify), 8 (qc flags), 11 (confidence f32le) and 12 (lesion prob f32le).
+///
+/// # Safety
+/// The pointers must describe readable wasm memory of the sizes above and `meta_len` bytes.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)] // fixed C ABI from the contract
+pub unsafe extern "C" fn lt_unet_post(
+    logits_ptr: *const u8,
+    in_h: usize,
+    in_w: usize,
+    work_rgb_ptr: *const u8,
+    w: usize,
+    h: usize,
+    meta_ptr: *const u8,
+    meta_len: usize,
+) -> i32 {
+    for i in 0..N_SLOTS {
+        set(i, Vec::new());
+    }
+    if in_h == 0 || in_w == 0 || w == 0 || h == 0 {
+        set(10, b"sizes must be positive".to_vec());
+        return 1;
+    }
+    // SAFETY: caller contract above.
+    let raw = unsafe { std::slice::from_raw_parts(logits_ptr, 4 * 3 * in_h * in_w) };
+    let logits: Vec<f32> = raw
+        .chunks_exact(4)
+        .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        .collect();
+    // SAFETY: caller contract above.
+    let rgb = unsafe { std::slice::from_raw_parts(work_rgb_ptr, w * h * 3) };
+    // SAFETY: caller contract above.
+    let meta_bytes = unsafe { std::slice::from_raw_parts(meta_ptr, meta_len) };
+    let meta = match std::str::from_utf8(meta_bytes)
+        .map_err(|e| e.to_string())
+        .and_then(|t| {
+            if t.trim().is_empty() {
+                Ok(Json::Obj(vec![]))
+            } else {
+                Json::parse(t)
+            }
+        }) {
+        Ok(j) => UnetMeta::from_json(&j),
+        Err(e) => {
+            set(10, e.into_bytes());
+            return 2;
+        }
+    };
+    let p = default_profile();
+    let st = match run_unet_post(&logits, in_h, in_w, rgb, w, h, &p, &default_tables()) {
+        Ok(st) => st,
+        Err(e) => {
+            set(10, e.into_bytes());
+            return 1;
+        }
+    };
+    set(
+        0,
+        dumps_compact(&build_unet_record(&st, rgb, &p, &meta)).into_bytes(),
+    );
+    set(
+        7,
+        dumps_pretty_sorted(&quantify_json(&st.quant)).into_bytes(),
+    );
+    set(8, dumps_pretty_sorted(&qc_json(&st.qc_flags)).into_bytes());
+    let f32le = |v: &[f32]| {
+        let mut out = Vec::with_capacity(v.len() * 4);
+        for x in v {
+            out.extend_from_slice(&x.to_le_bytes());
+        }
+        out
+    };
+    set(11, f32le(&st.masks.confidence));
+    set(12, f32le(&st.masks.lesion_prob));
+    let m = st.masks;
+    set(3, m.leaf);
+    set(4, m.lo);
+    set(5, m.mid);
+    set(6, m.hi);
     0
 }

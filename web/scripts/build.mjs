@@ -1,7 +1,9 @@
 // 배포 폴더(dist/)를 만든다.
-//   node scripts/build.mjs [--model <모델.onnx 경로>] [--out <폴더>]
+//   node scripts/build.mjs [--model <모델.onnx 경로>] [--wasm <lt_core.wasm 경로>] [--out <폴더>]
 // 모델은 저장소에 넣지 않는다. --model(또는 LEAFTRACE_WEB_MODEL)을 주면 dist/model/로 복사하고
 // config.json에 SHA-256을 적는다. 주지 않으면 config.json의 modelUrl을 그대로 쓴다.
+// --wasm(또는 LEAFTRACE_CORE_WASM)을 주면 Rust 코어를 dist/wasm/에 넣고 후처리를 'wasm'(QC 9종)으로
+// 켠다. 주지 않으면 JS 후처리(QC 미계산)로 빌드한다(Rust 없는 CI web job도 그대로 통과).
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -19,6 +21,8 @@ function arg(name) {
 
 const out = resolve(arg('--out') || join(ROOT, 'dist'));
 const modelPath = arg('--model') || process.env.LEAFTRACE_WEB_MODEL;
+const wasmPath = arg('--wasm') || process.env.LEAFTRACE_CORE_WASM;
+const CORE_WASM_REL = 'wasm/lt_core.wasm';
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
@@ -52,6 +56,15 @@ if (modelPath) {
   config.modelUrl = `./${MODEL_REL}`;
   config.modelSha256 = sha256(buf);
 }
+if (wasmPath) {
+  const buf = readFileSync(wasmPath);
+  mkdirSync(join(out, 'wasm'), { recursive: true });
+  writeFileSync(join(out, CORE_WASM_REL), buf);
+  config.postprocess = 'wasm';
+  config.wasmModuleUrl = './src/core_wasm.js';
+  config.coreWasmUrl = `./${CORE_WASM_REL}`;
+  config.coreWasmSha256 = sha256(buf);
+}
 writeFileSync(join(out, 'config.json'), `${JSON.stringify(config, null, 2)}\n`);
 
 // 서비스 워커 미리 받기 목록과 버전(모든 파일 해시로 정함)
@@ -83,4 +96,5 @@ console.log(JSON.stringify({
   ort_web: ortVersion,
   files: files.length + 2,
   model: modelPath ? { path: MODEL_REL, sha256: config.modelSha256 } : { url: config.modelUrl, bundled: false },
+  postprocess: wasmPath ? { engine: 'wasm', path: CORE_WASM_REL, sha256: config.coreWasmSha256 } : { engine: 'js', qc: false },
 }, null, 2));

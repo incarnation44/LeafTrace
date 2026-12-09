@@ -1,0 +1,59 @@
+/* LeafTrace 디자인 토큰(단일 출처). 타이포 위계·간격·색각 배려 팔레트·라이트/다크.
+   규격: docs/plans/web-ui-spec.md. 장식용 그라데이션·네온 그림자는 쓰지 않는다. */
+
+:root {
+  /* 보타닉 딥그린 */
+  --g-950: #052e16; --g-900: #14532d; --g-800: #166534; --g-700: #15803d; --g-600: #16a34a;
+  --g-400: #4ade80; --g-200: #bbf7d0; --g-100: #dcfce7; --g-50: #f0fdf4;
+  /* 슬레이트 뉴트럴 */
+  --s-950: #020617; --s-900: #0f172a; --s-850: #131c2e; --s-800: #1e293b; --s-700: #334155; --s-600: #475569;
+  --s-500: #64748b; --s-400: #94a3b8; --s-300: #cbd5e1; --s-200: #e2e8f0; --s-100: #f1f5f9; --s-50: #f8fafc;
+  /* 계측 색(오버레이와 같은 값) */
+  --c-lesion: rgb(255 40 160); --c-leaf: rgb(0 200 255); --c-outline: rgb(255 230 0);
+  /* 구간 색 G0~G4: 색각 이상에서도 밝기 순서로 구분되는 단일 방향 팔레트(cividis 계열).
+     색만으로 구분하지 않도록 게이지·표·리포트에는 항상 G0~G4 글자를 함께 쓴다. */
+  --grade-0: #f2dd5a; --grade-1: #b8ad6f; --grade-2: #7f7c75; --grade-3: #47536c; --grade-4: #102a5a;
+
+  /* 글자 크기 단계(px): 12 / 14 / 16 / 20 / 28 / 40. 숫자는 tabular-nums */
+  --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-28: 28px; --fs-40: 40px;
+  /* 간격 4px 단위 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px;
+  /* 조작 대상 높이: 버튼 40px, 터치 44px 이상 */
+  --control-h: 40px; --touch-h: 44px;
+  /* 페이지 최대 폭(3열 화면). 1279px 이하는 app.css에서 1200px */
+  --page-max: 1440px;
+  --font: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "D2Coding", monospace;
+  --radius: 14px; --radius-sm: 9px;
+  --gap: 20px;
+
+  /* 라이트 */
+  --bg: var(--s-100); --surface: #ffffff; --surface-2: var(--s-50); --line: var(--s-200); --line-strong: var(--s-300);
+  --text: var(--s-900); --text-2: var(--s-600); --text-3: var(--s-500);
+  --accent: var(--g-800); --accent-strong: var(--g-900); --accent-soft: var(--g-50); --accent-ink: #ffffff;
+  --stage-bg: var(--s-800); --info-bg: var(--g-50); --info-line: var(--g-200); --info-text: var(--g-900);
+  --danger: #b91c1c; --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 16px rgb(15 23 42 / 0.05);
+  --qc-warn: #b45309;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: var(--s-950); --surface: var(--s-900); --surface-2: var(--s-850); --line: var(--s-800); --line-strong: var(--s-700);
+  --text: var(--s-100); --text-2: var(--s-400); --text-3: var(--s-500);
+  --accent: var(--g-400); --accent-strong: var(--g-200); --accent-soft: rgb(20 83 45 / 0.35); --accent-ink: var(--g-950);
+  --stage-bg: #050a14; --info-bg: rgb(20 83 45 / 0.28); --info-line: rgb(74 222 128 / 0.25); --info-text: var(--g-200);
+  --danger: #f87171; --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --qc-warn: #fbbf24;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --bg: var(--s-950); --surface: var(--s-900); --surface-2: var(--s-850); --line: var(--s-800); --line-strong: var(--s-700);
+    --text: var(--s-100); --text-2: var(--s-400); --text-3: var(--s-500);
+    --accent: var(--g-400); --accent-strong: var(--g-200); --accent-soft: rgb(20 83 45 / 0.35); --accent-ink: var(--g-950);
+    --stage-bg: #050a14; --info-bg: rgb(20 83 45 / 0.28); --info-line: rgb(74 222 128 / 0.25); --info-text: var(--g-200);
+    --danger: #f87171; --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+    --qc-warn: #fbbf24;
+    color-scheme: dark;
+  }
+}

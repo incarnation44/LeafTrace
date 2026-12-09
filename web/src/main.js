@@ -9,11 +9,28 @@ import { renderOverlay } from './overlay.js';
 import { meanConfidence, thresholdLesionStats } from './pipeline.js';
 import { loadPostprocessBackend } from './postprocess.js';
 import { pushHistory } from './history.js';
-import { buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, summaryText } from './record.js';
+import { batchCsv, createBatchQueue, filterItems, itemVerdict, sortItems } from './batch.js';
+import { applyGates } from './gate.js';
+import { sensitivityCurve, sparklinePath, sparklinePoint } from './sensitivity.js';
+import { buildReportModel, renderReport } from './report.js';
+import { makeSampleLeaf } from './sample.js';
+import { clampView, panBy, zoomAt } from './zoom.js';
+import { qcItems, qcVerdict } from './qc_text.js';
+import {
+  buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, newId, summaryText, toCsv, toJsonl, toRecord32,
+} from './record.js';
 
 const $ = (id) => document.getElementById(id);
 // e2e.mjs가 읽는 상태: engine, backend, last{image,result,mc}, busy
-const state = { engine: null, backend: null, last: null, busy: false, history: [], seq: 0 };
+// last.record32 = 32열 정본 기록(CSV/JSONL 내보내기). runId는 이 화면을 연 동안 하나.
+// gates: 안전 게이트 확장점(gate.js). 기본은 비어 있다(아무것도 막지 않음).
+// batch: 여러 장 계측 표 상태. 항목에는 수치와 파일 핸들만 남긴다.
+const state = {
+  engine: null, backend: null, last: null, busy: false, history: [], seq: 0, runId: newId(12),
+  gates: [], batch: { items: [], sort: 'idx', dir: 'asc', filter: 'all', queue: null },
+  // engineMode: 'unet'(모델) | 'rule'(모델을 못 받아 규칙 엔진으로) | null(준비 전)
+  engineMode: null, cfg: null, view: { scale: 1, x: 0, y: 0 },
+};
 
 function setBadge(id, text, kind) {
   const el = $(id);
@@ -52,27 +69,59 @@ async function init() {
   const { backend, fallbackReason } = await loadPostprocessBackend(cfg);
   state.backend = backend;
   if (fallbackReason) $('backendNote').textContent = `Rust 후처리를 불러오지 못해 JS 후처리를 씁니다 (${fallbackReason}).`;
+  $('qcNote').textContent = backend.qcAvailable
+    ? '사진 품질 점검 9종(초점, 노출, 색, 반사광, 잎 수, 배경, 가장자리, 구간 경계, 게이트)을 함께 계산합니다. 점검은 촬영 품질만 보며 잎 상태를 판정하지 않습니다.'
+    : '지금은 사진 품질 점검 9종을 계산하지 않습니다(Rust 코어 없음). 흐리거나 반사가 심한 사진에서도 경고 없이 값이 나오므로 내보낸 기록은 정본으로 쓰지 마세요.';
 
+  state.cfg = cfg;
+  await loadModel();
+}
+
+const INPUT_BUTTONS = ['pickFile', 'pickCamera', 'pickSample', 'emptyPick', 'emptySample'];
+
+function setModelBox(kind, msg, progress = null) {
+  $('modelBox').dataset.state = kind;
+  $('modelMsg').textContent = msg;
+  $('modelBar').hidden = progress === null;
+  if (progress !== null) $('modelBar').value = progress;
+  $('modelActions').hidden = kind !== 'error';
+  $('useRule').hidden = !(kind === 'error' && state.backend && typeof state.backend.analyzeRule === 'function');
+}
+
+/** 모델 받기(처음·다시 받기). 실패하면 원인과 복구 버튼을 보여 준다. */
+async function loadModel() {
+  const cfg = state.cfg;
+  for (const id of INPUT_BUTTONS) $(id).disabled = true;
+  setBadge('badgeModel', '모델 준비 중', 'busy');
   setStatus('측정 모델을 불러오는 중입니다…');
+  setModelBox('loading', '측정 모델을 불러오는 중입니다.', 0);
   try {
     state.engine = await createEngine(cfg, {
       onProgress: (got, total) => {
         const mb = (v) => (v / 1048576).toFixed(1);
         const pct = total ? ` ${Math.round((got / total) * 100)}%` : '';
         setBadge('badgeModel', `모델 받는 중${pct}`, 'busy');
-        setStatus(total ? `측정 모델을 받는 중… ${mb(got)} / ${mb(total)} MB` : `측정 모델을 받는 중… ${mb(got)} MB`);
+        const text = total ? `측정 모델을 받는 중… ${mb(got)} / ${mb(total)} MB` : `측정 모델을 받는 중… ${mb(got)} MB`;
+        setStatus(text);
+        setModelBox('loading', text, total ? got / total : 0);
       },
     });
   } catch (err) {
+    state.engine = null;
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const why = offline ? '오프라인이라 모델을 받지 못했습니다' : /해시/.test(String(err.message)) ? '받은 모델 파일이 손상됐거나 다른 파일입니다' : '측정 모델을 불러오지 못했습니다';
     setBadge('badgeModel', '모델 오류', 'err');
-    setStatus(`측정 모델을 불러오지 못했습니다: ${err.message || err}`, 'error');
+    setStatus(`${why}: ${err.message || err}`, 'error');
+    setModelBox('error', `${why}. 다시 받거나${state.backend && state.backend.analyzeRule ? ', 모델 없이 규칙 엔진으로 계측할 수 있습니다' : ' 잠시 뒤 새로 고쳐 주세요'}.`);
     return;
   }
   const e = state.engine;
+  state.engineMode = 'unet';
   setBadge('badgeModel', '준비됨', 'ok');
   setBadge('badgeThreads', `wasm ${e.threads}스레드`, e.isolated ? 'ok' : 'warn');
   $('badgeThreads').title = e.isolated ? '교차 출처 격리 켜짐' : '교차 출처 격리 꺼짐: 1스레드로 느릴 수 있음';
   setStatus('준비됨. 사진을 고르거나 찍어 주세요.', 'ok');
+  setModelBox('ok', `모델 준비됨 · SHA-256 ${e.modelSha256.slice(0, 16)}…`);
   $('engineInfo').textContent = [
     `모델 ${e.modelSha256.slice(0, 16)}`,
     `wasm 스레드 ${e.threads}`,
@@ -81,24 +130,74 @@ async function init() {
     `onnxruntime-web ${e.ortVersion}`,
     `입력 ${e.inputHW[0]}×${e.inputHW[1]}`,
   ].join(' · ');
-  for (const id of ['pickFile', 'pickCamera']) $(id).disabled = false;
+  for (const id of INPUT_BUTTONS) $(id).disabled = false;
 }
 
-async function onFile(file) {
-  if (!file || state.busy || !state.engine) return;
+/** 모델 없이 규칙 엔진(lt_core.wasm lt_analyze)으로 계측한다. */
+function useRuleEngine() {
+  if (!state.backend || typeof state.backend.analyzeRule !== 'function') return;
+  state.engineMode = 'rule';
+  setBadge('badgeModel', '규칙 엔진', 'warn');
+  setModelBox('rule', '모델 없이 규칙 엔진(wasm_rule)으로 계측합니다. 확신도·X-Ray·민감도는 표시하지 않습니다.');
+  setStatus('준비됨(규칙 엔진). 사진을 고르거나 합성 샘플로 해 보세요.', 'ok');
+  for (const id of INPUT_BUTTONS) $(id).disabled = false;
+}
+
+/** 사진 한 장 계측(화면 갱신 없음). 돌려주는 값: { image, result, mc, at, record32, gate } */
+async function measure(file) {
+  return measureImage(await decodeImageFile(file));
+}
+
+async function measureImage(image) {
+  const at = new Date();
+  const e = state.engine;
+  const ids = { resultId: newId(16), runId: state.runId };
+  const baseMeta = {
+    result_id: ids.resultId,
+    run_id: ids.runId,
+    ts_utc: at.toISOString().replace(/\.\d{3}Z$/, '+00:00'),
+    file_path: image.name,
+    file_sha256: image.sha256,
+  };
+  if (state.engineMode === 'rule') {
+    const result = state.backend.analyzeRule(image, baseMeta);
+    const gate = await applyGates(state.gates, result);
+    return { image, result, mc: null, at, record32: result.record32, gate };
+  }
+  const result = await analyzeRgb(image, {
+    backend: state.backend,
+    runModel: e.run,
+    inputHW: e.inputHW,
+    meta: {
+      ...baseMeta,
+      model_sha: e.modelSha256,
+      wasm_threads: e.threads,
+      cross_origin_isolated: e.isolated,
+      ort_web_version: e.ortVersion,
+    },
+  });
+  const mc = meanConfidence(result.masks.confidence, result.masks.leaf);
+  const record32 = result.record32 || toRecord32(buildRecord({
+    file: { name: image.name, sha256: image.sha256 }, image, result, engine: e,
+    backendName: state.backend.name, meanConfidence: mc, now: at,
+  }), ids);
+  const gate = await applyGates(state.gates, { ...result, record32 });
+  return { image, result, mc, at, record32, gate };
+}
+
+function ready() {
+  return state.engineMode === 'rule' || Boolean(state.engine);
+}
+
+async function onFile(file, decoded = null) {
+  if ((!file && !decoded) || state.busy || !ready()) return;
   state.busy = true;
   showError('');
   setStatus('계측 중…');
   $('stageBusy').hidden = false;
   try {
-    const image = await decodeImageFile(file);
-    const result = await analyzeRgb(image, {
-      backend: state.backend,
-      runModel: state.engine.run,
-      inputHW: state.engine.inputHW,
-    });
-    const mc = meanConfidence(result.masks.confidence, result.masks.leaf);
-    const entry = { id: ++state.seq, image, result, mc, at: new Date() };
+    const m = decoded ? await measureImage(decoded) : await measure(file);
+    const entry = { id: ++state.seq, ...m };
     state.last = entry;
     showResult();
     addHistory(entry);
@@ -111,6 +210,111 @@ async function onFile(file) {
     $('stageBusy').hidden = true;
     state.busy = false;
   }
+}
+
+/** 여러 장이면 배치, 한 장이면 기존 단건 흐름. */
+function onFiles(fileList) {
+  const files = Array.from(fileList || []).filter(Boolean);
+  if (files.length <= 1) return onFile(files[0]);
+  return runBatch(files);
+}
+
+const VERDICT_SHORT = {
+  ok: '✓ 통과', warn: '! 주의', exclude: '× 제외 권장', off: '○ 점검 꺼짐', no_leaf: '– 잎 없음',
+  error: '× 읽기 실패', canceled: '– 멈춤', pending: '… 대기', running: '… 계측 중',
+};
+
+async function onSample() {
+  if (state.busy || !ready()) return;
+  setStatus('합성 샘플 잎을 만드는 중…');
+  onFile(null, await makeSampleLeaf());
+}
+
+async function runBatch(files) {
+  if (state.busy || !ready()) return;
+  const b = state.batch;
+  const queue = createBatchQueue({
+    analyzeFile: async (file) => {
+      const m = await measure(file);
+      // 표·리포트용 작은 썸네일(JPEG 수 KB)만 남기고 픽셀은 버린다
+      return { record32: m.record32, quant: m.result.quant, qcFlags: m.result.qcFlags, timings: m.result.timings, gate: m.gate, thumb: makeThumb(m, 96) };
+    },
+    onProgress: ({ done, total, current }) => {
+      $('batchBar').max = total;
+      $('batchBar').value = done;
+      $('batchProgress').textContent = current ? `${done + 1} / ${total} · ${current}` : `${done} / ${total}`;
+      b.items = queue.items;
+      renderBatch();
+    },
+  });
+  showError('');
+  state.busy = true;
+  b.queue = queue;
+  b.items = [];
+  $('batch').hidden = false;
+  $('batchCancel').disabled = false;
+  $('batchCsv').disabled = true;
+  setStatus(`${files.length}장을 차례로 계측합니다…`);
+  try {
+    b.items = await queue.run(files);
+    const done = b.items.filter((i) => i.status === 'done').length;
+    setStatus(`여러 장 계측이 끝났습니다(${done} / ${files.length}장).`, 'ok');
+  } catch (err) {
+    showError(err.message || String(err));
+    setStatus('준비됨.', 'ok');
+  } finally {
+    state.busy = false;
+    b.queue = null;
+    $('batchCancel').disabled = true;
+    $('batchCsv').disabled = !b.items.some((i) => i.status === 'done');
+    renderBatch();
+  }
+}
+
+function renderBatch() {
+  const b = state.batch;
+  const rows = sortItems(filterItems(b.items, b.filter), b.sort, b.dir);
+  const tbody = $('batchRows');
+  tbody.replaceChildren();
+  for (const it of rows) {
+    const tr = document.createElement('tr');
+    const v = itemVerdict(it);
+    tr.dataset.state = v;
+    tr.tabIndex = it.status === 'done' ? 0 : -1;
+    const q = it.quant;
+    const ok = q && q.status === 'ok';
+    const flags = (it.qcFlags || []).filter((f) => f !== 'GATE_ZEROED');
+    const cells = [
+      String(it.idx + 1),
+      it.name,
+      ok ? formatPct(q.ratio_pct) : '-',
+      ok ? q.grade : '-',
+      VERDICT_SHORT[v] + (flags.length ? ` (${flags.join(', ')})` : '') + (it.gate && !it.gate.allow ? ` · ${it.gate.reasons.join(', ')}` : '') + (it.error ? ` · ${it.error}` : ''),
+      formatMs(it.ms),
+    ];
+    cells.forEach((text, k) => {
+      const td = document.createElement('td');
+      td.textContent = text;
+      if (k === 2 || k === 5) td.className = 'num';
+      tr.append(td);
+    });
+    if (it.status === 'done') {
+      const open = () => onFile(it.file);
+      tr.addEventListener('click', open);
+      tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') open(); });
+    }
+    tbody.append(tr);
+  }
+  for (const btn of document.querySelectorAll('.batch-table th button')) {
+    const on = btn.dataset.sort === b.sort;
+    btn.closest('th').setAttribute('aria-sort', on ? (b.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+  }
+}
+
+function saveBatchCsv() {
+  const items = state.batch.items;
+  if (!items.some((i) => i.status === 'done')) return;
+  download(new Blob([batchCsv(items)], { type: 'text/csv' }), `leaftrace_batch_${state.runId}.csv`);
 }
 
 function currentMode() {
@@ -132,6 +336,7 @@ function updateXrayUI() {
   }
   const { result } = state.last;
   const stats = thresholdLesionStats(result.masks.leaf, result.masks.lesionProb, thrPct / 100);
+  updateSensDot();
   if (stats.ratioPct === null) {
     $('xrayReadout').textContent = '탐색: 잎 영역 없음';
     return;
@@ -217,18 +422,203 @@ function showResult() {
     : '면적 구간 -';
   $('range').textContent = ok ? `${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}` : '-';
   $('count').textContent = ok ? `${q.lesion_count}개` : '-';
-  $('confidence').textContent = `${(mc * 100).toFixed(1)}%`;
+  $('confidence').textContent = mc === null ? '-' : `${(mc * 100).toFixed(1)}%`;
   $('timing').textContent = formatMs(result.timings.ort_infer_ms);
   $('timingSub').textContent = `추론 / 전체 ${formatMs(result.timings.total_ms)}`;
   $('leafPx').textContent = `${q.leaf_px.toLocaleString('ko-KR')} px`;
   $('workSize').textContent = `${result.workW}×${result.workH}`;
   $('workSrc').textContent = `원본 ${image.width}×${image.height}`;
   setGauge(q);
-  $('saveJson').disabled = false;
-  $('savePng').disabled = false;
+  showQc(result.qcFlags, state.last.gate);
+  showSensitivity();
+  for (const id of ['saveJson', 'savePng', 'saveCsv', 'saveJsonl', 'printReport']) $(id).disabled = false;
+  const hasProb = Boolean(result.masks.lesionProb);
+  const xr = document.querySelector('input[name="mode"][value="xray"]');
+  xr.disabled = !hasProb;
+  if (!hasProb && xr.checked) document.querySelector('input[name="mode"][value="overlay"]').checked = true;
+  resetZoom();
   drawBase();
   drawStage();
   markHistory();
+}
+
+const QC_MARK = { pass: '✓', warn: '!', exclude: '×', note: 'i', na: '–', off: '○' };
+const VERDICT_TEXT = {
+  ok: '품질 점검 통과',
+  warn: '품질 주의: 값은 기록하되 촬영 조건을 확인하세요',
+  exclude: '기록 제외 권장: 다시 찍어 주세요',
+  off: '품질 점검 꺼짐(Rust 코어 없음)',
+};
+
+const SENS_W = 240, SENS_H = 48;
+
+function showSensitivity() {
+  const { result } = state.last;
+  if (!result.masks.lesionProb) {
+    state.last.sens = null;
+    $('sens').hidden = true;
+    return;
+  }
+  const curve = sensitivityCurve(result.masks.leaf, result.masks.lesionProb);
+  state.last.sens = curve;
+  const d = sparklinePath(curve, SENS_W, SENS_H);
+  $('sens').hidden = !d;
+  $('sensPath').setAttribute('d', d);
+  updateSensDot();
+}
+
+function updateSensDot() {
+  const curve = state.last && state.last.sens;
+  if (!curve) return;
+  const thr = Number($('xrayThr').value);
+  const p = sparklinePoint(curve, thr, SENS_W, SENS_H);
+  const dot = $('sensDot');
+  dot.setAttribute('cx', p ? p.x : -10);
+  dot.setAttribute('cy', p ? p.y : -10);
+  const lo = curve.find((c) => c.thrPct === 35), hi = curve.find((c) => c.thrPct === 65), cur = curve.find((c) => c.thrPct === Math.round(thr / 5) * 5);
+  $('sensReadout').textContent = cur && cur.ratioPct !== null
+    ? `기준 ${thr}% → ${formatPct(cur.ratioPct)} · 35%~65% 사이 ${formatPct(hi.ratioPct)} ~ ${formatPct(lo.ratioPct)}`
+    : '-';
+}
+
+function showQc(flags, gate = null) {
+  const verdict = gate && gate.allow === false ? 'exclude' : qcVerdict(flags);
+  $('qcVerdict').textContent = gate && gate.allow === false
+    ? `측정 보류: ${gate.reasons.join(', ') || '입력 조건 확인 필요'}`
+    : VERDICT_TEXT[verdict];
+  $('qcVerdict').dataset.state = verdict;
+  const ul = $('qcList');
+  ul.replaceChildren();
+  for (const it of qcItems(flags)) {
+    const li = document.createElement('li');
+    li.dataset.state = it.state;
+    li.title = it.guide || it.text;
+    const mark = document.createElement('span');
+    mark.className = 'qc-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = QC_MARK[it.state];
+    const name = document.createElement('span');
+    name.className = 'qc-name';
+    name.textContent = it.name;
+    const text = document.createElement('span');
+    text.className = 'qc-text';
+    text.textContent = it.guide ? `${it.text} · ${it.guide}` : it.text;
+    li.append(mark, name, text);
+    ul.append(li);
+  }
+}
+
+// ── 분석 뷰 확대·이동 ───────────────────────────────────
+function stageSize() {
+  const r = $('drop').getBoundingClientRect();
+  return [r.width, r.height];
+}
+
+function applyView() {
+  const v = state.view;
+  $('stageView').style.transform = v.scale === 1 ? '' : `translate(${v.x}px, ${v.y}px) scale(${v.scale})`;
+  $('zoomVal').textContent = `${Math.round(v.scale * 100)}%`;
+  $('drop').classList.toggle('zoomed', v.scale > 1);
+}
+
+function resetZoom() {
+  state.view = { scale: 1, x: 0, y: 0 };
+  applyView();
+}
+
+function zoomBy(factor, cx = null, cy = null) {
+  const [w, h] = stageSize();
+  state.view = zoomAt(state.view, factor, cx ?? w / 2, cy ?? h / 2, w, h);
+  applyView();
+}
+
+function wireZoom() {
+  const drop = $('drop');
+  $('zoomIn').addEventListener('click', () => zoomBy(1.5));
+  $('zoomOut').addEventListener('click', () => zoomBy(1 / 1.5));
+  $('zoomFit').addEventListener('click', resetZoom);
+  drop.addEventListener('wheel', (ev) => {
+    if (!state.last) return;
+    ev.preventDefault();
+    const r = drop.getBoundingClientRect();
+    zoomBy(ev.deltaY < 0 ? 1.2 : 1 / 1.2, ev.clientX - r.left, ev.clientY - r.top);
+  }, { passive: false });
+  const pts = new Map();
+  let pinch = null;
+  drop.addEventListener('pointerdown', (ev) => {
+    if (!state.last || currentMode() === 'split') return;
+    pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      pinch = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    if (state.view.scale > 1 || pts.size === 2) drop.setPointerCapture(ev.pointerId);
+  });
+  drop.addEventListener('pointermove', (ev) => {
+    const prev = pts.get(ev.pointerId);
+    if (!prev) return;
+    const cur = { x: ev.clientX, y: ev.clientY };
+    pts.set(ev.pointerId, cur);
+    const [w, h] = stageSize();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const r = drop.getBoundingClientRect();
+      state.view = zoomAt(state.view, d / pinch, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, w, h);
+      pinch = d;
+    } else if (state.view.scale > 1) {
+      state.view = panBy(state.view, cur.x - prev.x, cur.y - prev.y, w, h);
+    }
+    applyView();
+  });
+  const end = (ev) => {
+    pts.delete(ev.pointerId);
+    if (pts.size < 2) pinch = null;
+  };
+  drop.addEventListener('pointerup', end);
+  drop.addEventListener('pointercancel', end);
+  window.addEventListener('resize', () => {
+    const [w, h] = stageSize();
+    state.view = clampView(state.view, w, h);
+    applyView();
+  });
+}
+
+// ── 인쇄 리포트 ─────────────────────────────────────────
+function canvasUrl(canvas, maxSide = 900) {
+  const s = Math.min(1, maxSide / Math.max(canvas.width, canvas.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(canvas.width * s));
+  c.height = Math.max(1, Math.round(canvas.height * s));
+  c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.85);
+  c.width = 0;
+  c.height = 0;
+  return url;
+}
+
+function buildReport() {
+  if (!state.last) return;
+  const { result, record32, gate } = state.last;
+  const { workW: w, workH: h } = result;
+  const over = document.createElement('canvas');
+  putRgba(over, renderOverlay(result.work, result.masks, w, h, { mode: 'overlay', alpha: 0.55 }), w, h);
+  const images = { original: canvasUrl($('viewBase')), overlay: canvasUrl(over) };
+  over.width = 0;
+  over.height = 0;
+  const batch = state.batch.items.filter((i) => i.status === 'done').map((i) => ({
+    thumb: i.thumb,
+    name: i.name,
+    ratio: i.quant.status === 'ok' ? formatPct(i.quant.ratio_pct) : '-',
+    grade: i.quant.status === 'ok' ? i.quant.grade : '-',
+    verdict: VERDICT_SHORT[itemVerdict(i)] + (i.qcFlags && i.qcFlags.length ? ` (${i.qcFlags.filter((f) => f !== 'GATE_ZEROED').join(', ')})` : ''),
+  }));
+  renderReport(document, $('report'), buildReportModel({ record32, qcFlags: result.qcFlags, gate }), images, batch);
+}
+
+function printReport() {
+  buildReport();
+  window.print();
 }
 
 function makeThumb(entry, size = 160) {
@@ -242,7 +632,9 @@ function makeThumb(entry, size = 160) {
   const s = Math.max(size / result.workW, size / result.workH);
   const dw = result.workW * s, dh = result.workH * s;
   ctx.drawImage(src, (size - dw) / 2, (size - dh) / 2, dw, dh);
-  return c.toDataURL('image/jpeg', 0.8);
+  const url = c.toDataURL('image/jpeg', 0.8);
+  for (const k of [src, c]) { k.width = 0; k.height = 0; }
+  return url;
 }
 
 function addHistory(entry) {
@@ -310,6 +702,19 @@ function saveJson() {
   download(new Blob([JSON.stringify(rec, null, 2)], { type: 'application/json' }), `leaftrace_${image.sha256.slice(0, 12)}.json`);
 }
 
+/** 32열 정본 CSV(UTF-8, BOM 없음, 수식 시작 문자 앞 작은따옴표). */
+function saveCsv() {
+  if (!state.last) return;
+  const { image, record32 } = state.last;
+  download(new Blob([toCsv([record32])], { type: 'text/csv' }), `leaftrace_${image.sha256.slice(0, 12)}.csv`);
+}
+
+function saveJsonl() {
+  if (!state.last) return;
+  const { image, record32 } = state.last;
+  download(new Blob([toJsonl([record32])], { type: 'application/x-ndjson' }), `leaftrace_${image.sha256.slice(0, 12)}.jsonl`);
+}
+
 /** 겹쳐 보기 이미지 아래에 계측값 띠를 붙인 PNG. */
 function savePng() {
   if (!state.last) return;
@@ -352,7 +757,7 @@ function savePng() {
   ctx.fillStyle = '#94a3b8';
   ctx.font = `400 ${Math.round(13 * scale)}px ${font}`;
   const stamp = at.toISOString().replace('T', ' ').slice(0, 19);
-  ctx.fillText(`LeafTrace · 비진단 측정 기록 ${DISCLAIMER_CODE} · ${image.name} · ${stamp} UTC · 모델 ${state.engine.modelSha256.slice(0, 16)}`, pad, h + Math.round(46 * scale), maxTextW);
+  ctx.fillText(`LeafTrace · 비진단 측정 기록 ${DISCLAIMER_CODE} · ${image.name} · ${stamp} UTC · ${state.engine ? `모델 ${state.engine.modelSha256.slice(0, 16)}` : '규칙 엔진 wasm_rule'}`, pad, h + Math.round(46 * scale), maxTextW);
   c.toBlob((blob) => blob && download(blob, `leaftrace_${image.sha256.slice(0, 12)}.png`), 'image/png');
 }
 
@@ -367,9 +772,9 @@ function wire() {
   $('pickCamera').addEventListener('click', () => $('cameraInput').click());
   for (const id of ['fileInput', 'cameraInput']) {
     $(id).addEventListener('change', (ev) => {
-      const f = ev.target.files && ev.target.files[0];
+      const fs = ev.target.files ? Array.from(ev.target.files) : [];
       ev.target.value = '';
-      onFile(f);
+      onFiles(fs);
     });
   }
   for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', drawStage);
@@ -384,13 +789,34 @@ function wire() {
   $('split').addEventListener('input', applySplit);
   $('saveJson').addEventListener('click', saveJson);
   $('savePng').addEventListener('click', savePng);
+  $('saveCsv').addEventListener('click', saveCsv);
+  $('saveJsonl').addEventListener('click', saveJsonl);
+  $('batchCsv').addEventListener('click', saveBatchCsv);
+  $('printReport').addEventListener('click', printReport);
+  window.addEventListener('beforeprint', buildReport);
+  $('pickSample').addEventListener('click', onSample);
+  $('emptySample').addEventListener('click', onSample);
+  $('emptyPick').addEventListener('click', () => $('fileInput').click());
+  $('retryModel').addEventListener('click', loadModel);
+  $('useRule').addEventListener('click', useRuleEngine);
+  wireZoom();
+  $('batchCancel').addEventListener('click', () => state.batch.queue && state.batch.queue.cancel());
+  $('batchFilter').addEventListener('change', (ev) => { state.batch.filter = ev.target.value; renderBatch(); });
+  for (const btn of document.querySelectorAll('.batch-table th button')) {
+    btn.addEventListener('click', () => {
+      const b = state.batch;
+      b.dir = b.sort === btn.dataset.sort && b.dir === 'asc' ? 'desc' : 'asc';
+      b.sort = btn.dataset.sort;
+      renderBatch();
+    });
+  }
   const drop = $('drop');
   drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (ev) => {
     ev.preventDefault();
     drop.classList.remove('over');
-    onFile(ev.dataTransfer.files && ev.dataTransfer.files[0]);
+    onFiles(ev.dataTransfer.files);
   });
   window.addEventListener('online', setOnline);
   window.addEventListener('offline', setOnline);
