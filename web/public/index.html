@@ -21,6 +21,7 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
 
@@ -43,6 +44,26 @@
         <li class="badge" id="badgeThreads" data-state="idle"><span class="dot"></span><span class="badge-text">wasm -</span></li>
         <li class="badge" id="badgeNet" data-state="ok"><span class="dot"></span><span class="badge-text">온라인</span></li>
       </ul>
+      <details class="pop" id="helpPop">
+        <summary class="icon-btn" aria-label="도움말·기술 정보" title="도움말·기술 정보"><svg class="ico"><use href="#i-info"/></svg></summary>
+        <div class="pop-body">
+          <h3>잘 찍는 방법</h3>
+          <ul>
+            <li>잎 한 장이 화면 대부분을 차지하게</li>
+            <li>단색 종이 위, 그림자·반사 없이</li>
+            <li>초점을 맞추고 흔들리지 않게</li>
+          </ul>
+          <h3>바로 쓰는 법</h3>
+          <ul class="keys">
+            <li>사진을 창 어디에나 끌어다 놓거나 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣기(여러 장은 최대 50장)</li>
+            <li><kbd>1</kbd>~<kbd>4</kbd> 보기 방식 · <kbd>O</kbd> 잎 윤곽선 · <kbd>Space</kbd> 누르는 동안 원본</li>
+            <li><kbd>←</kbd> <kbd>→</kbd> 여러 장·최근 계측 넘기기 · <kbd>P</kbd> 시연 보기(<kbd>Esc</kbd> 닫기)</li>
+          </ul>
+          <h3>기술 정보</h3>
+          <p id="engineInfo" class="mono">-</p>
+          <p id="backendNote" class="fine"></p>
+        </div>
+      </details>
       <button id="themeToggle" class="icon-btn" type="button" aria-label="화면 테마 바꾸기" title="라이트/다크 바꾸기">
         <svg class="ico ico-sun"><use href="#i-sun"/></svg>
         <svg class="ico ico-moon"><use href="#i-moon"/></svg>
@@ -67,13 +88,12 @@
 
   <main class="workbench">
     <aside class="panel inputs" id="inputPanel" aria-label="입력">
-      <h2 class="step"><span class="step-no">1</span>입력</h2>
+      <h2 class="step">입력</h2>
       <div class="input-btns">
         <button id="pickFile" class="btn btn-primary" type="button" disabled><svg class="ico"><use href="#i-image"/></svg>사진 고르기</button>
         <button id="pickCamera" class="btn" type="button" disabled><svg class="ico"><use href="#i-camera"/></svg>카메라</button>
         <button id="pickSample" class="btn" type="button" disabled>합성 그림으로 흐름 보기</button>
       </div>
-      <p class="fine">여러 장을 한 번에 고르거나 끌어다 놓으면 차례로 계측합니다(최대 50장).</p>
       <div class="model-box" id="modelBox" data-state="loading" role="status" aria-live="polite">
         <p class="model-msg" id="modelMsg">측정 모델을 불러오는 중입니다.</p>
         <progress id="modelBar" max="1" value="0" aria-label="모델 받기 진행률"></progress>
@@ -82,15 +102,13 @@
           <button id="useRule" class="btn" type="button" hidden>모델 없이 규칙 엔진으로</button>
         </div>
       </div>
-      <ul class="tips">
-        <li>잎 한 장이 화면 대부분을 차지하게</li>
-        <li>단색 종이 위, 그림자·반사 없이</li>
-        <li>초점을 맞추고 흔들리지 않게</li>
-      </ul>
+      <div class="history-wrap">
+        <h3 class="history-head" title="이 창을 닫으면 사라집니다">최근 계측</h3>
+        <ol class="history" id="history"><li class="history-empty">아직 없습니다</li></ol>
+      </div>
     </aside>
 
     <section class="panel stage-panel" aria-label="사진과 영역 표시">
-      <h2 class="step"><span class="step-no">2</span>분석 뷰</h2>
       <div class="toolbar">
         <div class="toolbar-group view-controls" id="viewControls" hidden>
           <div class="segmented" role="radiogroup" aria-label="보기 방식">
@@ -99,37 +117,13 @@
             <label><input type="radio" name="mode" value="mask"><span>영역만</span></label>
             <label><input type="radio" name="mode" value="xray"><span>X-Ray</span></label>
           </div>
-          <label class="opacity">병반 진하기 <input id="alpha" type="range" min="0" max="100" value="60" aria-label="병반 칠하기 진하기"></label>
+          <label class="opacity">진하기 <input id="alpha" type="range" min="0" max="100" value="60" aria-label="병반 칠하기 진하기"></label>
           <label class="toggle"><input id="outline" type="checkbox" checked><span>잎 윤곽선</span></label>
           <div class="zoom" role="group" aria-label="확대">
             <button id="zoomOut" class="icon-btn" type="button" aria-label="축소">−</button>
             <span id="zoomVal" class="num">100%</span>
             <button id="zoomIn" class="icon-btn" type="button" aria-label="확대">+</button>
             <button id="zoomFit" class="chip" type="button">맞춤</button>
-          </div>
-        </div>
-      </div>
-      <div class="xray-bar" id="xrayBar" hidden>
-        <div class="xray-row">
-          <label class="xray-ctrl" for="xrayThr">
-            <span>픽셀 병반 확률</span>
-            <strong id="xrayThrVal" class="num">50%</strong>
-            <span class="xray-end">← 느슨(넓게)</span>
-            <input id="xrayThr" type="range" min="5" max="95" step="1" value="50" aria-label="픽셀 병반 확률 기준">
-            <span class="xray-end">엄격(좁게) →</span>
-          </label>
-          <div class="xray-presets" role="group" aria-label="확신도 기준 빠른 선택">
-            <button type="button" class="chip" data-thr="35" aria-pressed="false">느슨 35%</button>
-            <button type="button" class="chip" data-thr="50" aria-pressed="true">기본 50%</button>
-            <button type="button" class="chip" data-thr="65" aria-pressed="false">엄격 65%</button>
-          </div>
-        </div>
-        <div class="xray-meta">
-          <span id="xrayReadout" class="xray-readout num">-</span>
-          <div class="xray-scale" aria-label="병반 확률 색상 척도">
-            <span class="xray-grad" aria-hidden="true"></span>
-            <span class="xray-ticks num"><span>0%</span><span>35%</span><span>65%</span><span>100%</span></span>
-            <span class="xray-contour-note"><span class="sw sw-contour"></span>선택 기준 경계</span>
           </div>
         </div>
       </div>
@@ -140,7 +134,7 @@
         <div class="stage-empty" id="stageEmpty">
           <svg class="stage-empty-ico"><use href="#i-upload"/></svg>
           <p class="stage-empty-title">잎 사진을 여기에 끌어다 놓으세요</p>
-          <p class="stage-empty-sub">JPG·PNG, 짧은 변 64px 이상. 처음이면 합성 그림으로 흐름을 먼저 볼 수 있습니다(실제 사진이 아니라 품질 경고가 뜰 수 있습니다).</p>
+          <p class="stage-empty-sub">창 어디에나 놓거나 붙여 넣어도 됩니다. JPG·PNG, 여러 장은 차례로 계측합니다.</p>
           <div class="stage-empty-actions">
             <button id="emptyPick" class="btn btn-primary" type="button" disabled>사진 고르기</button>
             <button id="emptySample" class="btn" type="button" disabled>합성 그림으로 흐름 보기</button>
@@ -153,6 +147,19 @@
           <span class="split-tag split-tag-left" id="splitTagL" hidden>원본</span>
           <span class="split-tag split-tag-right" id="splitTagR" hidden>병반 표시</span>
           <input id="split" class="split-range" type="range" min="0" max="100" value="50" aria-label="원본과 병반 표시 나누는 위치" hidden>
+        </div>
+        <div class="xray-bar" id="xrayBar" hidden>
+          <label class="xray-ctrl" for="xrayThr" title="왼쪽은 느슨(넓게), 오른쪽은 엄격(좁게)">
+            <span>병반 확률 기준</span>
+            <input id="xrayThr" class="xray-grad" type="range" min="5" max="95" step="1" value="50" aria-label="픽셀 병반 확률 기준(막대 색은 확률 색상 척도, 흰 선은 선택 기준 경계)">
+            <strong id="xrayThrVal" class="num">50%</strong>
+          </label>
+          <div class="xray-presets" role="group" aria-label="확신도 기준 빠른 선택">
+            <button type="button" class="chip" data-thr="35" aria-pressed="false">35</button>
+            <button type="button" class="chip" data-thr="50" aria-pressed="true">50</button>
+            <button type="button" class="chip" data-thr="65" aria-pressed="false">65</button>
+          </div>
+          <span id="xrayReadout" class="xray-readout num">-</span>
         </div>
         <div class="stage-busy" id="stageBusy" hidden><span class="spinner"></span>계측 중…</div>
       </div>
@@ -170,15 +177,14 @@
 
     <section class="panel dash" id="result" aria-label="계측 결과">
       <div class="dash-head">
-        <h2 class="step"><span class="step-no">3</span>계측 결과</h2>
+        <h2 class="step">계측 결과</h2>
         <span class="dash-file" id="fileName">아직 사진이 없습니다</span>
       </div>
-      <p id="summary" class="summary">사진을 넣으면 잎 면적 중 병반으로 보이는 영역의 비율을 계산합니다.</p>
-
       <div class="hero">
         <div class="hero-label">병반 면적 비율</div>
         <div class="hero-value"><span id="ratio" class="num">-</span></div>
-        <div class="hero-grade" id="grade">면적 구간 -</div>
+        <div class="hero-grade" id="grade" title="면적 구간 G0~G4는 비율을 나눈 기록용 구간일 뿐 병의 심각도 판정이 아닙니다.">면적 구간 -</div>
+        <p id="summary" class="summary">사진을 넣으면 잎 면적 중 병반으로 보이는 영역의 비율을 계산합니다.</p>
       </div>
 
       <div class="gauge" id="gauge" aria-label="면적 구간 게이지">
@@ -192,18 +198,17 @@
       </div>
 
       <figure class="sens" id="sens" hidden>
-        <figcaption><span>기준 확률별 면적비</span><span class="fine num" id="sensReadout">-</span></figcaption>
+        <figcaption title="가로축은 병반 확률 기준 5%~95%, 점은 X-Ray 기준, 세로 점선은 50%, 가로 점선은 기록값(큰 숫자·32열 CSV)입니다."><span>기준 확률별 면적비</span><span class="fine num" id="sensReadout">-</span></figcaption>
         <svg id="sensChart" viewBox="0 0 240 48" preserveAspectRatio="none" role="img" aria-label="기준 확률 5~95%에서 병반 면적비 변화">
           <line class="sens-base" x1="120" y1="0" x2="120" y2="48"></line>
           <line class="sens-rec" id="sensRec" x1="0" x2="240" y1="-10" y2="-10"></line>
           <path id="sensPath" d=""></path>
           <circle id="sensDot" r="3" cx="-10" cy="-10"></circle>
         </svg>
-        <p class="fine" id="sensNote">가로축은 병반 확률 기준 5%~95%, 점은 X-Ray 슬라이더 기준, 세로 점선은 50%입니다. 가로 점선이 기록값(위 큰 숫자·32열 CSV)입니다. 기록값은 픽셀마다 배경·잎·병반 중 확률이 가장 큰 쪽으로 나눈 값이라 50% 선 값과 조금 다를 수 있습니다.</p>
       </figure>
 
       <div class="kpis">
-        <div class="kpi"><div class="kpi-label">불확실 범위</div><div class="kpi-value num" id="range">-</div><div class="kpi-sub">엄격 ~ 느슨 기준</div></div>
+        <div class="kpi" title="모델 확신도 기준을 엄격하게(낮은 값)·느슨하게(높은 값) 바꿨을 때의 비율"><div class="kpi-label">불확실 범위</div><div class="kpi-value num" id="range">-</div><div class="kpi-sub">엄격 ~ 느슨 기준</div></div>
         <div class="kpi"><div class="kpi-label">병반 덩어리</div><div class="kpi-value num" id="count">-</div><div class="kpi-sub">8방향 연결 기준</div></div>
         <div class="kpi"><div class="kpi-label">평균 확신도</div><div class="kpi-value num" id="confidence">-</div><div class="kpi-sub">잎 영역 모델 확률</div></div>
         <div class="kpi"><div class="kpi-label">처리 시간</div><div class="kpi-value num" id="timing">-</div><div class="kpi-sub" id="timingSub">추론 / 전체</div></div>
@@ -222,17 +227,13 @@
       <div class="actions">
         <button id="savePng" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>결과 PNG</button>
         <button id="saveCsv" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>32열 CSV</button>
+        <button id="copyTsv" class="btn" type="button" disabled title="32열을 탭으로 나눠 복사합니다. 엑셀·구글 시트에 바로 붙여 넣으세요."><svg class="ico"><use href="#i-copy"/></svg>표 복사</button>
         <button id="saveJsonl" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>JSONL</button>
         <button id="saveJson" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>기록 JSON</button>
         <button id="printReport" class="btn" type="button" disabled>인쇄 리포트</button>
       </div>
 
-      <p class="fine">면적 구간 G0~G4는 비율을 나눈 기록용 구간일 뿐 병의 심각도 판정이 아닙니다. 불확실 범위는 모델 확신도 기준을 엄격하게(낮은 값)·느슨하게(높은 값) 바꿨을 때의 비율입니다.</p>
-
-      <div class="history-wrap">
-        <div class="history-head"><h3>최근 계측</h3><span class="fine">이 창을 닫으면 사라집니다</span></div>
-        <ol class="history" id="history"><li class="history-empty">아직 없습니다</li></ol>
-      </div>
+      <p class="fine">면적 구간 G0~G4는 기록용 구간이며 병의 심각도 판정이 아닙니다.</p>
     </section>
   </main>
 
@@ -270,22 +271,6 @@
       </table>
     </div>
     <p class="fine">행을 누르면 그 사진을 다시 계측해 위 화면에 띄웁니다. 표에는 수치만 남기고 사진은 저장하지 않습니다.</p>
-  </section>
-
-  <section class="below">
-    <details class="panel-lite">
-      <summary>잘 찍는 방법</summary>
-      <ul>
-        <li>잎 한 장만, 화면의 대부분을 차지하도록 찍어 주세요.</li>
-        <li>흰 종이처럼 단색 배경 위에 놓고, 그림자와 강한 반사를 피해 주세요.</li>
-        <li>초점이 맞았는지 확인해 주세요. 흐린 사진은 값이 크게 달라질 수 있습니다.</li>
-      </ul>
-    </details>
-    <details class="panel-lite" id="techPanel">
-      <summary>기술 정보</summary>
-      <p id="engineInfo" class="mono">-</p>
-      <p id="backendNote" class="fine"></p>
-    </details>
   </section>
 
   <section id="report" class="report" aria-label="인쇄용 리포트" hidden></section>

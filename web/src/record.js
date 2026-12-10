@@ -142,6 +142,22 @@ export function toCsv(records, { spreadsheetSafe = true } = {}) {
   return `${lines.join('\r\n')}\r\n`;
 }
 
+/**
+ * 32열 TSV(엑셀·구글 시트 붙여 넣기용 클립보드 글). 머리줄 = COLS, 탭 구분.
+ * 칸 안의 탭·줄바꿈은 빈칸으로 바꾸고, 수식 시작 문자 앞에는 CSV와 같이 작은따옴표를 붙인다.
+ */
+export function toTsv(records) {
+  const cell = (v) => {
+    if (v === null || v === undefined) return '';
+    let text = String(v).replace(/[\t\r\n]+/g, ' ');
+    if (FORMULA_PREFIXES.some((p) => text.startsWith(p))) text = `'${text}`;
+    return text;
+  };
+  const lines = [COLS.join('\t')];
+  for (const r of records) lines.push(COLS.map((c) => cell(r[c])).join('\t'));
+  return `${lines.join('\r\n')}\r\n`;
+}
+
 /** 32열 JSONL(한 줄에 기록 하나, COLS 순서). */
 export function toJsonl(records) {
   return records.map((r) => `${JSON.stringify(Object.fromEntries(COLS.map((c) => [c, r[c] ?? null])))}\n`).join('');
