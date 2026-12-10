@@ -63,6 +63,10 @@ function el(doc, tag, attrs = {}, text = null) {
  */
 export function renderReport(doc, root, model, images, batch = null) {
   root.replaceChildren();
+  // 결과 1건은 A4 한 쪽 안에 묶는다. 여러 장 요약은 그 뒤 다음 쪽부터
+  const top = root;
+  root = el(doc, 'div', { class: 'rep-single' });
+  top.append(root);
   root.append(el(doc, 'h1', {}, model.title));
   const meta = el(doc, 'dl', { class: 'rep-meta' });
   for (const [k, v] of [
@@ -96,7 +100,7 @@ export function renderReport(doc, root, model, images, batch = null) {
   root.append(el(doc, 'h2', {}, '32열 기록 핵심'));
   const sg = el(doc, 'dl', { class: 'rep-grid rep-cols' });
   for (const [k, v] of model.summary) {
-    const d = el(doc, 'div');
+    const d = el(doc, 'div', { 'data-col': k });
     d.append(el(doc, 'dt', {}, k), el(doc, 'dd', {}, v));
     sg.append(d);
   }
@@ -120,6 +124,6 @@ export function renderReport(doc, root, model, images, batch = null) {
     }
     sec.append(bt);
     sec.append(el(doc, 'p', { class: 'rep-notice' }, `${model.disclaimerCode} · ${model.notice}`));
-    root.append(sec);
+    top.append(sec);
   }
 }

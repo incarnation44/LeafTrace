@@ -71,7 +71,7 @@
       <div class="input-btns">
         <button id="pickFile" class="btn btn-primary" type="button" disabled><svg class="ico"><use href="#i-image"/></svg>사진 고르기</button>
         <button id="pickCamera" class="btn" type="button" disabled><svg class="ico"><use href="#i-camera"/></svg>카메라</button>
-        <button id="pickSample" class="btn" type="button" disabled>합성 샘플로 해 보기</button>
+        <button id="pickSample" class="btn" type="button" disabled>합성 그림으로 흐름 보기</button>
       </div>
       <p class="fine">여러 장을 한 번에 고르거나 끌어다 놓으면 차례로 계측합니다(최대 50장).</p>
       <div class="model-box" id="modelBox" data-state="loading" role="status" aria-live="polite">
@@ -99,7 +99,8 @@
             <label><input type="radio" name="mode" value="mask"><span>영역만</span></label>
             <label><input type="radio" name="mode" value="xray"><span>X-Ray</span></label>
           </div>
-          <label class="opacity">투명도 <input id="alpha" type="range" min="0" max="100" value="55" aria-label="겹쳐 칠하기 진하기"></label>
+          <label class="opacity">병반 진하기 <input id="alpha" type="range" min="0" max="100" value="60" aria-label="병반 칠하기 진하기"></label>
+          <label class="toggle"><input id="outline" type="checkbox" checked><span>잎 윤곽선</span></label>
           <div class="zoom" role="group" aria-label="확대">
             <button id="zoomOut" class="icon-btn" type="button" aria-label="축소">−</button>
             <span id="zoomVal" class="num">100%</span>
@@ -139,10 +140,10 @@
         <div class="stage-empty" id="stageEmpty">
           <svg class="stage-empty-ico"><use href="#i-upload"/></svg>
           <p class="stage-empty-title">잎 사진을 여기에 끌어다 놓으세요</p>
-          <p class="stage-empty-sub">JPG·PNG, 짧은 변 64px 이상. 처음이면 합성 샘플로 흐름을 먼저 볼 수 있습니다.</p>
+          <p class="stage-empty-sub">JPG·PNG, 짧은 변 64px 이상. 처음이면 합성 그림으로 흐름을 먼저 볼 수 있습니다(실제 사진이 아니라 품질 경고가 뜰 수 있습니다).</p>
           <div class="stage-empty-actions">
             <button id="emptyPick" class="btn btn-primary" type="button" disabled>사진 고르기</button>
-            <button id="emptySample" class="btn" type="button" disabled>합성 샘플로 해 보기</button>
+            <button id="emptySample" class="btn" type="button" disabled>합성 그림으로 흐름 보기</button>
           </div>
         </div>
         <div class="stage-view" id="stageView" hidden>
@@ -194,10 +195,11 @@
         <figcaption><span>기준 확률별 면적비</span><span class="fine num" id="sensReadout">-</span></figcaption>
         <svg id="sensChart" viewBox="0 0 240 48" preserveAspectRatio="none" role="img" aria-label="기준 확률 5~95%에서 병반 면적비 변화">
           <line class="sens-base" x1="120" y1="0" x2="120" y2="48"></line>
+          <line class="sens-rec" id="sensRec" x1="0" x2="240" y1="-10" y2="-10"></line>
           <path id="sensPath" d=""></path>
           <circle id="sensDot" r="3" cx="-10" cy="-10"></circle>
         </svg>
-        <p class="fine">가로 5%~95%. 세로 막대가 기록 기준(50%)이고 점이 X-Ray 슬라이더 기준입니다. 기록값은 항상 50% 기준입니다.</p>
+        <p class="fine" id="sensNote">가로축은 병반 확률 기준 5%~95%, 점은 X-Ray 슬라이더 기준, 세로 점선은 50%입니다. 가로 점선이 기록값(위 큰 숫자·32열 CSV)입니다. 기록값은 픽셀마다 배경·잎·병반 중 확률이 가장 큰 쪽으로 나눈 값이라 50% 선 값과 조금 다를 수 있습니다.</p>
       </figure>
 
       <div class="kpis">
@@ -249,7 +251,10 @@
         <option value="no_leaf">잎 없음</option>
         <option value="ok">통과</option>
       </select></label>
-      <button id="batchCsv" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>전체 32열 CSV</button>
+      <div class="batch-actions">
+        <button id="batchCsv" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>전체 32열 CSV</button>
+        <button id="batchPrint" class="btn" type="button" disabled>요약 인쇄</button>
+      </div>
     </div>
     <div class="batch-scroll">
       <table class="batch-table">
