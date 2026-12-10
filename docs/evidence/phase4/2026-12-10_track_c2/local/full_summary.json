@@ -1,0 +1,10 @@
+{
+ "name": "s1_full",
+ "train": 1456,
+ "train_real": 95,
+ "train_synthetic_healthy": 1361,
+ "devval": 244,
+ "manifest_sha256": "b4bbe60545fa6dbde8f8416ff5d63098d16e35f45cbed449ddc81c664ceb6fdd",
+ "zip_sha256": "13342f77ad1984232a5ba4a5020fe1869531126d14f145d38710a4dcf19dfb85",
+ "leak_check": "train ∩ devval (source_sha256·leaf_id·group_id) = ∅"
+}
