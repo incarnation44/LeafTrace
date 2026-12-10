@@ -19,7 +19,7 @@ import { makeSampleLeaf } from './sample.js';
 import { clampView, panBy, zoomAt } from './zoom.js';
 import { qcItems, qcVerdict } from './qc_text.js';
 import {
-  buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, newId, summaryText, toCsv, toJsonl, toRecord32, toTsv,
+  buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, newId, summaryText, toCsv, toJsonl, toRecord32, toRecordJson, toTsv,
 } from './record.js';
 
 const $ = (id) => document.getElementById(id);
@@ -299,7 +299,7 @@ function renderBatch() {
     tr.tabIndex = it.status === 'done' ? 0 : -1;
     const q = it.quant;
     const ok = q && q.status === 'ok';
-    const flags = (it.qcFlags || []).filter((f) => f !== 'GATE_ZEROED');
+    const flags = it.qcFlags || [];
     const cells = [
       String(it.idx + 1),
       it.name,
@@ -333,9 +333,9 @@ function saveBatchCsv() {
   download(new Blob([batchCsv(items)], { type: 'text/csv' }), `leaftrace_batch_${state.runId}.csv`);
 }
 
-// 요약 인쇄는 끝난 여러 장 계측과 지금 보고 있는 결과(리포트 첫 쪽)가 둘 다 있을 때만
+// 요약 인쇄는 여러 장 계측이 끝나고 끝난 항목이 있으면 켠다. 보고 있는 단건 결과가 있으면 첫 쪽에 함께 싣는다.
 function syncBatchPrint() {
-  $('batchPrint').disabled = !(state.last && !state.batch.queue && state.batch.items.some((i) => i.status === 'done'));
+  $('batchPrint').disabled = !(!state.batch.queue && state.batch.items.some((i) => i.status === 'done'));
 }
 
 function currentMode() {
@@ -451,7 +451,7 @@ function showResult() {
   $('workSize').textContent = `${result.workW}×${result.workH}`;
   $('workSrc').textContent = `원본 ${image.width}×${image.height}`;
   setGauge(q);
-  showQc(result.qcFlags, state.last.gate);
+  showQc(result.qcFlags, state.last.gate, state.last.record32 && state.last.record32.engine === 'wasm_rule');
   showSensitivity();
   for (const id of ['saveJson', 'savePng', 'saveCsv', 'saveJsonl', 'copyTsv', 'printReport']) $(id).disabled = false;
   syncBatchPrint();
@@ -516,7 +516,7 @@ function updateSensDot() {
     : '-';
 }
 
-function showQc(flags, gate = null) {
+function showQc(flags, gate = null, rule = false) {
   const verdict = gate && gate.allow === false ? 'exclude' : qcVerdict(flags);
   $('qcVerdict').textContent = gate && gate.allow === false
     ? `측정 보류: ${gate.reasons.join(', ') || '입력 조건 확인 필요'}`
@@ -524,7 +524,7 @@ function showQc(flags, gate = null) {
   $('qcVerdict').dataset.state = verdict;
   const ul = $('qcList');
   ul.replaceChildren();
-  for (const it of qcItems(flags)) {
+  for (const it of qcItems(flags, { rule })) {
     const li = document.createElement('li');
     li.dataset.state = it.state;
     li.title = it.guide || it.text;
@@ -633,8 +633,22 @@ function canvasUrl(canvas, maxSide = 900) {
 }
 
 // 단건 인쇄는 결과 1장만. 여러 장 요약은 여러 장 표의 '요약 인쇄'에서만 붙인다(2쪽부터).
+function batchRows() {
+  return state.batch.items.filter((i) => i.status === 'done').map((i) => ({
+    thumb: i.thumb,
+    name: i.name,
+    ratio: i.quant.status === 'ok' ? formatPct(i.quant.ratio_pct) : '-',
+    grade: i.quant.status === 'ok' ? i.quant.grade : '-',
+    verdict: VERDICT_SHORT[itemVerdict(i)] + (i.qcFlags && i.qcFlags.length ? ` (${i.qcFlags.join(', ')})` : ''),
+  }));
+}
+
 function buildReport(withBatch = false) {
-  if (!state.last) return;
+  if (!state.last) {
+    // 단건 계측 없이 여러 장만 돌렸으면 요약 표만 싣는다
+    if (withBatch) renderReport(document, $('report'), null, null, batchRows());
+    return;
+  }
   const { result, record32, gate } = state.last;
   const { workW: w, workH: h } = result;
   const over = document.createElement('canvas');
@@ -642,13 +656,7 @@ function buildReport(withBatch = false) {
   const images = { original: canvasUrl($('viewBase')), overlay: canvasUrl(over) };
   over.width = 0;
   over.height = 0;
-  const batch = !withBatch ? null : state.batch.items.filter((i) => i.status === 'done').map((i) => ({
-    thumb: i.thumb,
-    name: i.name,
-    ratio: i.quant.status === 'ok' ? formatPct(i.quant.ratio_pct) : '-',
-    grade: i.quant.status === 'ok' ? i.quant.grade : '-',
-    verdict: VERDICT_SHORT[itemVerdict(i)] + (i.qcFlags && i.qcFlags.length ? ` (${i.qcFlags.filter((f) => f !== 'GATE_ZEROED').join(', ')})` : ''),
-  }));
+  const batch = withBatch ? batchRows() : null;
   renderReport(document, $('report'), buildReportModel({ record32, qcFlags: result.qcFlags, gate }), images, batch);
 }
 
@@ -726,18 +734,11 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/** 기록 JSON: CSV·JSONL과 같은 32열 정본 한 건(측정 시점 그대로). 규칙 엔진 폴백에서도 그대로 저장된다. */
 function saveJson() {
   if (!state.last) return;
-  const { image, result, mc } = state.last;
-  const rec = buildRecord({
-    file: { name: image.name, sha256: image.sha256 },
-    image,
-    result,
-    engine: state.engine,
-    backendName: state.backend.name,
-    meanConfidence: mc,
-  });
-  download(new Blob([JSON.stringify(rec, null, 2)], { type: 'application/json' }), `leaftrace_${image.sha256.slice(0, 12)}.json`);
+  const { image, record32 } = state.last;
+  download(new Blob([toRecordJson(record32)], { type: 'application/json' }), `leaftrace_${image.sha256.slice(0, 12)}.json`);
 }
 
 /** 32열 정본 CSV(UTF-8, BOM 없음, 수식 시작 문자 앞 작은따옴표). */

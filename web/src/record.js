@@ -82,18 +82,18 @@ export function buildRecord({ file, image, result, engine, backendName, meanConf
     analyze_ms: round3(result.timings.analyze_ms),
     disclaimer_code: DISCLAIMER_CODE,
     engine: ENGINE,
-    model_sha: engine.modelSha256,
+    model_sha: engine && engine.modelSha256 ? engine.modelSha256 : null,
     extra: {
       grade_ambig: q.grade_ambig,
       ort_infer_ms: round3(result.timings.ort_infer_ms),
       decode_resize_ms: round3(result.timings.resize_ms),
       mean_confidence: Math.round(meanConfidence * 10000) / 10000,
-      model_sha16: engine.modelSha256.slice(0, 16),
+      model_sha16: engine && engine.modelSha256 ? engine.modelSha256.slice(0, 16) : null,
       postprocess: backendName,
-      wasm_threads: engine.threads,
-      cross_origin_isolated: engine.isolated,
-      ort_web_version: engine.ortVersion,
-      unet_input_hw: engine.inputHW,
+      wasm_threads: engine ? engine.threads : null,
+      cross_origin_isolated: engine ? engine.isolated : null,
+      ort_web_version: engine ? engine.ortVersion : null,
+      unet_input_hw: engine ? engine.inputHW : null,
       ...(qc ? { qc_flags_available: true } : { qc_flags_available: false, qc_flags_missing: [...QC_FLAGS_NOT_COMPUTED] }),
     },
   };
@@ -156,6 +156,14 @@ export function toTsv(records) {
   const lines = [COLS.join('\t')];
   for (const r of records) lines.push(COLS.map((c) => cell(r[c])).join('\t'));
   return `${lines.join('\r\n')}\r\n`;
+}
+
+/**
+ * '기록 JSON' 내보내기: CSV·JSONL과 같은 32열 정본 한 건(COLS 순서, 측정 시점 ts_utc 그대로).
+ * 규칙 엔진 폴백처럼 모델이 없어도 record32만 있으면 만든다.
+ */
+export function toRecordJson(record32) {
+  return `${JSON.stringify(Object.fromEntries(COLS.map((c) => [c, record32[c] ?? null])), null, 2)}\n`;
 }
 
 /** 32열 JSONL(한 줄에 기록 하나, COLS 순서). */

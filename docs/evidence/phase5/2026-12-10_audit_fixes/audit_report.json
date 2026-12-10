@@ -1,0 +1,60 @@
+{
+  "ruleFallback": {
+    "engine": "wasm_rule",
+    "model_sha": null,
+    "qc_flags": "BLUR,GATE_ZEROED",
+    "json_keys_equal_cols": true,
+    "json_key_count": 32,
+    "json_equals_jsonl": true,
+    "json_ts_equals_record": true,
+    "json_model_sha": null,
+    "qc": {
+      "verdict": "품질 주의: 값은 기록하되 촬영 조건을 확인하세요",
+      "verdictState": "warn",
+      "items": [
+        "!초점초점이 흐립니다 · 잎에 초점을 맞추고 흔들리지 않게 다시 찍기",
+        "✓노출통과",
+        "✓색통과",
+        "✓반사광통과",
+        "✓잎 수통과",
+        "✓배경통과",
+        "✓가장자리통과",
+        "✓구간 경계통과",
+        "!게이트약하고 흐린 병반 신호를 0으로 처리했습니다 · 사진에서 직접 확인하고 필요하면 다시 찍기"
+      ]
+    },
+    "errors": [
+      "console Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  "unetJson": {
+    "engine": "wasm_unet",
+    "model_sha16": "16c7e39e334a3276",
+    "keys_equal_cols": true,
+    "equals_jsonl": true,
+    "ts_equals_record": true,
+    "gateRow": "–게이트해당 없음",
+    "errors": []
+  },
+  "batchOnly": {
+    "files": 3,
+    "before": {
+      "last": false,
+      "batchPrintDisabled": true
+    },
+    "after": {
+      "last": false,
+      "batchPrintDisabled": false
+    },
+    "report": {
+      "printCalls": 1,
+      "batchSections": 1,
+      "firstPage": 1,
+      "rows": 3,
+      "thumbs": 3,
+      "notice": "NON_DIAGNOSTIC_V1 · 진단 도구가 아닙니다. 사진 속 잎 면적 중 병반처럼 보이는 영역의 비율을 재서 기록한 측정값이며, 잎의 상태를 판정하거나 관리 방법을 권하지 않습니다. 면적 구간 G0~G4는 비율을 나눈 기록용 구간입니다.",
+      "pages": 1
+    },
+    "errors": []
+  }
+}

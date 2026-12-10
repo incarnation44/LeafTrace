@@ -447,6 +447,7 @@ body.present .hero-value { font-size: 64px; }
   .rep-single > * { break-inside: avoid; }
   .rep-notice { margin-top: 5pt; padding: 3pt 5pt; border: 0.3mm solid #000; font-size: 8pt; break-inside: avoid; }
   .rep-batch { break-before: page; }
+  .rep-batch-first { break-before: auto; }
   .rep-table { width: 100%; border-collapse: collapse; font-size: 8pt; }
   .rep-table th, .rep-table td { border-bottom: 0.2mm solid #bbb; padding: 1pt 4pt; text-align: left; vertical-align: middle; }
   .rep-table tr { break-inside: avoid; }

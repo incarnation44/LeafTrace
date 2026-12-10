@@ -1908,6 +1908,17 @@ def test_area_loss_options_are_registered() -> None:
     assert args.loss == "nd02_area_ce2"
 
 
+def test_manifest_class_weights_follow_the_loss() -> None:
+    """The exported manifest records the CE weights the loss really used (C3: 1, 1, 2)."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_manifest_weights")
+    assert module.loss_class_weights("nd02_area_ce2") == (1.0, 1.0, 2.0)
+    for loss in ("nd02", "nd02_area"):
+        assert module.loss_class_weights(loss) == module.CLASS_WEIGHTS == (1.0, 1.0, 4.0)
+    src = TRAIN_SCRIPT.read_text(encoding="utf-8")
+    assert '"class_weights": list(CLASS_WEIGHTS)' not in src
+    assert 'loss_class_weights(str(checkpoint.get("loss")' in src
+
+
 def test_area_loss_penalises_ratio_error() -> None:
     """The area term is zero for a perfect map and grows with the lesion-ratio error."""
     torch = pytest.importorskip("torch")
