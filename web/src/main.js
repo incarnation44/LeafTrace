@@ -10,6 +10,7 @@ import { DEFAULT_ALPHA, renderOverlay } from './overlay.js';
 import { meanConfidence, thresholdLesionStats } from './pipeline.js';
 import { loadPostprocessBackend } from './postprocess.js';
 import { pushHistory } from './history.js';
+import { parsePrefs, PREF_KEY, PREF_MODES, serializePrefs } from './prefs.js';
 import { batchCsv, createBatchQueue, filterItems, itemVerdict, sortItems } from './batch.js';
 import { applyGates } from './gate.js';
 import { sensitivityCurve, sparklinePath, sparklinePoint, sparklineY } from './sensitivity.js';
@@ -18,7 +19,7 @@ import { makeSampleLeaf } from './sample.js';
 import { clampView, panBy, zoomAt } from './zoom.js';
 import { qcItems, qcVerdict } from './qc_text.js';
 import {
-  buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, newId, summaryText, toCsv, toJsonl, toRecord32,
+  buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, newId, summaryText, toCsv, toJsonl, toRecord32, toTsv,
 } from './record.js';
 
 const $ = (id) => document.getElementById(id);
@@ -314,7 +315,7 @@ function renderBatch() {
       tr.append(td);
     });
     if (it.status === 'done') {
-      const open = () => onFile(it.file);
+      const open = () => { b.cursor = it; onFile(it.file); };
       tr.addEventListener('click', open);
       tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') open(); });
     }
@@ -452,7 +453,7 @@ function showResult() {
   setGauge(q);
   showQc(result.qcFlags, state.last.gate);
   showSensitivity();
-  for (const id of ['saveJson', 'savePng', 'saveCsv', 'saveJsonl', 'printReport']) $(id).disabled = false;
+  for (const id of ['saveJson', 'savePng', 'saveCsv', 'saveJsonl', 'copyTsv', 'printReport']) $(id).disabled = false;
   syncBatchPrint();
   const hasProb = Boolean(result.masks.lesionProb);
   const xr = document.querySelector('input[name="mode"][value="xray"]');
@@ -746,6 +747,18 @@ function saveCsv() {
   download(new Blob([toCsv([record32])], { type: 'text/csv' }), `leaftrace_${image.sha256.slice(0, 12)}.csv`);
 }
 
+/** 32열을 탭 구분으로 클립보드에 복사(엑셀·시트에 붙여 넣기). 파일 CSV는 그대로 둔다. */
+async function copyTsv() {
+  if (!state.last) return;
+  const text = toTsv([state.last.record32]);
+  try {
+    await navigator.clipboard.writeText(text);
+    setStatus('32열 표를 복사했습니다. 엑셀·시트에 붙여 넣으세요.', 'ok');
+  } catch {
+    setStatus('클립보드에 쓰지 못했습니다. 32열 CSV를 내려받아 주세요.', 'error');
+  }
+}
+
 function saveJsonl() {
   if (!state.last) return;
   const { image, record32 } = state.last;
@@ -805,6 +818,120 @@ function setOnline() {
   setBadge('badgeNet', on ? '온라인' : '오프라인', on ? 'ok' : 'warn');
 }
 
+// ── 화면 설정 기억: 보기 방식·진하기·윤곽선만(다크 모드는 theme.js). 사진·픽셀·결과는 저장하지 않는다 ──
+
+function loadPrefs() {
+  let p = {};
+  try { p = parsePrefs(localStorage.getItem(PREF_KEY)); } catch { /* 저장소 막힘 */ }
+  if (p.mode) document.querySelector(`input[name="mode"][value="${p.mode}"]`).checked = true;
+  if (p.alpha !== undefined) $('alpha').value = String(p.alpha);
+  if (p.outline !== undefined) $('outline').checked = p.outline;
+}
+
+function savePrefs() {
+  const p = { mode: currentMode(), alpha: Number($('alpha').value), outline: $('outline').checked };
+  try { localStorage.setItem(PREF_KEY, serializePrefs(p)); } catch { /* 무시 */ }
+}
+
+function setMode(mode) {
+  const r = document.querySelector(`input[name="mode"][value="${mode}"]`);
+  if (!r || r.disabled) return;
+  r.checked = true;
+  drawStage();
+  savePrefs();
+}
+
+/** ←/→: 여러 장 표(보이는 순서)가 있으면 그 안에서, 없으면 최근 계측 안에서 넘긴다. */
+function step(dir) {
+  if (state.busy) return;
+  const b = state.batch;
+  const rows = $('batch').hidden ? [] : sortItems(filterItems(b.items, b.filter), b.sort, b.dir).filter((i) => i.status === 'done');
+  if (rows.length) {
+    const cur = rows.findIndex((i) => i === b.cursor);
+    const next = rows[Math.min(rows.length - 1, Math.max(0, cur < 0 ? 0 : cur + dir))];
+    if (next === b.cursor && cur >= 0) return;
+    b.cursor = next;
+    onFile(next.file);
+    return;
+  }
+  const h = state.history;
+  if (!h.length) return;
+  const cur = h.findIndex((e) => state.last && e.id === state.last.id);
+  const k = Math.min(h.length - 1, Math.max(0, cur + dir));
+  if (k === cur) return;
+  showError('');
+  state.last = h[k];
+  showResult();
+}
+
+function setPresent(on) {
+  document.body.classList.toggle('present', on);
+  window.dispatchEvent(new Event('resize'));
+}
+
+function setPeek(on) {
+  $('stageView').classList.toggle('peek', on);
+}
+
+function wireKeys() {
+  const typing = (t) => t && (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName)
+    || (t.tagName === 'INPUT' && !['radio', 'checkbox', 'button'].includes(t.type)));
+  window.addEventListener('keydown', (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || typing(ev.target)) return;
+    const k = ev.key;
+    if (k === 'Escape' && document.body.classList.contains('present')) { setPresent(false); return; }
+    if (!state.last) return;
+    if (k >= '1' && k <= '4') { setMode(PREF_MODES[Number(k) - 1]); ev.preventDefault(); return; }
+    if (k === 'o' || k === 'O') { $('outline').checked = !$('outline').checked; drawStage(); savePrefs(); return; }
+    if (k === 'p' || k === 'P') { setPresent(!document.body.classList.contains('present')); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      if (ev.target && ev.target.tagName === 'INPUT') return; // 라디오·체크는 원래 동작
+      step(k === 'ArrowLeft' ? -1 : 1);
+      ev.preventDefault();
+      return;
+    }
+    if (k === ' ' && !(ev.target && /^(BUTTON|SUMMARY|INPUT)$/.test(ev.target.tagName))) {
+      ev.preventDefault();
+      if (!ev.repeat) setPeek(true);
+    }
+  });
+  window.addEventListener('keyup', (ev) => { if (ev.key === ' ') setPeek(false); });
+  window.addEventListener('blur', () => setPeek(false));
+}
+
+/** 창 어디에 놓아도, Ctrl+V로 붙여 넣어도 바로 계측한다(사진 파일만). */
+function wireGlobalInput() {
+  const imagesOf = (list) => Array.from(list || []).filter((f) => f && /^image\//.test(f.type));
+  const hasFiles = (ev) => ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files');
+  let depth = 0;
+  window.addEventListener('dragenter', (ev) => {
+    if (!hasFiles(ev)) return;
+    depth += 1;
+    document.body.classList.add('dragging');
+  });
+  window.addEventListener('dragleave', () => {
+    depth = Math.max(0, depth - 1);
+    if (!depth) document.body.classList.remove('dragging');
+  });
+  window.addEventListener('dragover', (ev) => { if (hasFiles(ev)) ev.preventDefault(); });
+  window.addEventListener('drop', (ev) => {
+    if (!hasFiles(ev)) return;
+    ev.preventDefault();
+    depth = 0;
+    document.body.classList.remove('dragging');
+    const fs = imagesOf(ev.dataTransfer.files);
+    if (fs.length) onFiles(fs);
+  });
+  window.addEventListener('paste', (ev) => {
+    const t = ev.target;
+    if (t && (t.isContentEditable || /^(TEXTAREA|INPUT)$/.test(t.tagName))) return;
+    const fs = imagesOf(ev.clipboardData && ev.clipboardData.files);
+    if (!fs.length) return;
+    ev.preventDefault();
+    onFiles(fs);
+  });
+}
+
 function wire() {
   $('pickFile').addEventListener('click', () => $('fileInput').click());
   $('pickCamera').addEventListener('click', () => $('cameraInput').click());
@@ -815,9 +942,11 @@ function wire() {
       onFiles(fs);
     });
   }
-  for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', drawStage);
+  loadPrefs();
+  for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', () => { drawStage(); savePrefs(); });
   $('alpha').addEventListener('input', drawStage);
-  $('outline').addEventListener('change', drawStage);
+  $('alpha').addEventListener('change', savePrefs);
+  $('outline').addEventListener('change', () => { drawStage(); savePrefs(); });
   $('xrayThr').addEventListener('input', drawStage);
   for (const btn of document.querySelectorAll('#xrayBar .chip')) {
     btn.addEventListener('click', () => {
@@ -830,6 +959,7 @@ function wire() {
   $('savePng').addEventListener('click', savePng);
   $('saveCsv').addEventListener('click', saveCsv);
   $('saveJsonl').addEventListener('click', saveJsonl);
+  $('copyTsv').addEventListener('click', copyTsv);
   $('batchCsv').addEventListener('click', saveBatchCsv);
   $('printReport').addEventListener('click', () => printReport(false));
   $('batchPrint').addEventListener('click', () => printReport(true));
@@ -850,14 +980,8 @@ function wire() {
       renderBatch();
     });
   }
-  const drop = $('drop');
-  drop.addEventListener('dragover', (ev) => { ev.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', (ev) => {
-    ev.preventDefault();
-    drop.classList.remove('over');
-    onFiles(ev.dataTransfer.files);
-  });
+  wireGlobalInput();
+  wireKeys();
   window.addEventListener('online', setOnline);
   window.addEventListener('offline', setOnline);
   setOnline();

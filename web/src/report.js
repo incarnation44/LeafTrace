@@ -84,8 +84,12 @@ export function renderReport(doc, root, model, images, batch = null) {
     figs.append(f);
   }
   root.append(figs);
+  // 핵심 한 줄: 큰 숫자(비율) 하나와 보조 값 둘로 나눠 읽기 쉽게
   const kv = el(doc, 'p', { class: 'rep-hero' });
-  kv.textContent = `병반 면적 비율 ${model.ratio} · 불확실 범위 ${model.range} · 면적 구간 ${model.grade}`;
+  kv.append(
+    el(doc, 'span', {}, '병반 면적 비율 '), el(doc, 'b', {}, model.ratio),
+    el(doc, 'span', {}, `불확실 범위 ${model.range}`), el(doc, 'span', {}, `면적 구간 ${model.grade}`),
+  );
   root.append(kv);
   root.append(el(doc, 'h2', {}, `사진 품질 점검 9종 · ${VERDICT[model.verdict] || model.verdict}`));
   if (model.gateReasons.length) root.append(el(doc, 'p', {}, `측정 보류: ${model.gateReasons.join(', ')}`));
