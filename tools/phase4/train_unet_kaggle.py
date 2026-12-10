@@ -700,6 +700,11 @@ def checkpoint_backbone(checkpoint: dict[str, object]) -> tuple[str, str]:
     return arch, encoder
 
 
+def loss_class_weights(loss: str) -> tuple[float, ...]:
+    """CE class weights actually used by ``loss`` (recorded in the model manifest)."""
+    return AREA_CE2_WEIGHTS if str(loss) == "nd02_area_ce2" else CLASS_WEIGHTS
+
+
 def checkpoint_seed(checkpoint: dict[str, object], fallback: int) -> int:
     """Training seed stored in a checkpoint; ``fallback`` (``--seed``) for old ones."""
     value = checkpoint.get("seed")
@@ -2664,7 +2669,9 @@ def run_export(args: argparse.Namespace) -> dict[str, object]:
             "mean": list(IMAGENET_MEAN),
             "std": list(IMAGENET_STD),
             "classes": ["background", "healthy_leaf", "lesion"],
-            "class_weights": list(CLASS_WEIGHTS),
+            "class_weights": list(
+                loss_class_weights(str(checkpoint.get("loss") or getattr(args, "loss", "nd02")))
+            ),
             "opset_version": OPSET_VERSION,
             "sha256": sha256_file(onnx_path),
             "size_bytes": onnx_path.stat().st_size,
