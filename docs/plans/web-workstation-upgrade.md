@@ -174,3 +174,19 @@ Python 정본 `src/leaftrace/core`는 고치지 않는다. 런타임 의존성�
 1. **`lt_unet_post` 입력**: 계약서대로 logits 입력 + Rust 확대(허용 범위 먼저 고정). 대조가 허용 범위를 못 맞추면 JS 마스크를 받는 방식으로 좁힌다.
 2. **E2E 도구**: Playwright를 저장소 밖 `<작업 폴더>\e2e_tools`에 로컬 설치(전역 아님). 승인됨.
 3. **QC "제외 권장" 범위**: `MULTI_LEAF`·`LEAF_TOUCHES_BORDER`만. 승인됨.
+
+## 6. 12MP 디코드 Worker 분리(2026-12-10)
+
+- 바꾼 것: 사진 디코드·RGBA→RGB·작업 크기 축소(`resizeAreaInt` 그대로)를 모듈 Worker(`web/src/decode_worker.js`)로 옮겼다. 작업 크기 RGB 버퍼는 Transferable로 넘긴다. `analyzeRgb`는 `workW`가 있으면 다시 줄이지 않으며, 32열 `image_w`·`image_h`는 원본 크기를 유지한다. Worker를 만들 수 없거나 Worker가 죽으면 메인 스레드 디코드로 돌아간다(`web/src/decode_client.js`). 추론과 후처리 사이, 계측과 화면 그리기 사이에 이벤트 루프에 한 번씩 양보한다.
+- 결과 동일성: `web/test/decode_worker.test.mjs`. JS 후처리와 Rust `lt_unet_post`(wasm SHA-256 `ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046`) 모두 축소본 입력과 원본 입력의 마스크·정량·32열 값(시간 열 제외)·QC가 같다. 규칙 엔진(`lt_analyze`)도 같은 방식으로 대조해 32열·QC·마스크가 같았다. 단, `extra_json.decode_resize_ms`는 Rust 안에서 잰 값이라 축소본 입력이면 0에 가깝다.
+- 실측(Edge 헤드리스, 6스레드, crossOriginIsolated, 모델 r0 s27 `204221627ed41092c3ddc05d6b8c7dbfc7d653dc7c3d535a92b4f0bf0d5531e5`, 12MP 입력 4000×3000 JPEG `f18118c28ab984d542cc4bc380c7df8a7735bfc45d7774994e516b65c24b0da9`, 1회 데우기 뒤 3회):
+
+| 빌드 | Long Task 최대(ms) | Long Task 합(ms) | decode_mode |
+|---|---|---|---|
+| main `20b5679` | 545 / 434 / 414 | 545 / 434 / 414 | (메인 스레드) |
+| 이 변경 | 78 / 91 / 86 | 223 / 243 / 232 | worker |
+
+- 같은 빌드의 단건 추론+후처리 P95(12회) 69.7 ms, 콘솔 오류 0, 오프라인·모바일·배치 3장·모델 실패 복구 통과.
+- 재현:
+  - `node web/scripts/build.mjs --model <r0 s27 ONNX> --wasm <lt_core.wasm> --out <작업 폴더>/dist_new`
+  - `NODE_PATH=<작업 폴더>/e2e_tools/node_modules PW_CHANNEL=msedge node web/scripts/e2e.mjs <작은 사진> --dist <작업 폴더>/dist_new --repeat 12 --freeze <12MP 사진>`

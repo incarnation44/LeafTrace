@@ -1,7 +1,7 @@
 // 사진 파일을 sRGB 8비트 3채널 배열로 읽는다.
 // Python(decode_bytes_srgb)처럼 EXIF 방향은 적용하고 ICC 색 변환은 하지 않는다.
 
-import { checkImageBounds } from './pipeline.js';
+import { checkImageBounds, resizeAreaInt, workSize } from './pipeline.js';
 import { sha256Hex } from './engine.js';
 
 export class ImageError extends Error {
@@ -62,6 +62,24 @@ export async function decodeImageFile(file) {
     bitmap.close();
   }
   return { rgb: rgbaToRgb(rgba), width, height, name: file.name || 'image', sha256 };
+}
+
+/**
+ * 원본 RGB를 작업 크기(긴 변 WORK_LONG_SIDE_PX)로 줄인다. 축소는 pipeline.resizeAreaInt 그대로다.
+ * 돌려주는 값의 width·height는 원본 크기(32열 image_w·image_h), rgb는 workW×workH 작업 RGB다.
+ * analyzeRgb는 workW가 있으면 다시 줄이지 않는다. resizeMs는 decode_resize_ms로 기록된다.
+ */
+export function reduceToWork(image, now = () => performance.now()) {
+  const { rgb, width, height } = image;
+  const t0 = now();
+  const [tw, th] = workSize(width, height);
+  const work = tw === width && th === height ? rgb : resizeAreaInt(rgb, width, height, tw, th);
+  return { ...image, rgb: work, width, height, workW: tw, workH: th, resizeMs: now() - t0 };
+}
+
+/** 디코드 후 작업 크기로 줄인 사진(Worker와 메인 스레드 폴백이 함께 쓴다). */
+export async function decodeAndReduce(file) {
+  return reduceToWork(await decodeImageFile(file));
 }
 
 export const IMAGE_ERROR_TEXT = Object.freeze({
