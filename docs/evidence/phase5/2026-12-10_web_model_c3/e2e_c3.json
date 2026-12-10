@@ -1,0 +1,448 @@
+{
+  "url": "http://127.0.0.1:8838/",
+  "image": "D:/LeafTrace_work/demo_samples/batch_3장/2_septoria.jpg",
+  "dist": "D:\\LeafTrace_work\\ui_verify\\dist_c3",
+  "browser": "158.0.4370.61",
+  "repeat": 12,
+  "online": {
+    "quant": {
+      "grade": "G1",
+      "grade_ambig": false,
+      "leaf_px": 27185,
+      "lesion_count": 16,
+      "lesion_px": 1080,
+      "ratio_hi": 4.204525,
+      "ratio_lo": 3.582858,
+      "ratio_pct": 3.972779,
+      "status": "ok"
+    },
+    "qc_flags": [],
+    "record_engine": "wasm_unet",
+    "work": [
+      256,
+      256
+    ],
+    "timings": {
+      "resize_ms": 0.0949999988079071,
+      "preprocess_ms": 5.6900000013411045,
+      "ort_infer_ms": 125.21499999985099,
+      "postprocess_ms": 32.16499999910593,
+      "analyze_ms": 163.07000000029802,
+      "total_ms": 163.16499999910593
+    },
+    "mid_px": 1080,
+    "engine": {
+      "threads": 6,
+      "isolated": true,
+      "sha": "16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149",
+      "ort": "1.31.1",
+      "inputHW": [
+        256,
+        256
+      ]
+    },
+    "cross_origin_isolated": true,
+    "backend": "rust_wasm 0.1.0",
+    "ui": {
+      "ratio": "4.0%",
+      "summary": "잎 면적 중 병반으로 보이는 영역은 약 4.0%입니다.",
+      "engineInfo": "모델 16c7e39e334a3276 · wasm 스레드 6 · 교차 출처 격리 켜짐 · 후처리 rust_wasm 0.1.0 · onnxruntime-web 1.31.1 · 입력 256×256"
+    },
+    "repeat_timings": [
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 1.6849999986588955,
+        "ort_infer_ms": 51.66500000283122,
+        "postprocess_ms": 7.125,
+        "analyze_ms": 60.475000001490116,
+        "total_ms": 60.57000000029802
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 0.9400000013411045,
+        "ort_infer_ms": 54.75999999791384,
+        "postprocess_ms": 14.550000000745058,
+        "analyze_ms": 70.25,
+        "total_ms": 70.3449999988079
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 2.8099999986588955,
+        "ort_infer_ms": 56.060000002384186,
+        "postprocess_ms": 7.679999999701977,
+        "analyze_ms": 66.55000000074506,
+        "total_ms": 66.64499999955297
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 4.114999998360872,
+        "ort_infer_ms": 54.42500000074506,
+        "postprocess_ms": 10.055000003427267,
+        "analyze_ms": 68.5950000025332,
+        "total_ms": 68.6900000013411
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 4.010000001639128,
+        "ort_infer_ms": 54.20499999821186,
+        "postprocess_ms": 15.660000000149012,
+        "analyze_ms": 73.875,
+        "total_ms": 73.9699999988079
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 0.9649999998509884,
+        "ort_infer_ms": 48.40500000119209,
+        "postprocess_ms": 14.925000000745058,
+        "analyze_ms": 64.29500000178814,
+        "total_ms": 64.39000000059605
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 1.4149999991059303,
+        "ort_infer_ms": 50.28500000014901,
+        "postprocess_ms": 6.735000003129244,
+        "analyze_ms": 58.435000002384186,
+        "total_ms": 58.53000000119209
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 0.8249999992549419,
+        "ort_infer_ms": 49.57499999925494,
+        "postprocess_ms": 6.879999998956919,
+        "analyze_ms": 57.2799999974668,
+        "total_ms": 57.37499999627471
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 0.8399999998509884,
+        "ort_infer_ms": 51.41499999910593,
+        "postprocess_ms": 14.359999999403954,
+        "analyze_ms": 66.61499999836087,
+        "total_ms": 66.70999999716878
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 0.8550000004470348,
+        "ort_infer_ms": 49.96499999985099,
+        "postprocess_ms": 6.730000000447035,
+        "analyze_ms": 57.55000000074506,
+        "total_ms": 57.644999999552965
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 0.8599999994039536,
+        "ort_infer_ms": 45.019999999552965,
+        "postprocess_ms": 8.824999999254942,
+        "analyze_ms": 54.70499999821186,
+        "total_ms": 54.79999999701977
+      },
+      {
+        "resize_ms": 0.0949999988079071,
+        "preprocess_ms": 0.8350000008940697,
+        "ort_infer_ms": 52.625,
+        "postprocess_ms": 7.304999999701977,
+        "analyze_ms": 60.76500000059605,
+        "total_ms": 60.85999999940395
+      }
+    ],
+    "timing_stats_ms": {
+      "ort_infer": {
+        "n": 12,
+        "min": 45,
+        "median": 51.7,
+        "p95": 56.1,
+        "max": 56.1
+      },
+      "postprocess": {
+        "n": 12,
+        "min": 6.7,
+        "median": 8.8,
+        "p95": 15.7,
+        "max": 15.7
+      },
+      "infer_plus_post": {
+        "n": 12,
+        "min": 53.8,
+        "median": 63.3,
+        "p95": 69.9,
+        "max": 69.9
+      },
+      "analyze": {
+        "n": 12,
+        "min": 54.7,
+        "median": 64.3,
+        "p95": 73.9,
+        "max": 73.9
+      },
+      "total_with_resize": {
+        "n": 12,
+        "min": 54.8,
+        "median": 64.4,
+        "p95": 74,
+        "max": 74
+      }
+    },
+    "status_before": "준비됨. 사진을 고르거나 찍어 주세요."
+  },
+  "sw_controlled": true,
+  "offline": {
+    "quant": {
+      "grade": "G1",
+      "grade_ambig": false,
+      "leaf_px": 27185,
+      "lesion_count": 16,
+      "lesion_px": 1080,
+      "ratio_hi": 4.204525,
+      "ratio_lo": 3.582858,
+      "ratio_pct": 3.972779,
+      "status": "ok"
+    },
+    "qc_flags": [],
+    "record_engine": "wasm_unet",
+    "work": [
+      256,
+      256
+    ],
+    "timings": {
+      "resize_ms": 0.05000000074505806,
+      "preprocess_ms": 2.324999999254942,
+      "ort_infer_ms": 53.07499999925494,
+      "postprocess_ms": 12.269999999552965,
+      "analyze_ms": 67.66999999806285,
+      "total_ms": 67.7199999988079
+    },
+    "mid_px": 1080,
+    "engine": {
+      "threads": 6,
+      "isolated": true,
+      "sha": "16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149",
+      "ort": "1.31.1",
+      "inputHW": [
+        256,
+        256
+      ]
+    },
+    "cross_origin_isolated": true,
+    "backend": "rust_wasm 0.1.0",
+    "ui": {
+      "ratio": "4.0%",
+      "summary": "잎 면적 중 병반으로 보이는 영역은 약 4.0%입니다.",
+      "engineInfo": "모델 16c7e39e334a3276 · wasm 스레드 6 · 교차 출처 격리 켜짐 · 후처리 rust_wasm 0.1.0 · onnxruntime-web 1.31.1 · 입력 256×256"
+    },
+    "repeat_timings": [
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 0.9800000004470348,
+        "ort_infer_ms": 53.92999999970198,
+        "postprocess_ms": 8.935000002384186,
+        "analyze_ms": 63.8450000025332,
+        "total_ms": 63.895000003278255
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 0.9349999986588955,
+        "ort_infer_ms": 54.559999998658895,
+        "postprocess_ms": 10.17000000178814,
+        "analyze_ms": 65.66499999910593,
+        "total_ms": 65.71499999985099
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 1.9800000004470348,
+        "ort_infer_ms": 51.14000000059605,
+        "postprocess_ms": 7.275000002235174,
+        "analyze_ms": 60.395000003278255,
+        "total_ms": 60.44500000402331
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 2.1649999991059303,
+        "ort_infer_ms": 49.0950000025332,
+        "postprocess_ms": 10.83500000089407,
+        "analyze_ms": 62.0950000025332,
+        "total_ms": 62.145000003278255
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 0.8499999977648258,
+        "ort_infer_ms": 49.355000000447035,
+        "postprocess_ms": 9.469999998807907,
+        "analyze_ms": 59.67499999701977,
+        "total_ms": 59.724999997764826
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 0.8200000002980232,
+        "ort_infer_ms": 50.980000000447035,
+        "postprocess_ms": 7.790000002831221,
+        "analyze_ms": 59.59000000357628,
+        "total_ms": 59.64000000432134
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 0.9299999997019768,
+        "ort_infer_ms": 49.67500000074506,
+        "postprocess_ms": 8.009999997913837,
+        "analyze_ms": 58.61499999836087,
+        "total_ms": 58.66499999910593
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 2.7450000010430813,
+        "ort_infer_ms": 52.184999998658895,
+        "postprocess_ms": 7.285000000149012,
+        "analyze_ms": 62.21499999985099,
+        "total_ms": 62.26500000059605
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 3.494999997317791,
+        "ort_infer_ms": 53.32499999925494,
+        "postprocess_ms": 11.105000000447035,
+        "analyze_ms": 67.92499999701977,
+        "total_ms": 67.97499999776483
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 3.855000000447035,
+        "ort_infer_ms": 55.73999999836087,
+        "postprocess_ms": 10.985000003129244,
+        "analyze_ms": 70.58000000193715,
+        "total_ms": 70.63000000268221
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 1.5150000005960464,
+        "ort_infer_ms": 57.935000002384186,
+        "postprocess_ms": 7.4849999994039536,
+        "analyze_ms": 66.93500000238419,
+        "total_ms": 66.98500000312924
+      },
+      {
+        "resize_ms": 0.05000000074505806,
+        "preprocess_ms": 0.8850000016391277,
+        "ort_infer_ms": 55.20999999716878,
+        "postprocess_ms": 10.925000000745058,
+        "analyze_ms": 67.01999999955297,
+        "total_ms": 67.07000000029802
+      }
+    ],
+    "timing_stats_ms": {
+      "ort_infer": {
+        "n": 12,
+        "min": 49.1,
+        "median": 53.3,
+        "p95": 57.9,
+        "max": 57.9
+      },
+      "postprocess": {
+        "n": 12,
+        "min": 7.3,
+        "median": 9.5,
+        "p95": 11.1,
+        "max": 11.1
+      },
+      "infer_plus_post": {
+        "n": 12,
+        "min": 57.7,
+        "median": 62.9,
+        "p95": 66.7,
+        "max": 66.7
+      },
+      "analyze": {
+        "n": 12,
+        "min": 58.6,
+        "median": 63.8,
+        "p95": 70.6,
+        "max": 70.6
+      },
+      "total_with_resize": {
+        "n": 12,
+        "min": 58.7,
+        "median": 63.9,
+        "p95": 70.6,
+        "max": 70.6
+      }
+    },
+    "status_before": "준비됨. 사진을 고르거나 찍어 주세요.",
+    "navigator_online": false,
+    "offline_bar_visible": true
+  },
+  "console": [],
+  "batch": {
+    "files": 3,
+    "done": 3,
+    "error": 0,
+    "errors": [],
+    "rows": 3,
+    "wall_ms": 386,
+    "console_errors": []
+  },
+  "freeze": {
+    "image": "D:/LeafTrace_work/demo_samples/12MP_큰사진_4000x3000.jpg",
+    "runs": [
+      {
+        "wall_ms": 455,
+        "image": [
+          4000,
+          3000
+        ],
+        "long_tasks": 3,
+        "long_task_max_ms": 76,
+        "long_task_sum_ms": 197,
+        "timer_max_gap_ms": 123,
+        "timings": {
+          "resize_ms": 100.86500000208616,
+          "preprocess_ms": 21.769999999552965,
+          "ort_infer_ms": 54.309999998658895,
+          "postprocess_ms": 54.70500000193715,
+          "analyze_ms": 130.785000000149,
+          "total_ms": 231.65000000223517
+        },
+        "decode_mode": "worker"
+      },
+      {
+        "wall_ms": 1001,
+        "image": [
+          4000,
+          3000
+        ],
+        "long_tasks": 3,
+        "long_task_max_ms": 93,
+        "long_task_sum_ms": 231,
+        "timer_max_gap_ms": 173,
+        "timings": {
+          "resize_ms": 159.04000000283122,
+          "preprocess_ms": 39.17999999970198,
+          "ort_infer_ms": 54.20499999821186,
+          "postprocess_ms": 58.724999997764826,
+          "analyze_ms": 152.10999999567866,
+          "total_ms": 311.1499999985099
+        },
+        "decode_mode": "worker"
+      },
+      {
+        "wall_ms": 458,
+        "image": [
+          4000,
+          3000
+        ],
+        "long_tasks": 3,
+        "long_task_max_ms": 73,
+        "long_task_sum_ms": 200,
+        "timer_max_gap_ms": 129,
+        "timings": {
+          "resize_ms": 90.93500000238419,
+          "preprocess_ms": 19.11999999731779,
+          "ort_infer_ms": 54.105000000447035,
+          "postprocess_ms": 67.82999999821186,
+          "analyze_ms": 141.0549999959767,
+          "total_ms": 231.98999999836087
+        },
+        "decode_mode": "worker"
+      }
+    ],
+    "note": "첫 회는 데우기로 빼고 3회"
+  }
+}

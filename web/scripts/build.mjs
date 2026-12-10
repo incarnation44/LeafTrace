@@ -2,6 +2,7 @@
 //   node scripts/build.mjs [--model <모델.onnx 경로>] [--wasm <lt_core.wasm 경로>] [--out <폴더>]
 // 모델은 저장소에 넣지 않는다. --model(또는 LEAFTRACE_WEB_MODEL)을 주면 dist/model/로 복사하고
 // config.json에 SHA-256을 적는다. 주지 않으면 config.json의 modelUrl을 그대로 쓴다.
+// public/config.json에 고정한 배포 모델 해시(ADR-015)와 다르면 멈춘다. 실험용 다른 모델은 --allow-other-model.
 // --wasm(또는 LEAFTRACE_CORE_WASM)을 주면 Rust 코어를 dist/wasm/에 넣고 후처리를 'wasm'(QC 9종)으로
 // 켠다. 주지 않으면 JS 후처리(QC 미계산)로 빌드한다(Rust 없는 CI web job도 그대로 통과).
 import { createHash } from 'node:crypto';
@@ -51,6 +52,12 @@ const config = JSON.parse(readFileSync(join(ROOT, 'public', 'config.json'), 'utf
 config.ortBaseUrl = `./${ortRelDir}/`;
 if (modelPath) {
   const buf = readFileSync(modelPath);
+  const got = sha256(buf);
+  if (config.modelSha256 && config.modelSha256 !== got && !process.argv.includes('--allow-other-model')) {
+    console.error(`배포 모델 해시가 다릅니다: 고정 ${config.modelSha256.slice(0, 16)}…, 받은 파일 ${got.slice(0, 16)}…`);
+    console.error('실험용 다른 모델이면 --allow-other-model을 붙이세요(public/config.json, ADR-015).');
+    process.exit(1);
+  }
   mkdirSync(join(out, 'model'), { recursive: true });
   writeFileSync(join(out, MODEL_REL), buf);
   config.modelUrl = `./${MODEL_REL}`;
