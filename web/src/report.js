@@ -41,7 +41,7 @@ export function buildReportModel({ record32: r, qcFlags, gate }) {
     grade: r.grade ? `${r.grade} (${GRADE_RANGES[r.grade]})` : '-',
     verdict: blocked ? 'exclude' : qcVerdict(qcFlags),
     gateReasons: blocked ? gate.reasons : [],
-    qc: qcItems(qcFlags),
+    qc: qcItems(qcFlags, { rule: r.engine === 'wasm_rule' }),
     summary: REPORT_COLS.map((c) => [c, show(r[c])]),
   };
 }
@@ -63,6 +63,11 @@ function el(doc, tag, attrs = {}, text = null) {
  */
 export function renderReport(doc, root, model, images, batch = null) {
   root.replaceChildren();
+  if (!model) {
+    // 단건 결과 없이 여러 장만 계측했을 때: 요약 표만 첫 쪽부터
+    if (batch && batch.length) root.append(batchSection(doc, batch, DISCLAIMER_CODE, REPORT_NOTICE, true));
+    return;
+  }
   // 결과 1건은 A4 한 쪽 안에 묶는다. 여러 장 요약은 그 뒤 다음 쪽부터
   const top = root;
   root = el(doc, 'div', { class: 'rep-single' });
@@ -110,24 +115,26 @@ export function renderReport(doc, root, model, images, batch = null) {
   }
   root.append(sg);
   root.append(el(doc, 'p', { class: 'rep-notice' }, `${model.disclaimerCode} · ${model.notice}`));
-  if (batch && batch.length) {
-    // 여러 장 요약은 다음 쪽부터. 행마다 작은 썸네일(겹쳐 보기)
-    const sec = el(doc, 'section', { class: 'rep-batch' });
-    sec.append(el(doc, 'h2', {}, `여러 장 계측 요약(${batch.length}장)`));
-    const bt = el(doc, 'table', { class: 'rep-table' });
-    const head = el(doc, 'tr');
-    for (const h of ['겹쳐 보기', '파일', '병반 비율', '구간', '품질 점검']) head.append(el(doc, 'th', {}, h));
-    bt.append(head);
-    for (const row of batch) {
-      const tr = el(doc, 'tr');
-      const td = el(doc, 'td', { class: 'rep-thumb' });
-      if (row.thumb) td.append(el(doc, 'img', { src: row.thumb, alt: row.name }));
-      tr.append(td);
-      for (const c of [row.name, row.ratio, row.grade, row.verdict]) tr.append(el(doc, 'td', {}, c));
-      bt.append(tr);
-    }
-    sec.append(bt);
-    sec.append(el(doc, 'p', { class: 'rep-notice' }, `${model.disclaimerCode} · ${model.notice}`));
-    top.append(sec);
+  if (batch && batch.length) top.append(batchSection(doc, batch, model.disclaimerCode, model.notice, false));
+}
+
+/** 여러 장 요약 표(행마다 작은 썸네일). first면 첫 쪽부터, 아니면 다음 쪽부터. */
+function batchSection(doc, batch, code, notice, first) {
+  const sec = el(doc, 'section', { class: first ? 'rep-batch rep-batch-first' : 'rep-batch' });
+  sec.append(el(doc, 'h2', {}, `여러 장 계측 요약(${batch.length}장)`));
+  const bt = el(doc, 'table', { class: 'rep-table' });
+  const head = el(doc, 'tr');
+  for (const h of ['겹쳐 보기', '파일', '병반 비율', '구간', '품질 점검']) head.append(el(doc, 'th', {}, h));
+  bt.append(head);
+  for (const row of batch) {
+    const tr = el(doc, 'tr');
+    const td = el(doc, 'td', { class: 'rep-thumb' });
+    if (row.thumb) td.append(el(doc, 'img', { src: row.thumb, alt: row.name }));
+    tr.append(td);
+    for (const c of [row.name, row.ratio, row.grade, row.verdict]) tr.append(el(doc, 'td', {}, c));
+    bt.append(tr);
   }
+  sec.append(bt);
+  sec.append(el(doc, 'p', { class: 'rep-notice' }, `${code} · ${notice}`));
+  return sec;
 }
