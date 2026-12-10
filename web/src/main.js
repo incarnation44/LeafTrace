@@ -6,13 +6,13 @@ import { createEngine } from './engine.js';
 import { ratioToGaugePct } from './gauge.js';
 import { IMAGE_ERROR_TEXT } from './image.js';
 import { createDecoder } from './decode_client.js';
-import { renderOverlay } from './overlay.js';
+import { DEFAULT_ALPHA, renderOverlay } from './overlay.js';
 import { meanConfidence, thresholdLesionStats } from './pipeline.js';
 import { loadPostprocessBackend } from './postprocess.js';
 import { pushHistory } from './history.js';
 import { batchCsv, createBatchQueue, filterItems, itemVerdict, sortItems } from './batch.js';
 import { applyGates } from './gate.js';
-import { sensitivityCurve, sparklinePath, sparklinePoint } from './sensitivity.js';
+import { sensitivityCurve, sparklinePath, sparklinePoint, sparklineY } from './sensitivity.js';
 import { buildReportModel, renderReport } from './report.js';
 import { makeSampleLeaf } from './sample.js';
 import { clampView, panBy, zoomAt } from './zoom.js';
@@ -267,6 +267,7 @@ async function runBatch(files) {
   $('batch').hidden = false;
   $('batchCancel').disabled = false;
   $('batchCsv').disabled = true;
+  $('batchPrint').disabled = true;
   setStatus(`${files.length}장을 차례로 계측합니다…`);
   try {
     b.items = await queue.run(files);
@@ -280,6 +281,7 @@ async function runBatch(files) {
     b.queue = null;
     $('batchCancel').disabled = true;
     $('batchCsv').disabled = !b.items.some((i) => i.status === 'done');
+    syncBatchPrint();
     renderBatch();
   }
 }
@@ -328,6 +330,11 @@ function saveBatchCsv() {
   const items = state.batch.items;
   if (!items.some((i) => i.status === 'done')) return;
   download(new Blob([batchCsv(items)], { type: 'text/csv' }), `leaftrace_batch_${state.runId}.csv`);
+}
+
+// 요약 인쇄는 끝난 여러 장 계측과 지금 보고 있는 결과(리포트 첫 쪽)가 둘 다 있을 때만
+function syncBatchPrint() {
+  $('batchPrint').disabled = !(state.last && !state.batch.queue && state.batch.items.some((i) => i.status === 'done'));
 }
 
 function currentMode() {
@@ -387,7 +394,8 @@ function drawStage() {
   const alpha = Number($('alpha').value) / 100;
   const threshold = currentThreshold();
   const renderMode = mode === 'mask' ? 'mask' : mode === 'xray' ? 'xray' : 'overlay';
-  const top = renderOverlay(result.work, result.masks, w, h, { mode: renderMode, alpha, threshold });
+  const outline = $('outline').checked;
+  const top = renderOverlay(result.work, result.masks, w, h, { mode: renderMode, alpha, threshold, outline });
   putRgba($('view'), top, w, h);
   applySplit();
   updateXrayUI();
@@ -445,10 +453,12 @@ function showResult() {
   showQc(result.qcFlags, state.last.gate);
   showSensitivity();
   for (const id of ['saveJson', 'savePng', 'saveCsv', 'saveJsonl', 'printReport']) $(id).disabled = false;
+  syncBatchPrint();
   const hasProb = Boolean(result.masks.lesionProb);
   const xr = document.querySelector('input[name="mode"][value="xray"]');
   xr.disabled = !hasProb;
   if (!hasProb && xr.checked) document.querySelector('input[name="mode"][value="overlay"]').checked = true;
+  $('stageView').style.setProperty('--ar', String(result.workW / result.workH));
   resetZoom();
   drawBase();
   drawStage();
@@ -474,23 +484,34 @@ function showSensitivity() {
   }
   const curve = sensitivityCurve(result.masks.leaf, result.masks.lesionProb);
   state.last.sens = curve;
-  const d = sparklinePath(curve, SENS_W, SENS_H);
+  const d = sparklinePath(curve, SENS_W, SENS_H, 2, sensRecord());
   $('sens').hidden = !d;
   $('sensPath').setAttribute('d', d);
+  const rec = sensRecord();
+  const ry = rec === null ? -10 : sparklineY(curve, rec, SENS_H, 2, rec);
+  for (const k of ['y1', 'y2']) $('sensRec').setAttribute(k, ry);
   updateSensDot();
+}
+
+/** 기록값(32열 ratio_pct, 픽셀마다 확률이 가장 큰 분류 = argmax). 잎이 없으면 null. */
+function sensRecord() {
+  const q = state.last && state.last.result.quant;
+  return q && q.status === 'ok' ? q.ratio_pct : null;
 }
 
 function updateSensDot() {
   const curve = state.last && state.last.sens;
   if (!curve) return;
   const thr = Number($('xrayThr').value);
-  const p = sparklinePoint(curve, thr, SENS_W, SENS_H);
+  const rec = sensRecord();
+  const p = sparklinePoint(curve, thr, SENS_W, SENS_H, 2, rec);
   const dot = $('sensDot');
   dot.setAttribute('cx', p ? p.x : -10);
   dot.setAttribute('cy', p ? p.y : -10);
   const lo = curve.find((c) => c.thrPct === 35), hi = curve.find((c) => c.thrPct === 65), cur = curve.find((c) => c.thrPct === Math.round(thr / 5) * 5);
+  const recText = rec === null ? '' : `기록값 ${formatPct(rec)} · `;
   $('sensReadout').textContent = cur && cur.ratioPct !== null
-    ? `기준 ${thr}% → ${formatPct(cur.ratioPct)} · 35%~65% 사이 ${formatPct(hi.ratioPct)} ~ ${formatPct(lo.ratioPct)}`
+    ? `${recText}기준 ${thr}% → ${formatPct(cur.ratioPct)} · 35~65% ${formatPct(hi.ratioPct)} ~ ${formatPct(lo.ratioPct)}`
     : '-';
 }
 
@@ -610,16 +631,17 @@ function canvasUrl(canvas, maxSide = 900) {
   return url;
 }
 
-function buildReport() {
+// 단건 인쇄는 결과 1장만. 여러 장 요약은 여러 장 표의 '요약 인쇄'에서만 붙인다(2쪽부터).
+function buildReport(withBatch = false) {
   if (!state.last) return;
   const { result, record32, gate } = state.last;
   const { workW: w, workH: h } = result;
   const over = document.createElement('canvas');
-  putRgba(over, renderOverlay(result.work, result.masks, w, h, { mode: 'overlay', alpha: 0.55 }), w, h);
+  putRgba(over, renderOverlay(result.work, result.masks, w, h, { mode: 'overlay', alpha: DEFAULT_ALPHA }), w, h);
   const images = { original: canvasUrl($('viewBase')), overlay: canvasUrl(over) };
   over.width = 0;
   over.height = 0;
-  const batch = state.batch.items.filter((i) => i.status === 'done').map((i) => ({
+  const batch = !withBatch ? null : state.batch.items.filter((i) => i.status === 'done').map((i) => ({
     thumb: i.thumb,
     name: i.name,
     ratio: i.quant.status === 'ok' ? formatPct(i.quant.ratio_pct) : '-',
@@ -629,15 +651,17 @@ function buildReport() {
   renderReport(document, $('report'), buildReportModel({ record32, qcFlags: result.qcFlags, gate }), images, batch);
 }
 
-function printReport() {
-  buildReport();
+function printReport(withBatch = false) {
+  state.printBatch = withBatch;
+  buildReport(withBatch);
   window.print();
+  state.printBatch = false;
 }
 
 function makeThumb(entry, size = 160) {
   const { result } = entry;
   const src = document.createElement('canvas');
-  putRgba(src, renderOverlay(result.work, result.masks, result.workW, result.workH, { mode: 'overlay', alpha: 0.6 }), result.workW, result.workH);
+  putRgba(src, renderOverlay(result.work, result.masks, result.workW, result.workH, { mode: 'overlay', alpha: DEFAULT_ALPHA }), result.workW, result.workH);
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
@@ -749,6 +773,7 @@ function savePng() {
       mode: isXray ? 'xray' : 'overlay',
       alpha: Number($('alpha').value) / 100,
       threshold: thrPct / 100,
+      outline: $('outline').checked,
     }),
     w,
     h,
@@ -792,6 +817,7 @@ function wire() {
   }
   for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', drawStage);
   $('alpha').addEventListener('input', drawStage);
+  $('outline').addEventListener('change', drawStage);
   $('xrayThr').addEventListener('input', drawStage);
   for (const btn of document.querySelectorAll('#xrayBar .chip')) {
     btn.addEventListener('click', () => {
@@ -805,8 +831,9 @@ function wire() {
   $('saveCsv').addEventListener('click', saveCsv);
   $('saveJsonl').addEventListener('click', saveJsonl);
   $('batchCsv').addEventListener('click', saveBatchCsv);
-  $('printReport').addEventListener('click', printReport);
-  window.addEventListener('beforeprint', buildReport);
+  $('printReport').addEventListener('click', () => printReport(false));
+  $('batchPrint').addEventListener('click', () => printReport(true));
+  window.addEventListener('beforeprint', () => buildReport(Boolean(state.printBatch)));
   $('pickSample').addEventListener('click', onSample);
   $('emptySample').addEventListener('click', onSample);
   $('emptyPick').addEventListener('click', () => $('fileInput').click());

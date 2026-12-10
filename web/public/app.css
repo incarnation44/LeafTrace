@@ -111,6 +111,8 @@ h2, h3 { margin: 0; }
 .segmented input:checked + span { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgb(15 23 42 / 0.12); }
 .opacity { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
 .opacity input { width: 110px; accent-color: var(--accent); }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.toggle input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
 
 /* 확신도 X-Ray 제어 바 */
 .xray-bar {
@@ -178,7 +180,7 @@ h2, h3 { margin: 0; }
 .sw { width: 11px; height: 11px; border-radius: 3px; }
 .sw-lesion { background: var(--c-lesion); }
 .sw-leaf { background: var(--c-leaf); }
-.sw-outline { background: var(--c-outline); }
+.sw-outline { background: var(--c-outline); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .error { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, transparent); font-size: 13.5px; }
 
 /* 대시보드 */
@@ -240,6 +242,17 @@ h2, h3 { margin: 0; }
 .panel-lite ul { margin: 8px 0 0; padding-left: 20px; }
 .panel-lite p { margin: 8px 0 0; }
 .foot { max-width: var(--page-max); margin: 0 auto; padding: 20px 16px 28px; font-size: 12px; color: var(--text-3); }
+
+/* 넓은 화면: 결과 칸이 길어 아래로 내려도 입력·분석 뷰가 화면에 남게(왼쪽 2/3 빈칸 방지).
+   사진은 화면 높이에 맞춰 줄여 분석 뷰 전체가 한 화면에 들어오게 한다(--ar = 가로/세로, main.js가 넣음). */
+@media (min-width: 961px) {
+  .stage-panel { position: sticky; top: calc(56px + var(--sp-4)); max-height: calc(100vh - 56px - 2 * var(--sp-4)); overflow-y: auto; }
+  .stage { flex: none; }
+  .stage-view { max-width: calc(max(280px, 100vh - 310px) * var(--ar, 1.333)); margin: 0 auto; }
+}
+@media (min-width: 1280px) {
+  .inputs { position: sticky; top: calc(56px + var(--sp-4)); }
+}
 
 /* 반응형 */
 @media (max-width: 1279px) {
@@ -319,6 +332,7 @@ h2, h3 { margin: 0; }
 .sens svg { display: block; width: 100%; height: 48px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .sens path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .sens .sens-base { stroke: var(--text-3); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.sens .sens-rec { stroke: var(--c-lesion); stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
 .sens circle { fill: var(--c-lesion); stroke: var(--surface); stroke-width: 1; }
 .sens .fine { margin: 4px 0 0; }
 
@@ -328,6 +342,7 @@ h2, h3 { margin: 0; }
 .batch-head h2 { margin: 0; font-size: 16px; }
 .batch-head progress { flex: 1 1 160px; height: 8px; }
 .batch-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 0; font-size: 14px; }
+.batch-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .batch-tools select { font: inherit; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); min-height: 40px; }
 .batch-scroll { overflow-x: auto; }
 .batch-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -390,7 +405,7 @@ h2, h3 { margin: 0; }
   .rep-meta dd { margin: 0; font-family: var(--mono); word-break: break-all; }
   .rep-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 4pt 0; }
   .rep-figs figure { margin: 0; break-inside: avoid; }
-  .rep-figs img { display: block; width: 100%; height: 62mm; object-fit: contain; background: #f3f3f3; border: 0.3mm solid #999; }
+  .rep-figs img { display: block; width: 100%; height: 58mm; object-fit: contain; background: #f3f3f3; border: 0.3mm solid #999; }
   .rep-figs figcaption { font-size: 7.5pt; color: #333; }
   .rep-hero { font-size: 11pt; font-weight: 700; margin: 3pt 0; }
   .rep-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5pt 6pt; font-size: 7.5pt; }
@@ -399,7 +414,11 @@ h2, h3 { margin: 0; }
   .rep-qc li[data-state="warn"] span, .rep-qc li[data-state="exclude"] span { font-weight: 700; }
   .rep-cols div { display: flex; gap: 4pt; }
   .rep-cols dt { flex: none; width: 22mm; font-weight: 600; }
-  .rep-cols dd { margin: 0; font-family: var(--mono); word-break: break-all; }
+  .rep-cols dd { margin: 0; min-width: 0; font-family: var(--mono); word-break: break-all; }
+  /* 시각은 한 덩어리로 읽히게 줄바꿈하지 않는다(칸이 좁으면 글자만 조금 줄인다) */
+  .rep-cols div[data-col="ts_utc"] dd { white-space: nowrap; word-break: normal; font-size: 6.8pt; letter-spacing: -0.02em; }
+  .rep-single { break-after: auto; }
+  .rep-single > * { break-inside: avoid; }
   .rep-notice { margin-top: 5pt; padding: 3pt 5pt; border: 0.3mm solid #000; font-size: 8pt; break-inside: avoid; }
   .rep-batch { break-before: page; }
   .rep-table { width: 100%; border-collapse: collapse; font-size: 8pt; }

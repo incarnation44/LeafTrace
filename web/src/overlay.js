@@ -3,9 +3,16 @@
 export const COLORS = Object.freeze({
   leaf: [0, 200, 255],
   lesion: [255, 40, 160],
-  outline: [255, 230, 0],
+  outline: [255, 250, 215],
   xrayContour: [255, 255, 255],
 });
+
+// 겹쳐 보기 기본 병반 진하기(화면 슬라이더 기본값·인쇄 리포트·썸네일이 같이 쓴다)
+export const DEFAULT_ALPHA = 0.6;
+// 잎 윤곽선은 병반보다 눈에 덜 띄게 반투명으로 섞는다(1화소, 연한 아이보리)
+export const OUTLINE_ALPHA = 0.45;
+// 잎 영역 옅은 칠하기는 병반 진하기의 이 배율(병반 대비를 먼저 살린다)
+const LEAF_TINT = 0.2;
 
 // 색각 안전 연속 확률 히트맵(0.0 남색 → 0.3 청록 → 0.55 노랑 → 0.8 주황 → 1.0 자홍)
 const HEAT_STOPS = [
@@ -46,14 +53,18 @@ function probByteAt(lesionProb, mid, i, isFloat) {
  * @param {Uint8Array} rgb 작업 이미지(w*h*3)
  * @param {{leaf: Uint8Array, mid: Uint8Array, lesionProb?: Uint8Array|Float32Array}} masks
  * @param {'overlay'|'original'|'mask'|'xray'} mode
- * @param {number} alpha 0~1, 병반 칠 진하기(잎은 그 0.35배)
+ * @param {number} alpha 0~1, 병반 칠 진하기(잎은 그 0.2배)
  * @param {number} threshold 0~1, X-Ray 모드 실시간 경계 기준 확률
+ * @param {boolean} outline 잎 윤곽선(반투명 1화소)을 그릴지
  */
-export function renderOverlay(rgb, masks, w, h, { mode = 'overlay', alpha = 0.55, threshold = 0.5 } = {}) {
+export function renderOverlay(rgb, masks, w, h, {
+  mode = 'overlay', alpha = DEFAULT_ALPHA, threshold = 0.5, outline = true,
+} = {}) {
   const n = w * h;
   const out = new Uint8ClampedArray(n * 4);
   const a = Math.min(1, Math.max(0, alpha));
-  const aLeaf = a * 0.35;
+  const aLeaf = a * LEAF_TINT;
+  const oa = outline ? OUTLINE_ALPHA : 0;
   const { leaf, mid, lesionProb } = masks;
   const [lr, lg, lb] = COLORS.leaf;
   const [sr, sg, sb] = COLORS.lesion;
@@ -93,10 +104,11 @@ export function renderOverlay(rgb, masks, w, h, { mode = 'overlay', alpha = 0.55
           ) {
             r = cr; g = cg; b = cb;
           } else if (
-            yEdge || x === 0 || x === w - 1
-            || !leaf[i - 1] || !leaf[i + 1] || !leaf[i - w] || !leaf[i + w]
+            oa
+            && (yEdge || x === 0 || x === w - 1
+              || !leaf[i - 1] || !leaf[i + 1] || !leaf[i - w] || !leaf[i + w])
           ) {
-            r = or; g = og; b = ob;
+            r += (or - r) * oa; g += (og - g) * oa; b += (ob - b) * oa;
           }
         }
       } else if (mode === 'overlay') {
@@ -109,11 +121,12 @@ export function renderOverlay(rgb, masks, w, h, { mode = 'overlay', alpha = 0.55
           g += (lg - g) * aLeaf;
           b += (lb - b) * aLeaf;
         }
+        // 병반 칸은 윤곽선보다 병반 색을 먼저 보이게 둔다
         if (
-          leaf[i]
+          oa && leaf[i] && !mid[i]
           && (yEdge || x === 0 || x === w - 1 || !leaf[i - 1] || !leaf[i + 1] || !leaf[i - w] || !leaf[i + w])
         ) {
-          r = or; g = og; b = ob;
+          r += (or - r) * oa; g += (og - g) * oa; b += (ob - b) * oa;
         }
       }
       out[p4] = r;
