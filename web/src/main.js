@@ -4,7 +4,8 @@ import { analyzeRgb } from './analyze.js';
 import { resolveConfig } from './config.js';
 import { createEngine } from './engine.js';
 import { ratioToGaugePct } from './gauge.js';
-import { decodeImageFile, IMAGE_ERROR_TEXT } from './image.js';
+import { IMAGE_ERROR_TEXT } from './image.js';
+import { createDecoder } from './decode_client.js';
 import { renderOverlay } from './overlay.js';
 import { meanConfidence, thresholdLesionStats } from './pipeline.js';
 import { loadPostprocessBackend } from './postprocess.js';
@@ -143,9 +144,13 @@ function useRuleEngine() {
   for (const id of INPUT_BUTTONS) $(id).disabled = false;
 }
 
+// 디코드·작업 크기 축소는 Worker에서 한다(못 쓰면 메인 스레드). 결과 rgb는 작업 크기, width·height는 원본.
+const decoder = createDecoder();
+state.decoder = decoder; // e2e가 decoder.mode('worker' | 'main')를 읽는다
+
 /** 사진 한 장 계측(화면 갱신 없음). 돌려주는 값: { image, result, mc, at, record32, gate } */
 async function measure(file) {
-  return measureImage(await decodeImageFile(file));
+  return measureImage(await decoder.decode(file));
 }
 
 async function measureImage(image) {
@@ -160,7 +165,11 @@ async function measureImage(image) {
     file_sha256: image.sha256,
   };
   if (state.engineMode === 'rule') {
-    const result = state.backend.analyzeRule(image, baseMeta);
+    // 미리 줄인 사진이면 작업 크기 그대로 넘기고 원본 크기는 기록 값(image_w·image_h)으로 준다
+    const result = image.workW > 0
+      ? state.backend.analyzeRule({ rgb: image.rgb, width: image.workW, height: image.workH },
+        { ...baseMeta, image_w: image.width, image_h: image.height })
+      : state.backend.analyzeRule(image, baseMeta);
     const gate = await applyGates(state.gates, result);
     return { image, result, mc: null, at, record32: result.record32, gate };
   }
@@ -185,6 +194,8 @@ async function measureImage(image) {
   return { image, result, mc, at, record32, gate };
 }
 
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 function ready() {
   return state.engineMode === 'rule' || Boolean(state.engine);
 }
@@ -197,6 +208,8 @@ async function onFile(file, decoded = null) {
   $('stageBusy').hidden = false;
   try {
     const m = decoded ? await measureImage(decoded) : await measure(file);
+    // 계측과 화면 그리기를 긴 작업 하나로 묶지 않는다(큰 사진에서 입력이 멈추지 않게)
+    await nextTask();
     const entry = { id: ++state.seq, ...m };
     state.last = entry;
     showResult();

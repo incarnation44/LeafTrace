@@ -16,6 +16,7 @@
 | `src/postprocess.js` | 후처리 교체 지점(JS 기본, Rust WASM 코어 연결용) |
 | `src/engine.js` | 모델 받기·해시 확인·ORT 세션 |
 | `src/analyze.js` | 사진 한 장 측정 흐름 |
+| `src/decode_worker.js`, `src/decode_client.js` | 사진 디코드·작업 크기 축소를 모듈 Worker에서 처리(못 쓰면 메인 스레드) |
 | `scripts/` | `build.mjs`(배포 폴더), `serve.mjs`(로컬 서버), `e2e.mjs`(헤드리스 점검), `parity_cli.mjs`(Python 대조용) |
 
 ## 실행
@@ -56,6 +57,7 @@ Cloudflare Workers 정적 자산(ADR-009). `npm run build -- --model ...` 뒤 `n
 - **기준 확률별 면적비**: 저장된 병반 확률로 기준 5~95%의 면적비를 그립니다. 보기용이며 기록값은 항상 50% 기준입니다(`src/sensitivity.js`).
 - **안전 게이트 확장점**: `src/gate.js`의 `gateAdapter` 규격으로 비잎 사진 차단·불확실성 구간을 나중에 꽂습니다. 기본은 아무것도 막지 않습니다.
 - **화면 규격**: 3단 워크스테이션(입력 → 분석 뷰 → 결과), 토큰은 `public/tokens.css`, 규격은 [`docs/plans/web-ui-spec.md`](../docs/plans/web-ui-spec.md). 합성 샘플(`src/sample.js`)로 사진 없이 흐름을 볼 수 있고, 모델을 못 받으면 Rust 규칙 엔진(`src/rule_engine.js`, engine `wasm_rule`)으로 계측할 수 있습니다. 결과의 `인쇄 리포트`는 A4 한 장 흐름으로 인쇄됩니다(`src/report.js`).
+- **큰 사진 디코드는 Worker에서**: 디코드·RGBA→RGB·작업 크기 축소(`resizeAreaInt` 그대로)를 `src/decode_worker.js`에서 하고, 작업 크기 RGB만 Transferable로 넘겨 받습니다. `analyzeRgb`는 `workW`가 있으면 다시 줄이지 않고, 32열 `image_w`·`image_h`는 원본 크기를 그대로 씁니다. Worker를 만들 수 없거나 Worker가 죽으면 그 뒤로는 메인 스레드에서 같은 함수로 디코드합니다. 추론과 후처리 사이, 계측과 화면 그리기 사이에 한 번씩 이벤트 루프에 양보합니다. `e2e.mjs --freeze <큰 사진>`이 Long Task와 `decode_mode`를 기록합니다.
 - **Playwright**: 저장소 의존성에 넣지 않습니다. 저장소 밖에 설치하고 `NODE_PATH=<그 폴더>/node_modules`로 알려 주며, 설치된 브라우저를 쓰려면 `PW_CHANNEL=msedge`(또는 `chrome`)를 줍니다.
 - Python은 ICC 색 변환을 하지 않으므로 웹도 하지 않습니다(`colorSpaceConversion: 'none'`). 브라우저마다 JPEG 복원이 조금 다를 수 있습니다.
 - 지문 방지 기능이 켜진 브라우저(Firefox `resistFingerprinting`, Brave 등)는 캔버스 화소에 잡음을 섞어 값이 조금 달라질 수 있습니다.

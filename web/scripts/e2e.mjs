@@ -210,6 +210,7 @@ try {
             wall_ms: w, image: [s.image.width, s.image.height], long_tasks: tk.length,
             long_task_max_ms: Math.round(Math.max(0, ...tk)), long_task_sum_ms: Math.round(tk.reduce((a, b) => a + b, 0)),
             timer_max_gap_ms: Math.round(window.__lt.gap), timings: s.result.timings,
+            decode_mode: window.__leaftrace.decoder ? window.__leaftrace.decoder.mode : null,
           };
         }, wall));
       }
