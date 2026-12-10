@@ -18,6 +18,7 @@ import { buildReportModel, renderReport } from './report.js';
 import { makeSampleLeaf } from './sample.js';
 import { clampView, panBy, zoomAt } from './zoom.js';
 import { qcItems, qcVerdict } from './qc_text.js';
+import { TRIAGE_TEXT, triageCounts, triageItem } from './triage.js';
 import {
   buildRecord, DISCLAIMER_CODE, formatMs, formatPct, GRADE_RANGES, newId, summaryText, toCsv, toJsonl, toRecord32, toRecordJson, toTsv,
 } from './record.js';
@@ -251,7 +252,7 @@ async function runBatch(files) {
     analyzeFile: async (file) => {
       const m = await measure(file);
       // 표·리포트용 작은 썸네일(JPEG 수 KB)만 남기고 픽셀은 버린다
-      return { record32: m.record32, quant: m.result.quant, qcFlags: m.result.qcFlags, timings: m.result.timings, gate: m.gate, thumb: makeThumb(m, 96) };
+      return { record32: m.record32, quant: m.result.quant, qcFlags: m.result.qcFlags, timings: m.result.timings, gate: m.gate, mc: m.mc, thumb: makeThumb(m, 96) };
     },
     onProgress: ({ done, total, current }) => {
       $('batchBar').max = total;
@@ -292,10 +293,14 @@ function renderBatch() {
   const rows = sortItems(filterItems(b.items, b.filter), b.sort, b.dir);
   const tbody = $('batchRows');
   tbody.replaceChildren();
+  const tc = triageCounts(b.items);
+  $('batchTriage').textContent = tc.auto + tc.review + tc.retake ? `자동 확정 ${tc.auto} · 검토 필요 ${tc.review} · 재촬영 권고 ${tc.retake}` : '';
   for (const it of rows) {
     const tr = document.createElement('tr');
     const v = itemVerdict(it);
+    const t = triageItem(it);
     tr.dataset.state = v;
+    if (t) tr.dataset.triage = t;
     tr.tabIndex = it.status === 'done' ? 0 : -1;
     const q = it.quant;
     const ok = q && q.status === 'ok';
@@ -305,7 +310,7 @@ function renderBatch() {
       it.name,
       ok ? formatPct(q.ratio_pct) : '-',
       ok ? q.grade : '-',
-      VERDICT_SHORT[v] + (flags.length ? ` (${flags.join(', ')})` : '') + (it.gate && !it.gate.allow ? ` · ${it.gate.reasons.join(', ')}` : '') + (it.error ? ` · ${it.error}` : ''),
+      (t ? `[${TRIAGE_TEXT[t]}] ` : '') + VERDICT_SHORT[v] + (flags.length ? ` (${flags.join(', ')})` : '') + (it.gate && !it.gate.allow ? ` · ${it.gate.reasons.join(', ')}` : '') + (it.error ? ` · ${it.error}` : ''),
       formatMs(it.ms),
     ];
     cells.forEach((text, k) => {

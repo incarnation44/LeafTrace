@@ -1,0 +1,113 @@
+{
+  "model": "C3 fold models (trackC/out/C3_f0..4, last)",
+  "images": 95,
+  "signals_reproduce_oof_pred_mean_abs_diff_pp": 0.0022,
+  "rule": {
+    "retake": "status!=ok or QC in {MULTI_LEAF, LEAF_TOUCHES_BORDER} or gate block",
+    "review": "QC in {BLUR, OVEREXP, LOW_CHROMA, SPECULAR, BG_NONUNIFORM, GATE_ZEROED, GRADE_AMBIG} or ratio_hi-ratio_lo > maxRangePp or mean_confidence < minConfidence",
+    "auto": "otherwise"
+  },
+  "search": {
+    "maxRangePp": [
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      5,
+      6,
+      8,
+      99
+    ],
+    "minConfidence": [
+      0,
+      0.9,
+      0.92,
+      0.93,
+      0.94,
+      0.95
+    ],
+    "objective": "max auto share subject to auto MAE <= 3.0 pp"
+  },
+  "chosen": {
+    "maxRangePp": 3.5,
+    "minConfidence": 0.95,
+    "fit_on": "all 95"
+  },
+  "chosen_in_sample": {
+    "auto": {
+      "n": 32,
+      "mae_pp": 2.971,
+      "max_err_pp": 12.796
+    },
+    "review": {
+      "n": 42,
+      "mae_pp": 4.555,
+      "max_err_pp": 21.217
+    },
+    "retake": {
+      "n": 21,
+      "mae_pp": 4.441,
+      "max_err_pp": 23.509
+    }
+  },
+  "fold_cv": [
+    {
+      "heldout_fold": 0,
+      "maxRangePp": 3.5,
+      "minConfidence": 0.94,
+      "auto_share": 0.421,
+      "auto_mae_pp": 3.261,
+      "auto_n": 8
+    },
+    {
+      "heldout_fold": 1,
+      "maxRangePp": 3.5,
+      "minConfidence": 0.94,
+      "auto_share": 0.368,
+      "auto_mae_pp": 3.354,
+      "auto_n": 7
+    },
+    {
+      "heldout_fold": 2,
+      "maxRangePp": 3,
+      "minConfidence": 0,
+      "auto_share": 0.316,
+      "auto_mae_pp": 1.951,
+      "auto_n": 6
+    },
+    {
+      "heldout_fold": 3,
+      "maxRangePp": 3.5,
+      "minConfidence": 0.94,
+      "auto_share": 0.526,
+      "auto_mae_pp": 3.233,
+      "auto_n": 10
+    },
+    {
+      "heldout_fold": 4,
+      "maxRangePp": 3.5,
+      "minConfidence": 0.95,
+      "auto_share": 0.211,
+      "auto_mae_pp": 3.208,
+      "auto_n": 4
+    }
+  ],
+  "fold_cv_pooled": {
+    "auto_share": 0.3684,
+    "auto_mae_pp": 3.041,
+    "auto_max_err_pp": 12.796
+  },
+  "qc_flag_counts": {
+    "LEAF_TOUCHES_BORDER": 21,
+    "BLUR": 8,
+    "GRADE_AMBIG": 17,
+    "BG_NONUNIFORM": 3
+  },
+  "overall_mae_pp": 3.997,
+  "target": {
+    "auto_mae_pp_max": 3.0,
+    "auto_share_min": 0.6
+  },
+  "target_met": false
+}

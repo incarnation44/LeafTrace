@@ -1,0 +1,32 @@
+{
+  "pool_total": 13144,
+  "per_origin": {
+    "split_train": 4786,
+    "unsplit_class": 8358
+  },
+  "per_class": {
+    "Tomato___Bacterial_spot": 1007,
+    "Tomato___Early_blight": 436,
+    "Tomato___Late_blight": 1352,
+    "Tomato___Leaf_Mold": 952,
+    "Tomato___Septoria_leaf_spot": 1192,
+    "Tomato___Spider_mites Two-spotted_spider_mite": 1676,
+    "Tomato___Target_Spot": 652,
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 5357,
+    "Tomato___Tomato_mosaic_virus": 373,
+    "Tomato___healthy": 147
+  },
+  "dropped_already_in_train_package": 1288,
+  "duplicate_sha_inside_pool": 8,
+  "excluded_val_rows": 1493,
+  "leaks": {
+    "pool_groups_in_val": 0,
+    "pool_sha_in_val": 0,
+    "pool_sha_in_train_package": 0,
+    "pool_groups_in_train_package": 0,
+    "pool_rows_not_train_split": 0
+  },
+  "pool_csv_sha256": "bf9a40e146a303c18b6bcfde3dabcc0a37664b467659d2b85a6f70378c406468",
+  "dev_csv_sha256": "8703b78da612d7db68aa0e94db49d8cc5153b5eeb33cfdc67445e43ed426f5ad",
+  "train_zip_sha256": "13342f77ad1984232a5ba4a5020fe1869531126d14f145d38710a4dcf19dfb85"
+}

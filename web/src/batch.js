@@ -6,6 +6,7 @@
 // - 한 장이 실패해도 나머지는 계속한다. cancel()은 다음 장부터 멈춘다.
 
 import { qcVerdict } from './qc_text.js';
+import { triageItem } from './triage.js';
 import { toCsv } from './record.js';
 
 export const BATCH_MAX = 50;
@@ -51,6 +52,7 @@ export function createBatchQueue({ analyzeFile, onProgress = () => {}, yieldFn =
             item.qcFlags = r.qcFlags ?? null;
             item.ms = r.timings?.total_ms ?? null;
             item.gate = r.gate ?? null;
+            item.mc = typeof r.mc === 'number' ? r.mc : null;
             item.thumb = typeof r.thumb === 'string' ? r.thumb : null; // 작은 JPEG data URL(리포트용)
             item.status = 'done';
           } catch (err) {
@@ -102,9 +104,10 @@ export function sortItems(items, key = 'idx', dir = 'asc') {
   });
 }
 
-/** 필터: all | attention(주의·제외·잎 없음·오류) | exclude | no_leaf | error | ok. */
+/** 필터: all | attention(주의·제외·잎 없음·오류) | exclude | no_leaf | error | ok | triage_auto | triage_review | triage_retake. */
 export function filterItems(items, filter = 'all') {
   if (filter === 'all') return [...items];
+  if (filter.startsWith('triage_')) return items.filter((i) => triageItem(i) === filter.slice(7));
   return items.filter((i) => {
     const v = itemVerdict(i);
     if (filter === 'attention') return v === 'warn' || v === 'exclude' || v === 'no_leaf' || v === 'error';

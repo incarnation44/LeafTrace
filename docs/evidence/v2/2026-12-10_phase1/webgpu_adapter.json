@@ -1,0 +1,17 @@
+{
+  "ua": "Edg/158.0.0.0",
+  "hasGpu": true,
+  "adapter": {
+    "vendor": "intel",
+    "architecture": "gen-12lp",
+    "description": "",
+    "isFallback": false
+  },
+  "features": [
+    "chromium-experimental-timestamp-query-inside-passes",
+    "timestamp-query",
+    "shader-f16",
+    "subgroups"
+  ],
+  "maxBufferSize": 2147483648
+}

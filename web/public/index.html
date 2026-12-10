@@ -251,7 +251,11 @@
         <option value="exclude">기록 제외 권장</option>
         <option value="no_leaf">잎 없음</option>
         <option value="ok">통과</option>
+        <option value="triage_auto">자동 확정</option>
+        <option value="triage_review">검토 필요</option>
+        <option value="triage_retake">재촬영 권고</option>
       </select></label>
+      <span class="fine num" id="batchTriage" title="품질 점검·범위 폭·평균 확신도로 나눈 잠정 분류입니다. 잎 상태 판정이 아닙니다."></span>
       <div class="batch-actions">
         <button id="batchCsv" class="btn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg>전체 32열 CSV</button>
         <button id="batchPrint" class="btn" type="button" disabled>요약 인쇄</button>
