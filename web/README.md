@@ -28,6 +28,8 @@ npm run build -- --model <leaftrace_unet.onnx 경로>
 npm run serve            # http://127.0.0.1:8788/
 ```
 
+현재 배포 모델은 C3 `16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149`입니다(ADR-015). `public/config.json`에 이 해시를 고정해 두었고, `--model`로 다른 파일을 주면 빌드가 멈춥니다. 실험용 모델은 `--allow-other-model`을 붙입니다.
+
 모델 파일은 저장소에 넣지 않습니다(`*.onnx`, 5 MB 초과 금지). `--model`로 주면 `dist/model/leaftrace_unet.onnx`로 복사하고 `config.json`에 SHA-256을 적어, 받은 파일이 다르면 멈춥니다. 모델을 다른 곳에 두려면 `public/config.json`의 `modelUrl`을 바꿉니다. 주소 쿼리 `?model=./다른경로.onnx`도 되지만 같은 출처 경로만 받습니다.
 
 그 밖의 쿼리: `?threads=4`(스레드 수, 기본 `min(코어 수, 6)`), `?post=wasm`(Rust 후처리), `?nosw`(서비스 워커 끄기).

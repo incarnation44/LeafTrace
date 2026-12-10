@@ -1,7 +1,7 @@
 # ADR-014: Phase 4 트랙 C-2, 1단계 면적비 손실(C3) 채택 후보
 
 - 날짜: 2026-12-10
-- 상태: 채택 후보. 웹 모델 교체와 `main` 반영은 사용자 승인 뒤에 한다.
+- 상태: 채택. 사용자 승인으로 `main`에 반영했고 웹 모델을 C3로 바꿨다(ADR-015, 2026-12-10).
 - 근거 폴더: `docs/evidence/phase4/2026-12-10_track_c2/`
 - 관련 코드: `tools/phase4/train_unet_kaggle.py`의 `--loss nd02_area`, `--loss nd02_area_ce2`
 - 앞선 기록: ADR-011(실사진 반복·Tversky 불채택), ADR-012(백본 비교), ADR-013(2단계 파인튜닝, 웹 모델 `508f74e1`)
