@@ -1,0 +1,3870 @@
+{
+ "C0_last": {
+  "folds": 5,
+  "dice": [
+   0.6301,
+   0.0225
+  ],
+  "mae": [
+   5.1476,
+   0.8823
+  ],
+  "late_dice": [
+   0.7832,
+   0.0747
+  ],
+  "late_mae": [
+   6.7605,
+   1.2972
+  ],
+  "band3_recall": [
+   0.6933,
+   0.0519
+  ],
+  "small_px_recall": [
+   0.4754,
+   0.0658
+  ],
+  "small_comp_hit": [
+   0.5998,
+   0.0436
+  ],
+  "healthy_fp_rate": [
+   0.0,
+   0.0
+  ],
+  "healthy_fp_max": 0,
+  "pooled_dice_95": 0.6301,
+  "n_images": 95,
+  "per_fold": [
+   {
+    "fold": 0,
+    "onnx_sha256": "0f0ef72f2eda335623b83a219acf3ae35fc1e98c4397faa465e6059e72767bd7",
+    "n": 19,
+    "dice": 0.6147193736785221,
+    "mae": 4.525603917042962,
+    "late_dice": 0.8299753807816432,
+    "late_mae": 4.71352793047008,
+    "band3_recall": 0.7429153790518772,
+    "small_px_recall": 0.4400564174894217,
+    "small_comp_hit": 0.5323741007194245,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 1,
+    "onnx_sha256": "95a1979a1859a74718d4bbb1c8ce61b6696cdb3f9d3345de43e7eeae23b29add",
+    "n": 19,
+    "dice": 0.6494442114433113,
+    "mae": 5.974158312268251,
+    "late_dice": 0.8297025596225978,
+    "late_mae": 7.218345986399291,
+    "band3_recall": 0.6735225375626044,
+    "small_px_recall": 0.5825497485239449,
+    "small_comp_hit": 0.6319018404907976,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 2,
+    "onnx_sha256": "5b020199afaf887c624bb5a340919862355b56b8e3687ed099ee0a4a061710f3",
+    "n": 19,
+    "dice": 0.649589895447621,
+    "mae": 4.076855005118628,
+    "late_dice": 0.848906179006179,
+    "late_mae": 6.293712578827296,
+    "band3_recall": 0.663055729492799,
+    "small_px_recall": 0.42997784888013785,
+    "small_comp_hit": 0.5843373493975904,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 3,
+    "onnx_sha256": "591801b97ac63a1e9c10aaadea3e75845fd256b7b75b0584c8f4a75ecec0206c",
+    "n": 19,
+    "dice": 0.6379039892401434,
+    "mae": 5.069606199189072,
+    "late_dice": 0.7259694671587539,
+    "late_mae": 7.784559055720476,
+    "band3_recall": 0.7527169975365889,
+    "small_px_recall": 0.4291055507621513,
+    "small_comp_hit": 0.609375,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 4,
+    "onnx_sha256": "7b6c7fbfec9ba107495d576eafc445203a73f2b16a7cd7bc179d3034bcf4903c",
+    "n": 19,
+    "dice": 0.5989773310841106,
+    "mae": 6.091565504985654,
+    "late_dice": 0.6812248408355174,
+    "late_mae": 7.792129732571815,
+    "band3_recall": 0.6342128631231765,
+    "small_px_recall": 0.495200144901286,
+    "small_comp_hit": 0.6411483253588517,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   }
+  ],
+  "per_image": [
+   {
+    "fold": 0,
+    "image": "images/ds16_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6321,
+    "gt_ratio": 12.09,
+    "pred_ratio": 14.1,
+    "abs_err_pp": 2.01
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_20.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.0,
+    "gt_ratio": 0.49,
+    "pred_ratio": 0.34,
+    "abs_err_pp": 0.15
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8648,
+    "gt_ratio": 46.22,
+    "pred_ratio": 43.8,
+    "abs_err_pp": 2.42
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.691,
+    "gt_ratio": 44.42,
+    "pred_ratio": 48.0,
+    "abs_err_pp": 3.58
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_09.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7333,
+    "gt_ratio": 28.69,
+    "pred_ratio": 43.19,
+    "abs_err_pp": 14.5
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_10.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6534,
+    "gt_ratio": 18.69,
+    "pred_ratio": 28.93,
+    "abs_err_pp": 10.23
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4614,
+    "gt_ratio": 10.07,
+    "pred_ratio": 8.13,
+    "abs_err_pp": 1.94
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_22.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.2652,
+    "gt_ratio": 2.87,
+    "pred_ratio": 1.57,
+    "abs_err_pp": 1.3
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.886,
+    "gt_ratio": 38.7,
+    "pred_ratio": 46.78,
+    "abs_err_pp": 8.07
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9046,
+    "gt_ratio": 72.39,
+    "pred_ratio": 82.0,
+    "abs_err_pp": 9.61
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_09.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8156,
+    "gt_ratio": 27.34,
+    "pred_ratio": 31.39,
+    "abs_err_pp": 4.05
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_13.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.745,
+    "gt_ratio": 31.99,
+    "pred_ratio": 38.26,
+    "abs_err_pp": 6.27
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.655,
+    "gt_ratio": 17.49,
+    "pred_ratio": 13.41,
+    "abs_err_pp": 4.09
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_25.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6165,
+    "gt_ratio": 12.22,
+    "pred_ratio": 12.28,
+    "abs_err_pp": 0.06
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_27.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6753,
+    "gt_ratio": 13.82,
+    "pred_ratio": 17.01,
+    "abs_err_pp": 3.19
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_29.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5064,
+    "gt_ratio": 7.27,
+    "pred_ratio": 14.2,
+    "abs_err_pp": 6.94
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.818,
+    "gt_ratio": 15.9,
+    "pred_ratio": 15.36,
+    "abs_err_pp": 0.54
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_13.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5324,
+    "gt_ratio": 2.17,
+    "pred_ratio": 3.11,
+    "abs_err_pp": 0.94
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_14.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.2237,
+    "gt_ratio": 8.33,
+    "pred_ratio": 2.25,
+    "abs_err_pp": 6.08
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_05.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7498,
+    "gt_ratio": 12.23,
+    "pred_ratio": 8.91,
+    "abs_err_pp": 3.33
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_08.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.3519,
+    "gt_ratio": 17.6,
+    "pred_ratio": 10.84,
+    "abs_err_pp": 6.76
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.762,
+    "gt_ratio": 20.02,
+    "pred_ratio": 27.21,
+    "abs_err_pp": 7.19
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_23.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.3239,
+    "gt_ratio": 2.33,
+    "pred_ratio": 1.19,
+    "abs_err_pp": 1.14
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_28.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6217,
+    "gt_ratio": 7.58,
+    "pred_ratio": 10.78,
+    "abs_err_pp": 3.2
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_30.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5336,
+    "gt_ratio": 19.95,
+    "pred_ratio": 38.9,
+    "abs_err_pp": 18.95
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9139,
+    "gt_ratio": 72.17,
+    "pred_ratio": 63.88,
+    "abs_err_pp": 8.29
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_08.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9483,
+    "gt_ratio": 83.57,
+    "pred_ratio": 87.16,
+    "abs_err_pp": 3.59
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_12.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8079,
+    "gt_ratio": 14.49,
+    "pred_ratio": 15.28,
+    "abs_err_pp": 0.79
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.8532,
+    "gt_ratio": 36.24,
+    "pred_ratio": 38.16,
+    "abs_err_pp": 1.93
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_21.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5084,
+    "gt_ratio": 11.21,
+    "pred_ratio": 28.0,
+    "abs_err_pp": 16.79
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_23.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.3633,
+    "gt_ratio": 2.7,
+    "pred_ratio": 8.26,
+    "abs_err_pp": 5.56
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_30.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5501,
+    "gt_ratio": 2.84,
+    "pred_ratio": 4.94,
+    "abs_err_pp": 2.1
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9034,
+    "gt_ratio": 14.43,
+    "pred_ratio": 15.28,
+    "abs_err_pp": 0.86
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.773,
+    "gt_ratio": 33.41,
+    "pred_ratio": 29.47,
+    "abs_err_pp": 3.94
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.6648,
+    "gt_ratio": 62.46,
+    "pred_ratio": 42.23,
+    "abs_err_pp": 20.23
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_09.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7748,
+    "gt_ratio": 21.68,
+    "pred_ratio": 28.08,
+    "abs_err_pp": 6.4
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4837,
+    "gt_ratio": 3.52,
+    "pred_ratio": 1.91,
+    "abs_err_pp": 1.62
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4516,
+    "gt_ratio": 3.98,
+    "pred_ratio": 3.13,
+    "abs_err_pp": 0.85
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_02.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5532,
+    "gt_ratio": 3.15,
+    "pred_ratio": 5.94,
+    "abs_err_pp": 2.79
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_03.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.8191,
+    "gt_ratio": 14.57,
+    "pred_ratio": 17.28,
+    "abs_err_pp": 2.71
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_07.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7779,
+    "gt_ratio": 33.02,
+    "pred_ratio": 40.94,
+    "abs_err_pp": 7.92
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7825,
+    "gt_ratio": 29.62,
+    "pred_ratio": 39.91,
+    "abs_err_pp": 10.29
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_12.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8962,
+    "gt_ratio": 13.76,
+    "pred_ratio": 16.31,
+    "abs_err_pp": 2.55
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_13.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7509,
+    "gt_ratio": 29.77,
+    "pred_ratio": 30.06,
+    "abs_err_pp": 0.29
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_17.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.175,
+    "gt_ratio": 1.3,
+    "pred_ratio": 0.58,
+    "abs_err_pp": 0.71
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9244,
+    "gt_ratio": 78.73,
+    "pred_ratio": 78.65,
+    "abs_err_pp": 0.08
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_13.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.9239,
+    "gt_ratio": 93.85,
+    "pred_ratio": 92.04,
+    "abs_err_pp": 1.82
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_15.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3428,
+    "gt_ratio": 8.34,
+    "pred_ratio": 15.17,
+    "abs_err_pp": 6.83
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_21.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4411,
+    "gt_ratio": 2.58,
+    "pred_ratio": 1.36,
+    "abs_err_pp": 1.22
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9556,
+    "gt_ratio": 79.12,
+    "pred_ratio": 84.14,
+    "abs_err_pp": 5.02
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7228,
+    "gt_ratio": 32.26,
+    "pred_ratio": 50.98,
+    "abs_err_pp": 18.72
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_15.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8652,
+    "gt_ratio": 19.36,
+    "pred_ratio": 23.09,
+    "abs_err_pp": 3.73
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5181,
+    "gt_ratio": 2.41,
+    "pred_ratio": 3.35,
+    "abs_err_pp": 0.94
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_26.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.3091,
+    "gt_ratio": 2.98,
+    "pred_ratio": 3.63,
+    "abs_err_pp": 0.65
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_08.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8119,
+    "gt_ratio": 10.79,
+    "pred_ratio": 9.69,
+    "abs_err_pp": 1.1
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_12.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4284,
+    "gt_ratio": 7.64,
+    "pred_ratio": 5.67,
+    "abs_err_pp": 1.97
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3441,
+    "gt_ratio": 12.09,
+    "pred_ratio": 3.98,
+    "abs_err_pp": 8.11
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_01.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5348,
+    "gt_ratio": 11.95,
+    "pred_ratio": 5.5,
+    "abs_err_pp": 6.44
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_11.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.6018,
+    "gt_ratio": 5.94,
+    "pred_ratio": 9.74,
+    "abs_err_pp": 3.8
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_14.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5283,
+    "gt_ratio": 22.87,
+    "pred_ratio": 12.64,
+    "abs_err_pp": 10.24
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_18.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4898,
+    "gt_ratio": 0.51,
+    "pred_ratio": 0.17,
+    "abs_err_pp": 0.34
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.4797,
+    "gt_ratio": 8.92,
+    "pred_ratio": 23.77,
+    "abs_err_pp": 14.85
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_12.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7133,
+    "gt_ratio": 29.01,
+    "pred_ratio": 35.8,
+    "abs_err_pp": 6.79
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_14.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8707,
+    "gt_ratio": 23.99,
+    "pred_ratio": 27.45,
+    "abs_err_pp": 3.46
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_24.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.5277,
+    "gt_ratio": 2.7,
+    "pred_ratio": 2.28,
+    "abs_err_pp": 0.42
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_27.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.4628,
+    "gt_ratio": 3.42,
+    "pred_ratio": 5.0,
+    "abs_err_pp": 1.58
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8147,
+    "gt_ratio": 23.1,
+    "pred_ratio": 30.74,
+    "abs_err_pp": 7.65
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8622,
+    "gt_ratio": 60.99,
+    "pred_ratio": 68.69,
+    "abs_err_pp": 7.7
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_11.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7895,
+    "gt_ratio": 46.09,
+    "pred_ratio": 55.7,
+    "abs_err_pp": 9.6
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.682,
+    "gt_ratio": 5.01,
+    "pred_ratio": 5.57,
+    "abs_err_pp": 0.56
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6621,
+    "gt_ratio": 12.3,
+    "pred_ratio": 18.04,
+    "abs_err_pp": 5.75
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_22.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.5977,
+    "gt_ratio": 1.57,
+    "pred_ratio": 1.13,
+    "abs_err_pp": 0.45
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8324,
+    "gt_ratio": 37.47,
+    "pred_ratio": 29.37,
+    "abs_err_pp": 8.1
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.765,
+    "gt_ratio": 17.9,
+    "pred_ratio": 22.51,
+    "abs_err_pp": 4.61
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_15.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4763,
+    "gt_ratio": 9.58,
+    "pred_ratio": 7.68,
+    "abs_err_pp": 1.9
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4294,
+    "gt_ratio": 4.0,
+    "pred_ratio": 1.91,
+    "abs_err_pp": 2.09
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_08.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6694,
+    "gt_ratio": 18.71,
+    "pred_ratio": 30.79,
+    "abs_err_pp": 12.08
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7243,
+    "gt_ratio": 39.39,
+    "pred_ratio": 53.92,
+    "abs_err_pp": 14.54
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8671,
+    "gt_ratio": 28.79,
+    "pred_ratio": 28.83,
+    "abs_err_pp": 0.03
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.1591,
+    "gt_ratio": 24.22,
+    "pred_ratio": 2.2,
+    "abs_err_pp": 22.03
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_11.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7249,
+    "gt_ratio": 10.66,
+    "pred_ratio": 13.85,
+    "abs_err_pp": 3.19
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6473,
+    "gt_ratio": 21.56,
+    "pred_ratio": 32.51,
+    "abs_err_pp": 10.95
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6757,
+    "gt_ratio": 28.83,
+    "pred_ratio": 36.69,
+    "abs_err_pp": 7.86
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7473,
+    "gt_ratio": 35.83,
+    "pred_ratio": 48.19,
+    "abs_err_pp": 12.36
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_25.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.2545,
+    "gt_ratio": 0.68,
+    "pred_ratio": 3.81,
+    "abs_err_pp": 3.13
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_26.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4175,
+    "gt_ratio": 2.1,
+    "pred_ratio": 6.05,
+    "abs_err_pp": 3.94
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_29.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.3901,
+    "gt_ratio": 13.32,
+    "pred_ratio": 11.56,
+    "abs_err_pp": 1.76
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8349,
+    "gt_ratio": 42.34,
+    "pred_ratio": 34.95,
+    "abs_err_pp": 7.38
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_14.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7728,
+    "gt_ratio": 35.18,
+    "pred_ratio": 42.54,
+    "abs_err_pp": 7.35
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_24.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.3136,
+    "gt_ratio": 2.34,
+    "pred_ratio": 1.4,
+    "abs_err_pp": 0.94
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_28.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.7446,
+    "gt_ratio": 21.46,
+    "pred_ratio": 21.38,
+    "abs_err_pp": 0.08
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8617,
+    "gt_ratio": 24.87,
+    "pred_ratio": 27.6,
+    "abs_err_pp": 2.72
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.6403,
+    "gt_ratio": 14.4,
+    "pred_ratio": 14.45,
+    "abs_err_pp": 0.05
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_11.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3798,
+    "gt_ratio": 2.74,
+    "pred_ratio": 2.23,
+    "abs_err_pp": 0.51
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5557,
+    "gt_ratio": 10.06,
+    "pred_ratio": 5.24,
+    "abs_err_pp": 4.82
+   }
+  ]
+ },
+ "C1_last": {
+  "folds": 5,
+  "dice": [
+   0.6385,
+   0.0215
+  ],
+  "mae": [
+   4.762,
+   0.7293
+  ],
+  "late_dice": [
+   0.7752,
+   0.0568
+  ],
+  "late_mae": [
+   7.7738,
+   1.7471
+  ],
+  "band3_recall": [
+   0.6873,
+   0.0704
+  ],
+  "small_px_recall": [
+   0.4607,
+   0.0693
+  ],
+  "small_comp_hit": [
+   0.5803,
+   0.0475
+  ],
+  "healthy_fp_rate": [
+   0.0,
+   0.0
+  ],
+  "healthy_fp_max": 0,
+  "pooled_dice_95": 0.6385,
+  "n_images": 95,
+  "per_fold": [
+   {
+    "fold": 0,
+    "onnx_sha256": "21f2a58f5e58436da98911bb34a948062449e90ea2671047a235f2840e608f07",
+    "n": 19,
+    "dice": 0.6261924496012237,
+    "mae": 4.341827819113027,
+    "late_dice": 0.8196706108823858,
+    "late_mae": 5.214442479145366,
+    "band3_recall": 0.7206916957064896,
+    "small_px_recall": 0.42939978059865225,
+    "small_comp_hit": 0.5251798561151079,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 1,
+    "onnx_sha256": "fca39baa1acc88281f131fa9de8ef39e7a06a28f1fc25f1abf8564fba648ddb9",
+    "n": 19,
+    "dice": 0.6615324623382018,
+    "mae": 5.6210356133190995,
+    "late_dice": 0.8003313937677312,
+    "late_mae": 9.82376040319408,
+    "band3_recall": 0.6438063439065108,
+    "small_px_recall": 0.5805816750492019,
+    "small_comp_hit": 0.6257668711656442,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 2,
+    "onnx_sha256": "faf0f46d7ebe5566e150fb3f7fc3f93142113fe0c436b1ea7e8ce67d448434c3",
+    "n": 19,
+    "dice": 0.6572566997940237,
+    "mae": 3.8255233920524385,
+    "late_dice": 0.8216650666711903,
+    "late_mae": 8.239458014444077,
+    "band3_recall": 0.6288666249217283,
+    "small_px_recall": 0.42702436623184836,
+    "small_comp_hit": 0.5481927710843374,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 3,
+    "onnx_sha256": "8c0193e6d70f11d3aa3d1db514dc75bf8cdb637bf18b29233257eee2890e7ca8",
+    "n": 19,
+    "dice": 0.637440826569809,
+    "mae": 5.33653880988839,
+    "late_dice": 0.7438198947031182,
+    "late_mae": 7.008449488378642,
+    "band3_recall": 0.7960440515867265,
+    "small_px_recall": 0.45815358067299394,
+    "small_comp_hit": 0.6328125,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 4,
+    "onnx_sha256": "e201a4ecb03c5f35ca7b56978da174deb73e561e59f100e55f9b253e2b8a637a",
+    "n": 19,
+    "dice": 0.6100325913712582,
+    "mae": 4.685091186468408,
+    "late_dice": 0.6906591899150275,
+    "late_mae": 8.58300189684254,
+    "band3_recall": 0.6472789547126728,
+    "small_px_recall": 0.4084404999094367,
+    "small_comp_hit": 0.569377990430622,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   }
+  ],
+  "per_image": [
+   {
+    "fold": 0,
+    "image": "images/ds16_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6559,
+    "gt_ratio": 12.09,
+    "pred_ratio": 15.43,
+    "abs_err_pp": 3.34
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_20.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.051,
+    "gt_ratio": 0.49,
+    "pred_ratio": 0.08,
+    "abs_err_pp": 0.41
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7853,
+    "gt_ratio": 46.22,
+    "pred_ratio": 35.8,
+    "abs_err_pp": 10.43
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.748,
+    "gt_ratio": 44.42,
+    "pred_ratio": 42.11,
+    "abs_err_pp": 2.3
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_09.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7827,
+    "gt_ratio": 28.69,
+    "pred_ratio": 34.86,
+    "abs_err_pp": 6.17
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_10.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6778,
+    "gt_ratio": 18.69,
+    "pred_ratio": 25.92,
+    "abs_err_pp": 7.23
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.431,
+    "gt_ratio": 10.07,
+    "pred_ratio": 6.07,
+    "abs_err_pp": 4.01
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_22.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.2699,
+    "gt_ratio": 2.87,
+    "pred_ratio": 2.07,
+    "abs_err_pp": 0.8
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8833,
+    "gt_ratio": 38.7,
+    "pred_ratio": 41.7,
+    "abs_err_pp": 3.0
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9128,
+    "gt_ratio": 72.39,
+    "pred_ratio": 79.65,
+    "abs_err_pp": 7.27
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_09.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8304,
+    "gt_ratio": 27.34,
+    "pred_ratio": 30.53,
+    "abs_err_pp": 3.19
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_13.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7477,
+    "gt_ratio": 31.99,
+    "pred_ratio": 34.8,
+    "abs_err_pp": 2.81
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6423,
+    "gt_ratio": 17.49,
+    "pred_ratio": 12.29,
+    "abs_err_pp": 5.21
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_25.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6671,
+    "gt_ratio": 12.22,
+    "pred_ratio": 16.58,
+    "abs_err_pp": 4.36
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_27.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6918,
+    "gt_ratio": 13.82,
+    "pred_ratio": 17.28,
+    "abs_err_pp": 3.46
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_29.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.4949,
+    "gt_ratio": 7.27,
+    "pred_ratio": 16.14,
+    "abs_err_pp": 8.88
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7583,
+    "gt_ratio": 15.9,
+    "pred_ratio": 21.0,
+    "abs_err_pp": 5.1
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_13.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5403,
+    "gt_ratio": 2.17,
+    "pred_ratio": 3.32,
+    "abs_err_pp": 1.14
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_14.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3272,
+    "gt_ratio": 8.33,
+    "pred_ratio": 4.96,
+    "abs_err_pp": 3.38
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_05.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7719,
+    "gt_ratio": 12.23,
+    "pred_ratio": 9.69,
+    "abs_err_pp": 2.54
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_08.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6071,
+    "gt_ratio": 17.6,
+    "pred_ratio": 19.8,
+    "abs_err_pp": 2.2
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7227,
+    "gt_ratio": 20.02,
+    "pred_ratio": 30.0,
+    "abs_err_pp": 9.98
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_23.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4875,
+    "gt_ratio": 2.33,
+    "pred_ratio": 2.2,
+    "abs_err_pp": 0.13
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_28.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6192,
+    "gt_ratio": 7.58,
+    "pred_ratio": 12.03,
+    "abs_err_pp": 4.45
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_30.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.46,
+    "gt_ratio": 19.95,
+    "pred_ratio": 17.11,
+    "abs_err_pp": 2.84
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8859,
+    "gt_ratio": 72.17,
+    "pred_ratio": 60.78,
+    "abs_err_pp": 11.39
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_08.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8937,
+    "gt_ratio": 83.57,
+    "pred_ratio": 74.65,
+    "abs_err_pp": 8.92
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_12.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8089,
+    "gt_ratio": 14.49,
+    "pred_ratio": 17.73,
+    "abs_err_pp": 3.24
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.8408,
+    "gt_ratio": 36.24,
+    "pred_ratio": 38.66,
+    "abs_err_pp": 2.42
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_21.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6082,
+    "gt_ratio": 11.21,
+    "pred_ratio": 19.65,
+    "abs_err_pp": 8.44
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_23.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.37,
+    "gt_ratio": 2.7,
+    "pred_ratio": 8.53,
+    "abs_err_pp": 5.83
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_30.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5268,
+    "gt_ratio": 2.84,
+    "pred_ratio": 5.35,
+    "abs_err_pp": 2.51
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8949,
+    "gt_ratio": 14.43,
+    "pred_ratio": 15.72,
+    "abs_err_pp": 1.3
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8008,
+    "gt_ratio": 33.41,
+    "pred_ratio": 32.25,
+    "abs_err_pp": 1.15
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.5881,
+    "gt_ratio": 62.46,
+    "pred_ratio": 36.13,
+    "abs_err_pp": 26.33
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_09.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7387,
+    "gt_ratio": 21.68,
+    "pred_ratio": 31.54,
+    "abs_err_pp": 9.86
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4977,
+    "gt_ratio": 3.52,
+    "pred_ratio": 1.82,
+    "abs_err_pp": 1.71
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4464,
+    "gt_ratio": 3.98,
+    "pred_ratio": 2.42,
+    "abs_err_pp": 1.56
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_02.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5418,
+    "gt_ratio": 3.15,
+    "pred_ratio": 5.15,
+    "abs_err_pp": 2.0
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_03.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.8668,
+    "gt_ratio": 14.57,
+    "pred_ratio": 16.22,
+    "abs_err_pp": 1.66
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_07.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7729,
+    "gt_ratio": 33.02,
+    "pred_ratio": 35.9,
+    "abs_err_pp": 2.88
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8165,
+    "gt_ratio": 29.62,
+    "pred_ratio": 39.18,
+    "abs_err_pp": 9.56
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_12.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.856,
+    "gt_ratio": 13.76,
+    "pred_ratio": 13.95,
+    "abs_err_pp": 0.19
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_13.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7625,
+    "gt_ratio": 29.77,
+    "pred_ratio": 28.89,
+    "abs_err_pp": 0.88
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_17.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.336,
+    "gt_ratio": 1.3,
+    "pred_ratio": 0.56,
+    "abs_err_pp": 0.74
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7277,
+    "gt_ratio": 78.73,
+    "pred_ratio": 52.36,
+    "abs_err_pp": 26.37
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_13.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.9225,
+    "gt_ratio": 93.85,
+    "pred_ratio": 93.83,
+    "abs_err_pp": 0.03
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_15.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3646,
+    "gt_ratio": 8.34,
+    "pred_ratio": 16.64,
+    "abs_err_pp": 8.3
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_21.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4096,
+    "gt_ratio": 2.58,
+    "pred_ratio": 2.37,
+    "abs_err_pp": 0.21
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.97,
+    "gt_ratio": 79.12,
+    "pred_ratio": 81.05,
+    "abs_err_pp": 1.93
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8056,
+    "gt_ratio": 32.26,
+    "pred_ratio": 42.89,
+    "abs_err_pp": 10.63
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_15.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8325,
+    "gt_ratio": 19.36,
+    "pred_ratio": 20.83,
+    "abs_err_pp": 1.47
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5273,
+    "gt_ratio": 2.41,
+    "pred_ratio": 3.09,
+    "abs_err_pp": 0.68
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_26.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.244,
+    "gt_ratio": 2.98,
+    "pred_ratio": 2.34,
+    "abs_err_pp": 0.64
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_08.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7542,
+    "gt_ratio": 10.79,
+    "pred_ratio": 10.03,
+    "abs_err_pp": 0.76
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_12.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4692,
+    "gt_ratio": 7.64,
+    "pred_ratio": 8.39,
+    "abs_err_pp": 0.75
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5082,
+    "gt_ratio": 12.09,
+    "pred_ratio": 9.06,
+    "abs_err_pp": 3.03
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_01.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5187,
+    "gt_ratio": 11.95,
+    "pred_ratio": 5.23,
+    "abs_err_pp": 6.72
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_11.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7123,
+    "gt_ratio": 5.94,
+    "pred_ratio": 6.78,
+    "abs_err_pp": 0.84
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_14.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5491,
+    "gt_ratio": 22.87,
+    "pred_ratio": 17.43,
+    "abs_err_pp": 5.44
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_18.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.6308,
+    "gt_ratio": 0.51,
+    "pred_ratio": 0.39,
+    "abs_err_pp": 0.12
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.4782,
+    "gt_ratio": 8.92,
+    "pred_ratio": 24.23,
+    "abs_err_pp": 15.31
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_12.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6944,
+    "gt_ratio": 29.01,
+    "pred_ratio": 40.6,
+    "abs_err_pp": 11.59
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_14.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8601,
+    "gt_ratio": 23.99,
+    "pred_ratio": 28.6,
+    "abs_err_pp": 4.61
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_24.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4402,
+    "gt_ratio": 2.7,
+    "pred_ratio": 1.55,
+    "abs_err_pp": 1.14
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_27.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.4613,
+    "gt_ratio": 3.42,
+    "pred_ratio": 6.55,
+    "abs_err_pp": 3.13
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.787,
+    "gt_ratio": 23.1,
+    "pred_ratio": 31.52,
+    "abs_err_pp": 8.42
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8449,
+    "gt_ratio": 60.99,
+    "pred_ratio": 70.24,
+    "abs_err_pp": 9.25
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_11.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7407,
+    "gt_ratio": 46.09,
+    "pred_ratio": 57.73,
+    "abs_err_pp": 11.64
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6727,
+    "gt_ratio": 5.01,
+    "pred_ratio": 5.49,
+    "abs_err_pp": 0.48
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6601,
+    "gt_ratio": 12.3,
+    "pred_ratio": 19.75,
+    "abs_err_pp": 7.45
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_22.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.6063,
+    "gt_ratio": 1.57,
+    "pred_ratio": 1.78,
+    "abs_err_pp": 0.21
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.901,
+    "gt_ratio": 37.47,
+    "pred_ratio": 40.78,
+    "abs_err_pp": 3.31
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7395,
+    "gt_ratio": 17.9,
+    "pred_ratio": 22.82,
+    "abs_err_pp": 4.92
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_15.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3971,
+    "gt_ratio": 9.58,
+    "pred_ratio": 15.27,
+    "abs_err_pp": 5.69
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4167,
+    "gt_ratio": 4.0,
+    "pred_ratio": 2.9,
+    "abs_err_pp": 1.1
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_08.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.722,
+    "gt_ratio": 18.71,
+    "pred_ratio": 23.58,
+    "abs_err_pp": 4.87
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7453,
+    "gt_ratio": 39.39,
+    "pred_ratio": 56.22,
+    "abs_err_pp": 16.84
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.805,
+    "gt_ratio": 28.79,
+    "pred_ratio": 21.92,
+    "abs_err_pp": 6.88
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.217,
+    "gt_ratio": 24.22,
+    "pred_ratio": 3.28,
+    "abs_err_pp": 20.94
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_11.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7266,
+    "gt_ratio": 10.66,
+    "pred_ratio": 15.7,
+    "abs_err_pp": 5.04
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6559,
+    "gt_ratio": 21.56,
+    "pred_ratio": 18.49,
+    "abs_err_pp": 3.07
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6858,
+    "gt_ratio": 28.83,
+    "pred_ratio": 29.45,
+    "abs_err_pp": 0.62
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7322,
+    "gt_ratio": 35.83,
+    "pred_ratio": 39.08,
+    "abs_err_pp": 3.25
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_25.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.3573,
+    "gt_ratio": 0.68,
+    "pred_ratio": 1.99,
+    "abs_err_pp": 1.31
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_26.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4575,
+    "gt_ratio": 2.1,
+    "pred_ratio": 4.34,
+    "abs_err_pp": 2.23
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_29.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.3571,
+    "gt_ratio": 13.32,
+    "pred_ratio": 9.44,
+    "abs_err_pp": 3.89
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8933,
+    "gt_ratio": 42.34,
+    "pred_ratio": 40.57,
+    "abs_err_pp": 1.76
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_14.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7656,
+    "gt_ratio": 35.18,
+    "pred_ratio": 42.76,
+    "abs_err_pp": 7.57
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_24.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.1913,
+    "gt_ratio": 2.34,
+    "pred_ratio": 1.05,
+    "abs_err_pp": 1.29
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_28.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.7406,
+    "gt_ratio": 21.46,
+    "pred_ratio": 20.79,
+    "abs_err_pp": 0.67
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8343,
+    "gt_ratio": 24.87,
+    "pred_ratio": 29.94,
+    "abs_err_pp": 5.06
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.6491,
+    "gt_ratio": 14.4,
+    "pred_ratio": 14.41,
+    "abs_err_pp": 0.01
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_11.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4685,
+    "gt_ratio": 2.74,
+    "pred_ratio": 2.11,
+    "abs_err_pp": 0.63
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5863,
+    "gt_ratio": 10.06,
+    "pred_ratio": 6.99,
+    "abs_err_pp": 3.08
+   }
+  ]
+ },
+ "C2_last": {
+  "folds": 5,
+  "dice": [
+   0.6308,
+   0.0076
+  ],
+  "mae": [
+   4.4528,
+   0.8629
+  ],
+  "late_dice": [
+   0.7824,
+   0.0626
+  ],
+  "late_mae": [
+   6.3889,
+   2.643
+  ],
+  "band3_recall": [
+   0.6221,
+   0.071
+  ],
+  "small_px_recall": [
+   0.3987,
+   0.0719
+  ],
+  "small_comp_hit": [
+   0.5312,
+   0.0688
+  ],
+  "healthy_fp_rate": [
+   0.0042,
+   0.0093
+  ],
+  "healthy_fp_max": 1,
+  "pooled_dice_95": 0.6308,
+  "n_images": 95,
+  "per_fold": [
+   {
+    "fold": 0,
+    "onnx_sha256": "ddb0dcd89fbdcc0d5b348c735e6d6b3fcf10177c4d233bb01c9b63e9e81d07c3",
+    "n": 19,
+    "dice": 0.6330661397975383,
+    "mae": 3.182606480566216,
+    "late_dice": 0.8376511230975469,
+    "late_mae": 2.6902812805032252,
+    "band3_recall": 0.6490893549871787,
+    "small_px_recall": 0.35229587838896725,
+    "small_comp_hit": 0.44964028776978415,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 1,
+    "onnx_sha256": "a6bc506f4b3c6e9dd2add67d5d2068048f7a5e41cc0b864cb5b4fb73b4752cd7",
+    "n": 19,
+    "dice": 0.6363274606368078,
+    "mae": 5.416752399023971,
+    "late_dice": 0.7965445914425003,
+    "late_mae": 9.892908274982377,
+    "band3_recall": 0.6008681135225376,
+    "small_px_recall": 0.518259348349005,
+    "small_comp_hit": 0.5950920245398773,
+    "healthy_fp": 1,
+    "healthy_n": 48
+   },
+   {
+    "fold": 2,
+    "onnx_sha256": "7a5e98ac60f977b47be760452cb11139d3d7ca3bd983ed6e837c71d06075cfa5",
+    "n": 19,
+    "dice": 0.6224876109744921,
+    "mae": 4.654721633118969,
+    "late_dice": 0.8411084901067148,
+    "late_mae": 5.310136284473724,
+    "band3_recall": 0.5179085785848466,
+    "small_px_recall": 0.3418656165395028,
+    "small_comp_hit": 0.463855421686747,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 3,
+    "onnx_sha256": "d2e0a1f680e897f53944746dc8d13497129616a0e5623ae7959bb26c4c864d17",
+    "n": 19,
+    "dice": 0.638976624150227,
+    "mae": 4.9462198835755276,
+    "late_dice": 0.738262207945564,
+    "late_mae": 7.0967533087844,
+    "band3_recall": 0.7117809013186495,
+    "small_px_recall": 0.4115616911130285,
+    "small_comp_hit": 0.578125,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 4,
+    "onnx_sha256": "ab5f45aa11b02282c5aae24ead53233b208052952ba155f59749db198f68dfa4",
+    "n": 19,
+    "dice": 0.6232870901907365,
+    "mae": 4.063685098149347,
+    "late_dice": 0.6985812304716381,
+    "late_mae": 6.9546245961316915,
+    "band3_recall": 0.630724343524039,
+    "small_px_recall": 0.3696794059047274,
+    "small_comp_hit": 0.569377990430622,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   }
+  ],
+  "per_image": [
+   {
+    "fold": 0,
+    "image": "images/ds16_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6179,
+    "gt_ratio": 12.09,
+    "pred_ratio": 9.25,
+    "abs_err_pp": 2.84
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_20.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.1827,
+    "gt_ratio": 0.49,
+    "pred_ratio": 0.22,
+    "abs_err_pp": 0.27
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8812,
+    "gt_ratio": 46.22,
+    "pred_ratio": 44.73,
+    "abs_err_pp": 1.49
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7383,
+    "gt_ratio": 44.42,
+    "pred_ratio": 40.77,
+    "abs_err_pp": 3.64
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_09.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7472,
+    "gt_ratio": 28.69,
+    "pred_ratio": 37.61,
+    "abs_err_pp": 8.92
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_10.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6884,
+    "gt_ratio": 18.69,
+    "pred_ratio": 24.82,
+    "abs_err_pp": 6.12
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.399,
+    "gt_ratio": 10.07,
+    "pred_ratio": 5.97,
+    "abs_err_pp": 4.1
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_22.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.265,
+    "gt_ratio": 2.87,
+    "pred_ratio": 1.37,
+    "abs_err_pp": 1.51
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.811,
+    "gt_ratio": 38.7,
+    "pred_ratio": 35.03,
+    "abs_err_pp": 3.67
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9288,
+    "gt_ratio": 72.39,
+    "pred_ratio": 77.13,
+    "abs_err_pp": 4.74
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_09.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8583,
+    "gt_ratio": 27.34,
+    "pred_ratio": 28.66,
+    "abs_err_pp": 1.31
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_13.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7442,
+    "gt_ratio": 31.99,
+    "pred_ratio": 32.71,
+    "abs_err_pp": 0.72
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.572,
+    "gt_ratio": 17.49,
+    "pred_ratio": 10.32,
+    "abs_err_pp": 7.17
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_25.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6192,
+    "gt_ratio": 12.22,
+    "pred_ratio": 11.61,
+    "abs_err_pp": 0.61
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_27.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6974,
+    "gt_ratio": 13.82,
+    "pred_ratio": 15.41,
+    "abs_err_pp": 1.59
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_29.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.532,
+    "gt_ratio": 7.27,
+    "pred_ratio": 11.97,
+    "abs_err_pp": 4.71
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8083,
+    "gt_ratio": 15.9,
+    "pred_ratio": 14.61,
+    "abs_err_pp": 1.28
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_13.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6369,
+    "gt_ratio": 2.17,
+    "pred_ratio": 1.68,
+    "abs_err_pp": 0.5
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_14.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3003,
+    "gt_ratio": 8.33,
+    "pred_ratio": 3.06,
+    "abs_err_pp": 5.27
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_05.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7497,
+    "gt_ratio": 12.23,
+    "pred_ratio": 9.43,
+    "abs_err_pp": 2.8
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_08.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.1974,
+    "gt_ratio": 17.6,
+    "pred_ratio": 8.33,
+    "abs_err_pp": 9.26
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7603,
+    "gt_ratio": 20.02,
+    "pred_ratio": 25.12,
+    "abs_err_pp": 5.1
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_23.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.2993,
+    "gt_ratio": 2.33,
+    "pred_ratio": 0.65,
+    "abs_err_pp": 1.68
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_28.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.6367,
+    "gt_ratio": 7.58,
+    "pred_ratio": 10.87,
+    "abs_err_pp": 3.28
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_30.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5179,
+    "gt_ratio": 19.95,
+    "pred_ratio": 21.8,
+    "abs_err_pp": 1.85
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8569,
+    "gt_ratio": 72.17,
+    "pred_ratio": 56.23,
+    "abs_err_pp": 15.94
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_08.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8792,
+    "gt_ratio": 83.57,
+    "pred_ratio": 76.58,
+    "abs_err_pp": 6.99
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_12.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8428,
+    "gt_ratio": 14.49,
+    "pred_ratio": 15.69,
+    "abs_err_pp": 1.21
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.8652,
+    "gt_ratio": 36.24,
+    "pred_ratio": 40.59,
+    "abs_err_pp": 4.35
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_21.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6281,
+    "gt_ratio": 11.21,
+    "pred_ratio": 18.39,
+    "abs_err_pp": 7.18
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_23.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.3637,
+    "gt_ratio": 2.7,
+    "pred_ratio": 5.31,
+    "abs_err_pp": 2.6
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_30.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5396,
+    "gt_ratio": 2.84,
+    "pred_ratio": 3.48,
+    "abs_err_pp": 0.65
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9091,
+    "gt_ratio": 14.43,
+    "pred_ratio": 15.0,
+    "abs_err_pp": 0.57
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7659,
+    "gt_ratio": 33.41,
+    "pred_ratio": 30.41,
+    "abs_err_pp": 2.99
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.5933,
+    "gt_ratio": 62.46,
+    "pred_ratio": 36.89,
+    "abs_err_pp": 25.57
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_09.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.775,
+    "gt_ratio": 21.68,
+    "pred_ratio": 28.98,
+    "abs_err_pp": 7.3
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5099,
+    "gt_ratio": 3.52,
+    "pred_ratio": 1.86,
+    "abs_err_pp": 1.67
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4005,
+    "gt_ratio": 3.98,
+    "pred_ratio": 2.05,
+    "abs_err_pp": 1.93
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_02.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.511,
+    "gt_ratio": 3.15,
+    "pred_ratio": 4.59,
+    "abs_err_pp": 1.44
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_03.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.8279,
+    "gt_ratio": 14.57,
+    "pred_ratio": 13.34,
+    "abs_err_pp": 1.23
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_07.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7694,
+    "gt_ratio": 33.02,
+    "pred_ratio": 33.31,
+    "abs_err_pp": 0.29
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8071,
+    "gt_ratio": 29.62,
+    "pred_ratio": 38.52,
+    "abs_err_pp": 8.9
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_12.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8298,
+    "gt_ratio": 13.76,
+    "pred_ratio": 14.0,
+    "abs_err_pp": 0.25
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_13.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7342,
+    "gt_ratio": 29.77,
+    "pred_ratio": 25.81,
+    "abs_err_pp": 3.96
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_17.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.3822,
+    "gt_ratio": 1.3,
+    "pred_ratio": 0.95,
+    "abs_err_pp": 0.35
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8797,
+    "gt_ratio": 78.73,
+    "pred_ratio": 69.28,
+    "abs_err_pp": 9.45
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_13.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7468,
+    "gt_ratio": 93.85,
+    "pred_ratio": 72.77,
+    "abs_err_pp": 21.08
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_15.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.2693,
+    "gt_ratio": 8.34,
+    "pred_ratio": 17.03,
+    "abs_err_pp": 8.69
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_21.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.1608,
+    "gt_ratio": 2.58,
+    "pred_ratio": 0.56,
+    "abs_err_pp": 2.02
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9714,
+    "gt_ratio": 79.12,
+    "pred_ratio": 80.06,
+    "abs_err_pp": 0.94
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7746,
+    "gt_ratio": 32.26,
+    "pred_ratio": 42.92,
+    "abs_err_pp": 10.66
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_15.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7687,
+    "gt_ratio": 19.36,
+    "pred_ratio": 26.05,
+    "abs_err_pp": 6.69
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4863,
+    "gt_ratio": 2.41,
+    "pred_ratio": 3.63,
+    "abs_err_pp": 1.22
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_26.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.225,
+    "gt_ratio": 2.98,
+    "pred_ratio": 1.96,
+    "abs_err_pp": 1.02
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_08.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7842,
+    "gt_ratio": 10.79,
+    "pred_ratio": 9.13,
+    "abs_err_pp": 1.66
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_12.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3676,
+    "gt_ratio": 7.64,
+    "pred_ratio": 3.64,
+    "abs_err_pp": 4.0
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5315,
+    "gt_ratio": 12.09,
+    "pred_ratio": 7.51,
+    "abs_err_pp": 4.59
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_01.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.522,
+    "gt_ratio": 11.95,
+    "pred_ratio": 5.55,
+    "abs_err_pp": 6.4
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_11.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7062,
+    "gt_ratio": 5.94,
+    "pred_ratio": 7.05,
+    "abs_err_pp": 1.11
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_14.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4648,
+    "gt_ratio": 22.87,
+    "pred_ratio": 10.72,
+    "abs_err_pp": 12.15
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_18.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.659,
+    "gt_ratio": 0.51,
+    "pred_ratio": 0.39,
+    "abs_err_pp": 0.12
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.5142,
+    "gt_ratio": 8.92,
+    "pred_ratio": 22.26,
+    "abs_err_pp": 13.33
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_12.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.719,
+    "gt_ratio": 29.01,
+    "pred_ratio": 33.95,
+    "abs_err_pp": 4.94
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_14.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8647,
+    "gt_ratio": 23.99,
+    "pred_ratio": 26.5,
+    "abs_err_pp": 2.5
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_24.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4718,
+    "gt_ratio": 2.7,
+    "pred_ratio": 1.58,
+    "abs_err_pp": 1.12
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_27.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.4687,
+    "gt_ratio": 3.42,
+    "pred_ratio": 5.2,
+    "abs_err_pp": 1.78
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8079,
+    "gt_ratio": 23.1,
+    "pred_ratio": 31.57,
+    "abs_err_pp": 8.47
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8685,
+    "gt_ratio": 60.99,
+    "pred_ratio": 66.92,
+    "abs_err_pp": 5.93
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_11.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8039,
+    "gt_ratio": 46.09,
+    "pred_ratio": 55.09,
+    "abs_err_pp": 9.0
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6507,
+    "gt_ratio": 5.01,
+    "pred_ratio": 3.46,
+    "abs_err_pp": 1.55
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6725,
+    "gt_ratio": 12.3,
+    "pred_ratio": 17.85,
+    "abs_err_pp": 5.55
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_22.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.6514,
+    "gt_ratio": 1.57,
+    "pred_ratio": 1.34,
+    "abs_err_pp": 0.23
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7807,
+    "gt_ratio": 37.47,
+    "pred_ratio": 26.57,
+    "abs_err_pp": 10.9
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7521,
+    "gt_ratio": 17.9,
+    "pred_ratio": 20.74,
+    "abs_err_pp": 2.84
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_15.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3529,
+    "gt_ratio": 9.58,
+    "pred_ratio": 5.51,
+    "abs_err_pp": 4.07
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4098,
+    "gt_ratio": 4.0,
+    "pred_ratio": 2.01,
+    "abs_err_pp": 1.99
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_08.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6953,
+    "gt_ratio": 18.71,
+    "pred_ratio": 28.57,
+    "abs_err_pp": 9.86
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7597,
+    "gt_ratio": 39.39,
+    "pred_ratio": 49.04,
+    "abs_err_pp": 9.66
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8692,
+    "gt_ratio": 28.79,
+    "pred_ratio": 26.25,
+    "abs_err_pp": 2.54
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.2139,
+    "gt_ratio": 24.22,
+    "pred_ratio": 3.11,
+    "abs_err_pp": 21.11
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_11.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6927,
+    "gt_ratio": 10.66,
+    "pred_ratio": 13.4,
+    "abs_err_pp": 2.75
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6844,
+    "gt_ratio": 21.56,
+    "pred_ratio": 21.92,
+    "abs_err_pp": 0.37
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6817,
+    "gt_ratio": 28.83,
+    "pred_ratio": 33.23,
+    "abs_err_pp": 4.41
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7469,
+    "gt_ratio": 35.83,
+    "pred_ratio": 35.06,
+    "abs_err_pp": 0.77
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_25.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4675,
+    "gt_ratio": 0.68,
+    "pred_ratio": 1.22,
+    "abs_err_pp": 0.54
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_26.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.5355,
+    "gt_ratio": 2.1,
+    "pred_ratio": 2.75,
+    "abs_err_pp": 0.64
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_29.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.2981,
+    "gt_ratio": 13.32,
+    "pred_ratio": 5.64,
+    "abs_err_pp": 7.69
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8638,
+    "gt_ratio": 42.34,
+    "pred_ratio": 39.05,
+    "abs_err_pp": 3.29
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_14.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8014,
+    "gt_ratio": 35.18,
+    "pred_ratio": 35.79,
+    "abs_err_pp": 0.6
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_24.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.2285,
+    "gt_ratio": 2.34,
+    "pred_ratio": 0.99,
+    "abs_err_pp": 1.36
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_28.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.7375,
+    "gt_ratio": 21.46,
+    "pred_ratio": 18.39,
+    "abs_err_pp": 3.07
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8497,
+    "gt_ratio": 24.87,
+    "pred_ratio": 27.47,
+    "abs_err_pp": 2.6
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.6352,
+    "gt_ratio": 14.4,
+    "pred_ratio": 11.86,
+    "abs_err_pp": 2.54
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_11.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5039,
+    "gt_ratio": 2.74,
+    "pred_ratio": 2.89,
+    "abs_err_pp": 0.15
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5776,
+    "gt_ratio": 10.06,
+    "pred_ratio": 6.78,
+    "abs_err_pp": 3.28
+   }
+  ]
+ },
+ "C3_last": {
+  "folds": 5,
+  "dice": [
+   0.6306,
+   0.011
+  ],
+  "mae": [
+   3.997,
+   0.827
+  ],
+  "late_dice": [
+   0.7878,
+   0.0732
+  ],
+  "late_mae": [
+   6.0165,
+   2.5696
+  ],
+  "band3_recall": [
+   0.5959,
+   0.0712
+  ],
+  "small_px_recall": [
+   0.3505,
+   0.0863
+  ],
+  "small_comp_hit": [
+   0.4946,
+   0.0893
+  ],
+  "healthy_fp_rate": [
+   0.0042,
+   0.0093
+  ],
+  "healthy_fp_max": 1,
+  "pooled_dice_95": 0.6306,
+  "n_images": 95,
+  "per_fold": [
+   {
+    "fold": 0,
+    "onnx_sha256": "da0206e1998a85b90d33d59b97bd9f3b989e20f9abbf149500d44e3849c36b40",
+    "n": 19,
+    "dice": 0.6207754549895009,
+    "mae": 3.0849454568864716,
+    "late_dice": 0.8507283774005013,
+    "late_mae": 2.2711641012143975,
+    "band3_recall": 0.611348543625485,
+    "small_px_recall": 0.27628898291803794,
+    "small_comp_hit": 0.38848920863309355,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 1,
+    "onnx_sha256": "853f7d5fb6d748031ffca8df2e3d55d8e930fabc417e550451ddd183d010dbc7",
+    "n": 19,
+    "dice": 0.6381035134362191,
+    "mae": 4.9701700416581485,
+    "late_dice": 0.8095146905772843,
+    "late_mae": 8.87616709624723,
+    "band3_recall": 0.561669449081803,
+    "small_px_recall": 0.49179969385523725,
+    "small_comp_hit": 0.5828220858895705,
+    "healthy_fp": 1,
+    "healthy_n": 48
+   },
+   {
+    "fold": 2,
+    "onnx_sha256": "03f9fc315435ecfd61915ce7d96645db049b2d9c6bf5be42bb79950ab6d8fdda",
+    "n": 19,
+    "dice": 0.6446577305683531,
+    "mae": 3.2268445052316106,
+    "late_dice": 0.853048391214374,
+    "late_mae": 4.981354978616764,
+    "band3_recall": 0.5283030682529744,
+    "small_px_recall": 0.30273197144966774,
+    "small_comp_hit": 0.42771084337349397,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 3,
+    "onnx_sha256": "776c1246e209be859b6e5b596e81eea57c3a7c8cfd37b94e5e07f0223e95fe68",
+    "n": 19,
+    "dice": 0.6301789905137417,
+    "mae": 4.58866400672925,
+    "late_dice": 0.7403594973757571,
+    "late_mae": 6.173661159663844,
+    "band3_recall": 0.7117084480510071,
+    "small_px_recall": 0.3710094909404659,
+    "small_comp_hit": 0.5859375,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   },
+   {
+    "fold": 4,
+    "onnx_sha256": "34249aace42f8e4b16d59cfe0902fa4967afe4c5ea60a1ca80527ee1fc75b500",
+    "n": 19,
+    "dice": 0.6191317896039612,
+    "mae": 4.11414996976527,
+    "late_dice": 0.685242040099337,
+    "late_mae": 7.780130748694618,
+    "band3_recall": 0.5664721552708359,
+    "small_px_recall": 0.3104510052526716,
+    "small_comp_hit": 0.4880382775119617,
+    "healthy_fp": 0,
+    "healthy_n": 48
+   }
+  ],
+  "per_image": [
+   {
+    "fold": 0,
+    "image": "images/ds16_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6378,
+    "gt_ratio": 12.09,
+    "pred_ratio": 8.59,
+    "abs_err_pp": 3.5
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_20.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.0838,
+    "gt_ratio": 0.49,
+    "pred_ratio": 0.2,
+    "abs_err_pp": 0.29
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8825,
+    "gt_ratio": 46.22,
+    "pred_ratio": 45.45,
+    "abs_err_pp": 0.77
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7401,
+    "gt_ratio": 44.42,
+    "pred_ratio": 37.97,
+    "abs_err_pp": 6.45
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_09.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7668,
+    "gt_ratio": 28.69,
+    "pred_ratio": 32.14,
+    "abs_err_pp": 3.45
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_10.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.683,
+    "gt_ratio": 18.69,
+    "pred_ratio": 23.13,
+    "abs_err_pp": 4.43
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3728,
+    "gt_ratio": 10.07,
+    "pred_ratio": 4.62,
+    "abs_err_pp": 5.45
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x1_22.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.1912,
+    "gt_ratio": 2.87,
+    "pred_ratio": 0.73,
+    "abs_err_pp": 2.14
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9067,
+    "gt_ratio": 38.7,
+    "pred_ratio": 40.44,
+    "abs_err_pp": 1.74
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9378,
+    "gt_ratio": 72.39,
+    "pred_ratio": 74.96,
+    "abs_err_pp": 2.58
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_09.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8502,
+    "gt_ratio": 27.34,
+    "pred_ratio": 27.19,
+    "abs_err_pp": 0.16
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_13.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7314,
+    "gt_ratio": 31.99,
+    "pred_ratio": 27.76,
+    "abs_err_pp": 4.23
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5819,
+    "gt_ratio": 17.49,
+    "pred_ratio": 9.35,
+    "abs_err_pp": 8.14
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_25.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5901,
+    "gt_ratio": 12.22,
+    "pred_ratio": 8.82,
+    "abs_err_pp": 3.4
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_27.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.7114,
+    "gt_ratio": 13.82,
+    "pred_ratio": 12.34,
+    "abs_err_pp": 1.48
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x2_29.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.52,
+    "gt_ratio": 7.27,
+    "pred_ratio": 9.47,
+    "abs_err_pp": 2.2
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7871,
+    "gt_ratio": 15.9,
+    "pred_ratio": 13.96,
+    "abs_err_pp": 1.93
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_13.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5804,
+    "gt_ratio": 2.17,
+    "pred_ratio": 1.43,
+    "abs_err_pp": 0.75
+   },
+   {
+    "fold": 0,
+    "image": "images/ds16_x3_14.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.2399,
+    "gt_ratio": 8.33,
+    "pred_ratio": 2.82,
+    "abs_err_pp": 5.52
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_05.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7381,
+    "gt_ratio": 12.23,
+    "pred_ratio": 9.2,
+    "abs_err_pp": 3.03
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_08.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.1875,
+    "gt_ratio": 17.6,
+    "pred_ratio": 7.24,
+    "abs_err_pp": 10.36
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7746,
+    "gt_ratio": 20.02,
+    "pred_ratio": 23.97,
+    "abs_err_pp": 3.96
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_23.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.3008,
+    "gt_ratio": 2.33,
+    "pred_ratio": 0.68,
+    "abs_err_pp": 1.65
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_28.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.631,
+    "gt_ratio": 7.58,
+    "pred_ratio": 9.89,
+    "abs_err_pp": 2.3
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x1_30.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.4917,
+    "gt_ratio": 19.95,
+    "pred_ratio": 25.07,
+    "abs_err_pp": 5.12
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9129,
+    "gt_ratio": 72.17,
+    "pred_ratio": 61.94,
+    "abs_err_pp": 10.23
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_08.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.879,
+    "gt_ratio": 83.57,
+    "pred_ratio": 74.66,
+    "abs_err_pp": 8.91
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_12.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8627,
+    "gt_ratio": 14.49,
+    "pred_ratio": 15.03,
+    "abs_err_pp": 0.54
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.8652,
+    "gt_ratio": 36.24,
+    "pred_ratio": 36.38,
+    "abs_err_pp": 0.14
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_21.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6401,
+    "gt_ratio": 11.21,
+    "pred_ratio": 17.87,
+    "abs_err_pp": 6.66
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_23.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.3834,
+    "gt_ratio": 2.7,
+    "pred_ratio": 6.24,
+    "abs_err_pp": 3.53
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x2_30.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5094,
+    "gt_ratio": 2.84,
+    "pred_ratio": 3.06,
+    "abs_err_pp": 0.22
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.9084,
+    "gt_ratio": 14.43,
+    "pred_ratio": 14.63,
+    "abs_err_pp": 0.2
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7334,
+    "gt_ratio": 33.41,
+    "pred_ratio": 28.12,
+    "abs_err_pp": 5.28
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.6216,
+    "gt_ratio": 62.46,
+    "pred_ratio": 38.95,
+    "abs_err_pp": 23.51
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_09.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8017,
+    "gt_ratio": 21.68,
+    "pred_ratio": 26.81,
+    "abs_err_pp": 5.13
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5274,
+    "gt_ratio": 3.52,
+    "pred_ratio": 2.16,
+    "abs_err_pp": 1.37
+   },
+   {
+    "fold": 1,
+    "image": "images/ds16_x3_19.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3548,
+    "gt_ratio": 3.98,
+    "pred_ratio": 1.69,
+    "abs_err_pp": 2.29
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_02.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.5847,
+    "gt_ratio": 3.15,
+    "pred_ratio": 3.8,
+    "abs_err_pp": 0.65
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_03.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.8828,
+    "gt_ratio": 14.57,
+    "pred_ratio": 15.0,
+    "abs_err_pp": 0.44
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_07.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7699,
+    "gt_ratio": 33.02,
+    "pred_ratio": 28.71,
+    "abs_err_pp": 4.31
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8311,
+    "gt_ratio": 29.62,
+    "pred_ratio": 37.11,
+    "abs_err_pp": 7.49
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_12.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8402,
+    "gt_ratio": 13.76,
+    "pred_ratio": 13.5,
+    "abs_err_pp": 0.26
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_13.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7384,
+    "gt_ratio": 29.77,
+    "pred_ratio": 24.43,
+    "abs_err_pp": 5.34
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_17.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.2875,
+    "gt_ratio": 1.3,
+    "pred_ratio": 0.63,
+    "abs_err_pp": 0.67
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8995,
+    "gt_ratio": 78.73,
+    "pred_ratio": 71.49,
+    "abs_err_pp": 7.23
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_13.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8921,
+    "gt_ratio": 93.85,
+    "pred_ratio": 89.62,
+    "abs_err_pp": 4.23
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_15.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.323,
+    "gt_ratio": 8.34,
+    "pred_ratio": 10.74,
+    "abs_err_pp": 2.4
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x1_21.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.1481,
+    "gt_ratio": 2.58,
+    "pred_ratio": 0.26,
+    "abs_err_pp": 2.32
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.974,
+    "gt_ratio": 79.12,
+    "pred_ratio": 80.74,
+    "abs_err_pp": 1.62
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_05.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7897,
+    "gt_ratio": 32.26,
+    "pred_ratio": 43.37,
+    "abs_err_pp": 11.11
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_15.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8522,
+    "gt_ratio": 19.36,
+    "pred_ratio": 20.27,
+    "abs_err_pp": 0.91
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5164,
+    "gt_ratio": 2.41,
+    "pred_ratio": 3.64,
+    "abs_err_pp": 1.23
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x2_26.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.1951,
+    "gt_ratio": 2.98,
+    "pred_ratio": 1.12,
+    "abs_err_pp": 1.86
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_08.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7839,
+    "gt_ratio": 10.79,
+    "pred_ratio": 8.62,
+    "abs_err_pp": 2.17
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_12.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3998,
+    "gt_ratio": 7.64,
+    "pred_ratio": 3.92,
+    "abs_err_pp": 3.72
+   },
+   {
+    "fold": 2,
+    "image": "images/ds16_x3_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5402,
+    "gt_ratio": 12.09,
+    "pred_ratio": 8.74,
+    "abs_err_pp": 3.35
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_01.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.4946,
+    "gt_ratio": 11.95,
+    "pred_ratio": 4.7,
+    "abs_err_pp": 7.24
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_11.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.6946,
+    "gt_ratio": 5.94,
+    "pred_ratio": 7.57,
+    "abs_err_pp": 1.63
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_14.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4093,
+    "gt_ratio": 22.87,
+    "pred_ratio": 10.07,
+    "abs_err_pp": 12.8
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_18.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.6407,
+    "gt_ratio": 0.51,
+    "pred_ratio": 0.29,
+    "abs_err_pp": 0.22
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.4983,
+    "gt_ratio": 8.92,
+    "pred_ratio": 21.84,
+    "abs_err_pp": 12.91
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_12.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.6817,
+    "gt_ratio": 29.01,
+    "pred_ratio": 35.43,
+    "abs_err_pp": 6.42
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_14.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8415,
+    "gt_ratio": 23.99,
+    "pred_ratio": 27.85,
+    "abs_err_pp": 3.86
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_24.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.438,
+    "gt_ratio": 2.7,
+    "pred_ratio": 1.34,
+    "abs_err_pp": 1.36
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x1_27.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.525,
+    "gt_ratio": 3.42,
+    "pred_ratio": 3.64,
+    "abs_err_pp": 0.22
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8041,
+    "gt_ratio": 23.1,
+    "pred_ratio": 31.13,
+    "abs_err_pp": 8.03
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8945,
+    "gt_ratio": 60.99,
+    "pred_ratio": 64.07,
+    "abs_err_pp": 3.08
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_11.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.8049,
+    "gt_ratio": 46.09,
+    "pred_ratio": 52.26,
+    "abs_err_pp": 6.17
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6408,
+    "gt_ratio": 5.01,
+    "pred_ratio": 4.22,
+    "abs_err_pp": 0.79
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6631,
+    "gt_ratio": 12.3,
+    "pred_ratio": 16.7,
+    "abs_err_pp": 4.41
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x2_22.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.6248,
+    "gt_ratio": 1.57,
+    "pred_ratio": 1.01,
+    "abs_err_pp": 0.56
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_01.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8089,
+    "gt_ratio": 37.47,
+    "pred_ratio": 27.59,
+    "abs_err_pp": 9.88
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_10.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.7418,
+    "gt_ratio": 17.9,
+    "pred_ratio": 19.41,
+    "abs_err_pp": 1.51
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_15.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3714,
+    "gt_ratio": 9.58,
+    "pred_ratio": 5.4,
+    "abs_err_pp": 4.18
+   },
+   {
+    "fold": 3,
+    "image": "images/ds16_x3_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.3954,
+    "gt_ratio": 4.0,
+    "pred_ratio": 2.09,
+    "abs_err_pp": 1.91
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_08.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7214,
+    "gt_ratio": 18.71,
+    "pred_ratio": 21.59,
+    "abs_err_pp": 2.89
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_02.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.758,
+    "gt_ratio": 39.39,
+    "pred_ratio": 45.35,
+    "abs_err_pp": 5.96
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8296,
+    "gt_ratio": 28.79,
+    "pred_ratio": 22.63,
+    "abs_err_pp": 6.17
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_07.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.2095,
+    "gt_ratio": 24.22,
+    "pred_ratio": 3.0,
+    "abs_err_pp": 21.22
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_11.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.7411,
+    "gt_ratio": 10.66,
+    "pred_ratio": 13.18,
+    "abs_err_pp": 2.52
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_16.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.6601,
+    "gt_ratio": 21.56,
+    "pred_ratio": 20.22,
+    "abs_err_pp": 1.33
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_17.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.649,
+    "gt_ratio": 28.83,
+    "pred_ratio": 26.98,
+    "abs_err_pp": 1.85
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_18.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.7207,
+    "gt_ratio": 35.83,
+    "pred_ratio": 30.43,
+    "abs_err_pp": 5.41
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_25.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.4873,
+    "gt_ratio": 0.68,
+    "pred_ratio": 0.9,
+    "abs_err_pp": 0.22
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_26.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.5624,
+    "gt_ratio": 2.1,
+    "pred_ratio": 2.21,
+    "abs_err_pp": 0.11
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x1_29.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.3165,
+    "gt_ratio": 13.32,
+    "pred_ratio": 6.39,
+    "abs_err_pp": 6.93
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_03.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8339,
+    "gt_ratio": 42.34,
+    "pred_ratio": 34.21,
+    "abs_err_pp": 8.13
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_14.png",
+    "disease": "Tomato___Early_blight",
+    "dice": 0.798,
+    "gt_ratio": 35.18,
+    "pred_ratio": 34.54,
+    "abs_err_pp": 0.64
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_24.png",
+    "disease": "Tomato___Target_Spot",
+    "dice": 0.2264,
+    "gt_ratio": 2.34,
+    "pred_ratio": 0.89,
+    "abs_err_pp": 1.45
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x2_28.png",
+    "disease": "Tomato___Bacterial_spot",
+    "dice": 0.7122,
+    "gt_ratio": 21.46,
+    "pred_ratio": 17.48,
+    "abs_err_pp": 3.98
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_04.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.8513,
+    "gt_ratio": 24.87,
+    "pred_ratio": 25.7,
+    "abs_err_pp": 0.82
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_06.png",
+    "disease": "Tomato___Late_blight",
+    "dice": 0.6292,
+    "gt_ratio": 14.4,
+    "pred_ratio": 10.02,
+    "abs_err_pp": 4.38
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_11.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.4911,
+    "gt_ratio": 2.74,
+    "pred_ratio": 2.58,
+    "abs_err_pp": 0.16
+   },
+   {
+    "fold": 4,
+    "image": "images/ds16_x3_20.png",
+    "disease": "Tomato___Septoria_leaf_spot",
+    "dice": 0.5659,
+    "gt_ratio": 10.06,
+    "pred_ratio": 6.07,
+    "abs_err_pp": 3.99
+   }
+  ]
+ }
+}

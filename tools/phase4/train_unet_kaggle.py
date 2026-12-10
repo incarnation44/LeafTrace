@@ -812,7 +812,58 @@ def nd02_loss(logits: object, target: object, full: object) -> object:
     return (w * full_per_sample + (1.0 - w) * partial_per_sample).mean()
 
 
-LOSS_CHOICES = ("nd02", "focal_tversky", "edge_small")
+LOSS_CHOICES = ("nd02", "focal_tversky", "edge_small", "nd02_area", "nd02_area_ce2")
+AREA_LAMBDA = 0.5  # weight of the per-image lesion-ratio SmoothL1 term (nd02_area*)
+AREA_BETA = 0.05  # SmoothL1 transition point, in ratio units (5 percentage points)
+AREA_CE2_WEIGHTS = (1.0, 1.0, 2.0)
+
+
+def nd02_area_loss(
+    logits: object, target: object, full: object, class_weights: tuple[float, ...] = CLASS_WEIGHTS
+) -> object:
+    """ND-02 plus a per-image lesion-area-ratio SmoothL1 term on ``full == 1`` samples.
+
+    The soft ratio is ``sum(p_lesion) / sum(p_leaf + p_lesion)`` and the target is
+    ``lesion px / leaf px``; images without any labelled leaf are left out of the
+    area term. ``full == 0`` samples keep the exact ND-02 partial term.
+    """
+    import torch
+    import torch.nn.functional as F
+
+    logp = F.log_softmax(logits, dim=1)
+    weight = torch.tensor(class_weights, dtype=logits.dtype, device=logits.device)
+    wce_per_sample = F.nll_loss(logp, target, weight=weight, reduction="none").flatten(1).mean(1)
+
+    probs = torch.exp(logp)
+    onehot = F.one_hot(target, NUM_CLASSES).permute(0, 3, 1, 2).to(probs.dtype)
+    dims = (2, 3)
+    inter = (probs * onehot).sum(dims)
+    denom = probs.sum(dims) + onehot.sum(dims)
+    dice_per_class = (2.0 * inter + 1e-6) / (denom + 1e-6)
+    dice_per_sample = 1.0 - dice_per_class.mean(1)
+
+    soft_les = probs[:, 2].flatten(1).sum(1)
+    soft_leaf = (probs[:, 1] + probs[:, 2]).flatten(1).sum(1)
+    gt_les = onehot[:, 2].flatten(1).sum(1)
+    gt_leaf = (onehot[:, 1] + onehot[:, 2]).flatten(1).sum(1)
+    has_leaf = (gt_leaf > 0).to(probs.dtype)
+    pred_ratio = soft_les / soft_leaf.clamp_min(1.0)
+    gt_ratio = gt_les / gt_leaf.clamp_min(1.0)
+    area = F.smooth_l1_loss(pred_ratio, gt_ratio, beta=AREA_BETA, reduction="none") * has_leaf
+
+    full_per_sample = 0.5 * wce_per_sample + 0.5 * dice_per_sample + AREA_LAMBDA * area
+
+    fg_logp = torch.logsumexp(logp[:, 1:], dim=1)
+    partial_px = torch.where(target == 0, -logp[:, 0], -fg_logp)
+    partial_per_sample = partial_px.flatten(1).mean(1)
+
+    w = full.to(full_per_sample.dtype)
+    return (w * full_per_sample + (1.0 - w) * partial_per_sample).mean()
+
+
+def nd02_area_ce2_loss(logits: object, target: object, full: object) -> object:
+    """``nd02_area`` with the lesion CE weight lowered from 4 to 2."""
+    return nd02_area_loss(logits, target, full, class_weights=AREA_CE2_WEIGHTS)
 TVERSKY_ALPHA = 0.3  # false-positive weight
 TVERSKY_BETA = 0.7  # false-negative (missed lesion) weight
 TVERSKY_GAMMA = 0.75
@@ -948,6 +999,10 @@ def train_loss_fn(name: str) -> object:
         return focal_tversky_loss
     if name == "edge_small":
         return edge_small_loss
+    if name == "nd02_area":
+        return nd02_area_loss
+    if name == "nd02_area_ce2":
+        return nd02_area_ce2_loss
     raise ValueError(f"unknown loss {name!r}; choose from {LOSS_CHOICES}")
 
 

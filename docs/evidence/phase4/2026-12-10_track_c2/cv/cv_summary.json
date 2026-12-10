@@ -1,0 +1,213 @@
+{
+  "k": 5,
+  "split_seed": 20261210,
+  "phash_max": 10,
+  "near_dup_pairs": 3,
+  "groups": 92,
+  "old_manifest": "ca42ec6189c7dfe899f4d3c83586b84aac76dfb57a6d4f4faed2efe0e2fcca67",
+  "new_manifest": "dabb96f46954cff4ca86c5871dab9fc6066ba7011ef8bad11c0ad9ac448a498f",
+  "folds": [
+    {
+      "fold": 0,
+      "val_n": 19,
+      "val_by_disease": {
+        "Tomato___Septoria_leaf_spot": 5,
+        "Tomato___Target_Spot": 2,
+        "Tomato___Late_blight": 6,
+        "Tomato___Early_blight": 3,
+        "Tomato___Bacterial_spot": 3
+      },
+      "stage1_train_real": 59,
+      "stage1": {
+        "name": "s1_f0",
+        "manifest_sha256": "14034636404c641c8f6f2973407715c69eb35dcf615c6db0e39c8c208e2e9b67",
+        "zip_sha256": "9eaa2c37aa32ca654bbedff9f5e2069e73dfa92390984770b2f9189a588d05fb",
+        "zip_bytes": 196030283,
+        "rows": 1664
+      },
+      "stage2_h19": {
+        "name": "s2_f0_h19",
+        "manifest_sha256": "6b356522ceffc019bcb6fe3880a9cf89ada69e1f612097dc2ab69ea871e2bc48",
+        "zip_sha256": "efd1838ea5f2b5d518e30932597643fae126b130086286e573466206b160a977",
+        "zip_bytes": 39436410,
+        "rows": 339
+      },
+      "stage2_h10": {
+        "name": "s2_f0_h10",
+        "manifest_sha256": "69bea9882b8c614d66f1cfd9c7e17b1cd3d64a9d865cb923125ce62963d159a5",
+        "zip_sha256": "34c69f4cc5539d16028d326ed793222174d44201769c985a1d794d6bd5f3402a",
+        "zip_bytes": 38339205,
+        "rows": 330
+      }
+    },
+    {
+      "fold": 1,
+      "val_n": 19,
+      "val_by_disease": {
+        "Tomato___Early_blight": 3,
+        "Tomato___Septoria_leaf_spot": 5,
+        "Tomato___Target_Spot": 2,
+        "Tomato___Bacterial_spot": 3,
+        "Tomato___Late_blight": 6
+      },
+      "stage1_train_real": 62,
+      "stage1": {
+        "name": "s1_f1",
+        "manifest_sha256": "7a1bb07a1fef8c83dee66c73177c3a2116182484c74a52ec9ecc3405317c0c0f",
+        "zip_sha256": "4ccfd55296979123dd4dff9a5d3c08f45af342a3d62102acffa5c667320ff176",
+        "zip_bytes": 196351402,
+        "rows": 1667
+      },
+      "stage2_h19": {
+        "name": "s2_f1_h19",
+        "manifest_sha256": "60647bd3b10e72c2f581c7cd53b265453a1e4985d48de31bf32946d58a886665",
+        "zip_sha256": "b1c5f864bd3e0300a8cffe68b624a79e7a2f745fe92715f49facefa76ca94fcc",
+        "zip_bytes": 39423399,
+        "rows": 339
+      },
+      "stage2_h10": {
+        "name": "s2_f1_h10",
+        "manifest_sha256": "ff86db91f4607c6b973c8e4919d34325cbda2b29d0f2e44fe60363bab121dfcf",
+        "zip_sha256": "4ae45394b5aa1ee4a4e98e2356175d0f29515627ce7c747fa616713fd08ed8bb",
+        "zip_bytes": 38326187,
+        "rows": 330
+      }
+    },
+    {
+      "fold": 2,
+      "val_n": 19,
+      "val_by_disease": {
+        "Tomato___Bacterial_spot": 3,
+        "Tomato___Early_blight": 3,
+        "Tomato___Late_blight": 6,
+        "Tomato___Septoria_leaf_spot": 5,
+        "Tomato___Target_Spot": 2
+      },
+      "stage1_train_real": 59,
+      "stage1": {
+        "name": "s1_f2",
+        "manifest_sha256": "299ad13161231de55a477ee9df90a8fa34fb764d35b1493a616ea414a3ec816e",
+        "zip_sha256": "c4224b142139829218aedf30494a0249a375bb0f7ad75094fa5f7022648d8efe",
+        "zip_bytes": 195988711,
+        "rows": 1664
+      },
+      "stage2_h19": {
+        "name": "s2_f2_h19",
+        "manifest_sha256": "f0d824acc16851ff440ba1ae0ca915ee89ab1117c963edb650be39f946a9ff38",
+        "zip_sha256": "4e5c087e2b2747186ccf74c06903a30ca3d77594b96b7ebe120e0bd64a6d523b",
+        "zip_bytes": 39414602,
+        "rows": 339
+      },
+      "stage2_h10": {
+        "name": "s2_f2_h10",
+        "manifest_sha256": "6f7e0458f2ee5c8910ecbe51de12a3f5b79a914e59d90c34071c06fa36c01c21",
+        "zip_sha256": "e9b9b897501ed1ce8afb515e0827d00f1c05cb7fc5670d275ca23ae3869c5014",
+        "zip_bytes": 38317387,
+        "rows": 330
+      }
+    },
+    {
+      "fold": 3,
+      "val_n": 19,
+      "val_by_disease": {
+        "Tomato___Bacterial_spot": 2,
+        "Tomato___Late_blight": 6,
+        "Tomato___Septoria_leaf_spot": 5,
+        "Tomato___Target_Spot": 3,
+        "Tomato___Early_blight": 3
+      },
+      "stage1_train_real": 60,
+      "stage1": {
+        "name": "s1_f3",
+        "manifest_sha256": "5fd6f85958457753cb3930e1df96989bde35b83cd89a8b6059e3335574c4b3d1",
+        "zip_sha256": "dddae0aa35e786821a202cfcc43a58f8f49a303bf23d097d35f3cda393e3715c",
+        "zip_bytes": 196065094,
+        "rows": 1665
+      },
+      "stage2_h19": {
+        "name": "s2_f3_h19",
+        "manifest_sha256": "7256b3ee69e67e5bcac2ff57c4d7a8f25ef50b4df2800457a45519bb10f1c3ea",
+        "zip_sha256": "d6fdbdbe426d1c5078c7185715eac8bc3e892c543ddb428965b2927248bf2a8d",
+        "zip_bytes": 39373725,
+        "rows": 339
+      },
+      "stage2_h10": {
+        "name": "s2_f3_h10",
+        "manifest_sha256": "f667ea59636941b1f8e29997bc670d0f8798cfc4c241099a62e451b04eafcb4b",
+        "zip_sha256": "fd255a6ba7f164e0db71a83e87067102362cc1275a950a48688f0722ac0d6d22",
+        "zip_bytes": 38276511,
+        "rows": 330
+      }
+    },
+    {
+      "fold": 4,
+      "val_n": 19,
+      "val_by_disease": {
+        "Tomato___Early_blight": 3,
+        "Tomato___Late_blight": 6,
+        "Tomato___Septoria_leaf_spot": 5,
+        "Tomato___Target_Spot": 3,
+        "Tomato___Bacterial_spot": 2
+      },
+      "stage1_train_real": 60,
+      "stage1": {
+        "name": "s1_f4",
+        "manifest_sha256": "b29da4a4c5a5d284b929876afd6ae33688ec23de7d22c24421197f7252e7139a",
+        "zip_sha256": "79eb61a11e21bf5a6d123df8b388384e6c54ccc185facbbdaa413413aae711d3",
+        "zip_bytes": 196129995,
+        "rows": 1665
+      },
+      "stage2_h19": {
+        "name": "s2_f4_h19",
+        "manifest_sha256": "973efda74937463b15d5206662faf08d7fc09d72c1233c6d0b8b934155ac6d8b",
+        "zip_sha256": "eb811530dd0aa0d5b6d8b5c22c73a4e692b904b27e01359dc92dcacc82ae6fb9",
+        "zip_bytes": 39440175,
+        "rows": 339
+      },
+      "stage2_h10": {
+        "name": "s2_f4_h10",
+        "manifest_sha256": "75d7ea623337e31906217a4d4938c7e5639f63ca84f2f3a99eeccc16159ed73b",
+        "zip_sha256": "0f585c16623986a5a03642a47860d80e5a9e58ea8a28862c33d750410d22ab6c",
+        "zip_bytes": 38342964,
+        "rows": 330
+      }
+    }
+  ],
+  "cv_split_sha256": "171a71df0f9f9993952790182c4b4e5da58507fb452950a5fb9e71bb11e7c22b",
+  "leak_check": "각 겹: stage1/stage2 train ∩ 겹 검증 = ∅ (source_sha256·leaf_id·group_id·D4 pHash≤10), devval ∩ 겹 = ∅",
+  "healthy_picks": {
+    "19": [
+      "images/ds18_0015.png",
+      "images/ds18_0018.png",
+      "images/ds18_0019.png",
+      "images/ds18_0021.png",
+      "images/ds18_0045.png",
+      "images/ds18_0076.png",
+      "images/ds18_0078.png",
+      "images/ds18_0083.png",
+      "images/ds18_0084.png",
+      "images/ds18_0086.png",
+      "images/ds18_0105.png",
+      "images/ds18_0122.png",
+      "images/ds18_0134.png",
+      "images/ds18_0138.png",
+      "images/ds18_0146.png",
+      "images/ds18_0155.png",
+      "images/ds18_0202.png",
+      "images/ds18_0238.png",
+      "images/ds18_0251.png"
+    ],
+    "10": [
+      "images/ds18_0019.png",
+      "images/ds18_0045.png",
+      "images/ds18_0076.png",
+      "images/ds18_0086.png",
+      "images/ds18_0122.png",
+      "images/ds18_0134.png",
+      "images/ds18_0138.png",
+      "images/ds18_0146.png",
+      "images/ds18_0155.png",
+      "images/ds18_0202.png"
+    ]
+  }
+}

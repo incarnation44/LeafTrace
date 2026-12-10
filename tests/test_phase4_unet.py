@@ -1897,6 +1897,46 @@ def test_focal_tversky_penalises_missed_lesion_more() -> None:
     )
 
 
+def test_area_loss_options_are_registered() -> None:
+    """nd02_area / nd02_area_ce2 are valid --loss values and map to their functions."""
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_area_opts")
+    assert {"nd02_area", "nd02_area_ce2"} <= set(module.LOSS_CHOICES)
+    assert module.train_loss_fn("nd02_area") is module.nd02_area_loss
+    assert module.train_loss_fn("nd02_area_ce2") is module.nd02_area_ce2_loss
+    assert module.AREA_CE2_WEIGHTS == (1.0, 1.0, 2.0)
+    args = module.build_parser().parse_args(["--loss", "nd02_area_ce2"])
+    assert args.loss == "nd02_area_ce2"
+
+
+def test_area_loss_penalises_ratio_error() -> None:
+    """The area term is zero for a perfect map and grows with the lesion-ratio error."""
+    torch = pytest.importorskip("torch")
+    module = _load_module(TRAIN_SCRIPT, "phase4_train_area_loss")
+
+    target = torch.ones(1, 16, 16, dtype=torch.long)
+    target[0, 4:8, 4:8] = 2
+    full = torch.ones(1)
+
+    def logits_for(pred: object) -> object:
+        return torch.nn.functional.one_hot(pred, 3).permute(0, 3, 1, 2).float() * 20.0
+
+    perfect = logits_for(target)
+    assert torch.isclose(module.nd02_area_loss(perfect, target, full), module.nd02_loss(perfect, target, full))
+    over = target.clone()
+    over[0, 8:16, 0:16] = 2  # lesion ratio 0.0625 -> 0.5625
+    gap = module.nd02_area_loss(logits_for(over), target, full) - module.nd02_loss(logits_for(over), target, full)
+    assert float(gap) > 0.1
+    partial = torch.zeros(1)
+    assert torch.isclose(
+        module.nd02_area_loss(logits_for(over), target, partial),
+        module.nd02_loss(logits_for(over), target, partial),
+    )
+    logits = torch.randn(2, 3, 16, 16, requires_grad=True)
+    loss = module.nd02_area_ce2_loss(logits, target.repeat(2, 1, 1), torch.ones(2))
+    loss.backward()
+    assert torch.isfinite(logits.grad).all()
+
+
 def test_gate_c_baseline_model_diff_is_zero_for_same_model() -> None:
     """The paired baseline CI is exactly zero when both models score the same."""
     module = _load_module(EVAL_SCRIPT, "phase4_eval_baseline_diff")
