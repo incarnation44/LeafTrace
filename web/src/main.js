@@ -140,7 +140,7 @@ function useRuleEngine() {
   state.engineMode = 'rule';
   setBadge('badgeModel', '규칙 엔진', 'warn');
   setModelBox('rule', '모델 없이 규칙 엔진(wasm_rule)으로 계측합니다. 확신도·X-Ray·민감도는 표시하지 않습니다.');
-  setStatus('준비됨(규칙 엔진). 사진을 고르거나 합성 샘플로 해 보세요.', 'ok');
+  setStatus('준비됨(규칙 엔진). 사진을 고르거나 합성 그림으로 흐름을 보세요.', 'ok');
   for (const id of INPUT_BUTTONS) $(id).disabled = false;
 }
 

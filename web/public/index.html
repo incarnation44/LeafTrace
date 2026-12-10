@@ -71,7 +71,7 @@
       <div class="input-btns">
         <button id="pickFile" class="btn btn-primary" type="button" disabled><svg class="ico"><use href="#i-image"/></svg>사진 고르기</button>
         <button id="pickCamera" class="btn" type="button" disabled><svg class="ico"><use href="#i-camera"/></svg>카메라</button>
-        <button id="pickSample" class="btn" type="button" disabled>합성 샘플로 해 보기</button>
+        <button id="pickSample" class="btn" type="button" disabled>합성 그림으로 흐름 보기</button>
       </div>
       <p class="fine">여러 장을 한 번에 고르거나 끌어다 놓으면 차례로 계측합니다(최대 50장).</p>
       <div class="model-box" id="modelBox" data-state="loading" role="status" aria-live="polite">
@@ -140,10 +140,10 @@
         <div class="stage-empty" id="stageEmpty">
           <svg class="stage-empty-ico"><use href="#i-upload"/></svg>
           <p class="stage-empty-title">잎 사진을 여기에 끌어다 놓으세요</p>
-          <p class="stage-empty-sub">JPG·PNG, 짧은 변 64px 이상. 처음이면 합성 샘플로 흐름을 먼저 볼 수 있습니다.</p>
+          <p class="stage-empty-sub">JPG·PNG, 짧은 변 64px 이상. 처음이면 합성 그림으로 흐름을 먼저 볼 수 있습니다(실제 사진이 아니라 품질 경고가 뜰 수 있습니다).</p>
           <div class="stage-empty-actions">
             <button id="emptyPick" class="btn btn-primary" type="button" disabled>사진 고르기</button>
-            <button id="emptySample" class="btn" type="button" disabled>합성 샘플로 해 보기</button>
+            <button id="emptySample" class="btn" type="button" disabled>합성 그림으로 흐름 보기</button>
           </div>
         </div>
         <div class="stage-view" id="stageView" hidden>
