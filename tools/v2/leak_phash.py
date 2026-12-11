@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import importlib
 import io
 import json
@@ -39,6 +38,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+from leaftrace.hashing import sha256_file
 from leaftrace.paths import FORBIDDEN_PATH_TOKENS
 
 PHASH_THRESHOLD = 6
@@ -65,12 +65,6 @@ def refuse_forbidden(*paths: Path) -> None:
             raise SystemExit(f"refusing forbidden path: {p}")
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:

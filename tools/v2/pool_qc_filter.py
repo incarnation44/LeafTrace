@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import sys
 from collections import Counter
@@ -24,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from leaftrace.core.io import load_image_srgb
 from leaftrace.core.pipeline import analyze_rgb_array, load_profile
+from leaftrace.hashing import sha256_file
 from leaftrace.paths import FORBIDDEN_PATH_TOKENS
 
 KEEP_CLASSES = (
@@ -49,8 +49,6 @@ def decide(cls: str, status: str, flags: tuple[str, ...]) -> str:
     return "keep"
 
 
-def sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main() -> None:
