@@ -1,0 +1,65 @@
+{
+  "rule": "keep 6 classes with a lesion definition; drop status!=ok, MULTI_LEAF, LEAF_TOUCHES_BORDER",
+  "profile_params_hash": "21128d3a782ada10",
+  "pool_in": 13015,
+  "pool_out": 3116,
+  "reasons": {
+    "keep": 3116,
+    "LEAF_TOUCHES_BORDER": 1576,
+    "MULTI_LEAF": 19,
+    "no_label_definition": 8304
+  },
+  "per_class": {
+    "Tomato___Bacterial_spot": {
+      "keep": 668,
+      "LEAF_TOUCHES_BORDER": 299
+    },
+    "Tomato___Early_blight": {
+      "LEAF_TOUCHES_BORDER": 240,
+      "keep": 189,
+      "MULTI_LEAF": 1
+    },
+    "Tomato___Late_blight": {
+      "LEAF_TOUCHES_BORDER": 533,
+      "keep": 799,
+      "MULTI_LEAF": 12
+    },
+    "Tomato___Leaf_Mold": {
+      "no_label_definition": 947
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "keep": 863,
+      "LEAF_TOUCHES_BORDER": 316,
+      "MULTI_LEAF": 4
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+      "no_label_definition": 1654
+    },
+    "Tomato___Target_Spot": {
+      "keep": 458,
+      "LEAF_TOUCHES_BORDER": 185,
+      "MULTI_LEAF": 2
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "no_label_definition": 5332
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "no_label_definition": 371
+    },
+    "Tomato___healthy": {
+      "keep": 139,
+      "LEAF_TOUCHES_BORDER": 3
+    }
+  },
+  "qc_flag_counts_checked_rows": {
+    "GRADE_AMBIG": 3461,
+    "LEAF_TOUCHES_BORDER": 1583,
+    "BLUR": 1184,
+    "BG_NONUNIFORM": 158,
+    "MULTI_LEAF": 19,
+    "OVEREXP": 4,
+    "SPECULAR": 4
+  },
+  "pool_in_sha256": "60f99e6e633a586ec18315847f740c9e00f2fafa3cd4bc7f96d052cbecc95f64",
+  "pool_out_sha256": "8dec6bb302b4ff7a7bfd165be0f477bba6b59a9ef15aebd2042e52607b18c635"
+}

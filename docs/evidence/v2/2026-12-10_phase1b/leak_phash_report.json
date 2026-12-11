@@ -1,0 +1,341 @@
+{
+  "phash": "ADR-001 DCT pHash 64 bit, D4 8 variants on reference side, threshold <= 6",
+  "pool_in": 13144,
+  "pool_out": 13015,
+  "dropped_near_dup_or_sha": 129,
+  "dropped_per_class": {
+    "Tomato___Bacterial_spot": 40,
+    "Tomato___Early_blight": 6,
+    "Tomato___Late_blight": 8,
+    "Tomato___Leaf_Mold": 5,
+    "Tomato___Septoria_leaf_spot": 9,
+    "Tomato___Spider_mites Two-spotted_spider_mite": 22,
+    "Tomato___Target_Spot": 7,
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 25,
+    "Tomato___Tomato_mosaic_virus": 2,
+    "Tomato___healthy": 5
+  },
+  "test_superset_images": 2235,
+  "test_superset_note": "6 split-class images not in dev CSV = test 2,235 + 5 ADR-001 near-dup exclusions; full split file not read",
+  "before_cleaning": {
+    "val": {
+      "reference_images": 1488,
+      "sha256_hits": 0,
+      "phash_hits": 62,
+      "phash_hit_examples": [
+        {
+          "relpath": "Tomato___Bacterial_spot/1c78d892-4190-488d-b8d3-cf1c63c658f0___GCREC_Bact.Sp 3006.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/277f9f6d-07b0-4687-afef-ebf67e227e96___GCREC_Bact.Sp 6364.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/27a806fe-06f2-48fb-92cf-32d44d545606___GCREC_Bact.Sp 3052.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/284bcfac-0f71-4911-b5af-4f9e2a28a452___GCREC_Bact.Sp 6257.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/2cafa053-4dd6-4528-bb4f-53e4afeecefe___GCREC_Bact.Sp 2968.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/31549f17-8b3c-4a16-9775-d3c50db39fb8___GCREC_Bact.Sp 5968.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/35cfd84d-af4a-48c6-9add-aa389b3ef354___GCREC_Bact.Sp 3019.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/3dbc84e0-27f1-421f-8978-82881bf846fd___GCREC_Bact.Sp 3514.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/5cf74b8f-2a3a-4141-8309-1c02f01ab444___GCREC_Bact.Sp 5967.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/611c6fa8-d805-4956-a786-2a4522c59f71___GCREC_Bact.Sp 5616.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/689d9301-7023-4488-9c9e-ba194bbd195b___GCREC_Bact.Sp 3315.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/6c1529dd-54cb-4e3d-924b-f7f05b6f9a4b___GCREC_Bact.Sp 3269.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/87e80453-5c30-413b-b60f-673730e8e2d4___GCREC_Bact.Sp 3207.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/89e634fd-a7e1-4e7e-8c95-cbdcd96dd381___GCREC_Bact.Sp 3721.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/8c5c248e-4262-407b-9933-4e08018433ea___GCREC_Bact.Sp 3140.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/97135339-c428-4fec-9805-718d83ef7fcf___GCREC_Bact.Sp 5722.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/9fc3b924-71f1-40a6-8826-de89c9e34e52___GCREC_Bact.Sp 3050.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/aaa4e010-ef65-4513-af1c-be9fb857fe5d___GCREC_Bact.Sp 5895.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/b72055e8-e855-4c88-a6b1-88955a1b8be3___GCREC_Bact.Sp 5992.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/cfe7ebae-8e0f-4b12-8aae-d76fd249b2c4___GCREC_Bact.Sp 6342.JPG",
+          "dist": 4
+        }
+      ],
+      "min_distance_histogram_0_10": [
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        59,
+        0,
+        403,
+        0,
+        1794
+      ]
+    },
+    "test_superset": {
+      "reference_images": 2235,
+      "sha256_hits": 0,
+      "phash_hits": 63,
+      "phash_hit_examples": [
+        {
+          "relpath": "Tomato___Bacterial_spot/1eb86f3d-7d18-41b8-b33c-807662b2d2df___GCREC_Bact.Sp 5555.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/268422eb-2e4a-433b-bad2-d5e63a5e765d___GCREC_Bact.Sp 3466.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/27a806fe-06f2-48fb-92cf-32d44d545606___GCREC_Bact.Sp 3052.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/28557b27-1dce-4cd4-bed0-c4a84207d3e2___GCREC_Bact.Sp 6187.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/499ed0ff-447b-4f2b-9f9d-d733202b4fcf___GCREC_Bact.Sp 3407.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/4f844956-b7ab-4a05-80cf-20ac61fa91c8___GCREC_Bact.Sp 3038.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/611c6fa8-d805-4956-a786-2a4522c59f71___GCREC_Bact.Sp 5616.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/6a4ce1e3-a768-4f6e-96cf-3590df10fdc5___GCREC_Bact.Sp 3608.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/7218c0f5-1083-4b2d-b0da-4c32edb279de___GCREC_Bact.Sp 3286.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/841ea726-5c4a-4447-9f56-0eda38f002d2___GCREC_Bact.Sp 3388.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/933ab25a-428f-4d5b-b519-9a870444093e___GCREC_Bact.Sp 5936.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/97f376a8-3781-4f2f-8fec-6a8150247d1e___GCREC_Bact.Sp 3387.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/a6d6640b-c086-44f5-a53f-8cb59f72a7b4___GCREC_Bact.Sp 5886.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/bf25e8b0-1397-4fe7-ab01-655c01abdcfb___GCREC_Bact.Sp 3261.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Bacterial_spot/fdcb5a83-89e0-4d50-9460-28f36237e91d___GCREC_Bact.Sp 5742.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Early_blight/00e7c4b2-3005-4558-9cfa-235e356cb7a8___RS_Erly.B 7844.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Early_blight/07409e2c-a730-4b11-b25e-31025bd63a91___RS_Erly.B 9578.JPG",
+          "dist": 4
+        },
+        {
+          "relpath": "Tomato___Early_blight/10a46a0b-debe-49f9-8562-c7c81855160e___RS_Erly.B 6339.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Early_blight/8a13da5b-4bc2-485a-962d-df8c6634ea00___RS_Erly.B 7519.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Early_blight/95de9f94-ddb1-4303-b3d9-a3ad2b430bbf___RS_Erly.B 9554.JPG",
+          "dist": 6
+        }
+      ],
+      "min_distance_histogram_0_10": [
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        57,
+        0,
+        532,
+        0,
+        2147
+      ]
+    },
+    "train_package_sources": {
+      "reference_images": 940,
+      "sha256_hits": 0,
+      "phash_hits": 12,
+      "phash_hit_examples": [
+        {
+          "relpath": "Tomato___Early_blight/07409e2c-a730-4b11-b25e-31025bd63a91___RS_Erly.B 9578.JPG",
+          "dist": 4
+        },
+        {
+          "relpath": "Tomato___healthy/240a9583-9e6a-446d-8850-62bc23312ce9___GH_HL Leaf 312.4.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___healthy/5015e0d2-a6e3-4859-aceb-78089d1b60f7___GH_HL Leaf 186.2.JPG",
+          "dist": 4
+        },
+        {
+          "relpath": "Tomato___healthy/5300bf32-485d-4978-9099-3175fb666da8___GH_HL Leaf 475.JPG",
+          "dist": 4
+        },
+        {
+          "relpath": "Tomato___healthy/9b5626b0-ea1d-45d0-bc41-c898f7253a75___GH_HL Leaf 315.2.JPG",
+          "dist": 4
+        },
+        {
+          "relpath": "Tomato___healthy/9ed00c97-7867-4e6f-a274-f2bad77ecfaf___GH_HL Leaf 515.1.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Late_blight/16e4a1f9-21c2-4c1a-bdbc-1336da74ba2c___GHLB2 Leaf 145.3.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Late_blight/1eacb98a-d88b-4e86-bbb8-19ec6a4e6c67___GHLB2 Leaf 148.2.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Late_blight/d674cbf6-0cdc-407a-97ea-c3f53f2c51e4___GH_HL Leaf 170.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Septoria_leaf_spot/53bd5f98-4343-4421-bf83-f970bce432bb___JR_Sept.L.S 8509.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Septoria_leaf_spot/8e394ac6-15a5-4b49-ad6c-52b3d146457e___Matt.S_CG 1531.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Target_Spot/0fccb8d0-3f91-442c-8d74-6dbfb163f8a9___Com.G_TgS_FL 8365.JPG",
+          "dist": 6
+        }
+      ],
+      "min_distance_histogram_0_10": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        8,
+        0,
+        78,
+        0,
+        556
+      ]
+    },
+    "real_hand_labelled": {
+      "reference_images": 100,
+      "sha256_hits": 0,
+      "phash_hits": 5,
+      "phash_hit_examples": [
+        {
+          "relpath": "Tomato___Early_blight/07409e2c-a730-4b11-b25e-31025bd63a91___RS_Erly.B 9578.JPG",
+          "dist": 4
+        },
+        {
+          "relpath": "Tomato___Late_blight/16e4a1f9-21c2-4c1a-bdbc-1336da74ba2c___GHLB2 Leaf 145.3.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Late_blight/1eacb98a-d88b-4e86-bbb8-19ec6a4e6c67___GHLB2 Leaf 148.2.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Septoria_leaf_spot/53bd5f98-4343-4421-bf83-f970bce432bb___JR_Sept.L.S 8509.JPG",
+          "dist": 6
+        },
+        {
+          "relpath": "Tomato___Septoria_leaf_spot/8e394ac6-15a5-4b49-ad6c-52b3d146457e___Matt.S_CG 1531.JPG",
+          "dist": 6
+        }
+      ],
+      "min_distance_histogram_0_10": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        4,
+        0,
+        28,
+        0,
+        217
+      ]
+    }
+  },
+  "after_cleaning_leaks": {
+    "val": 0,
+    "test_superset": 0,
+    "train_package_sources": 0,
+    "real_hand_labelled": 0
+  },
+  "unsplit_vs_test_superset_sha256": 0,
+  "pool_in_sha256": "bf9a40e146a303c18b6bcfde3dabcc0a37664b467659d2b85a6f70378c406468",
+  "pool_out_sha256": "60f99e6e633a586ec18315847f740c9e00f2fafa3cd4bc7f96d052cbecc95f64",
+  "dev_csv_sha256": "8703b78da612d7db68aa0e94db49d8cc5153b5eeb33cfdc67445e43ed426f5ad",
+  "train_zip_sha256": "13342f77ad1984232a5ba4a5020fe1869531126d14f145d38710a4dcf19dfb85"
+}

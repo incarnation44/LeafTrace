@@ -1,0 +1,1534 @@
+{
+ "gpu": "NVIDIA L40S",
+ "torch": "2.5.1+cu124",
+ "input_size": 448,
+ "batch": 16,
+ "train_steps": 2086,
+ "train_sec": 330.1,
+ "train_img_per_sec": 101.1,
+ "loss_first50": 0.7495,
+ "loss_last50": 0.1748,
+ "losses_every25": [
+  0.9487,
+  0.5503,
+  0.4139,
+  0.3952,
+  0.3696,
+  0.3514,
+  0.3252,
+  0.2937,
+  0.2998,
+  0.2925,
+  0.3215,
+  0.2833,
+  0.3273,
+  0.3191,
+  0.3231,
+  0.3064,
+  0.2751,
+  0.2644,
+  0.2898,
+  0.2527,
+  0.2671,
+  0.2712,
+  0.2462,
+  0.2514,
+  0.2559,
+  0.2745,
+  0.2782,
+  0.2568,
+  0.2251,
+  0.2261,
+  0.2387,
+  0.2256,
+  0.2141,
+  0.2283,
+  0.2206,
+  0.2145,
+  0.2105,
+  0.2256,
+  0.2403,
+  0.2219,
+  0.2506,
+  0.2295,
+  0.2306,
+  0.2233,
+  0.2045,
+  0.215,
+  0.2169,
+  0.1969,
+  0.1937,
+  0.1937,
+  0.1977,
+  0.2281,
+  0.2159,
+  0.1855,
+  0.1974,
+  0.1913,
+  0.1912,
+  0.1822,
+  0.2095,
+  0.1795,
+  0.1913,
+  0.1796,
+  0.1653,
+  0.1961,
+  0.2131,
+  0.2013,
+  0.1782,
+  0.2116,
+  0.1945,
+  0.192,
+  0.1741,
+  0.1708,
+  0.1955,
+  0.1821,
+  0.1748,
+  0.1579,
+  0.1721,
+  0.1632,
+  0.1863,
+  0.2033,
+  0.1767,
+  0.183,
+  0.1635,
+  0.1999
+ ],
+ "fold0": {
+  "n": 19,
+  "dice_mean": 0.6719,
+  "mae_pp": 3.253,
+  "per_image": [
+   {
+    "name": "ds16_16",
+    "dice": 0.6969,
+    "gt_ratio": 12.09,
+    "pred_ratio": 11.59,
+    "abs_err_pp": 0.5
+   },
+   {
+    "name": "ds16_20",
+    "dice": 0.3036,
+    "gt_ratio": 0.49,
+    "pred_ratio": 0.71,
+    "abs_err_pp": 0.21
+   },
+   {
+    "name": "ds16_x1_04",
+    "dice": 0.8774,
+    "gt_ratio": 46.22,
+    "pred_ratio": 50.53,
+    "abs_err_pp": 4.31
+   },
+   {
+    "name": "ds16_x1_05",
+    "dice": 0.7626,
+    "gt_ratio": 44.42,
+    "pred_ratio": 38.98,
+    "abs_err_pp": 5.44
+   },
+   {
+    "name": "ds16_x1_09",
+    "dice": 0.805,
+    "gt_ratio": 28.69,
+    "pred_ratio": 36.94,
+    "abs_err_pp": 8.25
+   },
+   {
+    "name": "ds16_x1_10",
+    "dice": 0.7145,
+    "gt_ratio": 18.69,
+    "pred_ratio": 19.92,
+    "abs_err_pp": 1.23
+   },
+   {
+    "name": "ds16_x1_20",
+    "dice": 0.6068,
+    "gt_ratio": 10.07,
+    "pred_ratio": 14.82,
+    "abs_err_pp": 4.74
+   },
+   {
+    "name": "ds16_x1_22",
+    "dice": 0.0294,
+    "gt_ratio": 2.87,
+    "pred_ratio": 0.04,
+    "abs_err_pp": 2.83
+   },
+   {
+    "name": "ds16_x2_01",
+    "dice": 0.9309,
+    "gt_ratio": 38.7,
+    "pred_ratio": 41.78,
+    "abs_err_pp": 3.08
+   },
+   {
+    "name": "ds16_x2_04",
+    "dice": 0.9347,
+    "gt_ratio": 72.39,
+    "pred_ratio": 78.69,
+    "abs_err_pp": 6.31
+   },
+   {
+    "name": "ds16_x2_09",
+    "dice": 0.8933,
+    "gt_ratio": 27.34,
+    "pred_ratio": 26.12,
+    "abs_err_pp": 1.22
+   },
+   {
+    "name": "ds16_x2_13",
+    "dice": 0.7871,
+    "gt_ratio": 31.99,
+    "pred_ratio": 29.79,
+    "abs_err_pp": 2.2
+   },
+   {
+    "name": "ds16_x2_19",
+    "dice": 0.6538,
+    "gt_ratio": 17.49,
+    "pred_ratio": 10.12,
+    "abs_err_pp": 7.37
+   },
+   {
+    "name": "ds16_x2_25",
+    "dice": 0.6683,
+    "gt_ratio": 12.22,
+    "pred_ratio": 11.02,
+    "abs_err_pp": 1.2
+   },
+   {
+    "name": "ds16_x2_27",
+    "dice": 0.7766,
+    "gt_ratio": 13.82,
+    "pred_ratio": 15.88,
+    "abs_err_pp": 2.06
+   },
+   {
+    "name": "ds16_x2_29",
+    "dice": 0.6158,
+    "gt_ratio": 7.27,
+    "pred_ratio": 9.33,
+    "abs_err_pp": 2.06
+   },
+   {
+    "name": "ds16_x3_03",
+    "dice": 0.8306,
+    "gt_ratio": 15.9,
+    "pred_ratio": 17.4,
+    "abs_err_pp": 1.51
+   },
+   {
+    "name": "ds16_x3_13",
+    "dice": 0.5284,
+    "gt_ratio": 2.17,
+    "pred_ratio": 4.18,
+    "abs_err_pp": 2.01
+   },
+   {
+    "name": "ds16_x3_14",
+    "dice": 0.351,
+    "gt_ratio": 8.33,
+    "pred_ratio": 3.04,
+    "abs_err_pp": 5.29
+   }
+  ]
+ },
+ "pool": [
+  {
+   "name": "Bacterial_sp_00",
+   "ratio": 16.707,
+   "tta_var": 0.005083,
+   "mean_conf": 0.9563
+  },
+  {
+   "name": "Bacterial_sp_01",
+   "ratio": 10.069,
+   "tta_var": 0.004175,
+   "mean_conf": 0.9619
+  },
+  {
+   "name": "Bacterial_sp_02",
+   "ratio": 21.287,
+   "tta_var": 0.007993,
+   "mean_conf": 0.9318
+  },
+  {
+   "name": "Bacterial_sp_03",
+   "ratio": 16.167,
+   "tta_var": 0.010513,
+   "mean_conf": 0.9393
+  },
+  {
+   "name": "Bacterial_sp_04",
+   "ratio": 13.081,
+   "tta_var": 0.005868,
+   "mean_conf": 0.9592
+  },
+  {
+   "name": "Bacterial_sp_05",
+   "ratio": 0.672,
+   "tta_var": 0.000987,
+   "mean_conf": 0.9808
+  },
+  {
+   "name": "Bacterial_sp_06",
+   "ratio": 3.069,
+   "tta_var": 0.005826,
+   "mean_conf": 0.9612
+  },
+  {
+   "name": "Bacterial_sp_07",
+   "ratio": 18.918,
+   "tta_var": 0.006935,
+   "mean_conf": 0.9469
+  },
+  {
+   "name": "Bacterial_sp_08",
+   "ratio": 3.379,
+   "tta_var": 0.002258,
+   "mean_conf": 0.9688
+  },
+  {
+   "name": "Bacterial_sp_09",
+   "ratio": 5.59,
+   "tta_var": 0.002884,
+   "mean_conf": 0.9789
+  },
+  {
+   "name": "Bacterial_sp_10",
+   "ratio": 23.122,
+   "tta_var": 0.007116,
+   "mean_conf": 0.9414
+  },
+  {
+   "name": "Bacterial_sp_11",
+   "ratio": 15.4,
+   "tta_var": 0.004912,
+   "mean_conf": 0.9507
+  },
+  {
+   "name": "Bacterial_sp_12",
+   "ratio": 2.984,
+   "tta_var": 0.000813,
+   "mean_conf": 0.9809
+  },
+  {
+   "name": "Bacterial_sp_13",
+   "ratio": 4.643,
+   "tta_var": 0.001694,
+   "mean_conf": 0.9757
+  },
+  {
+   "name": "Bacterial_sp_14",
+   "ratio": 13.275,
+   "tta_var": 0.004573,
+   "mean_conf": 0.9551
+  },
+  {
+   "name": "Bacterial_sp_15",
+   "ratio": 11.37,
+   "tta_var": 0.002691,
+   "mean_conf": 0.966
+  },
+  {
+   "name": "Bacterial_sp_16",
+   "ratio": 13.386,
+   "tta_var": 0.005613,
+   "mean_conf": 0.9488
+  },
+  {
+   "name": "Bacterial_sp_17",
+   "ratio": 15.253,
+   "tta_var": 0.004184,
+   "mean_conf": 0.9648
+  },
+  {
+   "name": "Bacterial_sp_18",
+   "ratio": 0.165,
+   "tta_var": 0.000482,
+   "mean_conf": 0.9748
+  },
+  {
+   "name": "Bacterial_sp_19",
+   "ratio": 6.948,
+   "tta_var": 0.003622,
+   "mean_conf": 0.9702
+  },
+  {
+   "name": "Early_blight_00",
+   "ratio": 4.402,
+   "tta_var": 0.001704,
+   "mean_conf": 0.9687
+  },
+  {
+   "name": "Early_blight_01",
+   "ratio": 31.313,
+   "tta_var": 0.002422,
+   "mean_conf": 0.9732
+  },
+  {
+   "name": "Early_blight_02",
+   "ratio": 54.1,
+   "tta_var": 0.006134,
+   "mean_conf": 0.9552
+  },
+  {
+   "name": "Early_blight_03",
+   "ratio": 27.581,
+   "tta_var": 0.007596,
+   "mean_conf": 0.9343
+  },
+  {
+   "name": "Early_blight_04",
+   "ratio": 17.958,
+   "tta_var": 0.002636,
+   "mean_conf": 0.967
+  },
+  {
+   "name": "Early_blight_05",
+   "ratio": 5.285,
+   "tta_var": 0.001262,
+   "mean_conf": 0.979
+  },
+  {
+   "name": "Early_blight_06",
+   "ratio": 9.989,
+   "tta_var": 0.001977,
+   "mean_conf": 0.974
+  },
+  {
+   "name": "Early_blight_07",
+   "ratio": 4.43,
+   "tta_var": 0.002716,
+   "mean_conf": 0.9467
+  },
+  {
+   "name": "Early_blight_08",
+   "ratio": 5.642,
+   "tta_var": 0.001266,
+   "mean_conf": 0.9814
+  },
+  {
+   "name": "Early_blight_09",
+   "ratio": 16.806,
+   "tta_var": 0.00616,
+   "mean_conf": 0.9545
+  },
+  {
+   "name": "Early_blight_10",
+   "ratio": 4.709,
+   "tta_var": 0.002018,
+   "mean_conf": 0.9707
+  },
+  {
+   "name": "Early_blight_11",
+   "ratio": 43.107,
+   "tta_var": 0.010167,
+   "mean_conf": 0.9441
+  },
+  {
+   "name": "Early_blight_12",
+   "ratio": 17.842,
+   "tta_var": 0.006252,
+   "mean_conf": 0.9485
+  },
+  {
+   "name": "Early_blight_13",
+   "ratio": 9.915,
+   "tta_var": 0.002017,
+   "mean_conf": 0.9739
+  },
+  {
+   "name": "Early_blight_14",
+   "ratio": 53.919,
+   "tta_var": 0.006231,
+   "mean_conf": 0.9575
+  },
+  {
+   "name": "Early_blight_15",
+   "ratio": 13.59,
+   "tta_var": 0.002151,
+   "mean_conf": 0.9752
+  },
+  {
+   "name": "Early_blight_16",
+   "ratio": 16.263,
+   "tta_var": 0.002488,
+   "mean_conf": 0.9735
+  },
+  {
+   "name": "Early_blight_17",
+   "ratio": 37.267,
+   "tta_var": 0.01375,
+   "mean_conf": 0.9311
+  },
+  {
+   "name": "Early_blight_18",
+   "ratio": 13.075,
+   "tta_var": 0.004146,
+   "mean_conf": 0.9586
+  },
+  {
+   "name": "Early_blight_19",
+   "ratio": 1.741,
+   "tta_var": 0.001006,
+   "mean_conf": 0.9683
+  },
+  {
+   "name": "Late_blight_00",
+   "ratio": 34.586,
+   "tta_var": 0.010293,
+   "mean_conf": 0.9399
+  },
+  {
+   "name": "Late_blight_01",
+   "ratio": 54.591,
+   "tta_var": 0.007822,
+   "mean_conf": 0.9431
+  },
+  {
+   "name": "Late_blight_02",
+   "ratio": 15.843,
+   "tta_var": 0.001879,
+   "mean_conf": 0.9759
+  },
+  {
+   "name": "Late_blight_03",
+   "ratio": 78.352,
+   "tta_var": 0.005235,
+   "mean_conf": 0.9627
+  },
+  {
+   "name": "Late_blight_04",
+   "ratio": 15.345,
+   "tta_var": 0.013986,
+   "mean_conf": 0.9215
+  },
+  {
+   "name": "Late_blight_05",
+   "ratio": 12.286,
+   "tta_var": 0.003209,
+   "mean_conf": 0.9737
+  },
+  {
+   "name": "Late_blight_06",
+   "ratio": 48.28,
+   "tta_var": 0.016106,
+   "mean_conf": 0.919
+  },
+  {
+   "name": "Late_blight_07",
+   "ratio": 39.749,
+   "tta_var": 0.006414,
+   "mean_conf": 0.9591
+  },
+  {
+   "name": "Late_blight_08",
+   "ratio": 14.502,
+   "tta_var": 0.002973,
+   "mean_conf": 0.9816
+  },
+  {
+   "name": "Late_blight_09",
+   "ratio": 8.607,
+   "tta_var": 0.00397,
+   "mean_conf": 0.9639
+  },
+  {
+   "name": "Late_blight_10",
+   "ratio": 45.212,
+   "tta_var": 0.015916,
+   "mean_conf": 0.9089
+  },
+  {
+   "name": "Late_blight_11",
+   "ratio": 9.859,
+   "tta_var": 0.003064,
+   "mean_conf": 0.9703
+  },
+  {
+   "name": "Late_blight_12",
+   "ratio": 27.446,
+   "tta_var": 0.007758,
+   "mean_conf": 0.9381
+  },
+  {
+   "name": "Late_blight_13",
+   "ratio": 11.868,
+   "tta_var": 0.003927,
+   "mean_conf": 0.9635
+  },
+  {
+   "name": "Late_blight_14",
+   "ratio": 52.812,
+   "tta_var": 0.003766,
+   "mean_conf": 0.9766
+  },
+  {
+   "name": "Late_blight_15",
+   "ratio": 19.341,
+   "tta_var": 0.004017,
+   "mean_conf": 0.9749
+  },
+  {
+   "name": "Late_blight_16",
+   "ratio": 33.337,
+   "tta_var": 0.002994,
+   "mean_conf": 0.9708
+  },
+  {
+   "name": "Late_blight_17",
+   "ratio": 30.597,
+   "tta_var": 0.008259,
+   "mean_conf": 0.9539
+  },
+  {
+   "name": "Late_blight_18",
+   "ratio": 13.758,
+   "tta_var": 0.003667,
+   "mean_conf": 0.9722
+  },
+  {
+   "name": "Late_blight_19",
+   "ratio": 35.767,
+   "tta_var": 0.006144,
+   "mean_conf": 0.9599
+  },
+  {
+   "name": "Leaf_Mold_00",
+   "ratio": 5.202,
+   "tta_var": 0.003652,
+   "mean_conf": 0.9679
+  },
+  {
+   "name": "Leaf_Mold_01",
+   "ratio": 15.301,
+   "tta_var": 0.014821,
+   "mean_conf": 0.8933
+  },
+  {
+   "name": "Leaf_Mold_02",
+   "ratio": 13.879,
+   "tta_var": 0.008909,
+   "mean_conf": 0.9208
+  },
+  {
+   "name": "Leaf_Mold_03",
+   "ratio": 5.422,
+   "tta_var": 0.003623,
+   "mean_conf": 0.9598
+  },
+  {
+   "name": "Leaf_Mold_04",
+   "ratio": 19.097,
+   "tta_var": 0.011439,
+   "mean_conf": 0.9182
+  },
+  {
+   "name": "Leaf_Mold_05",
+   "ratio": 28.079,
+   "tta_var": 0.015244,
+   "mean_conf": 0.9056
+  },
+  {
+   "name": "Leaf_Mold_06",
+   "ratio": 12.114,
+   "tta_var": 0.008791,
+   "mean_conf": 0.9292
+  },
+  {
+   "name": "Leaf_Mold_07",
+   "ratio": 21.798,
+   "tta_var": 0.006661,
+   "mean_conf": 0.9449
+  },
+  {
+   "name": "Leaf_Mold_08",
+   "ratio": 7.496,
+   "tta_var": 0.008707,
+   "mean_conf": 0.9437
+  },
+  {
+   "name": "Leaf_Mold_09",
+   "ratio": 18.905,
+   "tta_var": 0.016412,
+   "mean_conf": 0.9199
+  },
+  {
+   "name": "Leaf_Mold_10",
+   "ratio": 17.175,
+   "tta_var": 0.017906,
+   "mean_conf": 0.903
+  },
+  {
+   "name": "Leaf_Mold_11",
+   "ratio": 40.316,
+   "tta_var": 0.026194,
+   "mean_conf": 0.8848
+  },
+  {
+   "name": "Leaf_Mold_12",
+   "ratio": 9.713,
+   "tta_var": 0.00982,
+   "mean_conf": 0.9414
+  },
+  {
+   "name": "Leaf_Mold_13",
+   "ratio": 27.219,
+   "tta_var": 0.014498,
+   "mean_conf": 0.9106
+  },
+  {
+   "name": "Leaf_Mold_14",
+   "ratio": 4.812,
+   "tta_var": 0.004185,
+   "mean_conf": 0.9526
+  },
+  {
+   "name": "Leaf_Mold_15",
+   "ratio": 2.725,
+   "tta_var": 0.000908,
+   "mean_conf": 0.9751
+  },
+  {
+   "name": "Leaf_Mold_16",
+   "ratio": 4.054,
+   "tta_var": 0.006789,
+   "mean_conf": 0.9511
+  },
+  {
+   "name": "Leaf_Mold_17",
+   "ratio": 5.754,
+   "tta_var": 0.004727,
+   "mean_conf": 0.9545
+  },
+  {
+   "name": "Leaf_Mold_18",
+   "ratio": 13.396,
+   "tta_var": 0.008083,
+   "mean_conf": 0.9282
+  },
+  {
+   "name": "Leaf_Mold_19",
+   "ratio": 1.17,
+   "tta_var": 0.001431,
+   "mean_conf": 0.9792
+  },
+  {
+   "name": "Septoria_lea_00",
+   "ratio": 8.875,
+   "tta_var": 0.007627,
+   "mean_conf": 0.9365
+  },
+  {
+   "name": "Septoria_lea_01",
+   "ratio": 25.261,
+   "tta_var": 0.00235,
+   "mean_conf": 0.9667
+  },
+  {
+   "name": "Septoria_lea_02",
+   "ratio": 16.049,
+   "tta_var": 0.007374,
+   "mean_conf": 0.9278
+  },
+  {
+   "name": "Septoria_lea_03",
+   "ratio": 21.194,
+   "tta_var": 0.00537,
+   "mean_conf": 0.9228
+  },
+  {
+   "name": "Septoria_lea_04",
+   "ratio": 3.648,
+   "tta_var": 0.00147,
+   "mean_conf": 0.977
+  },
+  {
+   "name": "Septoria_lea_05",
+   "ratio": 12.737,
+   "tta_var": 0.006582,
+   "mean_conf": 0.941
+  },
+  {
+   "name": "Septoria_lea_06",
+   "ratio": 15.89,
+   "tta_var": 0.004409,
+   "mean_conf": 0.9361
+  },
+  {
+   "name": "Septoria_lea_07",
+   "ratio": 8.496,
+   "tta_var": 0.003654,
+   "mean_conf": 0.9606
+  },
+  {
+   "name": "Septoria_lea_08",
+   "ratio": 16.568,
+   "tta_var": 0.006286,
+   "mean_conf": 0.9372
+  },
+  {
+   "name": "Septoria_lea_09",
+   "ratio": 32.845,
+   "tta_var": 0.009129,
+   "mean_conf": 0.9201
+  },
+  {
+   "name": "Septoria_lea_10",
+   "ratio": 1.279,
+   "tta_var": 0.000976,
+   "mean_conf": 0.9758
+  },
+  {
+   "name": "Septoria_lea_11",
+   "ratio": 18.522,
+   "tta_var": 0.009876,
+   "mean_conf": 0.9328
+  },
+  {
+   "name": "Septoria_lea_12",
+   "ratio": 6.793,
+   "tta_var": 0.005664,
+   "mean_conf": 0.9478
+  },
+  {
+   "name": "Septoria_lea_13",
+   "ratio": 11.276,
+   "tta_var": 0.007544,
+   "mean_conf": 0.9111
+  },
+  {
+   "name": "Septoria_lea_14",
+   "ratio": 14.156,
+   "tta_var": 0.003983,
+   "mean_conf": 0.9486
+  },
+  {
+   "name": "Septoria_lea_15",
+   "ratio": 10.6,
+   "tta_var": 0.004075,
+   "mean_conf": 0.9596
+  },
+  {
+   "name": "Septoria_lea_16",
+   "ratio": 8.378,
+   "tta_var": 0.004063,
+   "mean_conf": 0.9562
+  },
+  {
+   "name": "Septoria_lea_17",
+   "ratio": 3.957,
+   "tta_var": 0.001515,
+   "mean_conf": 0.9745
+  },
+  {
+   "name": "Septoria_lea_18",
+   "ratio": 14.309,
+   "tta_var": 0.005039,
+   "mean_conf": 0.946
+  },
+  {
+   "name": "Septoria_lea_19",
+   "ratio": 8.118,
+   "tta_var": 0.00304,
+   "mean_conf": 0.9703
+  },
+  {
+   "name": "Spider_mites_00",
+   "ratio": 0.492,
+   "tta_var": 0.001947,
+   "mean_conf": 0.9783
+  },
+  {
+   "name": "Spider_mites_01",
+   "ratio": 0.48,
+   "tta_var": 0.001363,
+   "mean_conf": 0.9722
+  },
+  {
+   "name": "Spider_mites_02",
+   "ratio": 1.107,
+   "tta_var": 0.002447,
+   "mean_conf": 0.9698
+  },
+  {
+   "name": "Spider_mites_03",
+   "ratio": 1.141,
+   "tta_var": 0.006012,
+   "mean_conf": 0.962
+  },
+  {
+   "name": "Spider_mites_04",
+   "ratio": 3.263,
+   "tta_var": 0.003631,
+   "mean_conf": 0.9688
+  },
+  {
+   "name": "Spider_mites_05",
+   "ratio": 0.036,
+   "tta_var": 7.6e-05,
+   "mean_conf": 0.983
+  },
+  {
+   "name": "Spider_mites_06",
+   "ratio": 0.0,
+   "tta_var": 0.000795,
+   "mean_conf": 0.9799
+  },
+  {
+   "name": "Spider_mites_07",
+   "ratio": 3.151,
+   "tta_var": 0.004386,
+   "mean_conf": 0.9554
+  },
+  {
+   "name": "Spider_mites_08",
+   "ratio": 0.231,
+   "tta_var": 0.000826,
+   "mean_conf": 0.9778
+  },
+  {
+   "name": "Spider_mites_09",
+   "ratio": 0.078,
+   "tta_var": 0.000282,
+   "mean_conf": 0.9712
+  },
+  {
+   "name": "Spider_mites_10",
+   "ratio": 0.008,
+   "tta_var": 2.3e-05,
+   "mean_conf": 0.9886
+  },
+  {
+   "name": "Spider_mites_11",
+   "ratio": 15.471,
+   "tta_var": 0.016438,
+   "mean_conf": 0.9174
+  },
+  {
+   "name": "Spider_mites_12",
+   "ratio": 1.274,
+   "tta_var": 0.001291,
+   "mean_conf": 0.9807
+  },
+  {
+   "name": "Spider_mites_13",
+   "ratio": 0.206,
+   "tta_var": 0.001135,
+   "mean_conf": 0.978
+  },
+  {
+   "name": "Spider_mites_14",
+   "ratio": 0.009,
+   "tta_var": 7.6e-05,
+   "mean_conf": 0.9865
+  },
+  {
+   "name": "Spider_mites_15",
+   "ratio": 1.327,
+   "tta_var": 0.001781,
+   "mean_conf": 0.9758
+  },
+  {
+   "name": "Spider_mites_16",
+   "ratio": 0.0,
+   "tta_var": 3e-06,
+   "mean_conf": 0.9893
+  },
+  {
+   "name": "Spider_mites_17",
+   "ratio": 0.285,
+   "tta_var": 0.00022,
+   "mean_conf": 0.9852
+  },
+  {
+   "name": "Spider_mites_18",
+   "ratio": 1.853,
+   "tta_var": 0.00169,
+   "mean_conf": 0.9785
+  },
+  {
+   "name": "Spider_mites_19",
+   "ratio": 0.498,
+   "tta_var": 0.001053,
+   "mean_conf": 0.9828
+  },
+  {
+   "name": "Target_Spot_00",
+   "ratio": 0.879,
+   "tta_var": 0.002793,
+   "mean_conf": 0.9775
+  },
+  {
+   "name": "Target_Spot_01",
+   "ratio": 4.048,
+   "tta_var": 0.002437,
+   "mean_conf": 0.9711
+  },
+  {
+   "name": "Target_Spot_02",
+   "ratio": 0.0,
+   "tta_var": 0.000407,
+   "mean_conf": 0.9758
+  },
+  {
+   "name": "Target_Spot_03",
+   "ratio": 0.0,
+   "tta_var": 1.2e-05,
+   "mean_conf": 0.9877
+  },
+  {
+   "name": "Target_Spot_04",
+   "ratio": 15.919,
+   "tta_var": 0.010193,
+   "mean_conf": 0.9411
+  },
+  {
+   "name": "Target_Spot_05",
+   "ratio": 4.578,
+   "tta_var": 0.003035,
+   "mean_conf": 0.9696
+  },
+  {
+   "name": "Target_Spot_06",
+   "ratio": 0.538,
+   "tta_var": 0.000513,
+   "mean_conf": 0.9852
+  },
+  {
+   "name": "Target_Spot_07",
+   "ratio": 1.687,
+   "tta_var": 0.001294,
+   "mean_conf": 0.9785
+  },
+  {
+   "name": "Target_Spot_08",
+   "ratio": 0.036,
+   "tta_var": 0.000151,
+   "mean_conf": 0.9781
+  },
+  {
+   "name": "Target_Spot_09",
+   "ratio": 0.257,
+   "tta_var": 0.000312,
+   "mean_conf": 0.9824
+  },
+  {
+   "name": "Target_Spot_10",
+   "ratio": 1.293,
+   "tta_var": 0.000976,
+   "mean_conf": 0.9821
+  },
+  {
+   "name": "Target_Spot_11",
+   "ratio": 0.165,
+   "tta_var": 0.00016,
+   "mean_conf": 0.9853
+  },
+  {
+   "name": "Target_Spot_12",
+   "ratio": 0.069,
+   "tta_var": 0.000178,
+   "mean_conf": 0.9762
+  },
+  {
+   "name": "Target_Spot_13",
+   "ratio": 2.773,
+   "tta_var": 0.00261,
+   "mean_conf": 0.9693
+  },
+  {
+   "name": "Target_Spot_14",
+   "ratio": 3.073,
+   "tta_var": 0.001704,
+   "mean_conf": 0.9706
+  },
+  {
+   "name": "Target_Spot_15",
+   "ratio": 0.82,
+   "tta_var": 0.000316,
+   "mean_conf": 0.9838
+  },
+  {
+   "name": "Target_Spot_16",
+   "ratio": 0.498,
+   "tta_var": 0.00051,
+   "mean_conf": 0.9838
+  },
+  {
+   "name": "Target_Spot_17",
+   "ratio": 0.478,
+   "tta_var": 0.000275,
+   "mean_conf": 0.9837
+  },
+  {
+   "name": "Target_Spot_18",
+   "ratio": 0.034,
+   "tta_var": 0.000271,
+   "mean_conf": 0.9654
+  },
+  {
+   "name": "Target_Spot_19",
+   "ratio": 0.33,
+   "tta_var": 8.2e-05,
+   "mean_conf": 0.9871
+  },
+  {
+   "name": "Tomato_Yello_00",
+   "ratio": 6.703,
+   "tta_var": 0.008614,
+   "mean_conf": 0.943
+  },
+  {
+   "name": "Tomato_Yello_01",
+   "ratio": 2.282,
+   "tta_var": 0.001999,
+   "mean_conf": 0.9771
+  },
+  {
+   "name": "Tomato_Yello_02",
+   "ratio": 15.602,
+   "tta_var": 0.014837,
+   "mean_conf": 0.903
+  },
+  {
+   "name": "Tomato_Yello_03",
+   "ratio": 9.071,
+   "tta_var": 0.012337,
+   "mean_conf": 0.9187
+  },
+  {
+   "name": "Tomato_Yello_04",
+   "ratio": 5.159,
+   "tta_var": 0.006635,
+   "mean_conf": 0.9561
+  },
+  {
+   "name": "Tomato_Yello_05",
+   "ratio": 1.57,
+   "tta_var": 0.001013,
+   "mean_conf": 0.9852
+  },
+  {
+   "name": "Tomato_Yello_06",
+   "ratio": 3.098,
+   "tta_var": 0.010128,
+   "mean_conf": 0.9444
+  },
+  {
+   "name": "Tomato_Yello_07",
+   "ratio": 2.91,
+   "tta_var": 0.00569,
+   "mean_conf": 0.9537
+  },
+  {
+   "name": "Tomato_Yello_08",
+   "ratio": 5.463,
+   "tta_var": 0.010715,
+   "mean_conf": 0.9433
+  },
+  {
+   "name": "Tomato_Yello_09",
+   "ratio": 4.451,
+   "tta_var": 0.007562,
+   "mean_conf": 0.9537
+  },
+  {
+   "name": "Tomato_Yello_10",
+   "ratio": 1.733,
+   "tta_var": 0.006405,
+   "mean_conf": 0.964
+  },
+  {
+   "name": "Tomato_Yello_11",
+   "ratio": 3.872,
+   "tta_var": 0.009312,
+   "mean_conf": 0.9478
+  },
+  {
+   "name": "Tomato_Yello_12",
+   "ratio": 4.756,
+   "tta_var": 0.007217,
+   "mean_conf": 0.9514
+  },
+  {
+   "name": "Tomato_Yello_13",
+   "ratio": 2.416,
+   "tta_var": 0.003724,
+   "mean_conf": 0.9667
+  },
+  {
+   "name": "Tomato_Yello_14",
+   "ratio": 4.548,
+   "tta_var": 0.004891,
+   "mean_conf": 0.9623
+  },
+  {
+   "name": "Tomato_Yello_15",
+   "ratio": 4.329,
+   "tta_var": 0.005601,
+   "mean_conf": 0.9495
+  },
+  {
+   "name": "Tomato_Yello_16",
+   "ratio": 0.539,
+   "tta_var": 0.003051,
+   "mean_conf": 0.964
+  },
+  {
+   "name": "Tomato_Yello_17",
+   "ratio": 6.199,
+   "tta_var": 0.006538,
+   "mean_conf": 0.9496
+  },
+  {
+   "name": "Tomato_Yello_18",
+   "ratio": 6.572,
+   "tta_var": 0.009837,
+   "mean_conf": 0.9364
+  },
+  {
+   "name": "Tomato_Yello_19",
+   "ratio": 4.663,
+   "tta_var": 0.005241,
+   "mean_conf": 0.957
+  },
+  {
+   "name": "Tomato_mosai_00",
+   "ratio": 7.886,
+   "tta_var": 0.006597,
+   "mean_conf": 0.9213
+  },
+  {
+   "name": "Tomato_mosai_01",
+   "ratio": 1.283,
+   "tta_var": 0.001659,
+   "mean_conf": 0.976
+  },
+  {
+   "name": "Tomato_mosai_02",
+   "ratio": 1.178,
+   "tta_var": 0.001466,
+   "mean_conf": 0.972
+  },
+  {
+   "name": "Tomato_mosai_03",
+   "ratio": 3.895,
+   "tta_var": 0.008372,
+   "mean_conf": 0.9405
+  },
+  {
+   "name": "Tomato_mosai_04",
+   "ratio": 4.491,
+   "tta_var": 0.005733,
+   "mean_conf": 0.9401
+  },
+  {
+   "name": "Tomato_mosai_05",
+   "ratio": 1.872,
+   "tta_var": 0.003796,
+   "mean_conf": 0.9653
+  },
+  {
+   "name": "Tomato_mosai_06",
+   "ratio": 0.545,
+   "tta_var": 0.001347,
+   "mean_conf": 0.9751
+  },
+  {
+   "name": "Tomato_mosai_07",
+   "ratio": 10.207,
+   "tta_var": 0.008856,
+   "mean_conf": 0.9141
+  },
+  {
+   "name": "Tomato_mosai_08",
+   "ratio": 0.407,
+   "tta_var": 0.001106,
+   "mean_conf": 0.9698
+  },
+  {
+   "name": "Tomato_mosai_09",
+   "ratio": 5.525,
+   "tta_var": 0.007528,
+   "mean_conf": 0.9374
+  },
+  {
+   "name": "Tomato_mosai_10",
+   "ratio": 0.41,
+   "tta_var": 0.004151,
+   "mean_conf": 0.9618
+  },
+  {
+   "name": "Tomato_mosai_11",
+   "ratio": 1.978,
+   "tta_var": 0.002116,
+   "mean_conf": 0.972
+  },
+  {
+   "name": "Tomato_mosai_12",
+   "ratio": 0.183,
+   "tta_var": 0.000936,
+   "mean_conf": 0.976
+  },
+  {
+   "name": "Tomato_mosai_13",
+   "ratio": 2.709,
+   "tta_var": 0.003042,
+   "mean_conf": 0.964
+  },
+  {
+   "name": "Tomato_mosai_14",
+   "ratio": 0.0,
+   "tta_var": 1.8e-05,
+   "mean_conf": 0.9791
+  },
+  {
+   "name": "Tomato_mosai_15",
+   "ratio": 4.342,
+   "tta_var": 0.006052,
+   "mean_conf": 0.9528
+  },
+  {
+   "name": "Tomato_mosai_16",
+   "ratio": 2.369,
+   "tta_var": 0.003061,
+   "mean_conf": 0.9682
+  },
+  {
+   "name": "Tomato_mosai_17",
+   "ratio": 1.444,
+   "tta_var": 0.002052,
+   "mean_conf": 0.9661
+  },
+  {
+   "name": "Tomato_mosai_18",
+   "ratio": 0.573,
+   "tta_var": 0.002211,
+   "mean_conf": 0.9599
+  },
+  {
+   "name": "Tomato_mosai_19",
+   "ratio": 1.625,
+   "tta_var": 0.003497,
+   "mean_conf": 0.9609
+  },
+  {
+   "name": "healthy_00",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9912
+  },
+  {
+   "name": "healthy_01",
+   "ratio": 0.0,
+   "tta_var": 1.4e-05,
+   "mean_conf": 0.9867
+  },
+  {
+   "name": "healthy_02",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9902
+  },
+  {
+   "name": "healthy_03",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9875
+  },
+  {
+   "name": "healthy_04",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9906
+  },
+  {
+   "name": "healthy_05",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9895
+  },
+  {
+   "name": "healthy_06",
+   "ratio": 0.0,
+   "tta_var": 5.5e-05,
+   "mean_conf": 0.9914
+  },
+  {
+   "name": "healthy_07",
+   "ratio": 0.0,
+   "tta_var": 5e-05,
+   "mean_conf": 0.9885
+  },
+  {
+   "name": "healthy_08",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9906
+  },
+  {
+   "name": "healthy_09",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9922
+  },
+  {
+   "name": "healthy_10",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9884
+  },
+  {
+   "name": "healthy_11",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9904
+  },
+  {
+   "name": "healthy_12",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9879
+  },
+  {
+   "name": "healthy_13",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9923
+  },
+  {
+   "name": "healthy_14",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.9893
+  },
+  {
+   "name": "healthy_15",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.99
+  },
+  {
+   "name": "healthy_16",
+   "ratio": 0.0,
+   "tta_var": 1e-06,
+   "mean_conf": 0.9903
+  },
+  {
+   "name": "healthy_17",
+   "ratio": 0.0,
+   "tta_var": 0.0,
+   "mean_conf": 0.99
+  },
+  {
+   "name": "healthy_18",
+   "ratio": 0.0,
+   "tta_var": 1e-05,
+   "mean_conf": 0.9884
+  },
+  {
+   "name": "healthy_19",
+   "ratio": 0.0,
+   "tta_var": 7e-06,
+   "mean_conf": 0.9865
+  }
+ ],
+ "pool_infer_sec": 5.61,
+ "pool_ms_per_img_tta4": 28.07,
+ "max_mem_gb": 7.63,
+ "container_sec": 338.5,
+ "log": [
+  "[    0.0s] gpu NVIDIA L40S torch 2.5.1+cu124",
+  "[    0.7s] train 152 val 19",
+  "[    2.2s] setup done",
+  "[    7.1s] step 25 loss 0.9487",
+  "[   11.0s] step 50 loss 0.5503",
+  "[   14.8s] step 75 loss 0.4139",
+  "[   18.7s] step 100 loss 0.3952",
+  "[   22.6s] step 125 loss 0.3696",
+  "[   26.6s] step 150 loss 0.3514",
+  "[   30.5s] step 175 loss 0.3252",
+  "[   34.5s] step 200 loss 0.2937",
+  "[   38.4s] step 225 loss 0.2998",
+  "[   42.3s] step 250 loss 0.2925",
+  "[   46.2s] step 275 loss 0.3215",
+  "[   50.1s] step 300 loss 0.2833",
+  "[   54.0s] step 325 loss 0.3273",
+  "[   57.9s] step 350 loss 0.3191",
+  "[   61.8s] step 375 loss 0.3231",
+  "[   65.7s] step 400 loss 0.3064",
+  "[   69.8s] step 425 loss 0.2751",
+  "[   73.8s] step 450 loss 0.2644",
+  "[   77.8s] step 475 loss 0.2898",
+  "[   81.9s] step 500 loss 0.2527",
+  "[   85.8s] step 525 loss 0.2671",
+  "[   89.7s] step 550 loss 0.2712",
+  "[   93.7s] step 575 loss 0.2462",
+  "[   97.7s] step 600 loss 0.2514",
+  "[  101.7s] step 625 loss 0.2559",
+  "[  105.6s] step 650 loss 0.2745",
+  "[  109.6s] step 675 loss 0.2782",
+  "[  113.5s] step 700 loss 0.2568",
+  "[  117.5s] step 725 loss 0.2251",
+  "[  121.4s] step 750 loss 0.2261",
+  "[  125.3s] step 775 loss 0.2387",
+  "[  129.3s] step 800 loss 0.2256",
+  "[  133.2s] step 825 loss 0.2141",
+  "[  137.2s] step 850 loss 0.2283",
+  "[  141.2s] step 875 loss 0.2206",
+  "[  145.2s] step 900 loss 0.2145",
+  "[  149.1s] step 925 loss 0.2105",
+  "[  153.0s] step 950 loss 0.2256",
+  "[  157.0s] step 975 loss 0.2403",
+  "[  160.9s] step 1000 loss 0.2219",
+  "[  164.8s] step 1025 loss 0.2506",
+  "[  168.8s] step 1050 loss 0.2295",
+  "[  172.7s] step 1075 loss 0.2306",
+  "[  176.7s] step 1100 loss 0.2233",
+  "[  180.5s] step 1125 loss 0.2045",
+  "[  184.6s] step 1150 loss 0.215",
+  "[  188.5s] step 1175 loss 0.2169",
+  "[  192.5s] step 1200 loss 0.1969",
+  "[  196.4s] step 1225 loss 0.1937",
+  "[  200.3s] step 1250 loss 0.1937",
+  "[  204.3s] step 1275 loss 0.1977",
+  "[  208.3s] step 1300 loss 0.2281",
+  "[  212.2s] step 1325 loss 0.2159",
+  "[  216.2s] step 1350 loss 0.1855",
+  "[  220.2s] step 1375 loss 0.1974",
+  "[  224.1s] step 1400 loss 0.1913",
+  "[  228.1s] step 1425 loss 0.1912",
+  "[  232.1s] step 1450 loss 0.1822",
+  "[  236.0s] step 1475 loss 0.2095",
+  "[  240.0s] step 1500 loss 0.1795",
+  "[  243.9s] step 1525 loss 0.1913",
+  "[  247.8s] step 1550 loss 0.1796",
+  "[  251.8s] step 1575 loss 0.1653",
+  "[  255.8s] step 1600 loss 0.1961",
+  "[  259.8s] step 1625 loss 0.2131",
+  "[  263.8s] step 1650 loss 0.2013",
+  "[  267.8s] step 1675 loss 0.1782",
+  "[  271.7s] step 1700 loss 0.2116",
+  "[  275.7s] step 1725 loss 0.1945",
+  "[  279.7s] step 1750 loss 0.192",
+  "[  283.6s] step 1775 loss 0.1741",
+  "[  287.6s] step 1800 loss 0.1708",
+  "[  291.4s] step 1825 loss 0.1955",
+  "[  295.3s] step 1850 loss 0.1821",
+  "[  299.2s] step 1875 loss 0.1748",
+  "[  303.2s] step 1900 loss 0.1579",
+  "[  307.0s] step 1925 loss 0.1721",
+  "[  311.0s] step 1950 loss 0.1632",
+  "[  315.0s] step 1975 loss 0.1863",
+  "[  318.9s] step 2000 loss 0.2033",
+  "[  322.8s] step 2025 loss 0.1767",
+  "[  326.7s] step 2050 loss 0.183",
+  "[  330.6s] step 2075 loss 0.1635",
+  "[  332.3s] train done steps 2086 sec 330.1 img/s 101.1",
+  "[  332.9s] fold0 dice 0.6719 mae 3.253",
+  "[  338.5s] pool infer 200 sec 5.6 ms/img (TTA4) 28.1"
+ ]
+}

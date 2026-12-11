@@ -1,0 +1,23 @@
+                                     
+  Metered Cost:                5.60  
+    Ephemeral Apps:            5.60  
+    Network Egress:            0.00  
+  Credits:                    -5.60  
+  Network Egress Allowance:   -0.00  
+  Billed Cost:                $0.00  
+                                     
+  CPU:                                             $0.0473 / core / hour       
+  CPU (Sandbox):                                   $0.1419 / core / hour       
+  CPU (Windows Sandbox):                          $0.21285 / vCPU / hour       
+  Memory:                                            $0.008 / GiB / hour       
+  Memory (Sandbox):                                  $0.024 / GiB / hour       
+  Memory (Windows Sandbox):                          $0.024 / GiB / hour       
+    Nvidia L40S:                                            $1.99 / hour       
+                                     
+  Metered Cost:                5.89  
+    Ephemeral Apps:            5.89  
+    Network Egress:            0.00  
+  Credits:                    -5.89  
+  Network Egress Allowance:   -0.00  
+  Billed Cost:                $0.00  
+                                     
