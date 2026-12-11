@@ -1,0 +1,22 @@
+843c843
+< LOSS_CHOICES = ("nd02", "focal_tversky", "edge_small", "nd02_area", "nd02_area_ce2")
+---
+> LOSS_CHOICES = ("nd02", "focal_tversky", "edge_small", "nd02_area", "nd02_area_ce2", "nd02_area4_ce2")
+848c848
+< def nd02_area_loss(logits: object, target: object, full: object, class_weights=CLASS_WEIGHTS) -> object:
+---
+> def nd02_area_loss(logits: object, target: object, full: object, class_weights=CLASS_WEIGHTS, area_lambda=None) -> object:
+878c878,879
+<     full_per_sample = 0.5 * wce_per_sample + 0.5 * dice_per_sample + AREA_LAMBDA * area
+---
+>     lam = AREA_LAMBDA if area_lambda is None else area_lambda
+>     full_per_sample = 0.5 * wce_per_sample + 0.5 * dice_per_sample + lam * area
+890a892,896
+> 
+> 
+> def nd02_area4_ce2_loss(logits: object, target: object, full: object) -> object:
+>     """v2 학생: nd02_area_ce2 의 면적비 보조 항 가중을 0.5 -> 2.0 으로 올린 것."""
+>     return nd02_area_loss(logits, target, full, class_weights=(1.0, 1.0, 2.0), area_lambda=2.0)
+1029a1036,1037
+>     if name == "nd02_area4_ce2":
+>         return nd02_area4_ce2_loss

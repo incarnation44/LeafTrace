@@ -1,0 +1,104 @@
+[
+ {
+  "name": "st_f0",
+  "zip_sha256": "c69ff2361f0f551e340f216886b419aa4a33aa07d55e66060859373c30219a00",
+  "manifest_sha256": "8d0845cdd08c719c924f5778e7c3b53fefdce4bd22fcdad733616867fde50115",
+  "rows": 4790,
+  "added_real": 17,
+  "counts": {
+   "train/ds16": 76,
+   "train/ds18_healthy": 272,
+   "train/ds18_diseased": 1089,
+   "devval/ds16": 5,
+   "devval/ds18_healthy": 48,
+   "devval/ds18_diseased": 191,
+   "train/v2_pseudo": 3109
+  },
+  "pseudo_lesion_frac_mean": 0.1568
+ },
+ {
+  "name": "st_f1",
+  "zip_sha256": "282c318fccfafd62aa72be9b938cea15410bf79d24945947d7da845e3ccd7361",
+  "manifest_sha256": "17a368eeac2452be9429b92fd461ce15f140ab99b08bdc2b93b81a053771801c",
+  "rows": 4790,
+  "added_real": 14,
+  "counts": {
+   "train/ds16": 76,
+   "train/ds18_healthy": 272,
+   "train/ds18_diseased": 1089,
+   "devval/ds16": 5,
+   "devval/ds18_healthy": 48,
+   "devval/ds18_diseased": 191,
+   "train/v2_pseudo": 3109
+  },
+  "pseudo_lesion_frac_mean": 0.1454
+ },
+ {
+  "name": "st_f2",
+  "zip_sha256": "7bb3e1c61cd60eceadb5082f52c1e8fbcd65080b737e2d60d53b2b8342e83e75",
+  "manifest_sha256": "5c51200efbed9890a988c80319672c37c4baf9a89a8760ea2c2fa3ee2954c182",
+  "rows": 4790,
+  "added_real": 17,
+  "counts": {
+   "train/ds16": 76,
+   "train/ds18_healthy": 272,
+   "train/ds18_diseased": 1089,
+   "devval/ds16": 5,
+   "devval/ds18_healthy": 48,
+   "devval/ds18_diseased": 191,
+   "train/v2_pseudo": 3109
+  },
+  "pseudo_lesion_frac_mean": 0.1549
+ },
+ {
+  "name": "st_f3",
+  "zip_sha256": "ee0e4bfd8d371b7d118739160ffe1ce8d6a3e72c3132f083d088996a84932cdb",
+  "manifest_sha256": "9694aef6ce3f9a00a276815033af921105a15c136fadbd561b0e876f597bf373",
+  "rows": 4790,
+  "added_real": 16,
+  "counts": {
+   "train/ds16": 76,
+   "train/ds18_healthy": 272,
+   "train/ds18_diseased": 1089,
+   "devval/ds16": 5,
+   "devval/ds18_healthy": 48,
+   "devval/ds18_diseased": 191,
+   "train/v2_pseudo": 3109
+  },
+  "pseudo_lesion_frac_mean": 0.1525
+ },
+ {
+  "name": "st_f4",
+  "zip_sha256": "b0edfceff84207681af2e314eabecf577d36c5b82c172ca3600cd04e5bc02544",
+  "manifest_sha256": "2bebb7edc6d783c45a5b5971248b3b58512bf4580b380de7b7de4c800dd0ab7e",
+  "rows": 4790,
+  "added_real": 16,
+  "counts": {
+   "train/ds16": 76,
+   "train/ds18_healthy": 272,
+   "train/ds18_diseased": 1089,
+   "devval/ds16": 5,
+   "devval/ds18_healthy": 48,
+   "devval/ds18_diseased": 191,
+   "train/v2_pseudo": 3109
+  },
+  "pseudo_lesion_frac_mean": 0.1556
+ },
+ {
+  "name": "st_full",
+  "zip_sha256": "6f6d9c8d1c4caa21fce498c8b27534006d66830585dc7c1babe0d05b8b162392",
+  "manifest_sha256": "524c4f157af983fdb7c549d9f070309c71fe0b594c956c29ca9411f81bfe0a2b",
+  "rows": 4809,
+  "added_real": 0,
+  "counts": {
+   "train/ds18_healthy": 272,
+   "train/ds18_diseased": 1089,
+   "train/ds16": 95,
+   "devval/ds16": 5,
+   "devval/ds18_healthy": 48,
+   "devval/ds18_diseased": 191,
+   "train/v2_pseudo": 3109
+  },
+  "pseudo_lesion_frac_mean": 0.152
+ }
+]
