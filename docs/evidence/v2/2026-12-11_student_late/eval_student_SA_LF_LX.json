@@ -1,0 +1,488 @@
+{
+ "c3": {
+  "n": 95,
+  "dice": 0.6306,
+  "mae_pp": 3.997,
+  "band3_recall": 0.593,
+  "small_px_recall": 0.3434,
+  "small_comp_hit": 0.4778,
+  "mean_pred_minus_gt_pp": -1.28,
+  "per_fold": {
+   "0": {
+    "n": 19,
+    "dice": 0.6208,
+    "mae_pp": 3.085,
+    "band3_recall": 0.6113,
+    "small_px_recall": 0.2763,
+    "small_comp_hit": 0.3885,
+    "mean_pred_minus_gt_pp": -1.57
+   },
+   "1": {
+    "n": 19,
+    "dice": 0.6381,
+    "mae_pp": 4.97,
+    "band3_recall": 0.5617,
+    "small_px_recall": 0.4918,
+    "small_comp_hit": 0.5828,
+    "mean_pred_minus_gt_pp": -2.04
+   },
+   "2": {
+    "n": 19,
+    "dice": 0.6447,
+    "mae_pp": 3.227,
+    "band3_recall": 0.5283,
+    "small_px_recall": 0.3027,
+    "small_comp_hit": 0.4277,
+    "mean_pred_minus_gt_pp": -0.51
+   },
+   "3": {
+    "n": 19,
+    "dice": 0.6302,
+    "mae_pp": 4.589,
+    "band3_recall": 0.7117,
+    "small_px_recall": 0.371,
+    "small_comp_hit": 0.5859,
+    "mean_pred_minus_gt_pp": 0.49
+   },
+   "4": {
+    "n": 19,
+    "dice": 0.6191,
+    "mae_pp": 4.114,
+    "band3_recall": 0.5665,
+    "small_px_recall": 0.3105,
+    "small_comp_hit": 0.488,
+    "mean_pred_minus_gt_pp": -2.8
+   }
+  },
+  "per_disease": {
+   "Bacterial_spot": {
+    "n": 13,
+    "dice": 0.5511,
+    "mae_pp": 2.773,
+    "band3_recall": 0.5617,
+    "small_px_recall": 0.3113,
+    "small_comp_hit": 0.4947,
+    "mean_pred_minus_gt_pp": -1.06
+   },
+   "Early_blight": {
+    "n": 15,
+    "dice": 0.7382,
+    "mae_pp": 3.867,
+    "band3_recall": 0.6575,
+    "small_px_recall": 0.2882,
+    "small_comp_hit": 0.4621,
+    "mean_pred_minus_gt_pp": 0.29
+   },
+   "Late_blight": {
+    "n": 30,
+    "dice": 0.7878,
+    "mae_pp": 6.016,
+    "band3_recall": 0.6179,
+    "small_px_recall": 0.3503,
+    "small_comp_hit": 0.5278,
+    "mean_pred_minus_gt_pp": -1.76
+   },
+   "Septoria_leaf_spot": {
+    "n": 25,
+    "dice": 0.5464,
+    "mae_pp": 3.625,
+    "band3_recall": 0.5533,
+    "small_px_recall": 0.3724,
+    "small_comp_hit": 0.4587,
+    "mean_pred_minus_gt_pp": -2.12
+   },
+   "Target_Spot": {
+    "n": 12,
+    "dice": 0.3645,
+    "mae_pp": 1.211,
+    "band3_recall": 0.2608,
+    "small_px_recall": 0.3407,
+    "small_comp_hit": 0.5325,
+    "mean_pred_minus_gt_pp": -0.57
+   }
+  },
+  "healthy_fp_over_1pct_by_fold": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "healthy_fp_worst_fold": "1/48"
+ },
+ "SA": {
+  "n": 95,
+  "dice": 0.669,
+  "mae_pp": 4.17,
+  "band3_recall": 0.6664,
+  "small_px_recall": 0.5071,
+  "small_comp_hit": 0.6589,
+  "mean_pred_minus_gt_pp": -0.04,
+  "per_fold": {
+   "0": {
+    "n": 19,
+    "dice": 0.6669,
+    "mae_pp": 3.137,
+    "band3_recall": 0.7113,
+    "small_px_recall": 0.5165,
+    "small_comp_hit": 0.6259,
+    "mean_pred_minus_gt_pp": 1.09
+   },
+   "1": {
+    "n": 19,
+    "dice": 0.681,
+    "mae_pp": 5.086,
+    "band3_recall": 0.6069,
+    "small_px_recall": 0.5484,
+    "small_comp_hit": 0.6626,
+    "mean_pred_minus_gt_pp": -3.04
+   },
+   "2": {
+    "n": 19,
+    "dice": 0.6865,
+    "mae_pp": 1.945,
+    "band3_recall": 0.6587,
+    "small_px_recall": 0.4866,
+    "small_comp_hit": 0.6747,
+    "mean_pred_minus_gt_pp": 0.55
+   },
+   "3": {
+    "n": 19,
+    "dice": 0.6546,
+    "mae_pp": 5.172,
+    "band3_recall": 0.7103,
+    "small_px_recall": 0.4722,
+    "small_comp_hit": 0.6484,
+    "mean_pred_minus_gt_pp": 0.99
+   },
+   "4": {
+    "n": 19,
+    "dice": 0.6558,
+    "mae_pp": 5.507,
+    "band3_recall": 0.6491,
+    "small_px_recall": 0.4992,
+    "small_comp_hit": 0.6938,
+    "mean_pred_minus_gt_pp": 0.21
+   }
+  },
+  "per_disease": {
+   "Bacterial_spot": {
+    "n": 13,
+    "dice": 0.596,
+    "mae_pp": 2.717,
+    "band3_recall": 0.5808,
+    "small_px_recall": 0.4106,
+    "small_comp_hit": 0.5737,
+    "mean_pred_minus_gt_pp": -1.72
+   },
+   "Early_blight": {
+    "n": 15,
+    "dice": 0.7724,
+    "mae_pp": 3.946,
+    "band3_recall": 0.7389,
+    "small_px_recall": 0.5516,
+    "small_comp_hit": 0.7379,
+    "mean_pred_minus_gt_pp": 1.46
+   },
+   "Late_blight": {
+    "n": 30,
+    "dice": 0.808,
+    "mae_pp": 6.724,
+    "band3_recall": 0.7226,
+    "small_px_recall": 0.4646,
+    "small_comp_hit": 0.5278,
+    "mean_pred_minus_gt_pp": 0.8
+   },
+   "Septoria_leaf_spot": {
+    "n": 25,
+    "dice": 0.6081,
+    "mae_pp": 3.475,
+    "band3_recall": 0.603,
+    "small_px_recall": 0.5541,
+    "small_comp_hit": 0.6913,
+    "mean_pred_minus_gt_pp": -0.71
+   },
+   "Target_Spot": {
+    "n": 12,
+    "dice": 0.3979,
+    "mae_pp": 1.082,
+    "band3_recall": 0.2811,
+    "small_px_recall": 0.4263,
+    "small_comp_hit": 0.6494,
+    "mean_pred_minus_gt_pp": -0.81
+   }
+  },
+  "healthy_fp_over_1pct_by_fold": [
+   0,
+   0,
+   1,
+   1,
+   0
+  ],
+  "healthy_fp_worst_fold": "1/48"
+ },
+ "LF": {
+  "n": 95,
+  "dice": 0.6706,
+  "mae_pp": 4.583,
+  "band3_recall": 0.6538,
+  "small_px_recall": 0.4883,
+  "small_comp_hit": 0.6547,
+  "mean_pred_minus_gt_pp": 0.19,
+  "per_fold": {
+   "0": {
+    "n": 19,
+    "dice": 0.6693,
+    "mae_pp": 4.005,
+    "band3_recall": 0.7141,
+    "small_px_recall": 0.5103,
+    "small_comp_hit": 0.6547,
+    "mean_pred_minus_gt_pp": 1.61
+   },
+   "1": {
+    "n": 19,
+    "dice": 0.6818,
+    "mae_pp": 4.989,
+    "band3_recall": 0.582,
+    "small_px_recall": 0.5314,
+    "small_comp_hit": 0.638,
+    "mean_pred_minus_gt_pp": -2.98
+   },
+   "2": {
+    "n": 19,
+    "dice": 0.6867,
+    "mae_pp": 2.593,
+    "band3_recall": 0.6483,
+    "small_px_recall": 0.4785,
+    "small_comp_hit": 0.6687,
+    "mean_pred_minus_gt_pp": 0.97
+   },
+   "3": {
+    "n": 19,
+    "dice": 0.6521,
+    "mae_pp": 6.05,
+    "band3_recall": 0.7073,
+    "small_px_recall": 0.4403,
+    "small_comp_hit": 0.6172,
+    "mean_pred_minus_gt_pp": 2.24
+   },
+   "4": {
+    "n": 19,
+    "dice": 0.6631,
+    "mae_pp": 5.279,
+    "band3_recall": 0.6224,
+    "small_px_recall": 0.4646,
+    "small_comp_hit": 0.6794,
+    "mean_pred_minus_gt_pp": -0.89
+   }
+  },
+  "per_disease": {
+   "Bacterial_spot": {
+    "n": 13,
+    "dice": 0.6014,
+    "mae_pp": 2.909,
+    "band3_recall": 0.5761,
+    "small_px_recall": 0.4198,
+    "small_comp_hit": 0.6,
+    "mean_pred_minus_gt_pp": -1.68
+   },
+   "Early_blight": {
+    "n": 15,
+    "dice": 0.7701,
+    "mae_pp": 4.074,
+    "band3_recall": 0.7223,
+    "small_px_recall": 0.5197,
+    "small_comp_hit": 0.7241,
+    "mean_pred_minus_gt_pp": 1.1
+   },
+   "Late_blight": {
+    "n": 30,
+    "dice": 0.8059,
+    "mae_pp": 7.608,
+    "band3_recall": 0.7001,
+    "small_px_recall": 0.4328,
+    "small_comp_hit": 0.5972,
+    "mean_pred_minus_gt_pp": 1.91
+   },
+   "Septoria_leaf_spot": {
+    "n": 25,
+    "dice": 0.6095,
+    "mae_pp": 3.786,
+    "band3_recall": 0.6049,
+    "small_px_recall": 0.5333,
+    "small_comp_hit": 0.6696,
+    "mean_pred_minus_gt_pp": -0.93
+   },
+   "Target_Spot": {
+    "n": 12,
+    "dice": 0.4102,
+    "mae_pp": 1.134,
+    "band3_recall": 0.2803,
+    "small_px_recall": 0.392,
+    "small_comp_hit": 0.6234,
+    "mean_pred_minus_gt_pp": -0.87
+   }
+  },
+  "healthy_fp_over_1pct_by_fold": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "healthy_fp_worst_fold": "0/48"
+ },
+ "LX": {
+  "n": 95,
+  "dice": 0.6697,
+  "mae_pp": 4.128,
+  "band3_recall": 0.654,
+  "small_px_recall": 0.5164,
+  "small_comp_hit": 0.6653,
+  "mean_pred_minus_gt_pp": 0.37,
+  "per_fold": {
+   "0": {
+    "n": 19,
+    "dice": 0.6652,
+    "mae_pp": 3.563,
+    "band3_recall": 0.6861,
+    "small_px_recall": 0.5242,
+    "small_comp_hit": 0.6583,
+    "mean_pred_minus_gt_pp": 1.22
+   },
+   "1": {
+    "n": 19,
+    "dice": 0.6737,
+    "mae_pp": 4.658,
+    "band3_recall": 0.5812,
+    "small_px_recall": 0.5543,
+    "small_comp_hit": 0.6626,
+    "mean_pred_minus_gt_pp": -2.34
+   },
+   "2": {
+    "n": 19,
+    "dice": 0.6796,
+    "mae_pp": 2.594,
+    "band3_recall": 0.6552,
+    "small_px_recall": 0.5117,
+    "small_comp_hit": 0.6928,
+    "mean_pred_minus_gt_pp": 1.19
+   },
+   "3": {
+    "n": 19,
+    "dice": 0.6663,
+    "mae_pp": 4.59,
+    "band3_recall": 0.7182,
+    "small_px_recall": 0.4846,
+    "small_comp_hit": 0.6328,
+    "mean_pred_minus_gt_pp": 0.53
+   },
+   "4": {
+    "n": 19,
+    "dice": 0.6638,
+    "mae_pp": 5.238,
+    "band3_recall": 0.6347,
+    "small_px_recall": 0.4994,
+    "small_comp_hit": 0.6746,
+    "mean_pred_minus_gt_pp": 1.25
+   }
+  },
+  "per_disease": {
+   "Bacterial_spot": {
+    "n": 13,
+    "dice": 0.5998,
+    "mae_pp": 2.459,
+    "band3_recall": 0.5915,
+    "small_px_recall": 0.4219,
+    "small_comp_hit": 0.5895,
+    "mean_pred_minus_gt_pp": -1.05
+   },
+   "Early_blight": {
+    "n": 15,
+    "dice": 0.7668,
+    "mae_pp": 4.743,
+    "band3_recall": 0.7346,
+    "small_px_recall": 0.5719,
+    "small_comp_hit": 0.7517,
+    "mean_pred_minus_gt_pp": 2.15
+   },
+   "Late_blight": {
+    "n": 30,
+    "dice": 0.8051,
+    "mae_pp": 6.122,
+    "band3_recall": 0.6894,
+    "small_px_recall": 0.4601,
+    "small_comp_hit": 0.5694,
+    "mean_pred_minus_gt_pp": 1.35
+   },
+   "Septoria_leaf_spot": {
+    "n": 25,
+    "dice": 0.6067,
+    "mae_pp": 3.681,
+    "band3_recall": 0.607,
+    "small_px_recall": 0.5637,
+    "small_comp_hit": 0.6935,
+    "mean_pred_minus_gt_pp": -0.54
+   },
+   "Target_Spot": {
+    "n": 12,
+    "dice": 0.4168,
+    "mae_pp": 1.117,
+    "band3_recall": 0.2576,
+    "small_px_recall": 0.4233,
+    "small_comp_hit": 0.6104,
+    "mean_pred_minus_gt_pp": -0.85
+   }
+  },
+  "healthy_fp_over_1pct_by_fold": [
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "healthy_fp_worst_fold": "1/48"
+ },
+ "compare_SA_vs_c3": {
+  "folds_dice_better": 5,
+  "folds_mae_better": 1,
+  "dice_diff_mean": 0.0384,
+  "dice_diff_ci95": [
+   0.0247,
+   0.052
+  ],
+  "mae_diff_mean": 0.173,
+  "mae_diff_ci95": [
+   -0.585,
+   1.057
+  ]
+ },
+ "compare_LF_vs_c3": {
+  "folds_dice_better": 5,
+  "folds_mae_better": 1,
+  "dice_diff_mean": 0.04,
+  "dice_diff_ci95": [
+   0.0257,
+   0.0544
+  ],
+  "mae_diff_mean": 0.586,
+  "mae_diff_ci95": [
+   -0.279,
+   1.689
+  ]
+ },
+ "compare_LX_vs_c3": {
+  "folds_dice_better": 5,
+  "folds_mae_better": 2,
+  "dice_diff_mean": 0.0392,
+  "dice_diff_ci95": [
+   0.0252,
+   0.0535
+  ],
+  "mae_diff_mean": 0.132,
+  "mae_diff_ci95": [
+   -0.396,
+   0.695
+  ]
+ }
+}

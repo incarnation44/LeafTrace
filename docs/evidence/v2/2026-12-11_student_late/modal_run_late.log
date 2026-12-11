@@ -1,0 +1,21 @@
+✓ Initialized. View run at 
+https://modal.com/apps/ildochun/main/ap-61zj5XPJYSW715ZGdvkUCr
+✓ Created objects.
+├── ✓ Uploaded D:\LeafTrace_work\v2_student\modal_student.py
+├── ✓ Uploaded D:\LeafTrace_work\v2_student\build_all.json
+├── ✓ Uploaded D:\LeafTrace_work\v2_student\train_student.py
+└── ✓ Created Function student.
+done SA st_lf_f0 353.6 $0.20
+done SA st_lf_f1 349.7 $0.40
+done SA st_lf_f2 347.2 $0.60
+done SA st_lf_f3 351.3 $0.80
+done SA st_lf_f4 360.5 $1.01
+done SA st_lx_f0 328.0 $1.19
+done SA st_lx_f1 324.6 $1.38
+done SA st_lx_f2 335.8 $1.57
+done SA st_lx_f3 322.1 $1.75
+done SA st_lx_f4 375.9 $1.97
+estimated total 1.97
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/ildochun/main/ap-61zj5XPJYSW715ZGdvkUCr
