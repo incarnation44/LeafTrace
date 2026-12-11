@@ -1,0 +1,62 @@
+{
+ "Bacterial_spot": {
+  "n": 668,
+  "ratio_mean": 9.4,
+  "ratio_p50": 6.4,
+  "ratio_p90": 22.3,
+  "fold_std_mean": 0.86,
+  "fold_std_gt5": 4,
+  "yellow_painted_as_lesion": 0.466,
+  "unsure_frac_mean": 0.034
+ },
+ "Early_blight": {
+  "n": 189,
+  "ratio_mean": 18.2,
+  "ratio_p50": 14.9,
+  "ratio_p90": 40.2,
+  "fold_std_mean": 0.87,
+  "fold_std_gt5": 2,
+  "yellow_painted_as_lesion": 0.379,
+  "unsure_frac_mean": 0.034
+ },
+ "Late_blight": {
+  "n": 792,
+  "ratio_mean": 33.1,
+  "ratio_p50": 28.6,
+  "ratio_p90": 64.3,
+  "fold_std_mean": 2.63,
+  "fold_std_gt5": 126,
+  "yellow_painted_as_lesion": 0.599,
+  "unsure_frac_mean": 0.066
+ },
+ "Septoria_leaf_spot": {
+  "n": 863,
+  "ratio_mean": 12.5,
+  "ratio_p50": 10.1,
+  "ratio_p90": 23.3,
+  "fold_std_mean": 1.08,
+  "fold_std_gt5": 6,
+  "yellow_painted_as_lesion": 0.284,
+  "unsure_frac_mean": 0.041
+ },
+ "Target_Spot": {
+  "n": 458,
+  "ratio_mean": 1.2,
+  "ratio_p50": 0.6,
+  "ratio_p90": 3.0,
+  "fold_std_mean": 0.26,
+  "fold_std_gt5": 0,
+  "yellow_painted_as_lesion": 0.213,
+  "unsure_frac_mean": 0.008
+ },
+ "healthy": {
+  "n": 139,
+  "ratio_mean": 0.0,
+  "ratio_p50": 0.0,
+  "ratio_p90": 0.0,
+  "fold_std_mean": 0.0,
+  "fold_std_gt5": 0,
+  "yellow_painted_as_lesion": 0.0,
+  "unsure_frac_mean": 0.0
+ }
+}
