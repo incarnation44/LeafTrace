@@ -66,6 +66,14 @@ async function loadConfig() {
 
 async function init() {
   if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('nosw')) {
+    // 새 배포의 서비스 워커가 넘겨받으면 한 번만 새로고침해 옛 캐시 모델이 남지 않게 한다(첫 방문은 제외).
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
   const cfg = await loadConfig();
