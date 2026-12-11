@@ -1,0 +1,16 @@
+{
+ "files": 39,
+ "same": 37,
+ "diff": [
+  "model/leaftrace_unet.onnx 500",
+  "_headers 404"
+ ],
+ "coop": "same-origin",
+ "coep": "require-corp",
+ "modelSha256": "9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262",
+ "coreWasm": "ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046",
+ "consoleErrors": [],
+ "externalRequests": [],
+ "iso": true,
+ "txt": "LeafTrace\n잎 병반 면적 계측\n준비됨\nwasm 6스레드\n온라인\n비진단 계측 도구 · 병반으로 보이는 영역의 면적 비율만 기록합니다 NON_DIAGNOSTIC_V1\n자세히\n입력\n사진 고르기\n카메라\n합성 그림으로 흐름 보기\n최근 계측\n아직 없습니다\n\n잎 사진을 여기에 끌어다 놓으세요\n\n창 어디에나 놓거나 붙여 넣어도 됩니다. JPG·PNG, 여러 장은 차례로 계측합니다.\n\n사진 고르기\n합성 그림으로 흐름 보기\n\n준비됨. 사진을 고르거나 찍어 주세요.\n\n병반으로 보이는 영역\n잎\n잎 윤곽\n계측 결과\n아직 사진이 없습니다\n병반 면적 비율\n-\n면적 구간 -\n\n사진을 넣으면 잎 면적 중 병반으로 보이는 영역의 비율을 계산합니다.\n\nG0\nG1\nG2\nG3\nG4\n0\n1\n5\n15\n30\n100%\n불확실 범위\n-\n엄격 ~ "
+}

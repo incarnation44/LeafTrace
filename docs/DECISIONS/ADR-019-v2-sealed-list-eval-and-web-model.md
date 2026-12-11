@@ -48,3 +48,12 @@
 - 빌드: `node scripts/build.mjs --model <9f83663a ONNX> --wasm <lt_core.wasm ada2db75>`. 해시 고정 덕분에 `--allow-other-model` 없이 통과했다. 정적 파일 해시는 `dist_sha256.txt`.
 - `npm test` 73 통과·실패 0, `npm run lint` 오류 0.
 - e2e(`web_e2e_student_after_switch.json`): 후처리 rust_wasm, 추론+후처리 P95 온라인 72.6 ms·오프라인 65 ms(기준 150), 12MP Long Task 최대 85/89/96 ms(기준 100), 여러 장 3/3, 콘솔 오류 0, 오프라인 동작, 예시 사진 비율 3.4 %.
+
+## 7. 프로덕션 배포 (2026-12-11 14:1x KST, 사용자 승인)
+
+- `npx wrangler deploy --assets <위 dist>` (wrangler 4.173.1). 새 버전 `bd81c711-1d8a-4eac-b89e-23369b47156b`, 이전 버전 `3e31672c-56bf-44c6-8d05-34e9f871d0e6`.
+- 라이브 확인(`live_check_bd81c711.json`): 정적 파일 39개 중 37개가 로컬 dist와 SHA-256 같음. 나머지 2개 중 `_headers`는 설정 파일이라 원래 내려주지 않는다(404). 모델 파일은 첫 확인 때 한 번 500이 나왔지만, 다시 받은 GET 3회와 curl 2회는 모두 200이었고 SHA-256 `9f83663a…`이 일치했다.
+- `config.json`의 `modelSha256` `9f83663a…`, `coreWasmSha256` `ada2db75…`. COOP `same-origin`, COEP `require-corp`, `crossOriginIsolated = true`.
+- Edge에서 첫 화면: "준비됨 · wasm 6스레드", `NON_DIAGNOSTIC_V1` 문구, 콘솔 오류 0건, 다른 출처 요청 0건.
+- 되돌리기: `npx wrangler rollback 3e31672c-56bf-44c6-8d05-34e9f871d0e6`.
+- 미확인: 배포본에서 실제 사진 계측은 돌려 보지 않았다. 첫 500의 원인은 모른다.
