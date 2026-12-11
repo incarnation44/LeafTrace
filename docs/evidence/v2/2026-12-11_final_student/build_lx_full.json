@@ -1,0 +1,19 @@
+[
+ {
+  "name": "st_lx_full",
+  "zip_sha256": "832a5b269c0c6a286c4df2148ef70189fa893b0218cb8f7e4b8e6a9e1ecb844b",
+  "manifest_sha256": "69a073b26d1c2d9ef3f09fca1628de929c9de045bc0fdc549e25ba21238d9f96",
+  "rows": 4017,
+  "added_real": 0,
+  "counts": {
+   "train/ds18_healthy": 272,
+   "train/ds18_diseased": 1089,
+   "train/ds16": 95,
+   "devval/ds16": 5,
+   "devval/ds18_healthy": 48,
+   "devval/ds18_diseased": 191,
+   "train/v2_pseudo": 2317
+  },
+  "pseudo_lesion_frac_mean": 0.091
+ }
+]

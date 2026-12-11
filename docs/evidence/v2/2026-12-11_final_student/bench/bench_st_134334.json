@@ -1,0 +1,125 @@
+{
+  "threads": 6,
+  "isolated": true,
+  "configs": {
+    "wasm_fp32": {
+      "createMs": 893.3,
+      "medianMs": 49.23,
+      "p95Ms": 54.55,
+      "minMs": 48.06,
+      "per": [
+        {
+          "ratio": 39.016,
+          "ratioDiffPp": 0,
+          "lesionIoU": 1,
+          "maxAbsLogit": 0
+        },
+        {
+          "ratio": 3.4389,
+          "ratioDiffPp": 0,
+          "lesionIoU": 1,
+          "maxAbsLogit": 0
+        },
+        {
+          "ratio": 36.3628,
+          "ratioDiffPp": 0,
+          "lesionIoU": 1,
+          "maxAbsLogit": 0
+        }
+      ]
+    },
+    "wasm_fp16": {
+      "createMs": 295.3,
+      "medianMs": 52.62,
+      "p95Ms": 56.03,
+      "minMs": 41.73,
+      "per": [
+        {
+          "ratio": 39.0263,
+          "ratioDiffPp": 0.0103,
+          "lesionIoU": 0.99832,
+          "maxAbsLogit": 0.14468
+        },
+        {
+          "ratio": 3.4612,
+          "ratioDiffPp": 0.0223,
+          "lesionIoU": 0.99364,
+          "maxAbsLogit": 0.10088
+        },
+        {
+          "ratio": 36.3758,
+          "ratioDiffPp": 0.013,
+          "lesionIoU": 0.99886,
+          "maxAbsLogit": 0.10039
+        }
+      ]
+    },
+    "webgpu_fp32": {
+      "createMs": 515.7,
+      "medianMs": 75.05,
+      "p95Ms": 91.46,
+      "minMs": 67.52,
+      "per": [
+        {
+          "ratio": 39.016,
+          "ratioDiffPp": 0,
+          "lesionIoU": 1,
+          "maxAbsLogit": 0.00002
+        },
+        {
+          "ratio": 3.4389,
+          "ratioDiffPp": 0,
+          "lesionIoU": 1,
+          "maxAbsLogit": 0.00002
+        },
+        {
+          "ratio": 36.3628,
+          "ratioDiffPp": 0,
+          "lesionIoU": 1,
+          "maxAbsLogit": 0.00002
+        }
+      ]
+    },
+    "webgpu_fp16": {
+      "createMs": 314.1,
+      "medianMs": 118.04,
+      "p95Ms": 142.16,
+      "minMs": 96.94,
+      "per": [
+        {
+          "ratio": 38.9638,
+          "ratioDiffPp": -0.0522,
+          "lesionIoU": 0.99723,
+          "maxAbsLogit": 0.2746
+        },
+        {
+          "ratio": 3.4503,
+          "ratioDiffPp": 0.0114,
+          "lesionIoU": 0.99469,
+          "maxAbsLogit": 0.28157
+        },
+        {
+          "ratio": 36.4072,
+          "ratioDiffPp": 0.0444,
+          "lesionIoU": 0.9957,
+          "maxAbsLogit": 0.35762
+        }
+      ]
+    }
+  },
+  "adapter": {
+    "vendor": "intel",
+    "arch": "gen-12lp",
+    "f16": true
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "\u001b[0;93m2026-12-11 13:43:40.034563 [W:onnxruntime:, constant_folding.cc:588 ApplyImpl] Could not find a CPU kernel and hence can't constant fold Ceil node '/encoder/model/conv_stem/Ceil'\u001b[m",
+    "\u001b[0;93m2026-12-11 13:43:40.048514 [W:onnxruntime:, constant_folding.cc:588 ApplyImpl] Could not find a CPU kernel and hence can't constant fold Ceil node '/encoder/model/conv_stem/Ceil'\u001b[m",
+    "\u001b[0;93m2026-12-11 13:43:46.794174 [W:onnxruntime:, constant_folding.cc:588 ApplyImpl] Could not find a CPU kernel and hence can't constant fold Ceil node '/encoder/model/conv_stem/Ceil'\u001b[m",
+    "\u001b[0;93m2026-12-11 13:43:46.805783 [W:onnxruntime:, constant_folding.cc:588 ApplyImpl] Could not find a CPU kernel and hence can't constant fold Ceil node '/encoder/model/conv_stem/Ceil'\u001b[m",
+    "\u001b[0;93m2026-12-11 13:43:46.865844 [W:onnxruntime:, session_state.cc:1598 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.\u001b[m",
+    "\u001b[0;93m2026-12-11 13:43:46.866364 [W:onnxruntime:, session_state.cc:1600 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.\u001b[m"
+  ],
+  "edge": "Edg/158.0.0.0"
+}

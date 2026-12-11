@@ -1,0 +1,18 @@
+{
+ "student_lx": {
+  "auto_n": 48,
+  "auto_share": 0.505,
+  "auto_mae": 2.721,
+  "auto_max": 11.87,
+  "review": 30,
+  "retake": 17
+ },
+ "c3": {
+  "auto_n": 32,
+  "auto_share": 0.337,
+  "auto_mae": 2.971,
+  "auto_max": 12.8,
+  "review": 42,
+  "retake": 21
+ }
+}

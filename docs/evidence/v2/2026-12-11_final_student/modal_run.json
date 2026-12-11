@@ -1,0 +1,39 @@
+{
+  "variant": "SA",
+  "package": "st_lx_full",
+  "zip_sha256": "832a5b269c0c6a286c4df2148ef70189fa893b0218cb8f7e4b8e6a9e1ecb844b",
+  "manifest_sha256": "69a073b26d1c2d9ef3f09fca1628de929c9de045bc0fdc549e25ba21238d9f96",
+  "script_sha256": "756d3fb03c59991bf7bf6d3a3e717a71dd3eecb4979cb2540a9a1a39c1c23299",
+  "args": [
+    "--backbone",
+    "b1",
+    "--train-size",
+    "256",
+    "--patience",
+    "1000",
+    "--batch-size",
+    "16",
+    "--select-metric",
+    "real_dice",
+    "--num-workers",
+    "3",
+    "--epochs",
+    "25",
+    "--lr",
+    "3e-4",
+    "--real-repeat",
+    "3",
+    "--aug-preset",
+    "default",
+    "--seed",
+    "20261128",
+    "--loss",
+    "nd02_area_ce2"
+  ],
+  "onnx_sha256": {
+    "leaftrace_unet_last.onnx": "9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262"
+  },
+  "last_pt_sha256": "c2c83863fa6bbd7b8254842925339c2ddca5204e7f4cffc7a6d3c591fd3e7856",
+  "gpu": "A10G",
+  "wall_sec": 327.0
+}

@@ -1,0 +1,17 @@
+                                      
+  Metered Cost:                12.33  
+    Ephemeral Apps:            12.33  
+    Network Egress:             0.00  
+  Credits:                    -12.33  
+  Network Egress Allowance:    -0.00  
+  Billed Cost:                 $0.00  
+                                      
+---
+                                      
+  Metered Cost:                12.46  
+    Ephemeral Apps:            12.46  
+    Network Egress:             0.00  
+  Credits:                    -12.46  
+  Network Egress Allowance:    -0.00  
+  Billed Cost:                 $0.00  
+                                      
