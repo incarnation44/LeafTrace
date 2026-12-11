@@ -1,6 +1,6 @@
 {
   "modelUrl": "./model/leaftrace_unet.onnx",
-  "modelSha256": "16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149",
+  "modelSha256": "9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262",
   "numThreads": 0,
   "postprocess": "js"
 }

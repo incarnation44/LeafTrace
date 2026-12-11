@@ -1,4 +1,4 @@
-// 배포 모델 고정(ADR-015): config.json 해시와 build.mjs 확인
+// 배포 모델 고정(ADR-015, ADR-019): config.json 해시와 build.mjs 확인
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,14 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const DEPLOY_MODEL_SHA256 = '16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149';
+export const DEPLOY_MODEL_SHA256 = '9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262';
 const build = fileURLToPath(new URL('../scripts/build.mjs', import.meta.url));
 const ortReady = existsSync(fileURLToPath(new URL('../node_modules/onnxruntime-web/package.json', import.meta.url)));
 
-test('public config pins the deployed web model (C3, ADR-015)', () => {
+test('public config pins the deployed web model (v2 student, ADR-019)', () => {
   const cfg = JSON.parse(readFileSync(new URL('../public/config.json', import.meta.url), 'utf8'));
   assert.equal(cfg.modelSha256, DEPLOY_MODEL_SHA256);
-  const adr = readFileSync(new URL('../../docs/DECISIONS/ADR-015-web-model-c3.md', import.meta.url), 'utf8');
+  const adr = readFileSync(new URL('../../docs/DECISIONS/ADR-019-v2-sealed-list-eval-and-web-model.md', import.meta.url), 'utf8');
   assert.match(adr, new RegExp(DEPLOY_MODEL_SHA256));
 });
 

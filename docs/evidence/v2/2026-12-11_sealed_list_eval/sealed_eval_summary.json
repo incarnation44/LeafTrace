@@ -1,0 +1,107 @@
+{
+ "manifest_sha256": {
+  "healthy_test_75": "c2f37b5f7721eb5f98eeea2d0ea35486bce29cfc3042b3a843037534e16eb578",
+  "ds02_test_30": "a08be9b146d807dabaedc6e46be02600a0e1431a8d0f1d0153aeadaa0e375266",
+  "perturb_test_300": "71352d175b83e896087575a5623bf0d7bce0888b4e61988ce35f203c6f535d64",
+  "ds20_ccmt_15": "babd0cfc1dfb2e393e59aa4c2f231c7c31ccb6274cc478821c3b8a6f6aabc3c8"
+ },
+ "models": {
+  "student": "9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262",
+  "c3": "16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149"
+ },
+ "kpi": {
+  "healthy_fp_max": 0.05,
+  "leaf_dice_min": 0.9,
+  "perturb_median_max_pp": 2.0,
+  "perturb_p95_max_pp": 5.0
+ },
+ "summary": {
+  "student": {
+   "healthy_fp": 0,
+   "healthy_n": 75,
+   "healthy_fp_rate": 0.0,
+   "healthy_fp_ci95": [
+    0.0,
+    0.0487
+   ],
+   "healthy_status_not_ok": 0,
+   "leaf_dice_mean": 0.9779,
+   "leaf_dice_min": 0.8503,
+   "leaf_dice_healthy": 0.9829,
+   "leaf_dice_ds02": 0.9652,
+   "perturb_n": 4500,
+   "perturb_median_pp": 0.23,
+   "perturb_p95_pp": 1.962,
+   "perturb_median_by_type": {
+    "ev_-0.7": 0.111,
+    "ev_-0.35": 0.063,
+    "ev_+0.35": 0.065,
+    "ev_+0.7": 0.134,
+    "wb_warm": 0.28,
+    "wb_cool": 0.258,
+    "wb_magenta": 0.627,
+    "wb_green": 0.455,
+    "gamma_0.8": 0.17,
+    "gamma_1.25": 0.153,
+    "blur_0.8": 0.435,
+    "blur_1.5": 0.724,
+    "noise_s6": 0.571,
+    "jpeg_q70": 0.176,
+    "rot_5deg": 0.267
+   },
+   "status_fail_total": 0,
+   "ccmt_status": {
+    "ok": 15
+   },
+   "ccmt_healthy_ratio_gt1": 0
+  },
+  "c3": {
+   "healthy_fp": 0,
+   "healthy_n": 75,
+   "healthy_fp_rate": 0.0,
+   "healthy_fp_ci95": [
+    0.0,
+    0.0487
+   ],
+   "healthy_status_not_ok": 0,
+   "leaf_dice_mean": 0.9782,
+   "leaf_dice_min": 0.8556,
+   "leaf_dice_healthy": 0.9835,
+   "leaf_dice_ds02": 0.9649,
+   "perturb_n": 4500,
+   "perturb_median_pp": 0.392,
+   "perturb_p95_pp": 2.955,
+   "perturb_median_by_type": {
+    "ev_-0.7": 0.267,
+    "ev_-0.35": 0.14,
+    "ev_+0.35": 0.148,
+    "ev_+0.7": 0.322,
+    "wb_warm": 0.49,
+    "wb_cool": 0.45,
+    "wb_magenta": 0.857,
+    "wb_green": 0.681,
+    "gamma_0.8": 0.387,
+    "gamma_1.25": 0.363,
+    "blur_0.8": 0.591,
+    "blur_1.5": 1.848,
+    "noise_s6": 0.895,
+    "jpeg_q70": 0.238,
+    "rot_5deg": 0.402
+   },
+   "status_fail_total": 0,
+   "ccmt_status": {
+    "ok": 15
+   },
+   "ccmt_healthy_ratio_gt1": 2
+  }
+ },
+ "severe_regression": {
+  "healthy_fp": false,
+  "leaf_dice": false,
+  "perturb": false,
+  "status_fail": false
+ },
+ "severe_regression_any": false,
+ "full_result_sha256": "6eef630f4cf39517ccc94217eb858930f12ac5eea8af265b59717f41becbf139",
+ "note": "사진별 결과(per_image)는 시험 사진 목록이 드러나므로 저장소에 넣지 않고 작업 폴더에만 둔다."
+}
