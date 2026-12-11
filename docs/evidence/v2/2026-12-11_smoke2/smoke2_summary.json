@@ -1,0 +1,522 @@
+{
+ "device": "NVIDIA L40S",
+ "torch": "2.5.1+cu124",
+ "input_size": 644,
+ "batch": 8,
+ "train_steps": 3095,
+ "train_sec": 480.0,
+ "train_img_per_sec": 51.58,
+ "loss_first50": 0.9487,
+ "loss_last50": 0.2364,
+ "losses_every25": [
+  1.1385,
+  0.7589,
+  0.598,
+  0.5214,
+  0.4706,
+  0.471,
+  0.4126,
+  0.4115,
+  0.4273,
+  0.4274,
+  0.3601,
+  0.3856,
+  0.3814,
+  0.3697,
+  0.405,
+  0.3481,
+  0.3617,
+  0.3705,
+  0.3313,
+  0.3973,
+  0.3402,
+  0.3077,
+  0.3283,
+  0.3378,
+  0.3433,
+  0.3441,
+  0.364,
+  0.3197,
+  0.3292,
+  0.3326,
+  0.33,
+  0.2967,
+  0.2526,
+  0.2804,
+  0.2969,
+  0.2942,
+  0.3075,
+  0.3137,
+  0.2453,
+  0.2835,
+  0.3094,
+  0.3091,
+  0.2968,
+  0.2901,
+  0.2546,
+  0.297,
+  0.2319,
+  0.2905,
+  0.3008,
+  0.2203,
+  0.2564,
+  0.3002,
+  0.2606,
+  0.288,
+  0.2457,
+  0.2281,
+  0.248,
+  0.2727,
+  0.2464,
+  0.2895,
+  0.2961,
+  0.3018,
+  0.2396,
+  0.2605,
+  0.2446,
+  0.2589,
+  0.2714,
+  0.2903,
+  0.2466,
+  0.2774,
+  0.2228,
+  0.2295,
+  0.2379,
+  0.2401,
+  0.2307,
+  0.2515,
+  0.2563,
+  0.229,
+  0.2386,
+  0.2553,
+  0.2612,
+  0.2965,
+  0.1951,
+  0.272,
+  0.3198,
+  0.3526,
+  0.3052,
+  0.2581,
+  0.2544,
+  0.2566,
+  0.3009,
+  0.2733,
+  0.242,
+  0.236,
+  0.2606,
+  0.2318,
+  0.2316,
+  0.2415,
+  0.3021,
+  0.2323,
+  0.2488,
+  0.2481,
+  0.228,
+  0.2294,
+  0.2322,
+  0.2428,
+  0.2296,
+  0.2113,
+  0.2323,
+  0.2222,
+  0.2307,
+  0.2077,
+  0.2455,
+  0.2402,
+  0.2042,
+  0.226,
+  0.2483,
+  0.2487,
+  0.2182,
+  0.2526,
+  0.2333,
+  0.2354,
+  0.2228,
+  0.2495
+ ],
+ "infer_images": 117,
+ "infer_ms_per_img_tta4": 45.69,
+ "ab": [
+  {
+   "name": "Bacterial_sp_00",
+   "ratio": 19.443,
+   "tta_var": 0.006124
+  },
+  {
+   "name": "Bacterial_sp_01",
+   "ratio": 6.31,
+   "tta_var": 0.001718
+  },
+  {
+   "name": "Bacterial_sp_02",
+   "ratio": 13.73,
+   "tta_var": 0.003933
+  },
+  {
+   "name": "Bacterial_sp_03",
+   "ratio": 17.809,
+   "tta_var": 0.011941
+  },
+  {
+   "name": "Bacterial_sp_04",
+   "ratio": 6.444,
+   "tta_var": 0.001749
+  },
+  {
+   "name": "Bacterial_sp_05",
+   "ratio": 6.519,
+   "tta_var": 0.002307
+  },
+  {
+   "name": "Bacterial_sp_06",
+   "ratio": 30.891,
+   "tta_var": 0.004206
+  },
+  {
+   "name": "Bacterial_sp_07",
+   "ratio": 24.639,
+   "tta_var": 0.004568
+  },
+  {
+   "name": "Bacterial_sp_08",
+   "ratio": 13.226,
+   "tta_var": 0.00295
+  },
+  {
+   "name": "Bacterial_sp_09",
+   "ratio": 19.951,
+   "tta_var": 0.00468
+  },
+  {
+   "name": "Bacterial_sp_10",
+   "ratio": 3.823,
+   "tta_var": 0.002388
+  },
+  {
+   "name": "Bacterial_sp_11",
+   "ratio": 14.854,
+   "tta_var": 0.007132
+  },
+  {
+   "name": "Bacterial_sp_12",
+   "ratio": 25.975,
+   "tta_var": 0.004702
+  },
+  {
+   "name": "Bacterial_sp_13",
+   "ratio": 2.392,
+   "tta_var": 0.001774
+  },
+  {
+   "name": "Early_blight_00",
+   "ratio": 31.124,
+   "tta_var": 0.00228
+  },
+  {
+   "name": "Early_blight_01",
+   "ratio": 5.936,
+   "tta_var": 0.002019
+  },
+  {
+   "name": "Early_blight_02",
+   "ratio": 19.404,
+   "tta_var": 0.009031
+  },
+  {
+   "name": "Early_blight_03",
+   "ratio": 9.405,
+   "tta_var": 0.001397
+  },
+  {
+   "name": "Early_blight_04",
+   "ratio": 22.397,
+   "tta_var": 0.005574
+  },
+  {
+   "name": "Early_blight_05",
+   "ratio": 20.626,
+   "tta_var": 0.004705
+  },
+  {
+   "name": "Late_blight_00",
+   "ratio": 27.005,
+   "tta_var": 0.010098
+  },
+  {
+   "name": "Late_blight_01",
+   "ratio": 20.751,
+   "tta_var": 0.012123
+  },
+  {
+   "name": "Late_blight_02",
+   "ratio": 42.526,
+   "tta_var": 0.017026
+  },
+  {
+   "name": "Late_blight_03",
+   "ratio": 15.321,
+   "tta_var": 0.007043
+  },
+  {
+   "name": "Late_blight_04",
+   "ratio": 29.099,
+   "tta_var": 0.003026
+  },
+  {
+   "name": "Late_blight_05",
+   "ratio": 31.766,
+   "tta_var": 0.006289
+  },
+  {
+   "name": "Late_blight_06",
+   "ratio": 36.447,
+   "tta_var": 0.009499
+  },
+  {
+   "name": "Late_blight_07",
+   "ratio": 19.8,
+   "tta_var": 0.009241
+  },
+  {
+   "name": "Septoria_lea_00",
+   "ratio": 15.67,
+   "tta_var": 0.002305
+  },
+  {
+   "name": "Septoria_lea_01",
+   "ratio": 26.079,
+   "tta_var": 0.006998
+  },
+  {
+   "name": "Septoria_lea_02",
+   "ratio": 6.277,
+   "tta_var": 0.003383
+  },
+  {
+   "name": "Septoria_lea_03",
+   "ratio": 8.187,
+   "tta_var": 0.003096
+  },
+  {
+   "name": "Septoria_lea_04",
+   "ratio": 17.043,
+   "tta_var": 0.007167
+  },
+  {
+   "name": "Septoria_lea_05",
+   "ratio": 10.89,
+   "tta_var": 0.004031
+  },
+  {
+   "name": "Septoria_lea_06",
+   "ratio": 9.011,
+   "tta_var": 0.002419
+  },
+  {
+   "name": "Septoria_lea_07",
+   "ratio": 15.603,
+   "tta_var": 0.003544
+  },
+  {
+   "name": "Septoria_lea_08",
+   "ratio": 14.012,
+   "tta_var": 0.008185
+  },
+  {
+   "name": "Septoria_lea_09",
+   "ratio": 32.22,
+   "tta_var": 0.023489
+  },
+  {
+   "name": "Target_Spot_00",
+   "ratio": 0.272,
+   "tta_var": 0.000344
+  },
+  {
+   "name": "Target_Spot_01",
+   "ratio": 1.162,
+   "tta_var": 0.00095
+  },
+  {
+   "name": "Target_Spot_02",
+   "ratio": 3.86,
+   "tta_var": 0.001358
+  },
+  {
+   "name": "Target_Spot_03",
+   "ratio": 0.522,
+   "tta_var": 0.000234
+  },
+  {
+   "name": "Target_Spot_04",
+   "ratio": 5.278,
+   "tta_var": 0.00244
+  },
+  {
+   "name": "Target_Spot_05",
+   "ratio": 0.546,
+   "tta_var": 0.00011
+  },
+  {
+   "name": "healthy_00",
+   "ratio": 0.0,
+   "tta_var": 0.0
+  },
+  {
+   "name": "healthy_01",
+   "ratio": 0.0,
+   "tta_var": 0.0
+  },
+  {
+   "name": "healthy_02",
+   "ratio": 0.0,
+   "tta_var": 0.0
+  },
+  {
+   "name": "healthy_03",
+   "ratio": 0.013,
+   "tta_var": 1.1e-05
+  },
+  {
+   "name": "healthy_04",
+   "ratio": 0.859,
+   "tta_var": 0.000559
+  },
+  {
+   "name": "healthy_05",
+   "ratio": 0.0,
+   "tta_var": 0.0
+  }
+ ],
+ "max_mem_gb": 5.72,
+ "container_sec": 487.1,
+ "log": [
+  "[    0.1s] device NVIDIA L40S torch 2.5.1+cu124",
+  "[    1.7s] setup done",
+  "[    6.3s] step 25 loss 1.1385",
+  "[   10.3s] step 50 loss 0.7589",
+  "[   14.1s] step 75 loss 0.598",
+  "[   18.0s] step 100 loss 0.5214",
+  "[   22.0s] step 125 loss 0.4706",
+  "[   25.9s] step 150 loss 0.471",
+  "[   29.7s] step 175 loss 0.4126",
+  "[   33.6s] step 200 loss 0.4115",
+  "[   37.5s] step 225 loss 0.4273",
+  "[   41.3s] step 250 loss 0.4274",
+  "[   45.2s] step 275 loss 0.3601",
+  "[   48.9s] step 300 loss 0.3856",
+  "[   52.7s] step 325 loss 0.3814",
+  "[   56.6s] step 350 loss 0.3697",
+  "[   60.4s] step 375 loss 0.405",
+  "[   64.2s] step 400 loss 0.3481",
+  "[   68.1s] step 425 loss 0.3617",
+  "[   71.9s] step 450 loss 0.3705",
+  "[   75.8s] step 475 loss 0.3313",
+  "[   79.5s] step 500 loss 0.3973",
+  "[   83.3s] step 525 loss 0.3402",
+  "[   86.9s] step 550 loss 0.3077",
+  "[   90.7s] step 575 loss 0.3283",
+  "[   94.6s] step 600 loss 0.3378",
+  "[   98.5s] step 625 loss 0.3433",
+  "[  102.3s] step 650 loss 0.3441",
+  "[  106.1s] step 675 loss 0.364",
+  "[  110.0s] step 700 loss 0.3197",
+  "[  114.0s] step 725 loss 0.3292",
+  "[  117.9s] step 750 loss 0.3326",
+  "[  121.8s] step 775 loss 0.33",
+  "[  125.7s] step 800 loss 0.2967",
+  "[  129.4s] step 825 loss 0.2526",
+  "[  133.3s] step 850 loss 0.2804",
+  "[  137.2s] step 875 loss 0.2969",
+  "[  141.1s] step 900 loss 0.2942",
+  "[  145.0s] step 925 loss 0.3075",
+  "[  148.8s] step 950 loss 0.3137",
+  "[  152.7s] step 975 loss 0.2453",
+  "[  156.6s] step 1000 loss 0.2835",
+  "[  160.5s] step 1025 loss 0.3094",
+  "[  164.4s] step 1050 loss 0.3091",
+  "[  168.3s] step 1075 loss 0.2968",
+  "[  172.1s] step 1100 loss 0.2901",
+  "[  176.1s] step 1125 loss 0.2546",
+  "[  180.1s] step 1150 loss 0.297",
+  "[  184.0s] step 1175 loss 0.2319",
+  "[  187.9s] step 1200 loss 0.2905",
+  "[  191.9s] step 1225 loss 0.3008",
+  "[  195.8s] step 1250 loss 0.2203",
+  "[  199.8s] step 1275 loss 0.2564",
+  "[  203.6s] step 1300 loss 0.3002",
+  "[  207.4s] step 1325 loss 0.2606",
+  "[  211.2s] step 1350 loss 0.288",
+  "[  215.1s] step 1375 loss 0.2457",
+  "[  218.8s] step 1400 loss 0.2281",
+  "[  222.7s] step 1425 loss 0.248",
+  "[  226.7s] step 1450 loss 0.2727",
+  "[  230.6s] step 1475 loss 0.2464",
+  "[  234.4s] step 1500 loss 0.2895",
+  "[  238.1s] step 1525 loss 0.2961",
+  "[  242.2s] step 1550 loss 0.3018",
+  "[  246.1s] step 1575 loss 0.2396",
+  "[  250.0s] step 1600 loss 0.2605",
+  "[  253.9s] step 1625 loss 0.2446",
+  "[  257.9s] step 1650 loss 0.2589",
+  "[  261.8s] step 1675 loss 0.2714",
+  "[  265.7s] step 1700 loss 0.2903",
+  "[  269.5s] step 1725 loss 0.2466",
+  "[  273.2s] step 1750 loss 0.2774",
+  "[  277.1s] step 1775 loss 0.2228",
+  "[  281.1s] step 1800 loss 0.2295",
+  "[  284.9s] step 1825 loss 0.2379",
+  "[  288.8s] step 1850 loss 0.2401",
+  "[  292.6s] step 1875 loss 0.2307",
+  "[  296.3s] step 1900 loss 0.2515",
+  "[  300.1s] step 1925 loss 0.2563",
+  "[  304.1s] step 1950 loss 0.229",
+  "[  308.2s] step 1975 loss 0.2386",
+  "[  312.0s] step 2000 loss 0.2553",
+  "[  316.0s] step 2025 loss 0.2612",
+  "[  319.9s] step 2050 loss 0.2965",
+  "[  323.9s] step 2075 loss 0.1951",
+  "[  327.9s] step 2100 loss 0.272",
+  "[  331.7s] step 2125 loss 0.3198",
+  "[  335.6s] step 2150 loss 0.3526",
+  "[  339.5s] step 2175 loss 0.3052",
+  "[  343.4s] step 2200 loss 0.2581",
+  "[  347.3s] step 2225 loss 0.2544",
+  "[  351.3s] step 2250 loss 0.2566",
+  "[  355.2s] step 2275 loss 0.3009",
+  "[  359.2s] step 2300 loss 0.2733",
+  "[  363.1s] step 2325 loss 0.242",
+  "[  367.0s] step 2350 loss 0.236",
+  "[  370.8s] step 2375 loss 0.2606",
+  "[  374.7s] step 2400 loss 0.2318",
+  "[  378.6s] step 2425 loss 0.2316",
+  "[  382.5s] step 2450 loss 0.2415",
+  "[  386.3s] step 2475 loss 0.3021",
+  "[  390.1s] step 2500 loss 0.2323",
+  "[  393.9s] step 2525 loss 0.2488",
+  "[  397.7s] step 2550 loss 0.2481",
+  "[  401.6s] step 2575 loss 0.228",
+  "[  405.3s] step 2600 loss 0.2294",
+  "[  409.1s] step 2625 loss 0.2322",
+  "[  412.9s] step 2650 loss 0.2428",
+  "[  416.8s] step 2675 loss 0.2296",
+  "[  420.7s] step 2700 loss 0.2113",
+  "[  424.7s] step 2725 loss 0.2323",
+  "[  428.4s] step 2750 loss 0.2222",
+  "[  432.2s] step 2775 loss 0.2307",
+  "[  435.9s] step 2800 loss 0.2077",
+  "[  439.7s] step 2825 loss 0.2455",
+  "[  443.7s] step 2850 loss 0.2402",
+  "[  447.5s] step 2875 loss 0.2042",
+  "[  451.2s] step 2900 loss 0.226",
+  "[  455.1s] step 2925 loss 0.2483",
+  "[  459.0s] step 2950 loss 0.2487",
+  "[  463.0s] step 2975 loss 0.2182",
+  "[  466.9s] step 3000 loss 0.2526",
+  "[  470.8s] step 3025 loss 0.2333",
+  "[  474.7s] step 3050 loss 0.2354",
+  "[  478.5s] step 3075 loss 0.2228",
+  "[  481.7s] train done steps 3095 sec 480.0 img/s 51.6",
+  "[  487.1s] infer 117 sec 5.3 ms/img (TTA4) 45.7"
+ ]
+}
