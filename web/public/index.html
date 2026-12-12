@@ -34,7 +34,7 @@
         <circle cx="19" cy="15" r="2.6" class="logo-spot"/>
       </svg>
       <div class="brand-text">
-        <span class="brand-name">LeafTrace</span>
+        <h1 class="brand-name">LeafTrace</h1>
         <span class="brand-sub">잎 병반 면적 계측</span>
       </div>
     </div>
@@ -183,7 +183,10 @@
       <div class="hero">
         <div class="hero-label">병반 면적 비율</div>
         <div class="hero-value"><span id="ratio" class="num">-</span></div>
-        <div class="hero-grade" id="grade" title="면적 구간 G0~G4는 비율을 나눈 기록용 구간일 뿐 병의 심각도 판정이 아닙니다.">면적 구간 -</div>
+        <div class="hero-tags">
+          <span class="hero-grade" id="grade" title="면적 구간 G0~G4는 비율을 나눈 기록용 구간일 뿐 병의 심각도 판정이 아닙니다.">면적 구간 -</span>
+          <span class="triage" id="triage" hidden title="사진 품질 점검·불확실 범위·평균 확신도로 나눈 잠정 분류입니다. 잎 상태 판정이 아닙니다."><span class="triage-mark" aria-hidden="true"></span><span id="triageText">-</span></span>
+        </div>
         <p id="summary" class="summary">사진을 넣으면 잎 면적 중 병반으로 보이는 영역의 비율을 계산합니다.</p>
       </div>
 

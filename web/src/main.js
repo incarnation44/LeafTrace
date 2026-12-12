@@ -440,6 +440,19 @@ function setGauge(q) {
   $('gauge').title = `현재 ${formatPct(q.ratio_pct)}, 범위 ${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}`;
 }
 
+// 한 장 결과의 Smart Triage 배지(여러 장 표와 같은 규칙). 촬영·계측 품질 분류일 뿐 잎 상태 판정이 아니다.
+const TRIAGE_MARK = { auto: '✓', review: '!', retake: '↻' };
+function showTriage() {
+  const { result, mc, gate, record32 } = state.last;
+  const t = triageItem({ status: 'done', quant: result.quant, qcFlags: result.qcFlags, gate, mc, record32 });
+  const el = $('triage');
+  el.hidden = !t;
+  if (!t) return;
+  el.dataset.triage = t;
+  el.querySelector('.triage-mark').textContent = TRIAGE_MARK[t];
+  $('triageText').textContent = TRIAGE_TEXT[t];
+}
+
 function showResult() {
   const { image, result, mc } = state.last;
   const q = result.quant;
@@ -455,6 +468,8 @@ function showResult() {
   $('grade').textContent = ok
     ? `면적 구간 ${q.grade} · ${GRADE_RANGES[q.grade]}${q.grade_ambig ? ' · 구간 경계 근처' : ''}`
     : '면적 구간 -';
+  $('grade').dataset.grade = ok ? q.grade : '';
+  showTriage();
   $('range').textContent = ok ? `${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}` : '-';
   $('count').textContent = ok ? `${q.lesion_count}개` : '-';
   $('confidence').textContent = mc === null ? '-' : `${(mc * 100).toFixed(1)}%`;
