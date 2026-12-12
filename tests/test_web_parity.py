@@ -195,16 +195,16 @@ def test_web_pipeline_matches_python(tmp_path: Path) -> None:
 
     for i, lg in logit_sets.items():
         got = run.out(f"sm{i}", "p", np.float32).reshape(3, 256, 256)
-        np.testing.assert_allclose(got, softmax_logits(lg), rtol=0, atol=5e-7)  # exp 구현 차이 1~2 ulp
+        np.testing.assert_array_equal(got, softmax_logits(lg))  # float64 exp → float32, 같은 합산 순서
 
     for i, (p, ow, oh) in dec_probs.items():
         ref = decode_unet_masks(p, oh, ow)
         for j, key in enumerate(["leaf", "lo", "mid", "hi"]):
             got = run.out(f"dc{i}", key, np.uint8).reshape(oh, ow).astype(bool)
             mismatch = int(np.sum(got != ref[j]))
-            assert mismatch <= max(2, (ow * oh) // 100000), (i, key, mismatch)
+            assert mismatch == 0, (i, key, mismatch)  # 같은 float32 보간 순서: 0화소
         conf = run.out(f"dc{i}", "confidence", np.float32).reshape(oh, ow)
-        np.testing.assert_allclose(conf, ref[4], rtol=0, atol=1e-5)  # cv2 float 보간과 ulp 수준 차이
+        np.testing.assert_array_equal(conf, ref[4])
 
     for i, (leaf, lo, mid, hi) in quant_cases.items():
         assert res["cases"][f"qt{i}"] == _quant_dict(quantify_masks(leaf, lo, mid, hi))
@@ -340,12 +340,12 @@ def test_unet_post_matches_python(tmp_path: Path) -> None:
         validate_record(rec)
         assert list(rec) == list(C.COLS)
 
-        # 마스크: cv2 float 보간과 ulp 차이로 경계 몇 화소만 다를 수 있다(decode 대조와 같은 한도)
+        # 마스크: Python과 Rust가 같은 float32 softmax·보간 순서를 쓰므로 0화소
         for j, key in enumerate(["leaf", "lo", "mid", "hi"]):
             m = run.out(cid, key, np.uint8).reshape(h, w).astype(bool)
             mismatch = int(np.sum(m != ref_masks[j]))
             worst = max(worst, mismatch)
-            assert mismatch <= max(2, (w * h) // 100000), (cid, key, mismatch)
+            assert mismatch == 0, (cid, key, mismatch)
 
         # QC 9종·구간·상태는 완전 일치
         assert rec["qc_flags"] == ",".join(ref.qc_flags), (cid, rec["qc_flags"], ref.qc_flags)

@@ -119,10 +119,71 @@ def softmax_logits(logits: np.ndarray) -> np.ndarray:
     if arr.shape[0] != NUM_CLASSES:
         raise ValueError(f"Expected {NUM_CLASSES} classes, got {arr.shape[0]}")
 
+    # Same float32 steps as Rust ``unet_post::softmax`` and JS ``pipeline.softmax``:
+    # exp in float64 rounded to float32 (numpy's own float32 exp differs by an ulp
+    # on some values), then a left-to-right float32 sum.
     shifted = arr - np.max(arr, axis=0, keepdims=True)
-    exp = np.exp(shifted)
-    denom = np.sum(exp, axis=0, keepdims=True)
-    return np.ascontiguousarray((exp / denom).astype(np.float32))
+    exp = np.exp(shifted.astype(np.float64)).astype(np.float32)
+    denom = exp[0].copy()
+    for cls in range(1, exp.shape[0]):
+        denom = denom + exp[cls]
+    return np.ascontiguousarray((exp / denom[None, ...]).astype(np.float32))
+
+
+def _linear_taps(src_len: int, dst_len: int) -> tuple[np.ndarray, np.ndarray]:
+    """cv2 INTER_LINEAR source index and float32 weight per destination pixel.
+
+    Mirrors Rust ``unet_post::linear_taps`` and JS ``pipeline.linearTaps``: the
+    position is computed in float64 and rounded to float32, edges are clamped
+    (index 0 / ``src_len - 1`` with weight 0).
+    """
+    scale = 1.0 / (dst_len / src_len)
+    pos = ((np.arange(dst_len, dtype=np.float64) + 0.5) * scale - 0.5).astype(np.float32)
+    base = np.floor(pos)
+    frac = (pos - base).astype(np.float32)
+    idx = base.astype(np.int64)
+    low = idx < 0
+    frac[low] = 0.0
+    idx[low] = 0
+    high = idx >= src_len - 1
+    frac[high] = 0.0
+    idx[high] = src_len - 1
+    return idx, frac
+
+
+def resize_bilinear_f32_crop(
+    src: np.ndarray,
+    width: int,
+    height: int,
+    top: int,
+    left: int,
+    crop_h: int,
+    crop_w: int,
+) -> np.ndarray:
+    """Bilinear float32 resize of one channel to ``width x height``, returning a crop.
+
+    Deterministic port of Rust ``unet_post::resize_bilinear_f32_crop``: horizontal
+    pass ``s0 * (1 - fx) + s1 * fx`` then vertical pass ``(1 - fy) * r0 + fy * r1``,
+    every product and sum rounded to float32 (numpy never fuses multiply-add).
+    ``cv2.resize`` is not used here because opencv-python routes float32
+    INTER_LINEAR through Intel IPP, whose rounding differs from this order and
+    from one CPU dispatch level (SSE4.2 / AVX2 / AVX-512) to another.
+    """
+    arr = np.asarray(src, dtype=np.float32)
+    src_h, src_w = arr.shape
+    x_idx, x_frac = _linear_taps(src_w, width)
+    y_idx, y_frac = _linear_taps(src_h, height)
+    x_idx = x_idx[left : left + crop_w]
+    x_frac = x_frac[left : left + crop_w]
+    x_next = np.minimum(x_idx + 1, src_w - 1)
+    a0 = (np.float32(1.0) - x_frac).astype(np.float32)
+    rows = (arr[:, x_idx] * a0 + arr[:, x_next] * x_frac).astype(np.float32)
+    y_idx = y_idx[top : top + crop_h]
+    b1 = y_frac[top : top + crop_h][:, None]
+    b0 = (np.float32(1.0) - b1).astype(np.float32)
+    y_next = np.minimum(y_idx + 1, src_h - 1)
+    out = b0 * rows[y_idx] + b1 * rows[y_next]
+    return np.ascontiguousarray(out, dtype=np.float32)
 
 
 def upsample_probs(probs: np.ndarray, out_h: int, out_w: int) -> np.ndarray:
@@ -130,7 +191,8 @@ def upsample_probs(probs: np.ndarray, out_h: int, out_w: int) -> np.ndarray:
 
     Inverse of the letterbox in ``preprocess_unet_rgb``: bilinear resize to the
     padded canvas of the original image, then crop the original box. Without
-    padding this is a plain bilinear resize, exactly as before.
+    padding this is a plain bilinear resize. The arithmetic is the same float32
+    order as the Rust core, so Python, Rust and WASM give bit-identical maps.
     """
     arr = np.asarray(probs, dtype=np.float32)
     if arr.ndim != 3:
@@ -141,12 +203,9 @@ def upsample_probs(probs: np.ndarray, out_h: int, out_w: int) -> np.ndarray:
         return arr
     up = np.empty((arr.shape[0], out_h, out_w), dtype=np.float32)
     for cls in range(arr.shape[0]):
-        canvas = cv2.resize(
-            np.ascontiguousarray(arr[cls]),
-            (box.pad_w, box.pad_h),
-            interpolation=cv2.INTER_LINEAR,
+        up[cls] = resize_bilinear_f32_crop(
+            arr[cls], box.pad_w, box.pad_h, box.top, box.left, out_h, out_w
         )
-        up[cls] = canvas[box.top : box.top + out_h, box.left : box.left + out_w]
     return up
 
 

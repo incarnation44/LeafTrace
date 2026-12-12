@@ -321,6 +321,9 @@ export function decodeMasks(probs, inH, inW, outH, outW, {
   if (!(lesionHiThr >= 0 && lesionHiThr <= lesionLoThr && lesionLoThr <= 1)) {
     throw new RangeError('Expected 0 <= lesionHiThr <= lesionLoThr <= 1');
   }
+  // Python(numpy)과 Rust는 float32 확률을 float32 임계값과 비교한다. f32(0.65) < 0.65(double)라서
+  // 그대로 두면 확률이 정확히 f32(0.65)인 화소가 JS에서만 빠진다.
+  const loThr = f32(lesionLoThr), hiThr = f32(lesionHiThr);
   const inHW = inH * inW;
   const n = outH * outW;
   const same = inH === outH && inW === outW;
@@ -342,8 +345,8 @@ export function decodeMasks(probs, inH, inW, outH, outW, {
     const pl = p2[i];
     leaf[i] = isLeaf ? 1 : 0;
     mid[i] = pred === 2 ? 1 : 0;
-    lo[i] = pred === 2 && pl >= lesionLoThr ? 1 : 0;
-    hi[i] = isLeaf && (pred === 2 || pl >= lesionHiThr) ? 1 : 0;
+    lo[i] = pred === 2 && pl >= loThr ? 1 : 0;
+    hi[i] = isLeaf && (pred === 2 || pl >= hiThr) ? 1 : 0;
     confidence[i] = Math.min(1, Math.max(0, best));
     lesionProb[i] = Math.round(Math.min(1, Math.max(0, pl)) * 255);
   }

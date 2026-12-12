@@ -119,12 +119,43 @@ def test_decode_undoes_the_padding() -> None:
 def test_upsample_probs_square_path_is_plain_resize() -> None:
     import cv2
 
+    from leaftrace.unet.ort_runner import resize_bilinear_f32_crop
+
     probs = np.random.default_rng(3).random((3, 256, 256), dtype=np.float32)
     up = upsample_probs(probs, 512, 512)
     for cls in range(3):
+        # No padding: the crop is the whole canvas.
         np.testing.assert_array_equal(
-            up[cls], cv2.resize(probs[cls], (512, 512), interpolation=cv2.INTER_LINEAR)
+            up[cls], resize_bilinear_f32_crop(probs[cls], 512, 512, 0, 0, 512, 512)
         )
+        # Same bilinear sampling as cv2 INTER_LINEAR; only float32 rounding order differs
+        # (cv2 goes through Intel IPP, whose bits depend on the CPU dispatch level).
+        ref = cv2.resize(probs[cls], (512, 512), interpolation=cv2.INTER_LINEAR)
+        np.testing.assert_allclose(up[cls], ref, rtol=0, atol=5e-7)
+
+
+def test_upsample_probs_does_not_depend_on_opencv_ipp() -> None:
+    import cv2
+
+    probs = np.random.default_rng(4).random((3, 256, 256), dtype=np.float32)
+    was = cv2.ipp.useIPP()
+    try:
+        cv2.ipp.setUseIPP(True)
+        a = upsample_probs(probs, 768, 1024)
+        cv2.ipp.setUseIPP(False)
+        b = upsample_probs(probs, 768, 1024)
+    finally:
+        cv2.ipp.setUseIPP(was)
+    np.testing.assert_array_equal(a, b)
+
+
+def test_upsample_probs_matches_hand_computed_taps() -> None:
+    # 2 -> 4 upsample: cv2 INTER_LINEAR positions -0.25, 0.25, 0.75, 1.25 (edges clamped).
+    src = np.array([[0.0, 1.0], [2.0, 3.0]], dtype=np.float32)
+    up = upsample_probs(np.stack([src, src, src]), 4, 4)[0]
+    row0 = [0.0, 0.25, 0.75, 1.0]
+    expect = np.array([[v + 2.0 * w for v in row0] for w in (0.0, 0.25, 0.75, 1.0)], dtype=np.float32)
+    np.testing.assert_array_equal(up, expect)
 
 
 def test_package_builder_uses_the_shared_letterbox() -> None:
