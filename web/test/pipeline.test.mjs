@@ -96,3 +96,13 @@ test('decodeMasks emits lesionProb and thresholdLesionStats reacts monotonically
   assert.ok(loose.ratioPct > strict.ratioPct && strict.ratioPct > veryStrict.ratioPct);
   assert.equal(P.thresholdLesionStats(new Uint8Array(4), m.lesionProb, 0.5).ratioPct, null);
 });
+
+test('decodeMasks compares float32 probabilities against float32 0.65 and 0.35 thresholds', () => {
+  const hw = 2;
+  const px = [[0, 0.35, 0.65], [0, 0.65, 0.35]];
+  const probs = new Float32Array(3 * hw);
+  px.forEach((p, i) => p.forEach((v, c) => { probs[c * hw + i] = v; }));
+  const m = P.decodeMasks(probs, 1, 2, 1, 2);
+  assert.deepEqual([...m.lo], [1, 0]);
+  assert.deepEqual([...m.hi], [1, 1]);
+});
