@@ -1,66 +1,163 @@
-# LeafTrace 웹 데모
+# LeafTrace v2 웹 애플리케이션
 
-토마토 잎 사진 한 장에서 잎과 병반으로 보이는 영역을 나누고, 잎 면적 대비 병반 면적 비율(%)을 브라우저 안에서 재는 데모입니다. 측정 기록용이며 병명 진단이나 방제 처방을 하지 않습니다(`NON_DIAGNOSTIC_V1`).
+토마토 단일 잎 사진 한 장 또는 여러 장에서 잎과 병반 영역을 분리하고, 잎 면적 대비 병반 면적 비율(%)과 촬영 품질(QC) 9종을 브라우저 내부에서 계측·기록하는 비진단 웹 애플리케이션입니다(`NON_DIAGNOSTIC_V1`).
 
-- 사진 고르기·카메라 촬영·끌어다 놓기, 겹쳐 보기/분할 비교/영역만 보기, 결과 PNG·기록 JSON 저장, 최근 계측·테마 전환
-- U-Net ONNX를 `onnxruntime-web` wasm(다중 스레드)으로 실행. 사진은 기기 밖으로 나가지 않음
-- 처음 한 번 불러온 뒤에는 서비스 워커 캐시로 오프라인에서도 동작
-- 측정 계산은 Python 기준 구현과 같은 식(`src/pipeline.js`). 대조 시험은 `tests/test_web_parity.py`
+> 이 애플리케이션은 정량 측정·기록 목적의 비진단 도구이며, 병명을 알려 주거나 방제 방법을 권하지 않습니다. 모든 이미지 디코드와 신경망 추론은 브라우저 내부에서만 실행되며 외부 서버로 사진을 전송하지 않습니다.
 
-## 폴더
+- **프로덕션 주소**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev)
+- **배포 버전 ID**: `704f23b2-0bc6-423c-87af-71d3fd130887` (Cloudflare Workers 정적 자산)
+- **고정 모델 해시**: v2 학생 U-Net ONNX `9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262` (14.4 MB, 256×256 입력 3클래스)
+- **고정 WASM 코어 해시**: `lt_core.wasm` `ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046`
+- **서비스 워커 캐시 버전**: `439a7d4afb33b83f`
 
-| 경로 | 내용 |
+---
+
+## 처리 파이프라인
+
+1. **비동기 디코드 및 축소 (`decode_worker.js`, `decode_client.js`, `image.js`)**: EXIF 방향을 적용해 디코드하고(ICC 색 변환 없음), 정수 면적 누적합(`resizeAreaInt`)으로 긴 변 1024 px 이하 작업 해상도로 축소한 RGB 버퍼를 Transferable로 메인 스레드에 전달합니다.
+2. **전처리 (`pipeline.js`)**: `SPEC-unet-preprocess.md` 규격에 맞춰 256×256 레터박스 패딩과 ImageNet 평균·표준편차 정규화를 수행합니다.
+3. **브라우저 내 추론 (`engine.js`, `rule_engine.js`)**: `onnxruntime-web` 1.31.1 WASM 백엔드(다중 스레드, 모델 SHA-256 무결성 검증)로 U-Net을 실행합니다. 모델 로드 실패 시 `lt_core.wasm` 규칙 엔진(`lt_analyze`, `wasm_rule`)으로 자동 폴백합니다.
+4. **3종 0화소 정합 후처리 (`postprocess.js`, `core_wasm.js`, `pipeline.js`)**: 기본 경로는 Rust WASM 코어(`lt_unet_post`, `wasm_unet`)가 float32 softmax·이중선형 크롭 확대·이중 임계 히스테리시스·정량·QC 9종·32열 레코드를 계산합니다. JS 후처리(`pipeline.js`) 또한 Rust·Python과 동일한 float32 연산 순서를 적용해 실사진 95장 기준 0화소 불일치·결정 열 차이 0건을 보장합니다.
+5. **안전 게이트 및 Smart Triage (`gate.js`, `triage.js`)**: 게이트 검사 후 다건 배치 항목을 `auto`(자동 확정) · `review`(검토 필요) · `retake`(재촬영 권고) 3단으로 자동 분류합니다.
+6. **시각화 및 다중 내보내기 (`overlay.js`, `sensitivity.js`, `record.js`, `report.js`)**: 겹쳐 보기·분할 비교·영역만 보기·X-Ray 확률 히트맵과 256-bin 1패스 민감도 곡선을 렌더링하며, 32열 CSV(UTF-8, 수식 인젝션 방어)·TSV 클립보드 복사·JSONL·주석 포함 PNG·A4 인쇄 리포트를 생성합니다.
+7. **오프라인 캐시 및 안전한 갱신 (`sw.js`, `main.js`)**: 첫 로드 이후 오프라인에서도 동작하며, 새 버전 감지 시 계측·결과 화면이 열려 있으면 상단 업데이트 배너(`#swUpdate`)를 표시해 작업을 보호하고 유휴 상태에서만 자동 갱신합니다. `?nosw` 쿼리 접속 시 기존 서비스 워커를 해제하고 캐시를 우회합니다.
+
+---
+
+## 핵심 기능
+
+- **단건·다건 배치·합성 샘플**: 파일 선택·카메라 촬영·드래그 앤 드롭(최대 50장 순차 큐, Smart Triage 필터 및 일괄 32열 CSV/요약 인쇄), 내장 결정적 합성 샘플(`sample.js`)을 지원합니다.
+- **3단 워크스테이션 & 반응형 UI**:
+  - **1280×720 프로젝터 대응**: `#result` 패널 내부 스크롤 + 하단 3열 `.actions` 고정(sticky), QC 통과 칩 표시, 단일 결과 `#triage` 배지, 발표 모드(`body.present`) 높이 보정.
+  - **390 px 모바일 대응**: 중복 하단 액션 버튼·빈 이력 섹션 자동 숨김 및 결과 화면 자동 스크롤.
+  - **분석 뷰 인터랙션**: 확대·이동(`zoom.js`) 중 `#xrayBar` 포인터 가로채기 차단, 최근 계측 8건 메타데이터 이력(`history.js`), 보기 설정(`prefs.js`)·테마(`theme.js`, 라이트/다크/시스템) 저장(이미지 픽셀·결과 수치 비저장).
+- **12MP 대용량 성능 최적화**: Worker 오프로드 디코드, 256-bin 1패스 히스토그램 기반 `sensitivityCurve`, `#view` 캔버스 재사용 썸네일 생성, 단계 간 `nextTask()` 이벤트 루프 양보로 메인 스레드 Long Task를 억제합니다.
+- **보안 정책 (`public/_headers`, `config.js`)**: `COOP: same-origin`, `COEP: require-corp`, `CORP: same-origin`, `CSP: connect-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`를 적용하며, 쿼리 파라미터 URL은 동일 출처 경로만 허용합니다.
+
+---
+
+## 모듈 구조 (`web/src/` · `web/public/` · `web/scripts/` 전체)
+
+### `web/src/` (25개 모듈)
+
+| 파일 | 역할 |
 |---|---|
-| `public/` | `index.html`, 스타일, `_headers`(COOP/COEP, ADR-009), `config.json`, 서비스 워커 틀 |
-| `src/pipeline.js` | 작업 크기 축소(정수 면적), 전처리, softmax, 마스크 복원, 면적·병반 수·구간 계산 |
-| `src/postprocess.js` | 후처리 교체 지점(JS 기본, Rust WASM 코어 연결용) |
-| `src/engine.js` | 모델 받기·해시 확인·ORT 세션 |
-| `src/analyze.js` | 사진 한 장 측정 흐름 |
-| `src/decode_worker.js`, `src/decode_client.js` | 사진 디코드·작업 크기 축소를 모듈 Worker에서 처리(못 쓰면 메인 스레드) |
-| `scripts/` | `build.mjs`(배포 폴더), `serve.mjs`(로컬 서버), `e2e.mjs`(헤드리스 점검), `parity_cli.mjs`(Python 대조용) |
+| `analyze.js` | 단건 사진 측정 오케스트레이터(추론·후처리·게이트 주입 구조) |
+| `batch.js` | 최대 50장 순차 배치 큐, Smart Triage 필터·정렬, 일괄 32열 CSV 데이터 구성 |
+| `config.js` | `DEFAULT_CONFIG` ← `config.json` ← 동일 출처 URL 쿼리 병합, 스레드 수 결정 |
+| `core_wasm.js` | Rust 코어 `lt_core.wasm` 로더, SHA-256 검증 및 `lt_unet_post` 어댑터 |
+| `decode_client.js` | Web Worker 디코드 클라이언트(미지원·오류 시 메인 스레드 자동 전환) |
+| `decode_worker.js` | 백그라운드 이미지 디코드·`resizeAreaInt` 축소 및 Transferable 반환 |
+| `engine.js` | `onnxruntime-web` WASM 세션 초기화, 모델 SHA-256 검증 및 추론 실행 |
+| `gate.js` | 추론 후 안전 게이트 인터페이스 및 기본 통과 어댑터 |
+| `gauge.js` | 면적 구간(`G0`~`G4`) 선형 게이지 좌표 계산 |
+| `history.js` | 최근 계측 최대 8건 목록 관리(썸네일·메타데이터·수치만 보관) |
+| `image.js` | EXIF 방향 반영 sRGB 8비트 디코드(`colorSpaceConversion: 'none'`) |
+| `main.js` | DOM 이벤트 바인딩, `swUpdate` 배너·`?nosw` 제어, PNG 저장, 12MP 양보 스케줄링 |
+| `overlay.js` | 잎·병반·X-Ray 확률 히트맵 오버레이 RGBA 버퍼 생성 |
+| `pipeline.js` | Python·Rust와 0화소 일치하는 순수 JS 전처리·후처리·정량 파이프라인 |
+| `postprocess.js` | `wasm_unet`(`core_wasm.js`) / `js`(`pipeline.js`) 후처리 라우터 |
+| `prefs.js` | `localStorage` 보기 설정(모드·불투명도·윤곽선) 저장 및 복원 |
+| `qc_text.js` | QC 9종 코드의 사용자 안내 문구 및 수준(`warn`/`exclude`/`note`/`na`) 매핑 |
+| `record.js` | 32열 정본 CSV·TSV·JSONL 직렬화, 수식 인젝션 방어, `NON_DIAGNOSTIC_V1` 문구 |
+| `report.js` | 단건 A4 인쇄 리포트(`buildReportModel`) 및 다건 요약 인쇄 DOM 렌더러 |
+| `rule_engine.js` | 모델 미사용·실패 시 `lt_core.wasm` 규칙 엔진(`lt_analyze`, `wasm_rule`) 폴백 어댑터 |
+| `sample.js` | 결정적 시드 기반 내장 합성 토마토 잎 샘플 생성기 |
+| `sensitivity.js` | 256-bin 1패스 히스토그램 기반 X-Ray 기준 확률별 면적비 민감도 곡선 계산 |
+| `theme.js` | 라이트/다크/시스템(`auto`) 테마 전환 및 `localStorage` 저장 |
+| `triage.js` | Smart Triage 3단 분류(`triageItem`, `triageCounts`, `triage_v0_c3oof95`) |
+| `zoom.js` | 분석 뷰 확대·이동 변환 행렬 계산 및 경계 클램핑 |
 
-## 실행
+### `web/public/` (8개 정적·템플릿 파일)
 
-```
-cd web
+| 파일 | 역할 |
+|---|---|
+| `index.html` | 3단 워크스테이션 마크업, `#swUpdate` 배너, `#helpPop` DINOv2 고지, 인쇄 컨테이너 |
+| `app.css` | 1280×720 내부 스크롤·sticky `.actions`, 390px 모바일 대응, `@media print`, 다크 모드 스타일 |
+| `tokens.css` | 색상·타이포그래피·간격·고대비 디자인 토큰 |
+| `config.json` | 기본 설정 및 고정 모델 해시(`9f83663a…`) 핀 정의 |
+| `sw.js` | 빌드 해시(`439a7d4afb33b83f`) 프리캐시, `?nosw` 바이패스, 구버전 캐시 정리 |
+| `_headers` | Cloudflare Workers 보안 헤더(COOP/COEP/CORP/CSP), `/ort/*` immutable, `/sw.js` no-cache |
+| `manifest.webmanifest` | PWA 매니페스트(앱 이름, 아이콘, `standalone` 표시 모드) |
+| `icon.svg` | 앱 및 PWA 벡터 아이콘 |
+
+### `web/scripts/` (4개 빌드·검증 스크립트)
+
+| 파일 | 역할 |
+|---|---|
+| `build.mjs` | `dist/` 번들 생성, `--model` / `--wasm` 해시 핀 검증, `sw.js` 프리캐시·`SHA256SUMS.txt` 생성 |
+| `serve.mjs` | `public/_headers`와 동일한 보안 헤더를 적용하는 로컬 정적 미리보기 서버(`127.0.0.1:8788`) |
+| `e2e.mjs` | 헤드리스 Chromium/Edge E2E 검증(오프라인·모바일·배치·모델 폴백·12MP Long Task 측정) |
+| `parity_cli.mjs` | `tests/test_web_parity.py`가 호출하는 Python ↔ JS 정합성 대조 CLI |
+
+- **루트 설정 및 테스트**: `wrangler.jsonc`(Cloudflare Workers 자산 설정), `package.json`, `eslint.config.js`, 단위 테스트 14개 모듈(`web/test/*.test.mjs`) 및 비진단 금지어 공용 검사기(`web/test/nondiag_words.mjs`).
+
+---
+
+## 빌드 · 실행 · 배포 · 검증
+
+### 지원 URL 쿼리 파라미터
+
+| 파라미터 | 동작 |
+|---|---|
+| `?model=./경로.onnx` | 동일 출처 상대 경로의 다른 ONNX 모델 로드 |
+| `?threads=N` | ORT WASM 스레드 수 지정(`1~16`, 기본 `0` = `min(코어 수, 6)`) |
+| `?post=wasm` / `?post=js` | 후처리 경로 선택(기본 `wasm`, 빌드 시 `--wasm` 미지정이면 `js`) |
+| `?nosw` | 서비스 워커 등록 해제 및 프리캐시 우회 |
+
+### 빌드 · 로컬 실행 · Cloudflare 배포
+
+```powershell
+Set-Location web
 npm ci
-npm run build -- --model <leaftrace_unet.onnx 경로>
-npm run serve            # http://127.0.0.1:8788/
+
+# 프로덕션 번들 빌드 (고정 모델 9f83663a + Rust WASM 코어 ada2db75)
+node scripts/build.mjs --model <leaftrace_unet.onnx 경로> --wasm <lt_core.wasm 경로>
+# 실험 모델 테스트 시 --allow-other-model 추가
+
+# 로컬 보안 헤더 포함 미리보기 (http://127.0.0.1:8788/)
+npm run serve
+
+# Cloudflare Workers 프로덕션 배포 (wrangler.jsonc 기준)
+npx wrangler deploy
 ```
 
-현재 배포 모델은 v2 학생 `9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262`입니다(ADR-019, 이전 C3 `16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149`는 ADR-015). `public/config.json`에 이 해시를 고정해 두었고, `--model`로 다른 파일을 주면 빌드가 멈춥니다. 실험용 모델은 `--allow-other-model`을 붙입니다.
+### 린트 · 단위 · 대조 · E2E 검증
 
-모델 파일은 저장소에 넣지 않습니다(`*.onnx`, 5 MB 초과 금지). `--model`로 주면 `dist/model/leaftrace_unet.onnx`로 복사하고 `config.json`에 SHA-256을 적어, 받은 파일이 다르면 멈춥니다. 모델을 다른 곳에 두려면 `public/config.json`의 `modelUrl`을 바꿉니다. 주소 쿼리 `?model=./다른경로.onnx`도 되지만 같은 출처 경로만 받습니다.
-
-그 밖의 쿼리: `?threads=4`(스레드 수, 기본 `min(코어 수, 6)`), `?post=wasm`(Rust 후처리), `?nosw`(서비스 워커 끄기).
-
-## 점검
-
-```
+```powershell
+# ESLint 및 Node 단위 테스트 (14개 테스트 파일)
+Set-Location web
 npm run lint
-npm test                                    # Node 단위 시험
-cd .. && uv run pytest tests/test_web_parity.py   # Python 대조
-cd web && node scripts/e2e.mjs <사진> --offline   # Playwright 필요, 모델 넣은 dist 필요
+npm test
+
+# Python ↔ JS ↔ Rust WASM 0화소 대조 테스트
+Set-Location ..
+$env:LT_CORE_WASM = "<lt_core.wasm 경로>"
+uv run pytest tests/test_web_parity.py -v
+
+# Playwright 기반 E2E 및 12MP Long Task 점검 (저장소 외부 Playwright 필요)
+Set-Location web
+node scripts/e2e.mjs <사진 경로> --offline --freeze <고해상도 12MP 사진>
 ```
 
-## Rust WASM 후처리 연결
+---
 
-U-Net 후처리는 Rust 코어 `lt_unet_post`(softmax·확대·마스크·정량·QC 9종·32열 기록)를 씁니다. `node scripts/build.mjs --wasm <lt_core.wasm>`로 빌드하면 `dist/wasm/lt_core.wasm`과 해시가 `config.json`에 들어가고 `"postprocess": "wasm"`으로 켜집니다(`lt_core.wasm`은 `cd rust && cargo build --release --locked -p lt_core --lib --target wasm32-unknown-unknown`). `--wasm` 없이 빌드하거나 불러오기에 실패하면 JS 후처리로 돌아가고, QC는 "점검 꺼짐"으로 표시하며 기록의 `extra_json`에 `qc_flags_available: false`를 남깁니다. 규격은 [`docs/plans/web-rust-contract.md`](../docs/plans/web-rust-contract.md).
+## 동작 환경 및 제약
 
-## 배포
+- **브라우저 요구 사항**: ES Modules, WebAssembly SIMD/Threads(`SharedArrayBuffer`), Web Worker, Canvas 2D를 지원하는 최신 데스크톱·모바일 브라우저가 필요합니다. COOP/COEP 격리가 비활성인 환경에서는 자동으로 단일 스레드 WASM으로 동작합니다.
+- **실행 모드별 출력 범위**:
+  - `wasm_unet` (프로덕션 기본): U-Net 추론 + `lt_core.wasm` 후처리 + QC 9종 + 32열 정본 레코드 전체 생성.
+  - `?post=js`: Python/Rust와 0화소 일치하는 JS 후처리를 수행하며, QC 9종은 비활성화(`qc_flags` 공백, `extra_json.qc_flags_available: false`)됩니다.
+  - `wasm_rule` (모델 로드 불가 시 자동 폴백): `lt_core.wasm` 규칙 엔진으로 32열 레코드와 QC 9종을 생성하며, 확률 히트맵(X-Ray·민감도 곡선·평균 확신도)은 제공하지 않습니다.
+- **색상 및 디코드 특성**: Python 정본과 동일하게 EXIF 회전만 반영하고 ICC 색 변환은 생략(`colorSpaceConversion: 'none'`)합니다. 브라우저별 JPEG 디코더 구현이나 지문 방지(canvas noise) 설정에 따라 최하위 화소 경계에서 미세한 차이가 발생할 수 있습니다.
+- **정적 자산 제약**: `*.onnx`, `*.wasm` 바이너리는 Git에 커밋하지 않으며, Cloudflare Workers 정적 자산 제한에 따라 단일 파일 크기는 25 MiB 이하로 유지합니다.
 
-Cloudflare Workers 정적 자산(ADR-009). `npm run build -- --model ...` 뒤 `npx wrangler deploy`(설정 `wrangler.jsonc`). 파일 하나가 25 MiB를 넘으면 빌드가 멈춥니다.
+---
 
-## 아직 안 된 것
+## 라이선스 및 서드파티 고지
 
-- **QC 9종은 Rust 코어가 있을 때만**: JS 후처리 경로(Rust 코어 없음)는 품질 점검 9종을 계산하지 않습니다. 이때 32열 기록의 `qc_flags`는 빈칸이고 `extra_json.qc_flags_available`이 `false`이며, 화면에 "점검 꺼짐"으로 보입니다. 이 기록은 정본으로 쓰지 않습니다.
-- **내보내기**: 결과마다 32열 CSV(UTF-8, BOM 없음, 수식 시작 문자 앞 작은따옴표)·JSONL·PNG. CSV는 Python `leaftrace.record.csv_io.read_csv` + `validate_record`로 읽히는지 `tests/test_web_parity.py`가 확인합니다.
-- **여러 장 계측**: 사진을 여러 장 고르거나 끌어다 놓으면(최대 50장) 한 장씩 차례로 계측해 표로 보여 줍니다. 정렬·필터(확인 필요, 기록 제외 권장, 잎 없음)와 전체 32열 CSV를 지원하고, 행을 누르면 그 사진을 다시 계측해 위 화면에 띄웁니다. 표에는 수치와 파일 핸들만 남기고 사진 픽셀은 저장하지 않습니다(`src/batch.js`).
-- **기준 확률별 면적비**: 저장된 병반 확률로 기준 5~95%의 면적비를 그립니다. 보기용입니다. 기록값(큰 숫자·32열 `ratio_pct`)은 픽셀마다 배경·잎·병반 중 확률이 가장 큰 쪽(argmax)으로 나눈 값이라 50% 선 값과 조금 다를 수 있고, 그래프에는 가로 점선으로 따로 표시합니다(`src/sensitivity.js`).
-- **안전 게이트 확장점**: `src/gate.js`의 `gateAdapter` 규격으로 비잎 사진 차단·불확실성 구간을 나중에 꽂습니다. 기본은 아무것도 막지 않습니다.
-- **화면 규격**: 3단 워크스테이션(입력 → 분석 뷰 → 결과), 토큰은 `public/tokens.css`, 규격은 [`docs/plans/web-ui-spec.md`](../docs/plans/web-ui-spec.md). 합성 샘플(`src/sample.js`)로 사진 없이 흐름을 볼 수 있고, 모델을 못 받으면 Rust 규칙 엔진(`src/rule_engine.js`, engine `wasm_rule`)으로 계측할 수 있습니다. 결과의 `인쇄 리포트`는 결과 1건만 A4 한 쪽으로 인쇄하고, 여러 장 요약은 여러 장 표의 `요약 인쇄`에서 둘째 쪽부터 붙습니다(`src/report.js`).
-- **큰 사진 디코드는 Worker에서**: 디코드·RGBA→RGB·작업 크기 축소(`resizeAreaInt` 그대로)를 `src/decode_worker.js`에서 하고, 작업 크기 RGB만 Transferable로 넘겨 받습니다. `analyzeRgb`는 `workW`가 있으면 다시 줄이지 않고, 32열 `image_w`·`image_h`는 원본 크기를 그대로 씁니다. Worker를 만들 수 없거나 Worker가 죽으면 그 뒤로는 메인 스레드에서 같은 함수로 디코드합니다. 추론과 후처리 사이, 계측과 화면 그리기 사이에 한 번씩 이벤트 루프에 양보합니다. `e2e.mjs --freeze <큰 사진>`이 Long Task와 `decode_mode`를 기록합니다.
-- **Playwright**: 저장소 의존성에 넣지 않습니다. 저장소 밖에 설치하고 `NODE_PATH=<그 폴더>/node_modules`로 알려 주며, 설치된 브라우저를 쓰려면 `PW_CHANNEL=msedge`(또는 `chrome`)를 줍니다.
-- Python은 ICC 색 변환을 하지 않으므로 웹도 하지 않습니다(`colorSpaceConversion: 'none'`). 브라우저마다 JPEG 복원이 조금 다를 수 있습니다.
-- 지문 방지 기능이 켜진 브라우저(Firefox `resistFingerprinting`, Brave 등)는 캔버스 화소에 잡음을 섞어 값이 조금 달라질 수 있습니다.
-- Edge, Firefox, Safari, 모바일 실기기는 아직 확인하지 않았습니다.
+웹 앱 내 도움말 팝업(`#helpPop`)과 루트 [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)에 아래 서드파티 라이선스를 고지합니다.
+
+- **DINOv2 (`facebook/dinov2-with-registers-base`)**: Meta Platforms, Inc., Apache License 2.0. v2 웹 학생 모델(`9f83663a`)의 오프라인 지식 증류 교사 백본으로만 사용했으며, 교사 가중치와 DINOv2 코드는 `web/dist/` 번들에 포함되지 않습니다.
+- **MobileNetV3-Small (`tu-tf_mobilenetv3_small_100`)**: `timm` (Apache License 2.0) / `segmentation-models-pytorch` (MIT License) 기반 U-Net 인코더 백본.
+- **ONNX Runtime Web (`onnxruntime-web` 1.31.1)**: Microsoft Corporation, MIT License.
