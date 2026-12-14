@@ -29,7 +29,7 @@ const $ = (id) => document.getElementById(id);
 // gates: 안전 게이트 확장점(gate.js). 기본은 비어 있다(아무것도 막지 않음).
 // batch: 여러 장 계측 표 상태. 항목에는 수치와 파일 핸들만 남긴다.
 const state = {
-  engine: null, backend: null, last: null, busy: false, history: [], seq: 0, runId: newId(12),
+  engine: null, backend: null, last: null, busy: false, sampleBusy: false, history: [], seq: 0, runId: newId(12),
   gates: [], batch: { items: [], sort: 'idx', dir: 'asc', filter: 'all', queue: null },
   // engineMode: 'unet'(모델) | 'rule'(모델을 못 받아 규칙 엔진으로) | null(준비 전)
   engineMode: null, cfg: null, view: { scale: 1, x: 0, y: 0 },
@@ -65,16 +65,28 @@ async function loadConfig() {
 }
 
 async function init() {
-  if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('nosw')) {
-    // 새 배포의 서비스 워커가 넘겨받으면 한 번만 새로고침해 옛 캐시 모델이 남지 않게 한다(첫 방문은 제외).
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || reloaded) return;
-      reloaded = true;
-      location.reload();
-    });
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  const noSw = new URLSearchParams(location.search).has('nosw');
+  if ('serviceWorker' in navigator) {
+    if (noSw) {
+      navigator.serviceWorker.getRegistrations()
+        .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+        .catch(() => {});
+    } else {
+      // 새 배포의 서비스 워커가 넘겨받으면 유휴 상태일 때만 한 번 새로고침하고, 작업 중이면 배너로 알린다.
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || reloaded) return;
+        const hasWork = state.busy || Boolean(state.last) || state.history.length > 0 || state.batch.items.length > 0;
+        if (hasWork) {
+          $('swUpdate').hidden = false;
+          return;
+        }
+        reloaded = true;
+        location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   }
   const cfg = await loadConfig();
   const { backend, fallbackReason } = await loadPostprocessBackend(cfg);
@@ -222,8 +234,17 @@ async function onFile(file, decoded = null) {
     await nextTask();
     const entry = { id: ++state.seq, ...m };
     state.last = entry;
-    showResult();
-    addHistory(entry);
+    showResult({ deferSens: true });
+    if (window.matchMedia && window.matchMedia('(max-width: 960px)').matches) {
+      $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    await nextTask();
+    if (state.last === entry) showSensitivity();
+    await nextTask();
+    const reuseView = currentMode() === 'overlay'
+      && Number($('alpha').value) === Math.round(DEFAULT_ALPHA * 100)
+      && $('outline').checked ? $('view') : null;
+    addHistory(entry, reuseView);
     setStatus('계측이 끝났습니다.', 'ok');
   } catch (err) {
     const text = IMAGE_ERROR_TEXT[err.code] || `계측하지 못했습니다: ${err.message || err}`;
@@ -248,9 +269,21 @@ const VERDICT_SHORT = {
 };
 
 async function onSample() {
-  if (state.busy || !ready()) return;
+  if (state.busy || state.sampleBusy || !ready()) return;
+  state.sampleBusy = true;
+  showError('');
   setStatus('합성 샘플 잎을 만드는 중…');
-  onFile(null, await makeSampleLeaf());
+  let sample;
+  try {
+    sample = await makeSampleLeaf();
+  } catch (err) {
+    showError(`합성 샘플을 만들지 못했습니다: ${err && err.message ? err.message : err}`);
+    setStatus('준비됨. 다른 사진으로 다시 해 보세요.', 'ok');
+    return;
+  } finally {
+    state.sampleBusy = false;
+  }
+  await onFile(null, sample);
 }
 
 async function runBatch(files) {
@@ -440,7 +473,20 @@ function setGauge(q) {
   $('gauge').title = `현재 ${formatPct(q.ratio_pct)}, 범위 ${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}`;
 }
 
-function showResult() {
+// 한 장 결과의 Smart Triage 배지(여러 장 표와 같은 규칙). 촬영·계측 품질 분류일 뿐 잎 상태 판정이 아니다.
+const TRIAGE_MARK = { auto: '✓', review: '!', retake: '↻' };
+function showTriage() {
+  const { result, mc, gate, record32 } = state.last;
+  const t = triageItem({ status: 'done', quant: result.quant, qcFlags: result.qcFlags, gate, mc, record32 });
+  const el = $('triage');
+  el.hidden = !t;
+  if (!t) return;
+  el.dataset.triage = t;
+  el.querySelector('.triage-mark').textContent = TRIAGE_MARK[t];
+  $('triageText').textContent = TRIAGE_TEXT[t];
+}
+
+function showResult({ deferSens = false } = {}) {
   const { image, result, mc } = state.last;
   const q = result.quant;
   const ok = q.status === 'ok';
@@ -455,6 +501,8 @@ function showResult() {
   $('grade').textContent = ok
     ? `면적 구간 ${q.grade} · ${GRADE_RANGES[q.grade]}${q.grade_ambig ? ' · 구간 경계 근처' : ''}`
     : '면적 구간 -';
+  $('grade').dataset.grade = ok ? q.grade : '';
+  showTriage();
   $('range').textContent = ok ? `${formatPct(q.ratio_lo)} ~ ${formatPct(q.ratio_hi)}` : '-';
   $('count').textContent = ok ? `${q.lesion_count}개` : '-';
   $('confidence').textContent = mc === null ? '-' : `${(mc * 100).toFixed(1)}%`;
@@ -465,7 +513,7 @@ function showResult() {
   $('workSrc').textContent = `원본 ${image.width}×${image.height}`;
   setGauge(q);
   showQc(result.qcFlags, state.last.gate, state.last.record32 && state.last.record32.engine === 'wasm_rule');
-  showSensitivity();
+  if (!deferSens) showSensitivity();
   for (const id of ['saveJson', 'savePng', 'saveCsv', 'saveJsonl', 'copyTsv', 'printReport']) $(id).disabled = false;
   syncBatchPrint();
   const hasProb = Boolean(result.masks.lesionProb);
@@ -594,6 +642,7 @@ function wireZoom() {
   const pts = new Map();
   let pinch = null;
   drop.addEventListener('pointerdown', (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest('#xrayBar')) return;
     if (!state.last || currentMode() === 'split') return;
     pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (pts.size === 2) {
@@ -680,10 +729,15 @@ function printReport(withBatch = false) {
   state.printBatch = false;
 }
 
-function makeThumb(entry, size = 160) {
+function makeThumb(entry, size = 160, sourceCanvas = null) {
   const { result } = entry;
-  const src = document.createElement('canvas');
-  putRgba(src, renderOverlay(result.work, result.masks, result.workW, result.workH, { mode: 'overlay', alpha: DEFAULT_ALPHA }), result.workW, result.workH);
+  let src = sourceCanvas;
+  let ownedSrc = false;
+  if (!src || src.width <= 0 || src.height <= 0) {
+    src = document.createElement('canvas');
+    putRgba(src, renderOverlay(result.work, result.masks, result.workW, result.workH, { mode: 'overlay', alpha: DEFAULT_ALPHA }), result.workW, result.workH);
+    ownedSrc = true;
+  }
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
@@ -692,12 +746,14 @@ function makeThumb(entry, size = 160) {
   const dw = result.workW * s, dh = result.workH * s;
   ctx.drawImage(src, (size - dw) / 2, (size - dh) / 2, dw, dh);
   const url = c.toDataURL('image/jpeg', 0.8);
-  for (const k of [src, c]) { k.width = 0; k.height = 0; }
+  c.width = 0;
+  c.height = 0;
+  if (ownedSrc) { src.width = 0; src.height = 0; }
   return url;
 }
 
-function addHistory(entry) {
-  entry.thumb = makeThumb(entry);
+function addHistory(entry, sourceCanvas = null) {
+  entry.thumb = makeThumb(entry, 160, sourceCanvas);
   // 원본 RGB는 지금 보고 있는 결과(state.last)만 들고, 목록에는 넣지 않는다
   pushHistory(state.history, entry);
   renderHistory();
@@ -782,7 +838,7 @@ function saveJsonl() {
 /** 겹쳐 보기 이미지 아래에 계측값 띠를 붙인 PNG. */
 function savePng() {
   if (!state.last) return;
-  const { image, result, at } = state.last;
+  const { image, result, at, record32 } = state.last;
   const { workW: w, workH: h } = result;
   const q = result.quant;
   const scale = Math.max(1, w / 900);
@@ -806,6 +862,8 @@ function savePng() {
     h,
   );
   ctx.drawImage(overlay, 0, 0);
+  overlay.width = 0;
+  overlay.height = 0;
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, h, w, band);
   const font = 'system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
@@ -822,8 +880,19 @@ function savePng() {
   ctx.fillStyle = '#94a3b8';
   ctx.font = `400 ${Math.round(13 * scale)}px ${font}`;
   const stamp = at.toISOString().replace('T', ' ').slice(0, 19);
-  ctx.fillText(`LeafTrace · 비진단 측정 기록 ${DISCLAIMER_CODE} · ${image.name} · ${stamp} UTC · ${state.engine ? `모델 ${state.engine.modelSha256.slice(0, 16)}` : '규칙 엔진 wasm_rule'}`, pad, h + Math.round(46 * scale), maxTextW);
-  c.toBlob((blob) => blob && download(blob, `leaftrace_${image.sha256.slice(0, 12)}.png`), 'image/png');
+  const engineLabel = record32 && record32.model_sha
+    ? `모델 ${record32.model_sha.slice(0, 16)}`
+    : record32 && record32.engine === 'wasm_rule'
+      ? '규칙 엔진 wasm_rule'
+      : state.engine
+        ? `모델 ${state.engine.modelSha256.slice(0, 16)}`
+        : '규칙 엔진 wasm_rule';
+  ctx.fillText(`LeafTrace · 비진단 측정 기록 ${DISCLAIMER_CODE} · ${image.name} · ${stamp} UTC · ${engineLabel}`, pad, h + Math.round(46 * scale), maxTextW);
+  c.toBlob((blob) => {
+    c.width = 0;
+    c.height = 0;
+    if (blob) download(blob, `leaftrace_${image.sha256.slice(0, 12)}.png`);
+  }, 'image/png');
 }
 
 function setOnline() {
@@ -983,6 +1052,7 @@ function wire() {
   $('emptyPick').addEventListener('click', () => $('fileInput').click());
   $('retryModel').addEventListener('click', loadModel);
   $('useRule').addEventListener('click', useRuleEngine);
+  $('swReload').addEventListener('click', () => location.reload());
   wireZoom();
   $('batchCancel').addEventListener('click', () => state.batch.queue && state.batch.queue.cancel());
   $('batchFilter').addEventListener('change', (ev) => { state.batch.filter = ev.target.value; renderBatch(); });

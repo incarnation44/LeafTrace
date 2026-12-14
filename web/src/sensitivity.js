@@ -2,13 +2,37 @@
 // 기록값(32열 ratio_pct)은 바꾸지 않는다. 기록값은 픽셀마다 세 분류(배경·잎·병반) 중 확률이 가장 큰
 // 쪽을 고른 결과(argmax)라서, 병반 확률 50% 선으로 자른 값과 조금 다를 수 있다.
 
-import { thresholdLesionStats } from './pipeline.js';
+import { MIN_LEAF_AREA_RATIO, roundPy6, thresholdLesionStats } from './pipeline.js';
 
 export const SENSITIVITY_THRESHOLDS = Object.freeze(Array.from({ length: 19 }, (_, i) => 5 + i * 5));
 
-/** [{ thrPct, ratioPct|null }] (thrPct 5~95, 5 간격). */
+/** [{ thrPct, ratioPct|null }] (thrPct 5~95, 5 간격). Uint8Array 확률 맵은 256-bin 히스토그램 1회 순회로 계산한다. */
 export function sensitivityCurve(leaf, lesionProb, thresholds = SENSITIVITY_THRESHOLDS) {
-  return thresholds.map((thrPct) => ({ thrPct, ratioPct: thresholdLesionStats(leaf, lesionProb, thrPct / 100).ratioPct }));
+  if (lesionProb instanceof Float32Array) {
+    return thresholds.map((thrPct) => ({ thrPct, ratioPct: thresholdLesionStats(leaf, lesionProb, thrPct / 100).ratioPct }));
+  }
+  const n = leaf.length;
+  const hist = new Uint32Array(256);
+  let leafPx = 0;
+  if (lesionProb) {
+    for (let i = 0; i < n; i++) {
+      if (!leaf[i]) continue;
+      leafPx++;
+      hist[lesionProb[i]]++;
+    }
+    for (let b = 254; b >= 0; b--) hist[b] += hist[b + 1];
+  } else {
+    for (let i = 0; i < n; i++) if (leaf[i]) leafPx++;
+  }
+  if (leafPx === 0 || leafPx < MIN_LEAF_AREA_RATIO * n) {
+    return thresholds.map((thrPct) => ({ thrPct, ratioPct: null }));
+  }
+  return thresholds.map((thrPct) => {
+    const clamped = Math.min(1, Math.max(0, thrPct / 100));
+    const thrByte = Math.ceil(clamped * 255 - 1e-9);
+    const lesionPx = !lesionProb ? 0 : thrByte <= 0 ? hist[0] : thrByte > 255 ? 0 : hist[thrByte];
+    return { thrPct, ratioPct: roundPy6((100.0 * lesionPx) / leafPx) };
+  });
 }
 
 /** 세로축 최댓값(곡선과 기록값 중 큰 값, 최소 1). */

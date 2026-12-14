@@ -22,8 +22,10 @@ self.addEventListener('activate', (event) => {
 // 같은 출처 GET만 다룬다. 캐시 우선, 없으면 받아서 캐시에 넣는다(설정으로 바꾼 모델 경로 포함).
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   const isPage = req.mode === 'navigate';
+  if (isPage && url.searchParams.has('nosw')) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(isPage ? './' : req, { ignoreSearch: isPage });

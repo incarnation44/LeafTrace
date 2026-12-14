@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { buildRecord, COLS, toJsonl, toRecord32, toRecordJson } from '../src/record.js';
 import { qcItems, qcVerdict } from '../src/qc_text.js';
 import { buildReportModel } from '../src/report.js';
+import { thresholdLesionStats } from '../src/pipeline.js';
+import { sensitivityCurve, SENSITIVITY_THRESHOLDS } from '../src/sensitivity.js';
 
 const quant = { status: 'ok', leaf_px: 1000, lesion_px: 40, ratio_pct: 4, ratio_lo: 3.5, ratio_hi: 4.5, lesion_count: 2, grade: 'G1', grade_ambig: false };
 const result = { quant, workW: 256, workH: 256, qcFlags: null, timings: { analyze_ms: 10, ort_infer_ms: 5, resize_ms: 1 } };
@@ -54,4 +56,57 @@ test('batch summary print does not require a single result', () => {
   const sync = main.slice(main.indexOf('function syncBatchPrint()'), main.indexOf('function currentMode()'));
   assert.doesNotMatch(sync, /state\.last/);
   assert.match(main, /if \(withBatch\) renderReport\(document, \$\('report'\), null, null, batchRows\(\)\)/);
+});
+
+test('sensitivityCurve 1-pass histogram matches thresholdLesionStats on Uint8, Float32, and no_leaf', () => {
+  const n = 200;
+  const leaf = new Uint8Array(n);
+  const probU8 = new Uint8Array(n);
+  const probF32 = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    leaf[i] = i < 150 ? 1 : 0;
+    const b = (i * 37) % 256;
+    probU8[i] = b;
+    probF32[i] = b / 255;
+  }
+  const fastU8 = sensitivityCurve(leaf, probU8);
+  const slowU8 = SENSITIVITY_THRESHOLDS.map((thrPct) => ({
+    thrPct, ratioPct: thresholdLesionStats(leaf, probU8, thrPct / 100).ratioPct,
+  }));
+  assert.deepEqual(fastU8, slowU8);
+
+  const curveF32 = sensitivityCurve(leaf, probF32);
+  const expectedF32 = SENSITIVITY_THRESHOLDS.map((thrPct) => ({
+    thrPct, ratioPct: thresholdLesionStats(leaf, probF32, thrPct / 100).ratioPct,
+  }));
+  assert.deepEqual(curveF32, expectedF32);
+
+  const noLeaf = new Uint8Array(n);
+  assert.ok(sensitivityCurve(noLeaf, probU8).every((pt) => pt.ratioPct === null));
+});
+
+test('index.html, sw.js, app.css, and main.js keep SW banner, layout fixes, DINOv2 notice, and hidden bug guards', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<h1 class="brand-name">LeafTrace<\/h1>/);
+  assert.match(html, /id="swUpdate"/);
+  assert.match(html, /id="swReload"/);
+  assert.match(html, /id="triage"/);
+  assert.match(html, /DINOv2[\s\S]*Apache-2\.0/);
+  assert.doesNotMatch(html, /https?:\/\//);
+
+  const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /searchParams\.has\('nosw'\)/);
+
+  const css = readFileSync(new URL('../public/app.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /frontend-design/i);
+  assert.match(css, /\.stage-empty-actions \{ display: none; \}/);
+  assert.match(css, /@media print \{/);
+
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /regs\.map\(\(r\) => r\.unregister\(\)\)/);
+  assert.match(main, /\$\('swUpdate'\)\.hidden = false/);
+  assert.match(main, /closest\('#xrayBar'\)/);
+  assert.match(main, /sampleBusy/);
+  assert.match(main, /overlay\.width = 0;\s*overlay\.height = 0;/);
+  assert.match(main, /record32\.model_sha/);
 });
