@@ -55,9 +55,25 @@ def test_flags_sha_and_near_phash_only():
     assert hits["val"]["sha256_hits"] == 0
 
 
-def test_refuses_sealed_paths():
+def test_refuses_sealed_paths(monkeypatch, tmp_path: Path):
     lp = _load("v2_leak_phash2", "tools/v2/leak_phash.py")
     import pytest
 
     with pytest.raises(SystemExit):
         lp.refuse_forbidden(Path("D:/x/test_manifest_pending_seal/split_v1_full.csv"))
+    with pytest.raises(SystemExit):
+        lp.refuse_forbidden(tmp_path / "sub" / ".." / "LeafTrace_sealed" / "a.csv")
+    vault = tmp_path / "vault"
+    monkeypatch.setenv("LEAFTRACE_SEALED", str(vault))
+    with pytest.raises(SystemExit):
+        lp.refuse_forbidden(vault / "a.csv")
+
+
+def test_check_handles_empty_pool():
+    lp = _load("v2_leak_phash3", "tools/v2/leak_phash.py")
+    refs = {"val": [{"relpath": "v", "sha256": "x"}]}
+    ref_hashes = {"val": np.zeros((1, 8), dtype=np.uint64)}
+    hits, flagged = lp.check([], refs, {}, ref_hashes, _hamming)
+    assert flagged == set()
+    assert hits["val"]["sha256_hits"] == 0
+    assert hits["val"]["phash_hits"] == 0

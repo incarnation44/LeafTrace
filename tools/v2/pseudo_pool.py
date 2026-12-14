@@ -25,6 +25,7 @@ from collections import Counter
 from pathlib import Path
 
 from leaftrace.hashing import sha256_file
+from leaftrace.paths import assert_safe_path
 
 SPLIT_CLASSES = (
     "Tomato___Bacterial_spot",
@@ -44,6 +45,7 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png"}
 
 
 def read_dev(path: Path) -> list[dict[str, str]]:
+    assert_safe_path(path)
     with path.open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     if any(r["split"] == "test" for r in rows):
@@ -52,6 +54,7 @@ def read_dev(path: Path) -> list[dict[str, str]]:
 
 
 def read_train_package(path: Path) -> list[dict[str, str]]:
+    assert_safe_path(path)
     with zipfile.ZipFile(path) as z:
         name = next(n for n in z.namelist() if n.endswith("manifest.csv"))
         text = z.read(name).decode("utf-8")
@@ -119,6 +122,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--report", type=Path, required=True)
     a = ap.parse_args()
+    for p in (a.dev_csv, a.color_root, a.train_zip, a.out, a.report):
+        assert_safe_path(p)
 
     dev_rows = read_dev(a.dev_csv)
     unsplit = []

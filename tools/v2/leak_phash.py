@@ -39,7 +39,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from leaftrace.hashing import sha256_file
-from leaftrace.paths import FORBIDDEN_PATH_TOKENS
+from leaftrace.paths import assert_safe_path
 
 PHASH_THRESHOLD = 6
 SPLIT_CLASSES = (
@@ -60,20 +60,39 @@ def _split_v1():
 
 def refuse_forbidden(*paths: Path) -> None:
     for p in paths:
-        low = str(p).replace("\\", "/").lower()
-        if any(tok in low for tok in FORBIDDEN_PATH_TOKENS):
-            raise SystemExit(f"refusing forbidden path: {p}")
-
-
+        try:
+            assert_safe_path(p)
+        except PermissionError as exc:
+            raise SystemExit(str(exc)) from exc
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
+    assert_safe_path(path)
     with path.open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
+def _read_csv_with_fields(path: Path) -> tuple[list[dict[str, str]], list[str]]:
+    assert_safe_path(path)
+    with path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        return list(reader), list(reader.fieldnames or [])
+
+
 def check(pool, refs, pool_hash, ref_hashes, hamming_min):
     """Return per-reference-set hits. refs/ref_hashes: name -> rows / (n, 8) uint64."""
+    if not pool:
+        hits = {
+            name: {
+                "reference_images": len(rows),
+                "sha256_hits": 0,
+                "phash_hits": 0,
+                "phash_hit_examples": [],
+                "min_distance_histogram_0_10": [0] * 11,
+            }
+            for name, rows in refs.items()
+        }
+        return hits, set()
     pool_sha = {r["sha256"] for r in pool}
     q = np.array([pool_hash[r["relpath"]] for r in pool], dtype=np.uint64)
     hits: dict[str, dict[str, object]] = {}
@@ -112,7 +131,7 @@ def main() -> None:
     refuse_forbidden(a.pool, a.dev_csv, a.color_root, a.train_zip, a.out, a.report)
     sv = _split_v1()
 
-    pool = read_csv(a.pool)
+    pool, pool_fields = _read_csv_with_fields(a.pool)
     dev = read_csv(a.dev_csv)
     assert not any(r["split"] == "test" for r in dev), "dev CSV must not hold test rows"
     dev_paths = {r["relpath"] for r in dev}
@@ -169,7 +188,7 @@ def main() -> None:
 
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(pool[0].keys()))
+        w = csv.DictWriter(f, fieldnames=pool_fields)
         w.writeheader()
         w.writerows(clean)
 

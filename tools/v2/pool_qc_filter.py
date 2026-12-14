@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from leaftrace.core.io import load_image_srgb
 from leaftrace.core.pipeline import analyze_rgb_array, load_profile
 from leaftrace.hashing import sha256_file
-from leaftrace.paths import FORBIDDEN_PATH_TOKENS
+from leaftrace.paths import assert_safe_path
 
 KEEP_CLASSES = (
     "Tomato___Bacterial_spot",
@@ -59,17 +59,21 @@ def main() -> None:
     ap.add_argument("--report", type=Path, required=True)
     a = ap.parse_args()
     for p in (a.pool, a.color_root, a.out, a.report):
-        if any(t in str(p).replace("\\", "/").lower() for t in FORBIDDEN_PATH_TOKENS):
-            raise SystemExit(f"refusing forbidden path: {p}")
+        assert_safe_path(p)
 
     profile = load_profile()
-    rows = list(csv.DictReader(a.pool.open(encoding="utf-8", newline="")))
+    with a.pool.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = list(reader.fieldnames or [])
+        rows = list(reader)
     kept, reasons, flag_counts = [], Counter(), Counter()
     per_class = {}
     for r in rows:
         status, flags = "skipped", ()
         if r["class"] in KEEP_CLASSES:
-            img = load_image_srgb(a.color_root / r["relpath"])
+            img_path = a.color_root / r["relpath"]
+            assert_safe_path(img_path)
+            img = load_image_srgb(img_path)
             res = analyze_rgb_array(img.rgb, profile, file_sha256=r["sha256"])
             status, flags = res.status, res.qc_flags
             flag_counts.update(flags)
@@ -81,7 +85,7 @@ def main() -> None:
 
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=[*rows[0].keys(), "qc_flags"])
+        w = csv.DictWriter(f, fieldnames=[*fieldnames, "qc_flags"])
         w.writeheader()
         w.writerows(kept)
     report = {

@@ -49,3 +49,36 @@ def test_dev_csv_with_test_rows_is_rejected(tmp_path: Path) -> None:
     p.write_text("relpath,class,group_id,sha256,split\na,c,g,s,test\n", encoding="utf-8")
     with pytest.raises(AssertionError, match="test"):
         m.read_dev(p)
+
+
+def test_pseudo_pool_refuses_sealed_paths_and_env(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import sys
+
+    m = _load()
+    trav = tmp_path / "sub" / ".." / "LeafTrace_sealed" / "dev.csv"
+    with pytest.raises(PermissionError):
+        m.read_dev(trav)
+    with pytest.raises(PermissionError):
+        m.read_train_package(tmp_path / "sub" / ".." / "LeafTrace_sealed" / "s1.zip")
+
+    vault = tmp_path / "vault"
+    monkeypatch.setenv("LEAFTRACE_SEALED", str(vault))
+    with pytest.raises(PermissionError):
+        m.read_dev(vault / "dev.csv")
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "pseudo_pool.py",
+            "--dev-csv", str(vault / "dev.csv"),
+            "--color-root", str(tmp_path / "color"),
+            "--train-zip", str(tmp_path / "s1.zip"),
+            "--out", str(tmp_path / "out.csv"),
+            "--report", str(tmp_path / "rep.json"),
+        ],
+    )
+    with pytest.raises(PermissionError):
+        m.main()

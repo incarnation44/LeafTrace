@@ -168,3 +168,7 @@ npm run serve            # http://127.0.0.1:8788/
 - 모델(`*.onnx`, `*.pt`)과 5 MB 넘는 파일은 커밋하지 않습니다.
 - 작업은 `fix/주제` 브랜치에서 하고, ruff와 pytest를 통과한 뒤 PR로 `main`에 반영합니다.
 - 결과 수치는 근거 폴더(보고서, 재현 명령, SHA-256)와 함께 ADR에 기록합니다.
+
+## 서드파티 라이선스 고지
+
+v2 웹 학생 모델(`9f83663a`)은 오프라인 학습 단계에서 Meta Platforms, Inc.의 DINOv2(`facebook/dinov2-with-registers-base`, Apache License 2.0)를 교사 백본으로 증류해 만들었으며, 교사 가중치는 배포물에 포함되지 않습니다. 상세 고지는 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)에 있습니다.
