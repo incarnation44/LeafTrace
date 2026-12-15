@@ -72,6 +72,7 @@ test('history panel sits outside sticky workbench and wheel zoom requires Ctrl/M
   assert.ok(mainEnd > 0 && historyIdx > mainEnd, '최근 계측 패널은 </main> 뒤에 위치해야 sticky 패널과 겹치지 않는다');
   const css = read('../public/app.css');
   assert.doesNotMatch(css, /"history history history"/);
+  assert.doesNotMatch(css, /#result\s*\{[^}]*overflow-y:\s*auto/);
   const main = read('../src/main.js');
   assert.match(main, /if \(!state\.last \|\| \(!ev\.ctrlKey && !ev\.metaKey\)\) return;/);
 });

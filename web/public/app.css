@@ -506,26 +506,20 @@ body.present .hero-value { font-size: 64px; }
 .qc-list li[data-state="pass"] .qc-mark { width: 16px; height: 16px; font-size: 10px; }
 .qc-list li[data-state="pass"] .qc-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* 넓은 화면(1280x720 포함): 결과 칸을 화면 높이 안에서 스크롤하고 내보내기 버튼을 칸 아래에 고정 */
+/* 넓은 화면: 결과 칸은 내부 스크롤 없이 전체 페이지 스크롤로 자연스럽게 펼치고, 내보내기 버튼은 3열 정렬 */
 @media (min-width: 961px) {
-  #result { position: sticky; top: calc(56px + var(--sp-3)); max-height: calc(100vh - 146px); overflow-y: auto; padding-bottom: 0; }
   #result .actions {
-    position: sticky; bottom: 0; z-index: 1; order: 1; margin: 0 -18px; padding: 12px 18px 14px;
     grid-template-columns: repeat(3, 1fr); gap: 8px;
-    background: var(--surface); border-top: 1px solid var(--line);
-    box-shadow: 0 -8px 16px -10px rgb(15 23 42 / 0.18);
+    padding-top: 12px; border-top: 1px solid var(--line);
   }
   #result .actions .btn { height: 36px; padding: 0 8px; gap: 5px; font-size: 13px; white-space: nowrap; }
-  #result > .fine:last-child { order: 0; padding-bottom: 4px; }
   body.present .stage-view { max-width: calc(max(280px, 100vh - 230px) * var(--ar, 1.333)); }
 }
 @media (min-width: 961px) and (max-height: 820px) {
-  #result { max-height: calc(100vh - 130px); }
-  .dash { padding: 14px 18px 0; gap: 9px; }
+  .dash { padding: 14px 18px; gap: 10px; }
   .hero-value { font-size: 48px; margin: 4px 0 8px; }
   .hero .summary { margin-top: 6px; }
   .sens svg { height: 40px; }
-  #result .actions { padding: 10px 18px 12px; }
 }
 
 /* 960px 이하 단일 열: 상단 입력 패널과 빈 스테이지의 중복 버튼을 숨김 */
