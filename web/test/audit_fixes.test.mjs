@@ -85,13 +85,14 @@ test('sensitivityCurve 1-pass histogram matches thresholdLesionStats on Uint8, F
   assert.ok(sensitivityCurve(noLeaf, probU8).every((pt) => pt.ratioPct === null));
 });
 
-test('index.html, sw.js, app.css, and main.js keep SW banner, layout fixes, DINOv2 notice, and hidden bug guards', () => {
+test('index.html, sw.js, app.css, and main.js keep SW banner, layout fixes, model notice, and hidden bug guards', () => {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /<h1 class="brand-name">LeafTrace<\/h1>/);
   assert.match(html, /id="swUpdate"/);
   assert.match(html, /id="swReload"/);
   assert.match(html, /id="triage"/);
-  assert.match(html, /DINOv2[\s\S]*Apache-2\.0/);
+  assert.match(html, /16c7e39e/);
+  assert.doesNotMatch(html, /DINOv2/);
   assert.doesNotMatch(html, /https?:\/\//);
 
   const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');

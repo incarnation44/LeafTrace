@@ -6,7 +6,7 @@
 
 - **로컬 0바이트 전송**: Python CLI/GUI, Rust 코어, 웹 애플리케이션 모두 이미지를 외부 서버로 전송하지 않고 기기 내부에서 처리합니다(웹 프로덕션 `CSP connect-src 'self'`).
 - **3종 엔진 0화소 정합**: 실사진 95장 기준 Python(`src/leaftrace/unet/ort_runner.py`), Rust WASM(`lt_core.wasm`), Web JS(`web/src/pipeline.js`) 간 마스크 불일치 0화소·결정적 기록 열 차이 0건을 달성했습니다.
-- **프로덕션 웹 서비스**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev) (Cloudflare Workers 정적 자산, 버전 `eea34d52-efdc-42e3-b344-ca294fe824ff`, ONNX `9f83663a`, WASM `ada2db75`, 서비스 워커 `1e641cf5b357470b`).
+- **프로덕션 웹 서비스**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev) (Cloudflare Workers 정적 자산, v1 C3 전환 배포 후 버전 ID 갱신, ONNX `16c7e39e`, WASM `ada2db75`).
 
 ---
 
@@ -23,7 +23,7 @@ LeafTrace v2는 동일한 전처리·후처리·정량 계측 규격을 Python, 
 ### 분석 파이프라인
 
 1. **U-Net AI 파이프라인 (`python_unet` / `wasm_unet`)**:
-   - EXIF 방향 보정(ICC 색 무변환) → 작업 해상도 축소(긴 변 1024 px 이하 정수 면적 누적합 `int_area`) → 256×256 레터박스 및 ImageNet 정규화(`docs/DECISIONS/SPEC-unet-preprocess.md`) → 3클래스(배경·잎·병반) U-Net ONNX(`9f83663a`) 추론 → float32 softmax·이중선형 크롭 복원·이중 임계 히스테리시스 → 면적비·병반 수·등급·QC 9종·32열 레코드 생성.
+   - EXIF 방향 보정(ICC 색 무변환) → 작업 해상도 축소(긴 변 1024 px 이하 정수 면적 누적합 `int_area`) → 256×256 레터박스 및 ImageNet 정규화(`docs/DECISIONS/SPEC-unet-preprocess.md`) → 3클래스(배경·잎·병반) U-Net ONNX(`16c7e39e`) 추론 → float32 softmax·이중선형 크롭 복원·이중 임계 히스테리시스 → 면적비·병반 수·등급·QC 9종·32열 레코드 생성.
 2. **규칙 엔진 파이프라인 (`python_rule` / `wasm_rule`)**:
    - 정수 면적 축소(`int_area`) → 공유 표(`profiles/lab_tables.json`)와 고정 반복 세제곱근 기반 결정적 Lab 변환(`det_lab`) → 테두리 배경 모델(`border_mad16`) 및 `lab_chroma_otsu` 잎 분할(`leaf_seg`) → 건강 잎 색조 이동량·이중 임계 병반 판정(`lesion_rule`) → 정량(`quantify`) → QC 9종(`qc`) → 32열 레코드 생성. 규칙 매개변수는 `profiles/tomato_v1.json`에 고정됩니다.
 
@@ -32,7 +32,7 @@ LeafTrace v2는 동일한 전처리·후처리·정량 계측 규격을 Python, 
 | 평가 항목 | 실측 결과 | 비고 |
 |---|---|---|
 | **3종 엔진 정합성 (실사진 95장)** | 불일치 0화소 / 결정 열 차이 0건 | Python · Rust WASM(`ada2db75`) · Web JS(`pipeline.js`) float32 softmax·보간·임계 비교 일치 |
-| **5겹 OOF 교차검증 병반 Dice** | `0.670` | 작은 병반 화소 재현율 `0.52` |
+| **5겹 OOF 교차검증 병반 Dice** | `0.631` | v1 C3 기준(작은 병반 재현율은 v2 학생 모델 `0.52`와 비교 기록) |
 | **건강 잎 과검률 / 잎 Dice** | 과검 `0/75` (0%) / 잎 Dice `0.978` | PlantVillage segmented 기준 |
 | **15종 교란 면적비 변화** | 중앙값 `0.23 pp` / P95 `1.96 pp` | 300장 × 15종 기준 |
 | **웹 추론+후처리 P95** | 온라인 `66.0 ms` / 오프라인 `63.0 ms` | 기준 `≤ 150 ms` (COOP/COEP 다중 스레드 WASM) |
@@ -164,7 +164,7 @@ uv run python -m tools.phase5.run_port_checks --work <저장소 밖 작업 폴�
 
 ## 라이선스 및 서드파티 고지
 
-- **DINOv2 (`facebook/dinov2-with-registers-base`)**: Meta Platforms, Inc., Apache License 2.0. v2 웹 학생 모델(`9f83663a`) 학습 시 오프라인 지식 증류 교사 백본으로만 사용했으며, 교사 가중치와 DINOv2 코드는 배포 번들에 포함되지 않습니다.
+- **DINOv2 (`facebook/dinov2-with-registers-base`)**: Meta Platforms, Inc., Apache License 2.0. v1 C3 웹 모델은 지식 증류 없이 학습했으며, 교사 가중치와 DINOv2 코드는 배포 번들에 포함되지 않습니다.
 - **MobileNetV3-Small (`tu-tf_mobilenetv3_small_100`)**: `timm` (Apache License 2.0) / `segmentation-models-pytorch` (MIT License) 기반 U-Net 인코더 백본.
 - **ONNX Runtime Web (`onnxruntime-web` 1.31.1)**: Microsoft Corporation, MIT License.
 
