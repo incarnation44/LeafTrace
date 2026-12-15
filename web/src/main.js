@@ -100,7 +100,7 @@ async function init() {
   await loadModel();
 }
 
-const INPUT_BUTTONS = ['pickFile', 'pickCamera', 'pickSample', 'emptyPick', 'emptySample'];
+const INPUT_BUTTONS = ['pickFile', 'pickSample', 'emptyPick', 'emptySample'];
 
 function setModelBox(kind, msg, progress = null) {
   $('modelBox').dataset.state = kind;
@@ -1019,14 +1019,11 @@ function wireGlobalInput() {
 
 function wire() {
   $('pickFile').addEventListener('click', () => $('fileInput').click());
-  $('pickCamera').addEventListener('click', () => $('cameraInput').click());
-  for (const id of ['fileInput', 'cameraInput']) {
-    $(id).addEventListener('change', (ev) => {
-      const fs = ev.target.files ? Array.from(ev.target.files) : [];
-      ev.target.value = '';
-      onFiles(fs);
-    });
-  }
+  $('fileInput').addEventListener('change', (ev) => {
+    const fs = ev.target.files ? Array.from(ev.target.files) : [];
+    ev.target.value = '';
+    onFiles(fs);
+  });
   loadPrefs();
   for (const r of document.querySelectorAll('input[name="mode"]')) r.addEventListener('change', () => { drawStage(); savePrefs(); });
   $('alpha').addEventListener('input', drawStage);
