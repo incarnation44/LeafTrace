@@ -20,8 +20,8 @@
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px;
   /* 조작 대상 높이: 버튼 40px, 터치 44px 이상 */
   --control-h: 40px; --touch-h: 44px;
-  /* 페이지 최대 폭(3열 화면). 1279px 이하는 app.css에서 1200px */
-  --page-max: 1440px;
+  /* 페이지 최대 폭(3열 화면). 큰 모니터에서 메인 분석 뷰 폭을 넉넉히 확보 */
+  --page-max: 1600px;
   --font: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "D2Coding", monospace;
   --radius: 14px; --radius-sm: 9px;

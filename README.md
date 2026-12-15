@@ -6,7 +6,7 @@
 
 - **로컬 0바이트 전송**: Python CLI/GUI, Rust 코어, 웹 애플리케이션 모두 이미지를 외부 서버로 전송하지 않고 기기 내부에서 처리합니다(웹 프로덕션 `CSP connect-src 'self'`).
 - **3종 엔진 0화소 정합**: 실사진 95장 기준 Python(`src/leaftrace/unet/ort_runner.py`), Rust WASM(`lt_core.wasm`), Web JS(`web/src/pipeline.js`) 간 마스크 불일치 0화소·결정적 기록 열 차이 0건을 달성했습니다.
-- **프로덕션 웹 서비스**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev) (Cloudflare Workers 정적 자산, 버전 `3a9bfffa-bbc2-456f-a773-6f99512d911a`, ONNX `9f83663a`, WASM `ada2db75`, 서비스 워커 `43ac92333fc5ee5b`).
+- **프로덕션 웹 서비스**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev) (Cloudflare Workers 정적 자산, 버전 `eea34d52-efdc-42e3-b344-ca294fe824ff`, ONNX `9f83663a`, WASM `ada2db75`, 서비스 워커 `1e641cf5b357470b`).
 
 ---
 

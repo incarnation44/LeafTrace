@@ -5,10 +5,10 @@
 > 이 애플리케이션은 정량 측정·기록 목적의 비진단 도구이며, 병명을 알려 주거나 방제 방법을 권하지 않습니다. 모든 이미지 디코드와 신경망 추론은 브라우저 내부에서만 실행되며 외부 서버로 사진을 전송하지 않습니다.
 
 - **프로덕션 주소**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev)
-- **배포 버전 ID**: `3a9bfffa-bbc2-456f-a773-6f99512d911a` (Cloudflare Workers 정적 자산)
+- **배포 버전 ID**: `eea34d52-efdc-42e3-b344-ca294fe824ff` (Cloudflare Workers 정적 자산)
 - **고정 모델 해시**: v2 학생 U-Net ONNX `9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262` (14.4 MB, 256×256 입력 3클래스)
 - **고정 WASM 코어 해시**: `lt_core.wasm` `ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046`
-- **서비스 워커 캐시 버전**: `43ac92333fc5ee5b`
+- **서비스 워커 캐시 버전**: `1e641cf5b357470b`
 
 ---
 
@@ -26,9 +26,9 @@
 
 ## 핵심 기능
 
-- **단건·다건 배치·합성 샘플**: 파일 선택·카메라 촬영·드래그 앤 드롭(최대 50장 순차 큐, Smart Triage 필터 및 일괄 32열 CSV/요약 인쇄), 내장 결정적 합성 샘플(`sample.js`)을 지원합니다.
+- **단건·다건 배치·합성 샘플**: 파일 선택·드래그 앤 드롭(최대 50장 순차 큐, Smart Triage 필터 및 일괄 32열 CSV/요약 인쇄), 내장 결정적 합성 샘플(`sample.js`)을 지원합니다.
 - **3단 워크스테이션 & 반응형 UI**:
-  - **1280×720 프로젝터 대응**: `#result` 패널 내부 스크롤 + 하단 3열 `.actions` 고정(sticky), QC 통과 칩 표시, 단일 결과 `#triage` 배지, 발표 모드(`body.present`) 높이 보정.
+  - **1200px+ 3열 · 1280×720 프로젝터 대응**: 가운데 메인 분석 뷰 확대(최대 1600px 레이아웃), 최근 계측 하단 배치 및 빈 상태 자동 숨김, `#result` 패널 내부 스크롤 + 하단 3열 `.actions` 고정(sticky), QC 통과 칩 표시, 단일 결과 `#triage` 배지, 발표 모드(`body.present`) 높이 보정.
   - **390 px 모바일 대응**: 중복 하단 액션 버튼·빈 이력 섹션 자동 숨김 및 결과 화면 자동 스크롤.
   - **분석 뷰 인터랙션**: 확대·이동(`zoom.js`) 중 `#xrayBar` 포인터 가로채기 차단, 최근 계측 8건 메타데이터 이력(`history.js`), 보기 설정(`prefs.js`)·테마(`theme.js`, 라이트/다크/시스템) 저장(이미지 픽셀·결과 수치 비저장).
 - **12MP 대용량 성능 최적화**: Worker 오프로드 디코드, 256-bin 1패스 히스토그램 기반 `sensitivityCurve`, `#view` 캔버스 재사용 썸네일 생성, 단계 간 `nextTask()` 이벤트 루프 양보로 메인 스레드 Long Task를 억제합니다.
@@ -76,7 +76,7 @@
 | `app.css` | 1280×720 내부 스크롤·sticky `.actions`, 390px 모바일 대응, `@media print`, 다크 모드 스타일 |
 | `tokens.css` | 색상·타이포그래피·간격·고대비 디자인 토큰 |
 | `config.json` | 기본 설정 및 고정 모델 해시(`9f83663a…`) 핀 정의 |
-| `sw.js` | 빌드 해시(`43ac92333fc5ee5b`) 프리캐시, `?nosw` 바이패스, 구버전 캐시 정리 |
+| `sw.js` | 빌드 해시(`1e641cf5b357470b`) 프리캐시, `?nosw` 바이패스, 구버전 캐시 정리 |
 | `_headers` | Cloudflare Workers 보안 헤더(COOP/COEP/CORP/CSP), `/ort/*` immutable, `/sw.js` no-cache |
 | `manifest.webmanifest` | PWA 매니페스트(앱 이름, 아이콘, `standalone` 표시 모드) |
 | `icon.svg` | 앱 및 PWA 벡터 아이콘 |
