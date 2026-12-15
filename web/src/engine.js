@@ -15,10 +15,13 @@ export async function sha256Hex(buf) {
 export async function fetchWithProgress(url, onProgress = () => {}, fetchImpl = fetch) {
   const res = await fetchImpl(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const total = Number(res.headers.get('content-length')) || 0;
+  const ce = (res.headers?.get?.('content-encoding') || '').trim().toLowerCase();
+  const compressed = ce !== '' && ce !== 'identity';
+  const rawTotal = compressed ? 0 : (Number(res.headers?.get?.('content-length')) || 0);
+  const total = rawTotal > 0 ? rawTotal : 0;
   if (!res.body || !res.body.getReader) {
     const buf = await res.arrayBuffer();
-    onProgress(buf.byteLength, total || buf.byteLength);
+    onProgress(buf.byteLength, total && buf.byteLength <= total ? total : buf.byteLength);
     return buf;
   }
   const reader = res.body.getReader();
@@ -29,7 +32,7 @@ export async function fetchWithProgress(url, onProgress = () => {}, fetchImpl = 
     if (done) break;
     chunks.push(value);
     got += value.byteLength;
-    onProgress(got, total);
+    onProgress(got, total && got <= total ? total : 0);
   }
   const out = new Uint8Array(got);
   let off = 0;
@@ -37,10 +40,16 @@ export async function fetchWithProgress(url, onProgress = () => {}, fetchImpl = 
   return out.buffer;
 }
 
-/** 모델 입력 크기. 고정 [1,3,H,W]면 그대로, 기호 축이면 256. */
+/** 모델 입력 크기. 4차원 NCHW([N, 3, H, W])만 허용하며, 고정 [1,3,H,W]면 그대로, 기호 축이면 256. */
 export function resolveInputHW(meta) {
-  const shape = meta && Array.isArray(meta.shape) ? meta.shape : null;
-  if (!shape || shape.length !== 4) return [UNET_INPUT_SIZE, UNET_INPUT_SIZE];
+  if (!meta || meta.shape === undefined || meta.shape === null) return [UNET_INPUT_SIZE, UNET_INPUT_SIZE];
+  const shape = meta.shape;
+  if (!Array.isArray(shape) || shape.length !== 4) {
+    throw new Error(`예상과 다른 모델 입력 모양(4차원 [N, 3, H, W] 필요): ${JSON.stringify(shape)}`);
+  }
+  if (Number.isInteger(shape[1]) && shape[1] > 0 && shape[1] !== 3) {
+    throw new Error(`예상과 다른 모델 입력 채널(NCHW 3채널 필요): ${JSON.stringify(shape)}`);
+  }
   const dim = (v) => (Number.isInteger(v) && v > 0 ? v : UNET_INPUT_SIZE);
   return [dim(shape[2]), dim(shape[3])];
 }

@@ -122,11 +122,13 @@ async function loadModel() {
     state.engine = await createEngine(cfg, {
       onProgress: (got, total) => {
         const mb = (v) => (v / 1048576).toFixed(1);
-        const pct = total ? ` ${Math.round((got / total) * 100)}%` : '';
+        const known = total > 0 && got <= total;
+        const ratio = known ? Math.min(1, got / total) : null;
+        const pct = ratio !== null ? ` ${Math.round(ratio * 100)}%` : '';
         setBadge('badgeModel', `모델 받는 중${pct}`, 'busy');
-        const text = total ? `측정 모델을 받는 중… ${mb(got)} / ${mb(total)} MB` : `측정 모델을 받는 중… ${mb(got)} MB`;
+        const text = known ? `측정 모델을 받는 중… ${mb(got)} / ${mb(total)} MB` : `측정 모델을 받는 중… ${mb(got)} MB`;
         setStatus(text);
-        setModelBox('loading', text, total ? got / total : 0);
+        setModelBox('loading', text, ratio ?? 0);
       },
     });
   } catch (err) {
