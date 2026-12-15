@@ -56,7 +56,7 @@
           <ul class="keys">
             <li>사진을 창 어디에나 끌어다 놓거나 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣기(여러 장은 최대 50장)</li>
             <li><kbd>1</kbd>~<kbd>4</kbd> 보기 방식 · <kbd>O</kbd> 잎 윤곽선 · <kbd>Space</kbd> 누르는 동안 원본</li>
-            <li><kbd>←</kbd> <kbd>→</kbd> 여러 장·최근 계측 넘기기 · <kbd>P</kbd> 시연 보기(<kbd>Esc</kbd> 닫기)</li>
+            <li><kbd>←</kbd> <kbd>→</kbd> 여러 장·최근 계측 넘기기 · <kbd>Ctrl</kbd>+휠 확대 · <kbd>P</kbd> 시연 보기(<kbd>Esc</kbd> 닫기)</li>
           </ul>
           <h3>기술 정보</h3>
           <p id="engineInfo" class="mono">-</p>
@@ -78,8 +78,8 @@
       <span class="infobar-more">자세히</span>
     </summary>
     <div class="infobar-body">
-      <p><strong>진단 도구가 아닙니다.</strong> 토마토 잎 한 장의 사진에서 병반처럼 보이는 영역이 잎 면적의 몇 %인지 재서 기록하는 측정 도구입니다. 병명을 알려 주거나 방제 방법을 권하지 않습니다. 병이 의심되면 농업기술센터 등 전문가에게 확인하세요.</p>
-      <p id="qcNote">사진 품질 점검 9종(초점, 노출, 색, 반사광, 잎 수, 배경, 가장자리, 구간 경계, 게이트)은 Rust 코어를 불러왔을 때만 계산합니다.</p>
+      <p><strong>진단 도구가 아닙니다.</strong> 병반 면적(%)만 측정하며, 병명을 알려 주거나 방제 방법을 권하지 않습니다.</p>
+      <p id="qcNote">사진 품질 점검 9종은 Rust 코어를 불러왔을 때 함께 계산합니다.</p>
       <p>사진은 이 기기 안에서만 처리하며 서버로 보내지 않습니다.</p>
     </div>
   </details>
@@ -118,7 +118,7 @@
           </div>
           <label class="opacity">진하기 <input id="alpha" type="range" min="0" max="100" value="60" aria-label="병반 칠하기 진하기"></label>
           <label class="toggle"><input id="outline" type="checkbox" checked><span>잎 윤곽선</span></label>
-          <div class="zoom" role="group" aria-label="확대">
+          <div class="zoom" role="group" aria-label="확대" title="Ctrl + 마우스 휠로 확대·축소">
             <button id="zoomOut" class="icon-btn" type="button" aria-label="축소">−</button>
             <span id="zoomVal" class="num">100%</span>
             <button id="zoomIn" class="icon-btn" type="button" aria-label="확대">+</button>
@@ -236,12 +236,12 @@
 
       <p class="fine">면적 구간 G0~G4는 기록용 구간이며 병의 심각도 판정이 아닙니다.</p>
     </section>
-
-    <section class="panel history-wrap" id="historyPanel" aria-label="최근 계측">
-      <h3 class="history-head" title="이 창을 닫으면 사라집니다">최근 계측</h3>
-      <ol class="history" id="history"><li class="history-empty">아직 없습니다</li></ol>
-    </section>
   </main>
+
+  <section class="panel history-wrap" id="historyPanel" aria-label="최근 계측">
+    <h3 class="history-head" title="이 창을 닫으면 사라집니다">최근 계측</h3>
+    <ol class="history" id="history"><li class="history-empty">아직 없습니다</li></ol>
+  </section>
 
   <section class="panel batch" id="batch" aria-label="여러 장 계측" hidden>
     <div class="batch-head">

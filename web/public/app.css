@@ -85,13 +85,12 @@ h2, h3 { margin: 0; }
 /* 3단 워크스테이션: ① 입력 → ② 분석 뷰 → ③ 결과. 넓은 화면 3열, 중간 2열(입력은 위 가로줄), 좁으면 1열 */
 .workbench {
   max-width: var(--page-max); margin: 0 auto; padding: var(--sp-3) var(--sp-4);
-  display: grid; grid-template-columns: 190px minmax(0, 1fr) 372px; grid-template-areas: "input stage result" "history history history";
+  display: grid; grid-template-columns: 190px minmax(0, 1fr) 372px; grid-template-areas: "input stage result";
   gap: 16px; align-items: start;
 }
 .inputs { grid-area: input; }
 .stage-panel { grid-area: stage; }
 #result { grid-area: result; }
-.history-wrap { grid-area: history; }
 .panel {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
 }
@@ -233,7 +232,10 @@ body.dragging .stage { outline: 2px dashed var(--g-400); outline-offset: -8px; }
 .actions .btn { justify-content: center; }
 .fine { margin: 0; font-size: 12px; color: var(--text-3); line-height: 1.5; }
 
-.history-wrap { grid-area: history; padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.history-wrap {
+  margin: 0 max(16px, calc((100% - var(--page-max)) / 2 + 16px)) var(--sp-4);
+  padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0;
+}
 .history-wrap:has(.history-empty) { display: none; }
 .history-head { font-size: 13px; color: var(--text-2); }
 .history { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
@@ -250,9 +252,9 @@ body.dragging .stage { outline: 2px dashed var(--g-400); outline-offset: -8px; }
 /* 넓은 화면: 결과 칸이 길어 아래로 내려도 입력·분석 뷰가 화면에 남게(왼쪽 2/3 빈칸 방지).
    사진은 화면 높이에 맞춰 줄여 분석 뷰 전체가 한 화면에 들어오게 한다(--ar = 가로/세로, main.js가 넣음). */
 @media (min-width: 961px) {
-  .stage-panel { position: sticky; top: calc(56px + var(--sp-3)); max-height: calc(100vh - 56px - 2 * var(--sp-3)); overflow-y: auto; }
+  .stage-panel { position: sticky; top: calc(56px + var(--sp-3)); }
   .stage { flex: none; }
-  .stage-view { max-width: calc(max(380px, 100vh - 200px) * var(--ar, 1.333)); margin: 0 auto; }
+  .stage-view { max-width: calc(max(300px, 100vh - 240px) * var(--ar, 1.333)); margin: 0 auto; }
 }
 @media (min-width: 1200px) {
   .inputs { position: sticky; top: calc(56px + var(--sp-3)); }
@@ -260,10 +262,10 @@ body.dragging .stage { outline: 2px dashed var(--g-400); outline-offset: -8px; }
 
 /* 반응형 */
 @media (max-width: 1199px) {
-  .workbench { grid-template-columns: minmax(0, 1fr) 372px; grid-template-areas: "input input" "stage result" "history history"; }
+  .workbench { grid-template-columns: minmax(0, 1fr) 372px; grid-template-areas: "input input" "stage result"; }
 }
 @media (max-width: 960px) {
-  .workbench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "input" "stage" "result" "history"; }
+  .workbench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "input" "stage" "result"; }
   .inputs { flex-direction: column; align-items: stretch; }
   .inputs .model-box { flex: none; }
   .inputs .input-btns .btn { flex: 1 1 auto; height: var(--touch-h); }
@@ -277,6 +279,7 @@ body.dragging .stage { outline: 2px dashed var(--g-400); outline-offset: -8px; }
   .appbar { height: 52px; padding: 0 12px; }
   .badge { padding: 0 8px; }
   .infobar, .workbench { padding-left: 12px; padding-right: 12px; }
+  .history-wrap { margin-left: 12px; margin-right: 12px; }
   .infobar code, .infobar-more { display: none; }
   .stage { min-height: 300px; }
   .toolbar-group:first-child { width: 100%; }
