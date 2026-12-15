@@ -93,8 +93,8 @@ async function init() {
   state.backend = backend;
   if (fallbackReason) $('backendNote').textContent = `Rust 후처리를 불러오지 못해 JS 후처리를 씁니다 (${fallbackReason}).`;
   $('qcNote').textContent = backend.qcAvailable
-    ? '사진 품질 점검 9종(초점, 노출, 색, 반사광, 잎 수, 배경, 가장자리, 구간 경계, 게이트)을 함께 계산합니다. 점검은 촬영 품질만 보며 잎 상태를 판정하지 않습니다.'
-    : '지금은 사진 품질 점검 9종을 계산하지 않습니다(Rust 코어 없음). 흐리거나 반사가 심한 사진에서도 경고 없이 값이 나오므로 내보낸 기록은 정본으로 쓰지 마세요.';
+    ? '사진 품질 점검 9종(초점·노출·반사광·잎 잘림 등)은 촬영 품질만 확인합니다.'
+    : 'Rust 코어 미연결로 사진 품질 점검 9종은 꺼져 있습니다(내보낸 기록은 정본으로 쓰지 마세요).';
 
   state.cfg = cfg;
   await loadModel();
@@ -636,7 +636,7 @@ function wireZoom() {
   $('zoomOut').addEventListener('click', () => zoomBy(1 / 1.5));
   $('zoomFit').addEventListener('click', resetZoom);
   drop.addEventListener('wheel', (ev) => {
-    if (!state.last) return;
+    if (!state.last || (!ev.ctrlKey && !ev.metaKey)) return;
     ev.preventDefault();
     const r = drop.getBoundingClientRect();
     zoomBy(ev.deltaY < 0 ? 1.2 : 1 / 1.2, ev.clientX - r.left, ev.clientY - r.top);

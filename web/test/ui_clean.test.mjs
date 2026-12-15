@@ -64,3 +64,14 @@ test('shortcuts, global drop/paste and print keep-all are wired', () => {
   assert.match(css, /\.report \{ word-break: keep-all;/);
   assert.match(css, /\.rep-cols div \{ display: grid; grid-template-columns: 23mm minmax\(0, 1fr\)/);
 });
+
+test('history panel sits outside sticky workbench and wheel zoom requires Ctrl/Meta', () => {
+  const html = read('../public/index.html');
+  const mainEnd = html.indexOf('</main>');
+  const historyIdx = html.indexOf('id="historyPanel"');
+  assert.ok(mainEnd > 0 && historyIdx > mainEnd, '최근 계측 패널은 </main> 뒤에 위치해야 sticky 패널과 겹치지 않는다');
+  const css = read('../public/app.css');
+  assert.doesNotMatch(css, /"history history history"/);
+  const main = read('../src/main.js');
+  assert.match(main, /if \(!state\.last \|\| \(!ev\.ctrlKey && !ev\.metaKey\)\) return;/);
+});
