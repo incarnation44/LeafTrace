@@ -2,7 +2,7 @@
 
 - 작성일: 2026-12-04
 - 대상 파일: `tools/phase4/train_unet_kaggle.py`, `tools/phase4/eval_unet_gates.py`, `tests/test_phase4_unet.py`
-- 근거 문서: `docs/DECISIONS/ADR-006-phase4-unet-v1-results-and-diagnosis.md` §4(P1·P2), `docs/evidence/phase4/2026-12-04_exp_a1_a3/a1_a2_report.md` §1.8(A1 설계안)
+- 근거 문서: `docs/DECISIONS/ADR-006-phase4-initial-unet-results-and-diagnosis.md` §4(P1·P2), `docs/evidence/phase4/2026-12-04_exp_a1_a3/a1_a2_report.md` §1.8(A1 설계안)
 - 이 문서는 코드 변경 기록이다. GPU 학습은 아직 돌리지 않았다. 재학습 결과는 아래 절차대로 돌린 뒤 따로 기록한다.
 
 ## 1. 요약
