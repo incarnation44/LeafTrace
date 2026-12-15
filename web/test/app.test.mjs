@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeRgb } from '../src/analyze.js';
 import { pickThreads, resolveConfig, sameOriginUrl } from '../src/config.js';
-import { resolveInputHW } from '../src/engine.js';
+import { fetchWithProgress, resolveInputHW } from '../src/engine.js';
 import { renderOverlay } from '../src/overlay.js';
 import { createJsBackend, isBackend, loadPostprocessBackend } from '../src/postprocess.js';
 import { buildRecord, summaryText } from '../src/record.js';
@@ -34,7 +34,40 @@ test('threads fall back to 1 without isolation', () => {
 test('input size comes from fixed model metadata', () => {
   assert.deepEqual(resolveInputHW({ shape: [1, 3, 384, 384] }), [384, 384]);
   assert.deepEqual(resolveInputHW({ shape: [1, 3, 'height', 'width'] }), [256, 256]);
+  assert.deepEqual(resolveInputHW({ shape: [1, 'c', 256, 256] }), [256, 256]);
   assert.deepEqual(resolveInputHW(undefined), [256, 256]);
+  assert.throws(() => resolveInputHW({ shape: [1, 256, 256, 3] }), /NCHW 3채널/);
+  assert.throws(() => resolveInputHW({ shape: [1, 3, 256] }), /4차원/);
+});
+
+test('fetchWithProgress ignores compressed content-length and caps unknown totals', async () => {
+  const makeStreamRes = (headersObj, chunks) => {
+    let i = 0;
+    return {
+      ok: true,
+      headers: { get: (k) => headersObj[k.toLowerCase()] ?? null },
+      body: {
+        getReader: () => ({
+          read: async () => (i < chunks.length ? { done: false, value: new Uint8Array(chunks[i++]) } : { done: true }),
+        }),
+      },
+    };
+  };
+
+  const p1 = [];
+  const b1 = await fetchWithProgress('x', (g, t) => p1.push([g, t]), async () => makeStreamRes({ 'content-length': '6' }, [2, 4]));
+  assert.equal(b1.byteLength, 6);
+  assert.deepEqual(p1, [[2, 6], [6, 6]]);
+
+  const p2 = [];
+  const b2 = await fetchWithProgress('x', (g, t) => p2.push([g, t]), async () => makeStreamRes({ 'content-encoding': 'br', 'content-length': '4' }, [3, 3]));
+  assert.equal(b2.byteLength, 6);
+  assert.deepEqual(p2, [[3, 0], [6, 0]]);
+
+  const p3 = [];
+  const b3 = await fetchWithProgress('x', (g, t) => p3.push([g, t]), async () => makeStreamRes({ 'content-length': '4' }, [3, 3]));
+  assert.equal(b3.byteLength, 6);
+  assert.deepEqual(p3, [[3, 4], [6, 0]]);
 });
 
 test('wasm backend falls back to js with a reason', async () => {
