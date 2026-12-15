@@ -92,7 +92,7 @@ test('index.html, sw.js, app.css, and main.js keep SW banner, layout fixes, mode
   assert.match(html, /id="swReload"/);
   assert.match(html, /id="triage"/);
   assert.match(html, /16c7e39e/);
-  assert.doesNotMatch(html, /DINOv2/);
+  assert.match(html, /MobileNetV3-Small/);
   assert.doesNotMatch(html, /https?:\/\//);
 
   const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');

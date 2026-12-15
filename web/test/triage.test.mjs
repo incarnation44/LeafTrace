@@ -45,7 +45,7 @@ test('counts, filters and wording', () => {
 });
 
 test('thresholds match the fitted evidence file', () => {
-  const fit = JSON.parse(readFileSync(new URL('../../docs/evidence/v2/2026-12-10_phase1/triage_fit.json', import.meta.url), 'utf8'));
+  const fit = JSON.parse(readFileSync(new URL('../../docs/evidence/phase5/2026-12-10_c3_triage_fit.json', import.meta.url), 'utf8'));
   assert.equal(fit.chosen.maxRangePp, TRIAGE_RULES.maxRangePp);
   assert.equal(fit.chosen.minConfidence, TRIAGE_RULES.minConfidence);
 });

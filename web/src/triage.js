@@ -1,6 +1,6 @@
 // 여러 장 계측 3단 자동 분류(Smart Triage). 새 모델 없이 기존 신호(QC, 병반 비율 범위, 평균 확신도)만 쓴다.
 // auto = 자동 확정, review = 검토 필요, retake = 재촬영 권고. 잎 상태를 판정하지 않고 촬영·계측 품질만 나눈다.
-// 임계값은 C3 5겹 OOF 95장으로 정했다(docs/evidence/v2/2026-12-10_phase1/triage_fit.json). 잠정값이다.
+// 임계값은 C3 5겹 OOF 95장으로 정했다(docs/evidence/phase5/2026-12-10_c3_triage_fit.json). 잠정값이다.
 
 export const TRIAGE_RULES = Object.freeze({
   version: 'triage_v0_c3oof95',

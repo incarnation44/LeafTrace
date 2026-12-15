@@ -27,7 +27,7 @@ Stages (``--mode``):
   FLOPs, ONNX size, ORT parity and CPU latency at 256); no data needed.
 
 Backbones: ``--backbone`` picks a preset from :data:`BACKBONE_PRESETS`
-(default ``b1`` = the v1/B1 U-Net + MobileNetV3-Small). ``--arch`` and
+(default ``b1`` = the baseline U-Net + MobileNetV3-Small). ``--arch`` and
 ``--encoder`` override the preset. Checkpoints record ``arch``/``encoder`` and
 ``export``/``--resume`` rebuild the model from them.
 
@@ -105,7 +105,7 @@ DEFAULT_BATCH_SIZE = 16
 DEFAULT_PATIENCE = 10
 DEFAULT_LR = 3e-4
 GATE_B_SAMPLES = 32
-# v1 used 120 steps (30 passes over 32 samples at batch 8) and missed the
+# The earlier baseline used 120 steps (30 passes over 32 samples at batch 8) and missed the
 # 0.85 Dice / 0.1 loss bar twice (0.755/0.148, 0.748/0.152). 200 steps gives
 # 50 passes; the thresholds themselves are unchanged.
 GATE_B_STEPS_V1 = 120
@@ -667,7 +667,7 @@ def args_backbone(args: argparse.Namespace) -> tuple[str, str]:
 
 
 def encoder_weights_value(encoder: str, pretrained: bool) -> object:
-    """smp ``encoder_weights``: ``True`` for timm ``tu-`` encoders (v1 setting),
+    """smp ``encoder_weights``: ``True`` for timm ``tu-`` encoders (baseline setting),
     ``"imagenet"`` for smp's own encoders such as ``mit_b0``."""
     if not pretrained:
         return None
@@ -680,7 +680,7 @@ def build_model(
     arch: str = DEFAULT_ARCH,
     encoder: str = ENCODER_NAME,
 ) -> object:
-    """Create the 3-class segmentation model (default: v1/B1 U-Net + MobileNetV3-Small)."""
+    """Create the 3-class segmentation model (default: baseline U-Net + MobileNetV3-Small)."""
     smp = _smp()
     if arch not in ARCH_CLASSES:
         raise ValueError(f"unknown arch {arch!r}; choose from {sorted(ARCH_CLASSES)}")

@@ -5,8 +5,8 @@
 > 이 애플리케이션은 정량 측정·기록 목적의 비진단 도구이며, 병명을 알려 주거나 방제 방법을 권하지 않습니다. 모든 이미지 디코드와 신경망 추론은 브라우저 내부에서만 실행되며 외부 서버로 사진을 전송하지 않습니다.
 
 - **프로덕션 주소**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev)
-- **배포 버전 ID**: (v1 전환 배포 후 갱신)
-- **고정 모델 해시**: v1 C3 U-Net ONNX `16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149` (14.4 MB급, 256×256 입력 3클래스)
+- **배포 버전 ID**: `7de2e8d9-e53d-42a8-aacf-ab4655362b74` (Cloudflare Workers 정적 자산)
+- **고정 모델 해시**: C3 U-Net ONNX `16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149` (14.4 MB, 256×256 입력 3클래스)
 - **고정 WASM 코어 해시**: `lt_core.wasm` `ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046`
 - **서비스 워커 캐시 버전**: `1e641cf5b357470b`
 
@@ -72,7 +72,7 @@
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` | 3단 워크스테이션 마크업, `#swUpdate` 배너, `#helpPop` DINOv2 고지, 인쇄 컨테이너 |
+| `index.html` | 3단 워크스테이션 마크업, `#swUpdate` 배너, `#helpPop` 모델 고지, 인쇄 컨테이너 |
 | `app.css` | 1280×720 내부 스크롤·sticky `.actions`, 390px 모바일 대응, `@media print`, 다크 모드 스타일 |
 | `tokens.css` | 색상·타이포그래피·간격·고대비 디자인 토큰 |
 | `config.json` | 기본 설정 및 고정 모델 해시(`16c7e39e…`) 핀 정의 |
@@ -111,7 +111,7 @@
 Set-Location web
 npm ci
 
-# 프로덕션 번들 빌드 (고정 모델 v1 C3 16c7e39e + Rust WASM 코어 ada2db75)
+# 프로덕션 번들 빌드 (고정 모델 C3 16c7e39e + Rust WASM 코어 ada2db75)
 node scripts/build.mjs --model <leaftrace_unet.onnx 경로> --wasm <lt_core.wasm 경로>
 # 실험 모델 테스트 시 --allow-other-model 추가
 

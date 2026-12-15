@@ -305,7 +305,7 @@ def resolve_unet_input_hw(
     Symbolic axes (``'height'``/``'width'`` or ``None`` from a dynamic-H/W
     export) take ``input_size`` (default ``UNET_INPUT_SIZE``), which must be
     a multiple of ``UNET_SIZE_MULTIPLE``. Sessions without shape metadata keep
-    the v1 256x256 behaviour.
+    the default 256x256 behaviour.
     """
     if input_size is not None:
         requested = int(input_size)
@@ -491,7 +491,7 @@ class UnetOnnxRunner:
             "intra_op_num_threads": self.intra_op_num_threads,
         }
         if self.input_hw != (UNET_INPUT_SIZE, UNET_INPUT_SIZE):
-            # Only non-default (384/512/dynamic) models add this key, so v1 256
+            # Only non-default (384/512/dynamic) models add this key, so default 256
             # records keep their exact extra_json layout.
             extra["unet_input_hw"] = [self.input_hw[0], self.input_hw[1]]
 

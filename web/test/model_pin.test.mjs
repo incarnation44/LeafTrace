@@ -1,4 +1,4 @@
-// 배포 모델 고정(ADR-015, ADR-019): config.json 해시와 build.mjs 확인
+// 배포 모델 고정(ADR-015): config.json 해시와 build.mjs 확인
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -11,7 +11,7 @@ export const DEPLOY_MODEL_SHA256 = '16c7e39e334a32762bac692ce207ed81237a872d9a76
 const build = fileURLToPath(new URL('../scripts/build.mjs', import.meta.url));
 const ortReady = existsSync(fileURLToPath(new URL('../node_modules/onnxruntime-web/package.json', import.meta.url)));
 
-test('public config pins the deployed web model (v1 C3, ADR-015)', () => {
+test('public config pins the deployed web model (C3, ADR-015)', () => {
   const cfg = JSON.parse(readFileSync(new URL('../public/config.json', import.meta.url), 'utf8'));
   assert.equal(cfg.modelSha256, DEPLOY_MODEL_SHA256);
   const adr = readFileSync(new URL('../../docs/DECISIONS/ADR-015-web-model-c3.md', import.meta.url), 'utf8');

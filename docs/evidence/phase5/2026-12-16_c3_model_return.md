@@ -1,0 +1,12 @@
+# 2026-12-16 C3 웹 모델 복귀 기록
+
+- 배포 모델: C3 U-Net ONNX `16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149`
+- 구조/입력: U-Net + MobileNetV3-Small, 256×256, 3클래스
+- WASM 코어: `ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046`
+- 서비스 워커 버전: `dd3ebe0830ed8571`
+- Cloudflare 배포 버전: `7de2e8d9-e53d-42a8-aacf-ab4655362b74`
+- 모델 근거: ADR-014, ADR-015
+- 5겹 교차검증(95장): 병반 Dice 0.631, MAE 4.00pp, 건강 과검 최대 1/48
+- DS-17 val: 병반 Dice 0.626, MAE 3.50pp
+- 검증: web lint 0건, npm test 82 통과·1 건너뜀, e2e 온라인/오프라인/3장 배치 완료
+- 이전 모델 기록 백업: `C:/LeafTrace_work/backups/v2_before_v1_2026-12-16/`

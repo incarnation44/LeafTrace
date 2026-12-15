@@ -4,7 +4,7 @@
 - 상태: 결과 기록 완료. §7의 다음 단계는 사용자 결정 대기.
 - 근거 폴더: `docs/evidence/phase4/2026-12-04_unet_b1/` (보고서 원본 복사본, 체크섬 포함)
 - 모델 파일(git 밖, `*.onnx`·`*.pt`는 `.gitignore` 대상): `D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/`. Kaggle 노트북 `berber44/notebook787582fd07` Version #1 Output에도 남아 있다.
-- 이전 기록: ADR-006(v1 결과·진단), `docs/evidence/phase4/2026-12-04_b1_prep/b1_ds18_report.md`(B1 꾸러미), `docs/evidence/phase4/2026-12-04_exp_a1_a3/`(A1~A3 실험)
+- 이전 기록: ADR-006(초기 U-Net 결과·진단), `docs/evidence/phase4/2026-12-04_b1_prep/b1_ds18_report.md`(B1 꾸러미), `docs/evidence/phase4/2026-12-04_exp_a1_a3/`(A1~A3 실험)
 - 관련 코드: `tools/phase4/build_ds18_package.py`, `tools/phase4/train_unet_kaggle.py`, `tools/phase4/eval_unet_gates.py`
 
 ## 1. 한 줄 결론
@@ -26,7 +26,7 @@ B1(합성 병반의 황록색 테를 병반으로 라벨링 + 합성 병반 색�
 | 내려받기 | `D:/LeafTrace_work/phase4/kaggle_out_b1/` (산출물 + 실행 로그 `notebook787582fd07.log`) |
 | 로컬 평가 | `eval_unet_gates.py gate-c`를 두 ONNX에 각각 실행 (학원 PC, CPU) → `D:/LeafTrace_work/phase4/b1/` |
 
-무결성: 두 ONNX의 SHA-256이 각자의 `MODEL_MANIFEST*.json`과 같고, 게이트 C 보고서에도 `manifest sha256 matches model: True`로 남았다. smoke ONNX(`fcc557eb…a7d792`)는 v1 smoke와 바이트까지 같다.
+무결성: 두 ONNX의 SHA-256이 각자의 `MODEL_MANIFEST*.json`과 같고, 게이트 C 보고서에도 `manifest sha256 matches model: True`로 남았다. smoke ONNX(`fcc557eb…a7d792`)는 초기 smoke와 바이트까지 같다.
 
 ## 3. 결과
 
@@ -51,12 +51,12 @@ B1(합성 병반의 황록색 테를 병반으로 라벨링 + 합성 병반 색�
 | 전체 devval 병반 Dice (합성 위주, n=258) | 0.8356 | **0.8707** |
 | devval 건강 과검률 (n=51) | 0.0196 (1장) | 0.0 |
 
-- 선택 기준을 바꾸지 않았다면(v1 방식) 에폭 34가 뽑혔을 것이다. 학습 중 최고 기록이 6번 바뀌었다(`n_replacements: 6`).
+- 선택 기준을 바꾸지 않았다면(이전 방식) 에폭 34가 뽑혔을 것이다. 학습 중 최고 기록이 6번 바뀌었다(`n_replacements: 6`).
 - 에폭 14의 devval 건강 과검 1/51은 상한 `0.05` 안이다.
 
 ### 3-2. 원인 분리 (DS-17 val 20장 + 건강 잎 100장, `local/`)
 
-같은 val로 v1, B1 에폭 34, B1 에폭 14를 비교했다. 신뢰구간은 모두 게이트 C 보고서의 paired cluster bootstrap 값이다.
+같은 val로 초기 U-Net, B1 에폭 34, B1 에폭 14를 비교했다. 신뢰구간은 모두 게이트 C 보고서의 paired cluster bootstrap 값이다.
 
 | 단계 | 바뀐 것 | 병반 Dice (95% CI) | 직전 대비 | 비율 MAE pp (95% CI) | CCC | 잎 Dice | 건강 과검 (95% CI 상한) | 경고 플래그 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
