@@ -5,10 +5,10 @@
 > 이 애플리케이션은 정량 측정·기록 목적의 비진단 도구이며, 병명을 알려 주거나 방제 방법을 권하지 않습니다. 모든 이미지 디코드와 신경망 추론은 브라우저 내부에서만 실행되며 외부 서버로 사진을 전송하지 않습니다.
 
 - **프로덕션 주소**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev)
-- **배포 버전 ID**: `157f543f-d0c9-4e49-b7ad-9b6d11bffbf0` (Cloudflare Workers 정적 자산)
+- **배포 버전 ID**: `3a9bfffa-bbc2-456f-a773-6f99512d911a` (Cloudflare Workers 정적 자산)
 - **고정 모델 해시**: v2 학생 U-Net ONNX `9f83663a10dc669bb33d825054b97c00b8692f7b32a3cb71f505191b62165262` (14.4 MB, 256×256 입력 3클래스)
 - **고정 WASM 코어 해시**: `lt_core.wasm` `ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046`
-- **서비스 워커 캐시 버전**: `439a7d4afb33b83f`
+- **서비스 워커 캐시 버전**: `43ac92333fc5ee5b`
 
 ---
 
@@ -76,7 +76,7 @@
 | `app.css` | 1280×720 내부 스크롤·sticky `.actions`, 390px 모바일 대응, `@media print`, 다크 모드 스타일 |
 | `tokens.css` | 색상·타이포그래피·간격·고대비 디자인 토큰 |
 | `config.json` | 기본 설정 및 고정 모델 해시(`9f83663a…`) 핀 정의 |
-| `sw.js` | 빌드 해시(`439a7d4afb33b83f`) 프리캐시, `?nosw` 바이패스, 구버전 캐시 정리 |
+| `sw.js` | 빌드 해시(`43ac92333fc5ee5b`) 프리캐시, `?nosw` 바이패스, 구버전 캐시 정리 |
 | `_headers` | Cloudflare Workers 보안 헤더(COOP/COEP/CORP/CSP), `/ort/*` immutable, `/sw.js` no-cache |
 | `manifest.webmanifest` | PWA 매니페스트(앱 이름, 아이콘, `standalone` 표시 모드) |
 | `icon.svg` | 앱 및 PWA 벡터 아이콘 |
