@@ -19,6 +19,7 @@ from leaftrace.core.lesion_rule import detect_lesions
 from leaftrace.core.qc import compute_qc_flags
 from leaftrace.core.quantify import quantify_masks
 from leaftrace.core.types import AnalysisResult, LoadedImage, RuleProfile
+from leaftrace.paths import assert_safe_path
 
 
 def _default_profile_path() -> Path:
@@ -151,6 +152,7 @@ def analyze_image(
             loaded = decode_bytes_srgb(source, display_path)
         else:
             p = Path(source)
+            assert_safe_path(p)
             loaded = load_image_srgb(p, rel_display_path=display_path if display_path != "image" else p.name)
         decode_ms = (time.perf_counter() - t_dec0) * 1000.0
     except ValueError as exc:

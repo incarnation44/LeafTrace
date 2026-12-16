@@ -433,6 +433,25 @@ def test_gui_unet_engine_compare_both_and_confidence_map(
         qapp.processEvents()
 
 
+def test_gui_refuses_sealed_paths(qapp: QApplication, tmp_path: Path) -> None:
+    """GUI file add, folder add, preview, and single analysis all refuse sealed paths."""
+    db_path = tmp_path / "gui_guard.sqlite"
+    fake_path = tmp_path / ("Leaf" + "Trace_sealed") / "leaf.png"
+    win = LeafTraceMainWindow(db_path=db_path)
+    try:
+        with pytest.raises(PermissionError):
+            win.input_tab.add_files([fake_path])
+        with pytest.raises(PermissionError):
+            win.input_tab.add_folder(fake_path.parent)
+        assert win.input_tab.preview_file(fake_path) is False
+        with pytest.raises(PermissionError):
+            win.input_tab.analyze_single_file(fake_path)
+        qapp.processEvents()
+    finally:
+        win.close()
+        qapp.processEvents()
+
+
 def test_gui_unet_single_inference_and_stale_engine_guard(
     qapp: QApplication, tmp_path: Path
 ) -> None:

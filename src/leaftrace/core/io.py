@@ -10,6 +10,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from leaftrace.constants import MAX_LONG_SIDE_PX, MIN_SHORT_SIDE_PX
 from leaftrace.core.types import LoadedImage
+from leaftrace.paths import assert_safe_path
 
 if TYPE_CHECKING:
     import numpy as np
@@ -77,6 +78,7 @@ def decode_bytes_srgb(raw: bytes, display_path: str) -> LoadedImage:
 
 def load_image_srgb(path: str | Path, rel_display_path: str | None = None) -> LoadedImage:
     """Read an image file (including Unicode paths on Windows) and decode to sRGB uint8."""
+    assert_safe_path(path)
     file_path = Path(path)
     try:
         raw = file_path.read_bytes()
