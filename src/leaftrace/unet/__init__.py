@@ -1,4 +1,4 @@
-"""Phase 4 U-Net inference package (local CPU ONNX Runtime engine)."""
+"""U-Net inference package (local CPU ONNX Runtime engine)."""
 from __future__ import annotations
 
 from leaftrace.unet.ort_runner import (

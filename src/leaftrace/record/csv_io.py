@@ -39,9 +39,13 @@ def write_csv(
     csv_path: str | Path,
     rows: Iterable[Mapping[str, object]],
     *,
-    spreadsheet_safe: bool = False,
+    spreadsheet_safe: bool = True,
 ) -> int:
-    """Validate and write 32-column records to a BOM-free UTF-8 CSV file."""
+    """Validate and write 32-column records to a BOM-free UTF-8 CSV file.
+
+    ``spreadsheet_safe`` defaults to True so cells beginning with =, +, - or @ are
+    neutralised with a leading apostrophe unless the caller explicitly opts out.
+    """
     validated = [validate_record(row) for row in rows]
     path = Path(csv_path)
     path.parent.mkdir(parents=True, exist_ok=True)

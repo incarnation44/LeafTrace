@@ -1407,11 +1407,6 @@ def export_onnx(
     return out_path
 
 
-def onnx_input_shape(model_path: Path) -> list[object]:
-    """Declared ``input`` shape of an exported model as ORT reports it."""
-    return list(_ort_session(model_path).get_inputs()[0].shape)
-
-
 def _ort_session(model_path: Path, threads: int | None = None) -> object:
     import onnxruntime as ort
 

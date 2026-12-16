@@ -51,7 +51,7 @@
 | `engine.js` | `onnxruntime-web` WASM 세션 초기화, 모델 SHA-256 검증 및 추론 실행 |
 | `gate.js` | 추론 후 안전 게이트 인터페이스 및 기본 통과 어댑터 |
 | `gauge.js` | 면적 구간(`G0`~`G4`) 선형 게이지 좌표 계산 |
-| `history.js` | 최근 계측 최대 8건 목록 관리(썸네일·메타데이터·수치만 보관) |
+| `history.js` | 최근 계측 최대 8건을 세션 메모리에 유지(썸네일·메타데이터·수치·작업 RGB·마스크; `localStorage`에는 RGB 미저장) |
 | `image.js` | EXIF 방향 반영 sRGB 8비트 디코드(`colorSpaceConversion: 'none'`) |
 | `main.js` | DOM 이벤트 바인딩, `swUpdate` 배너·`?nosw` 제어, PNG 저장, 12MP 양보 스케줄링 |
 | `overlay.js` | 잎·병반·X-Ray 확률 히트맵 오버레이 RGBA 버퍼 생성 |

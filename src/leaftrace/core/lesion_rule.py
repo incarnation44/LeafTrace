@@ -1,4 +1,4 @@
-"""Rule-based lesion detection using calibrated Lab Mahalanobis distance and Otsu eta gate."""
+"""Rule-based lesion detection using calibrated Lab color gates (hue hysteresis or Mahalanobis distance) and Otsu eta gate."""
 from __future__ import annotations
 
 import cv2

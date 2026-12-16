@@ -1,4 +1,4 @@
-"""LeafTrace Phase 3 evaluation toolkit."""
+"""LeafTrace evaluation toolkit."""
 from __future__ import annotations
 
 from leaftrace.evalkit.baselines import (

@@ -1024,7 +1024,7 @@ class AnalysisTab(QWidget):
             self._reanalyze_all()
 
     def set_unet_model(self, model_path: str | Path) -> str:
-        """Load a Phase 4 ONNX model into UnetOnnxRunner and return its SHA-256."""
+        """Load a U-Net ONNX model into UnetOnnxRunner and return its SHA-256."""
         from leaftrace.unet.ort_runner import UnetOnnxRunner
 
         path = Path(model_path)
@@ -1041,7 +1041,7 @@ class AnalysisTab(QWidget):
         )
         file_name, _ = QFileDialog.getOpenFileName(
             self,
-            "Phase 4 U-Net ONNX 모델 선택",
+            "U-Net ONNX 모델 선택",
             start_dir,
             "ONNX Models (*.onnx);;All Files (*)",
         )
@@ -1141,7 +1141,7 @@ class AnalysisTab(QWidget):
             if resolved is None or not resolved.is_file():
                 raise FileNotFoundError(
                     "U-Net ONNX 모델 파일이 없습니다. "
-                    "Phase 4 학습 후 상단 [U-Net 모델(.onnx)...] 버튼에서 모델을 선택해 주세요."
+                    "상단 [U-Net 모델(.onnx)...] 버튼에서 모델을 선택해 주세요."
                 )
             self.set_unet_model(resolved)
             runner = self._unet_runner
@@ -1507,7 +1507,7 @@ class AnalysisTab(QWidget):
             else:
                 self._show_notice(
                     "U-Net ONNX 모델 파일이 없습니다. "
-                    "Phase 4 학습 산출물(.onnx)을 상단 [U-Net 모델(.onnx)...] 버튼에서 선택해 주세요.",
+                    "상단 [U-Net 모델(.onnx)...] 버튼에서 모델을 선택해 주세요.",
                     is_warning=True,
                 )
                 return
@@ -1987,7 +1987,7 @@ class EnvironmentTab(QWidget):
         elif self._active_engine == "python_rule":
             self.lbl_model_sha.setText("None (규칙 엔진 / 모델 미로드)")
         else:
-            self.lbl_model_sha.setText("None (Phase 4 .onnx 모델 미선택)")
+            self.lbl_model_sha.setText("None (U-Net .onnx 모델 미선택)")
 
     @Slot()
     def run_self_check(self) -> DS11CheckSummary:

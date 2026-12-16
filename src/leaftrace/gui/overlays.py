@@ -305,7 +305,7 @@ def render_confidence_map(
 
 
 def resolve_default_unet_model(explicit_path: str | Path | None = None) -> Path | None:
-    """Return an explicit ONNX path or the first existing default Phase 4 model path."""
+    """Return an explicit ONNX path or the first existing default U-Net model path."""
     if explicit_path is not None:
         return Path(explicit_path)
     for candidate in DEFAULT_UNET_MODEL_CANDIDATES:
@@ -403,7 +403,7 @@ def build_engine_runner(
     model_path: str | Path | None = None,
     unet_runner: object | None = None,
 ) -> EngineRunner:
-    """Return an engine runner callable for python_rule or Phase 4 python_unet."""
+    """Return an engine runner callable for python_rule or python_unet."""
     if engine_name == "python_rule":
 
         def _run_rule(rgb: np.ndarray, **kwargs: object) -> tuple[AnalysisResult, MaskTriplet]:
@@ -421,7 +421,7 @@ def build_engine_runner(
                 )
                 raise FileNotFoundError(
                     "U-Net ONNX 모델 파일을 찾을 수 없습니다 "
-                    f"(Phase 4 학습 후 .onnx 선택 필요, 기본 경로: {target_hint})."
+                    f"(U-Net ONNX 모델 선택 필요, 기본 경로: {target_hint})."
                 )
             from leaftrace.unet.ort_runner import UnetOnnxRunner
 

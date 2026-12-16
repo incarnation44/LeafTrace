@@ -641,7 +641,7 @@ mod tests {
         let st = run_unet_post(&lg, h, w, &rgb, 120, 90, &p, &default_tables()).unwrap();
         assert!(st.qc_flags.contains(&"LEAF_TOUCHES_BORDER"));
         let j = crate::json::Json::parse(
-            r#"{"model_sha":"204221627ed41092c3ddc05d6b8c7dbfc7d653dc7c3d535a92b4f0bf0d5531e5",
+            r#"{"model_sha":"16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149",
                 "ort_infer_ms":12.3456,"preprocess_ms":1.5,"decode_resize_ms":2.25,"wasm_threads":4,
                 "cross_origin_isolated":true,"ort_web_version":"1.31.1","postprocess":"rust_wasm 0.1.0",
                 "file_path":"leaf.jpg","image_w":1200,"image_h":900,"result_id":"abc","run_id":"r1"}"#,
@@ -651,7 +651,7 @@ mod tests {
         let rec = build_unet_record(&st, &rgb, &p, &m);
         let text = dumps_compact(&rec);
         assert!(text.contains(
-            r#""model_sha":"204221627ed41092c3ddc05d6b8c7dbfc7d653dc7c3d535a92b4f0bf0d5531e5""#
+            r#""model_sha":"16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149""#
         ));
         assert!(text.contains(r#""image_w":1200"#));
         let V::Obj(cols) = rec else { panic!() };
@@ -663,7 +663,7 @@ mod tests {
             "\"ort_infer_ms\":12.346",
             "\"decode_resize_ms\":2.25",
             "\"mean_confidence\":",
-            "\"model_sha16\":\"204221627ed41092\"",
+            "\"model_sha16\":\"16c7e39e334a327\"",
             "\"postprocess\":\"rust_wasm 0.1.0\"",
             "\"wasm_threads\":4",
             "\"cross_origin_isolated\":true",
