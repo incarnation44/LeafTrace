@@ -22,3 +22,11 @@ Modal 실청구(2026-12-10, `modal billing report --for today`)는 아래와 같
 | C3 전체 재학습 (2회) | $0.25 |
 
 Volume은 매 단계 뒤에 지웠다. 봉인 테스트셋(`LeafTrace_sealed`, E-20)에는 접근하지 않았다.
+
+## 체크섬 기준
+
+- `SHA256SUMS_evidence.txt`의 대부분 항목은 실험 당시 Windows 작업본 바이트 기준으로 기록되어 텍스트 파일의 줄바꿈 기준이 섞여 있다. 공개 체크아웃의 일관된 검증에는 Git 저장 바이트 기준으로 만든 `docs/evidence/SHA256SUMS_public_git.txt`를 사용한다.
+- `local/gate_c_c3_full_s28_last.json`은 공개용으로 `machine.hostname`만 `<HOSTNAME>`으로 마스킹했다. 평가 수치, 모델 SHA-256, 케이스 수는 원본과 같다.
+  - 실험 당시 원본(Git 저장 바이트 기준, 호스트명 마스킹 전) SHA-256: `66e9444baf35223bfba82ba384e2ec4871d866978c909cf02846bae9f3630b34`
+  - 공개본(Git 저장 바이트 기준, 호스트명 마스킹 후) SHA-256: `1250ffaa67029c1eb410a0a596155d7907d403407975821e1a1d6ed0a6e6dd4b`
+- 공개본 해시에 맞춰 `SHA256SUMS_evidence.txt`의 해당 항목을 갱신했다.

@@ -9,8 +9,8 @@
 ,{"stream_name":"stdout","time":1003.382584084,"data":"GPU 0: Tesla T4 (UUID: GPU-19563ccf-3769-5d48-4e92-d2a2f3ab9fc7)\n"}
 ,{"stream_name":"stdout","time":1003.38265222,"data":"GPU 1: Tesla T4 (UUID: GPU-d3cb0de7-ba3c-9aee-e005-70ab9768194a)\n"}
 ,{"stream_name":"stdout","time":1003.382659589,"data":"d482b9fa1dfd32f7442f2cfa9a70fc1686151b75\n"}
-,{"stream_name":"stdout","time":1003.382664103,"data":"DATA_ROOT=/kaggle/input/datasets/berber44/leaftrace-train\n"}
-,{"stream_name":"stdout","time":1003.382668844,"data":"216edefea97f47dccc744d3d5acbdc4c7dfbed4cf99b2b24e098302df67b6d13  /kaggle/input/datasets/berber44/leaftrace-train/manifest.csv\n"}
+,{"stream_name":"stdout","time":1003.382664103,"data":"DATA_ROOT=/kaggle/input/datasets/<KAGGLE_OWNER>/leaftrace-train\n"}
+,{"stream_name":"stdout","time":1003.382668844,"data":"216edefea97f47dccc744d3d5acbdc4c7dfbed4cf99b2b24e098302df67b6d13  /kaggle/input/datasets/<KAGGLE_OWNER>/leaftrace-train/manifest.csv\n"}
 ,{"stream_name":"stdout","time":1003.382674265,"data":"=== stage: smoke ===\n"}
 ,{"stream_name":"stdout","time":1003.382678397,"data":"{\n"}
 ,{"stream_name":"stdout","time":1003.38268277,"data":"  \"stage\": \"smoke\",\n"}

@@ -136,7 +136,7 @@
 
 ## 5. Kaggle B1 재학습 절차
 
-v1과 같은 노트북(`berber44/leaftrace`)과 데이터셋(`berber44/leaftrace-train`)을 쓴다고 가정한다.
+v1과 같은 노트북(`<KAGGLE_OWNER>/leaftrace`)과 데이터셋(`<KAGGLE_OWNER>/leaftrace-train`)을 쓴다고 가정한다.
 
 ### 5-0. 시작 전 확인 (로컬)
 
@@ -164,7 +164,7 @@ v1과 같은 노트북(`berber44/leaftrace`)과 데이터셋(`berber44/leaftrace
 
 1. 빈 폴더에 `leaftrace-train.zip`과 `dataset-metadata.json`을 둔다.
    ```json
-   {"id": "berber44/leaftrace-train", "title": "leaftrace-train", "licenses": [{"name": "other"}]}
+   {"id": "<KAGGLE_OWNER>/leaftrace-train", "title": "leaftrace-train", "licenses": [{"name": "other"}]}
    ```
 2. 실행:
    ```powershell
@@ -229,7 +229,7 @@ ls -la /kaggle/working/phase4
 ### 5-6. 결과 내려받기 (로컬)
 
 ```powershell
-kaggle kernels output berber44/leaftrace -p <WORK_DIR>/phase4/kaggle_out_b1
+kaggle kernels output <KAGGLE_OWNER>/leaftrace -p <WORK_DIR>/phase4/kaggle_out_b1
 Get-ChildItem <WORK_DIR>/phase4/kaggle_out_b1/phase4
 ```
 

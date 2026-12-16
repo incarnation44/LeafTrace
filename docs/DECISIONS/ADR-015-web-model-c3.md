@@ -1,7 +1,7 @@
 # ADR-015: 웹 모델을 C3(`16c7e39e`)로 바꾼다
 
 - 날짜: 2026-12-10
-- 상태: 확정 (사용자 승인, 2026-12-16 C3로 최종 유지 확정)
+- 상태: 확정 (2026-12-16, C3 유지)
 - 모델 이력 표기: `508f74e1`은 이전 모델 이력이며 현행 배포 모델은 C3 `16c7e39e`다.
 - 앞선 기록: ADR-013(웹 모델 `508f74e1`), ADR-014(트랙 C-2, C3 채택 근거)
 - 근거 폴더: `docs/evidence/phase5/2026-12-10_web_model_c3/`
@@ -46,7 +46,7 @@
 
 - DS-17 val 전체 MAE는 이전 모델보다 0.65 pp 나쁘다(3.50 대 2.85). 주로 세균반점을 과소 예측했다.
 - 교차검증에서 가장자리 3 px 재현율은 0.67에서 0.60으로, 64 px 미만 소반점 재현율은 0.46에서 0.35로 떨어졌다.
-- 최종 배포 모델은 2026-12-16 사용자 승인으로 C3로 확정했다. 봉인 테스트셋 평가는 별도 관리 절차로 수행한다.
+- 2026-12-16 배포 모델을 C3로 확정했다. 봉인 테스트셋 평가는 별도 관리 절차로 수행한다.
 
 ## 5. 되돌리기
 
@@ -56,8 +56,14 @@
 
 - 빌드: `node web/scripts/build.mjs --model <C3 ONNX> --wasm <lt_core.wasm> --out <작업 폴더>/dist_c3`
 - 실측: `NODE_PATH=<e2e_tools>/node_modules PW_CHANNEL=msedge node web/scripts/e2e.mjs <사진> --dist <dist_c3> --repeat 12 --offline --batch <3장 폴더> --freeze <12MP JPEG>`
-- 결과 JSON SHA-256:
-  - `e2e_c3.json` `65b10dd46181a1d92319e1398c4270220b18cb53cff5fd9e39a0f830c9110b6d`
-  - `e2e_508.json` `305b9b9392e802fb4b677273f750f8b1ebb4a1b828a93ed5769aa7e8d9b825cf`
-  - `e2e_c3_js.json` `0110d7cc1c62d6a7633a333831b3032b1eb106eaff8b3c1de43f6fc3efa02e63`
+- 결과 JSON SHA-256 (Git 저장 바이트 기준):
+  - 측정 당시 원본(로컬 경로 마스킹 전, 커밋 `747b99b` 기준)
+    - `e2e_c3.json` `65b10dd46181a1d92319e1398c4270220b18cb53cff5fd9e39a0f830c9110b6d`
+    - `e2e_508.json` `305b9b9392e802fb4b677273f750f8b1ebb4a1b828a93ed5769aa7e8d9b825cf`
+    - `e2e_c3_js.json` `0110d7cc1c62d6a7633a333831b3032b1eb106eaff8b3c1de43f6fc3efa02e63`
+  - 현재 공개본(로컬 경로 마스킹 후)
+    - `e2e_c3.json` `dec18d71597811047a46b65f3a1159c8a6776f57c203152f30fa3ff8b903910e`
+    - `e2e_508.json` `09f049f807500fc6ca2e394088dc0bef618586688a45de53153d34871074ed91`
+    - `e2e_c3_js.json` `65745f3306976a95db810b63618eee2a69f1d4f45c5c7ce255062d04e3ca8f04`
+  - 해시 차이 원인은 커밋 `61f0ae0`에서 `image`·`dist`·`freeze.image`의 작업 폴더 경로를 `<WORK_DIR>`로 마스킹한 것이다. 측정 수치와 설정값은 변경하지 않았다.
 - `e2e_c3_js.json`은 같은 C3 모델을 JS 후처리로 빌드한 대조 측정이다. 발표 근거 문서의 Rust/WASM 항목에서 쓴다.

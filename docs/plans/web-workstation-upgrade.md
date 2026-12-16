@@ -1,7 +1,9 @@
 # 웹 데모를 실무용 계측 화면으로 올리는 설계
 
+> 이 문서는 2026-12-09 작성 당시의 설계 기준입니다. 여기 적힌 모델 해시와 `[미측정]` 상태는 역사적 기록이며, 현행 배포 모델과 사양은 [ADR-015](../DECISIONS/ADR-015-web-model-c3.md)를 따릅니다.
+
 - 날짜: 2026-12-09
-- 상태: 설계 승인, M1~M4 구현 완료(2026-12-09)
+- 상태: 설계 확정, M1~M4 구현 완료(2026-12-09)
 - 기준: main `2f64871`, 배포 모델 저장소 밖 작업 폴더의 `r0s27_leaftrace_unet.onnx`(SHA-256 `204221627ed41092c3ddc05d6b8c7dbfc7d653dc7c3d535a92b4f0bf0d5531e5`, 입력 256)
 - 정본: `src/leaftrace/constants.py`, `profiles/tomato_v1.json`, `docs/plans/web-rust-contract.md`, `docs/DECISIONS/SPEC-unet-preprocess.md`, `src/leaftrace/record/csv_io.py`·`schema.py`
 - 범위 밖: 트랙 B(라벨링·재학습·새 모델). 새 모델이 있어야 나오는 수치는 `[미측정]`.
@@ -163,17 +165,17 @@ Python 정본 `src/leaftrace/core`는 고치지 않는다. 런타임 의존성�
 | 비진단 | 금지어 테스트 0건(화면·리포트·내보내기) |
 | 회귀 | 기존 `test_web_parity.py` 항목·`e2e.mjs` 계약 불변 |
 | 브라우저 | 콘솔 오류 0, `crossOriginIsolated=true`, 스레드 >1, 오프라인 SW, 360/768/1280px, 모델 실패 복구, 배치 |
-| 속도 | 단건 추론+후처리 P95 ≤ 150 ms(재현 명령 + 모델·입력 SHA-256 첨부). 현재 `[미측정]` |
+| 속도 | 단건 추론+후처리 P95 ≤ 150 ms(재현 명령 + 모델·입력 SHA-256 첨부). 작성 당시 `[미측정]` (현행 실측은 ADR-015) |
 | 메모리 | 배치 처리 전후 힙 `[미측정]` → M4 실측 |
 | 정확도 | Dice·MAE `[미측정]`(범위 밖) |
 
 새 로직(QC 9종, `lt_unet_post`, 32열 CSV, 배치 큐, 금지어)마다 실패하는 테스트(`cargo test`, `node --test`, `pytest`)를 먼저 쓴다.
 
-## 5. 결정 사항(2026-12-09 승인)
+## 5. 결정 사항(2026-12-09)
 
 1. **`lt_unet_post` 입력**: 계약서대로 logits 입력 + Rust 확대(허용 범위 먼저 고정). 대조가 허용 범위를 못 맞추면 JS 마스크를 받는 방식으로 좁힌다.
-2. **E2E 도구**: Playwright를 저장소 밖 `<작업 폴더>\e2e_tools`에 로컬 설치(전역 아님). 승인됨.
-3. **QC "제외 권장" 범위**: `MULTI_LEAF`·`LEAF_TOUCHES_BORDER`만. 승인됨.
+2. **E2E 도구**: Playwright를 저장소 밖 `<작업 폴더>\e2e_tools`에 로컬 설치(전역 아님). 채택함.
+3. **QC "제외 권장" 범위**: `MULTI_LEAF`·`LEAF_TOUCHES_BORDER`만. 채택함.
 
 ## 6. 12MP 디코드 Worker 분리(2026-12-10)
 

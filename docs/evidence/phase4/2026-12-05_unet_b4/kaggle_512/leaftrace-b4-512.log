@@ -10,8 +10,8 @@
 ,{"stream_name":"stdout","time":2017.574442911,"data":"GPU 1: Tesla T4 (UUID: GPU-1290f053-716d-06e4-76f7-614634f61008)\n"}
 ,{"stream_name":"stdout","time":2017.574447449,"data":"ea2debd7d7d08e479e119488fe31c6d029a8ff4a\n"}
 ,{"stream_name":"stdout","time":2017.574450898,"data":"946d4915a75d98b4312a7df57c01ceb70014a01f6ed11c7e3ebd94fa6aafafc0  /kaggle/working/train_size.diff\n"}
-,{"stream_name":"stdout","time":2017.574454521,"data":"DATA_ROOT=/kaggle/input/datasets/berber44/leaftrace-train\n"}
-,{"stream_name":"stdout","time":2017.574457819,"data":"216edefea97f47dccc744d3d5acbdc4c7dfbed4cf99b2b24e098302df67b6d13  /kaggle/input/datasets/berber44/leaftrace-train/manifest.csv\n"}
+,{"stream_name":"stdout","time":2017.574454521,"data":"DATA_ROOT=/kaggle/input/datasets/<KAGGLE_OWNER>/leaftrace-train\n"}
+,{"stream_name":"stdout","time":2017.574457819,"data":"216edefea97f47dccc744d3d5acbdc4c7dfbed4cf99b2b24e098302df67b6d13  /kaggle/input/datasets/<KAGGLE_OWNER>/leaftrace-train/manifest.csv\n"}
 ,{"stream_name":"stdout","time":2017.574461293,"data":"=== stage: train ===\n"}
 ,{"stream_name":"stdout","time":2017.574464581,"data":"{\"epoch\": 1, \"train_loss\": 0.193693, \"val_lesion_dice\": 0.81923, \"real_lesion_dice\": 0.41234, \"real_ratio_mae_pp\": 11.816331, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.81923, \"best_epoch\": 1, \"bad_epochs\": 0}\n"}
 ,{"stream_name":"stdout","time":2017.574469623,"data":"{\"epoch\": 2, \"train_loss\": 0.080745, \"val_lesion_dice\": 0.834105, \"real_lesion_dice\": 0.466065, \"real_ratio_mae_pp\": 11.240557, \"devval_healthy_fp_rate\": 0.0, \"best_val_dice\": 0.834105, \"best_epoch\": 2, \"bad_epochs\": 0}\n"}

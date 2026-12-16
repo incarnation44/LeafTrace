@@ -5,7 +5,7 @@
   "description": "LeafTrace 브라우저 데모: 토마토 잎 병반 면적 비율 측정(비진단)",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

@@ -1,6 +1,6 @@
 # B1 오류 분석 겨냥 학습 실험 준비 가이드 (실사진 +30장 · Kaggle T4)
 
-> 실제 학습은 새 라벨 30장 완료 및 사용자 승인 후에 실행한다.
+> 실제 학습은 새 라벨 30장 완료 및 사전 승인된 실험 절차에 따라 실행한다.
 > 선택은 `ds16 devval` 5장(`real_dice`)과 `devval` 건강 잎 51장으로만 하며, `DS-17 val` 20장은 최종 후보 1개 확정 시 로컬 `gate-c`로 1회만 확인한다. 봉인 데이터(`LeafTrace_sealed`, `test_manifest_pending_seal`, E-20)는 어디에도 쓰지 않는다.
 
 ## 1. 배경 (B1 실사진 오류 분석 요약)
@@ -30,7 +30,7 @@ uv run python tools/phase4/build_ds18_package.py \
   - `gate_a_automated_pass == true`
   - `ds16.train == 45` (`base 15 + extra 30`), `ds16.devval == 5`
   - `leakage` 모든 항목 `0`, `train_vs_devval` 모든 항목 `0`
-- `manifest.csv`와 `leaftrace-train.zip`의 SHA-256을 기록한 뒤 Kaggle 데이터셋(`berber44/leaftrace-train`)의 새 버전으로 올린다(무료, 결제 없음).
+- `manifest.csv`와 `leaftrace-train.zip`의 SHA-256을 기록한 뒤 Kaggle 데이터셋(`<KAGGLE_OWNER>/leaftrace-train`)의 새 버전으로 올린다(무료, 결제 없음).
 
 ## 3. 비교 레시피 (`train_unet_kaggle.py` 인자)
 
@@ -48,9 +48,9 @@ uv run python tools/phase4/build_ds18_package.py \
 
 ## 4. Kaggle 실행 노트북 (`error_targeted_experiments.ipynb`)
 
-1. Kaggle에 `tools/phase4/kaggle/error_targeted_experiments.ipynb`를 올리고, 데이터셋(`berber44/leaftrace-train` 새 버전)을 연결한 뒤 Accelerator를 `GPU T4`로 설정한다.
+1. Kaggle에 `tools/phase4/kaggle/error_targeted_experiments.ipynb`를 올리고, 데이터셋(`<KAGGLE_OWNER>/leaftrace-train` 새 버전)을 연결한 뒤 Accelerator를 `GPU T4`로 설정한다.
 2. 노트북 상단 설정 셀에서 `BACKBONE`(백본 비교 승자 또는 `b1`), `SCRIPT_COMMIT`, `EXPECTED_SHA256`, `EXPECTED_MANIFEST_PREFIX`를 맞춘다.
-3. 사용자 승인 후 실행한다. 노트북은 `ds16 devval == 5`, `ds16 train >= 45`를 먼저 검증하고, 각 `(레시피, 시드)`에 대해 `gate_b → train → export`를 실행한다(끊겨도 재실행 시 완료 회차는 건너뛰고 `last.pt`에서 `--resume`).
+3. 사전 승인된 실험 절차에 따라 실행한다. 노트북은 `ds16 devval == 5`, `ds16 train >= 45`를 먼저 검증하고, 각 `(레시피, 시드)`에 대해 `gate_b → train → export`를 실행한다(끊겨도 재실행 시 완료 회차는 건너뛰고 `last.pt`에서 `--resume`).
 4. 노트북 마지막 셀의 `devval` 시드 평균표(`real_dice`, `real_mae_pp`, `healthy_fp`)로 **후보 1개만** 고른다.
 
 ## 5. 최종 확인 (로컬 1회)

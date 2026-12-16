@@ -8,6 +8,7 @@ data/processed/
 *.7z
 *.onnx
 *.pt
+*.wasm
 *.rrd
 *.mp4
 node_modules/
@@ -21,7 +22,15 @@ web/src/wasm/
 kaggle.json
 .ipynb_checkpoints/
 
-# web demo
-web/node_modules/
-web/dist/
+# local env and temporary files
+.env
+.env.*
+!.env.example
+!.env.sample
+.wrangler/
+*.bak
+*.orig
+*.tmp
+
+# web demo outputs
 web/e2e_out/

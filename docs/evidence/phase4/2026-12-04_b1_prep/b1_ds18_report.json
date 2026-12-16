@@ -394,7 +394,7 @@
     "mkdir <WORK_DIR>/phase4_b1/kaggle_upload",
     "copy <WORK_DIR>/phase4_b1/leaftrace-train.zip <WORK_DIR>/phase4_b1/kaggle_upload/",
     "kaggle datasets init -p <WORK_DIR>/phase4_b1/kaggle_upload",
-    "edit dataset-metadata.json: title 'leaftrace-train-b1', id 'berber44/leaftrace-train-b1'",
+    "edit dataset-metadata.json: title 'leaftrace-train-b1', id '<KAGGLE_OWNER>/leaftrace-train-b1'",
     "kaggle datasets create -p <WORK_DIR>/phase4_b1/kaggle_upload"
   ],
   "verification": {

@@ -3,7 +3,7 @@
 - 날짜: 2026-12-04
 - 상태: 결과 기록 완료. §7의 다음 단계는 사용자 결정 대기.
 - 근거 폴더: `docs/evidence/phase4/2026-12-04_unet_b1/` (보고서 원본 복사본, 체크섬 포함)
-- 모델 파일(git 밖, `*.onnx`·`*.pt`는 `.gitignore` 대상): `<WORK_DIR>/phase4/kaggle_out_b1/phase4/`. Kaggle 노트북 `berber44/notebook787582fd07` Version #1 Output에도 남아 있다.
+- 모델 파일(git 밖, `*.onnx`·`*.pt`는 `.gitignore` 대상): `<WORK_DIR>/phase4/kaggle_out_b1/phase4/`. Kaggle 노트북 `<KAGGLE_OWNER>/notebook787582fd07` Version #1 Output에도 남아 있다.
 - 이전 기록: ADR-006(초기 U-Net 결과·진단), `docs/evidence/phase4/2026-12-04_b1_prep/b1_ds18_report.md`(B1 꾸러미), `docs/evidence/phase4/2026-12-04_exp_a1_a3/`(A1~A3 실험)
 - 관련 코드: `tools/phase4/build_ds18_package.py`, `tools/phase4/train_unet_kaggle.py`, `tools/phase4/eval_unet_gates.py`
 
@@ -18,9 +18,9 @@ B1(합성 병반의 황록색 테를 병반으로 라벨링 + 합성 병반 색�
 | 항목 | 값 |
 | --- | --- |
 | 실행 환경 | Kaggle Notebook, GPU T4 x2 (로그에 GPU 2장 확인) |
-| 실행 방식 | `Save Version → Save & Run All`, 노트북 `berber44/notebook787582fd07` Version #1 |
+| 실행 방식 | `Save Version → Save & Run All`, 노트북 `<KAGGLE_OWNER>/notebook787582fd07` Version #1 |
 | 코드 | 로그에 찍힌 커밋 `d482b9fa1dfd32f7442f2cfa9a70fc1686151b75` (B1 라벨·색 보정과 A1 선택 기능 포함) |
-| 데이터 | `DATA_ROOT=/kaggle/input/datasets/berber44/leaftrace-train`. 로그의 `manifest.csv` SHA-256 `216edefe…7b6d13`이 로컬 B1 꾸러미(`<WORK_DIR>/phase4_b1/package/leaftrace-train/manifest.csv`)와 같고, v1 꾸러미(`0c1e8e6f…476a2e`)와는 다르다. 즉 B1 데이터로 학습했다 |
+| 데이터 | `DATA_ROOT=/kaggle/input/datasets/<KAGGLE_OWNER>/leaftrace-train`. 로그의 `manifest.csv` SHA-256 `216edefe…7b6d13`이 로컬 B1 꾸러미(`<WORK_DIR>/phase4_b1/package/leaftrace-train/manifest.csv`)와 같고, v1 꾸러미(`0c1e8e6f…476a2e`)와는 다르다. 즉 B1 데이터로 학습했다 |
 | 체크포인트 선택 | `metric=real_dice` (DS-16 devval 실사진 5장의 병반 Dice), `mcid 0.02`, devval 건강 과검 상한 `0.05` |
 | 시드 | `20261127` |
 | 내려받기 | `<WORK_DIR>/phase4/kaggle_out_b1/` (산출물 + 실행 로그 `notebook787582fd07.log`) |
@@ -166,7 +166,7 @@ U-Net − 규칙 병반 Dice 짝비교(`paired_diffs.unet_minus_python_rule_dice
 - B1의 두 변경(테 라벨, 색 보정) 각각의 기여도. 한 번에 같이 바꿨다.
 - 테스트 PC CPU에서의 B1 모델 속도(이번 로컬 작업에서 `bench-quant`를 돌리지 않았다). 웹 브라우저 속도도 아직 재지 않았다.
 - 게이트 B를 같은 설정으로 다시 돌렸을 때 값이 같은지.
-- Kaggle 데이터셋 `berber44/leaftrace-train`에서 B1이 몇 번째 버전인지(로그에는 경로만 있다. 내용은 `manifest.csv` 해시로 B1임을 확인했다).
+- Kaggle 데이터셋 `<KAGGLE_OWNER>/leaftrace-train`에서 B1이 몇 번째 버전인지(로그에는 경로만 있다. 내용은 `manifest.csv` 해시로 B1임을 확인했다).
 - E-20(test) 성능. test는 아직 열지 않았다.
 - `a_star_otsu` 기준선 값이 보고서마다 조금 다른 정확한 이유.
 
