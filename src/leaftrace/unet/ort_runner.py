@@ -1,4 +1,4 @@
-"""Local CPU ONNX U-Net inference runner (Phase 4).
+"""Local CPU ONNX U-Net inference runner.
 
 The runner converts a 3-class U-Net (background / healthy leaf / lesion) ONNX
 model into LeafTrace's 32-column ``AnalysisResult`` contract and the GUI

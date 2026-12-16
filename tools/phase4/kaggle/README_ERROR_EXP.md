@@ -15,18 +15,18 @@
 
 ## 2. 새 라벨 30장 포함 데이터 꾸러미 재생성 절차
 
-학원 PC에서 `LeafTrace_라벨링_2026-12-07/masks/`에 30장 PNG(8-bit 흑백, 값 `{0, 128, 255}`)가 모두 채워진 뒤 로컬에서 아래 명령을 실행한다.
+테스트 PC에서 `LeafTrace_라벨링_2026-12-07/masks/`에 30장 PNG(8-bit 흑백, 값 `{0, 128, 255}`)가 모두 채워진 뒤 로컬에서 아래 명령을 실행한다.
 
 ```bash
 uv run python tools/phase4/build_ds18_package.py \
-  --ds16-dir C:/LeafTrace_work/phase1/gimp_labeling/02_ds16_train_20 \
-  --extra-real-dir "G:/내 드라이브/LeafTrace_라벨링_2026-12-07" \
-  --out-dir C:/LeafTrace_work/phase4_real45
+  --ds16-dir <WORK_DIR>/phase1/gimp_labeling/02_ds16_train_20 \
+  --extra-real-dir "<WORK_DIR>/LeafTrace_라벨링_2026-12-07" \
+  --out-dir <WORK_DIR>/phase4_real45
 ```
 
 - `--extra-real-dir`의 30장은 **전부 `split=train`에만** 들어간다. 기존 `ds16 devval` 5장(`ds16_04`, `ds16_06`, `ds16_09`, `ds16_15`, `ds16_19`)은 그대로 고정되어 이전 실험과 공정 비교된다.
 - 중복 `sha256`·`relpath`, `devval`과 겹치는 `group_id`, `val`/`DS-17`/봉인 경로가 하나라도 있으면 빌드가 즉시 중단된다.
-- 빌드 후 `C:/LeafTrace_work/phase4_real45/gate_a/gate_a_report.json`에서 아래 항목을 확인한다.
+- 빌드 후 `<WORK_DIR>/phase4_real45/gate_a/gate_a_report.json`에서 아래 항목을 확인한다.
   - `gate_a_automated_pass == true`
   - `ds16.train == 45` (`base 15 + extra 30`), `ds16.devval == 5`
   - `leakage` 모든 항목 `0`, `train_vs_devval` 모든 항목 `0`
@@ -59,8 +59,8 @@ uv run python tools/phase4/build_ds18_package.py \
    ```bash
    uv run python tools/phase4/eval_unet_gates.py gate-c \
      --model <후보_onnx> \
-     --baseline-model C:/LeafTrace_work/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx \
-     --out-json C:/LeafTrace_work/phase4_real45/gate_c_winner.json
+     --baseline-model <WORK_DIR>/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx \
+     --out-json <WORK_DIR>/phase4_real45/gate_c_winner.json
    ```
 2. 채택 기준: 병반 Dice ≥ 0.60, 면적비 MAE ≤ 5.0 pp, 건강 잎 과검 ≤ 5%, 웹 추론 P95 ≤ 150 ms(KPI 타협 금지).
 3. 웹 배포 전 INT8 양자화는 `ds16 devval`에서 검증된 실사진 train 40장 보정 `QUInt8/QInt8 QDQ` 방식을 적용해 브라우저 P95와 정확도를 다시 확인한다.

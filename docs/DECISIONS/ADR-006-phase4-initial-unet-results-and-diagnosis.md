@@ -3,7 +3,7 @@
 - 날짜: 2026-12-04
 - 상태: 결과 기록 완료. §7의 다음 단계는 사용자 결정 대기.
 - 근거 폴더: `docs/evidence/phase4/2026-12-04_unet_v1/` (보고서 원본 복사본, 체크섬 포함)
-- 모델 파일(git 밖, `*.onnx`·`*.pt`는 `.gitignore` 대상): `D:/LeafTrace_work/phase4/kaggle_out/phase4/`. Kaggle 노트북 `berber44/leaftrace` Version #1 Output에도 영구 보관.
+- 모델 파일(git 밖, `*.onnx`·`*.pt`는 `.gitignore` 대상): `<WORK_DIR>/phase4/kaggle_out/phase4/`. Kaggle 노트북 `berber44/leaftrace` Version #1 Output에도 영구 보관.
 - 관련 코드: `tools/phase4/train_unet_kaggle.py`, `tools/phase4/eval_unet_gates.py`, `tools/phase4/build_ds18_package.py`, `src/leaftrace/unet/ort_runner.py`
 
 ## 1. 한 줄 결론
@@ -20,8 +20,8 @@
 | 데이터 | Kaggle Private Dataset `berber44/leaftrace-train` = `leaftrace-train.zip` (SHA-256 `b252c54d…316dc9`, ADR-005) |
 | 명령 | `python LeafTrace/tools/phase4/train_unet_kaggle.py --data-root "$DATA_ROOT" --out-dir /kaggle/working/phase4 --mode all --quantize-int8` |
 | 시드 | `20261127` |
-| 내려받기 | `kaggle kernels output berber44/leaftrace -p D:/LeafTrace_work/phase4/kaggle_out` (Kaggle CLI 2.2.5) |
-| 로컬 평가 | `python tools/phase4/eval_unet_gates.py gate-c --model <fp32.onnx>` 및 `bench-quant --fp32 … --int8 …` (학원 PC, CPU) |
+| 내려받기 | `kaggle kernels output berber44/leaftrace -p <WORK_DIR>/phase4/kaggle_out` (Kaggle CLI 2.2.5) |
+| 로컬 평가 | `python tools/phase4/eval_unet_gates.py gate-c --model <fp32.onnx>` 및 `bench-quant --fp32 … --int8 …` (테스트 PC, CPU) |
 
 재현성: 같은 날 12:30경 대화형 세션에서 먼저 한 번 돌렸고(유휴 종료로 산출물은 사라짐), Version #1에서 다시 돌렸다. 두 실행의 FP32 ONNX SHA-256이 `781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac`로 같았다. 본 학습은 비트 단위로 재현된다. 게이트 B만 실행할 때마다 값이 달라진다(§4 P1).
 
@@ -43,7 +43,7 @@
 | 항목 | 결과 |
 | --- | --- |
 | 다운로드 무결성 | FP32·INT8 ONNX SHA-256이 `MODEL_MANIFEST.json`과 일치 (`SHA256SUMS_models_not_in_git.txt`) |
-| CPU 속도 (학원 PC) | FP32 P50 `15.99 ms`, INT8 P50 `273.91 ms` (INT8이 약 17배 느림) |
+| CPU 속도 (테스트 PC) | FP32 P50 `15.99 ms`, INT8 P50 `273.91 ms` (INT8이 약 17배 느림) |
 | 게이트 C, DS-17 val 20장 + 건강 잎 100장 | 아래 표 |
 
 | 방법 | 병반 Dice (95% CI) | 비율 MAE (pp) | CCC |
@@ -65,11 +65,11 @@
 | P1 | 게이트 B가 2회 연속 미통과했고, 값이 실행마다 다르다 | 1차 Dice `0.7548`·loss `0.1480`, Version #1 `0.7483`·`0.1520` (`gate_b_report.json`) | 무작위 초기값에서 120스텝은 기준(0.85/0.1)에 짧은 것으로 보인다. 시드가 고정되지 않은 부분이 있다(본 학습은 재현됨) | **미조치**. 스텝 수, 기준값, 시드 고정을 재검토해야 한다 |
 | P2 | `train_report.json`의 `epochs_run`이 실제 에폭과 다르다 | 54에폭에서 멈췄는데 `epochs_run: 60`으로 기록됨 | `train_unet_kaggle.py:954`가 실제 에폭 대신 `args.epochs`를 기록한다 | **미수정** |
 | P3 | `bench-quant`를 `--image` 없이 실행하면 바로 오류가 난다 | `ValueError: all input arrays must have the same shape` | `np.ogrid` 결과(1×256, 256×1)를 `np.stack`에 넣었다 | **수정함**: `np.mgrid`로 변경하고 회귀 테스트 `test_bench_quant_runs_without_image`를 추가했다(이 커밋) |
-| P4 | INT8이 FP32보다 9~17배 느리다 | Kaggle 284.6 vs 30.7 ms, 학원 PC 273.9 vs 16.0 ms | 추정: `quantize_dynamic`(동적 양자화)이 CNN 합성곱에 맞지 않는다. 내보내기 로그에 `Slice_output` 텐서 양자화 실패 경고가 5건 있다. 원인은 미확인 | FP32 사용을 권고한다. INT8이 필요하면 정적(QDQ) 양자화를 따로 실험해야 한다 |
+| P4 | INT8이 FP32보다 9~17배 느리다 | Kaggle 284.6 vs 30.7 ms, 테스트 PC 273.9 vs 16.0 ms | 추정: `quantize_dynamic`(동적 양자화)이 CNN 합성곱에 맞지 않는다. 내보내기 로그에 `Slice_output` 텐서 양자화 실패 경고가 5건 있다. 원인은 미확인 | FP32 사용을 권고한다. INT8이 필요하면 정적(QDQ) 양자화를 따로 실험해야 한다 |
 | P5 | Kaggle 1차 산출물이 사라졌다 | 대화형 세션이 40분 유휴로 종료됐고, `No persistence` 상태에서 `/kaggle/working`이 비었다 | 대화형 세션은 유휴 시 종료된다 | `Save & Run All` + `Files only`로 다시 돌려 해결했다. 앞으로 학습은 Version 실행으로 한다 |
 | P6 | 실사진 병반 정확도가 낮다 | §3-2 게이트 C | §5 진단 | §6 개선 후보 |
 | P7 | 체크포인트 선택 점수 0.75가 사실상 합성 사진 점수다 | devval `full=1` 258장 중 실사진은 DS-16 5장뿐이다. 그 5장만 따로 보면 Dice `0.391` | devval이 합성(DS-18 253장) 위주라서 선택 기준이 실사진 성능을 대표하지 못한다 | §6 A1 |
-| P8 | Kaggle CLI 첫 설치 직후 실행이 안 됐다 | `ModuleNotFoundError: No module named 'six'` | kaggle 2.2.5 패키지 의존성 누락 | `uv tool install --force kaggle --with six`로 해결했다(학원 PC) |
+| P8 | Kaggle CLI 첫 설치 직후 실행이 안 됐다 | `ModuleNotFoundError: No module named 'six'` | kaggle 2.2.5 패키지 의존성 누락 | `uv tool install --force kaggle --with six`로 해결했다(테스트 PC) |
 
 ## 5. 진단: 왜 실사진에서 병반을 놓치나
 

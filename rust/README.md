@@ -1,4 +1,4 @@
-# Rust 코어 (Phase 5)
+# Rust 코어
 
 Python 정본 코어(`src/leaftrace/core`) 7단계를 그대로 옮긴 Rust 구현이다. 같은 소스를 네이티브와 `wasm32-unknown-unknown`으로 빌드하고, 두 빌드 모두 Python 결과와 단계별로 똑같아야 한다.
 

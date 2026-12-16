@@ -1,6 +1,6 @@
 # Phase 4 실험 A3 — 규칙(tomato_v1) + U-Net 결합 비교
 
-- 재현: `uv run python D:/LeafTrace_work/phase4/exp_a1_a3/run_a3.py` (작업 폴더 `D:/LeafTrace`, 종료 코드 0 확인, 실행 약 8.5초)
+- 재현: `uv run python <WORK_DIR>/phase4/exp_a1_a3/run_a3.py` (작업 폴더 `<REPO_DIR>`, 종료 코드 0 확인, 실행 약 8.5초)
 - 원자료: `a3_report.json` (케이스별·건강 잎 이미지별 값 전부 포함)
 - 저장소 HEAD `0d49ec0`, 재학습 없음, 저장소 파일 변경 없음(`git status --short` 비어 있음 확인)
 - 모델 `leaftrace_unet.onnx` sha256 `781c82263ffcbb72…`, 프로파일 `profiles/tomato_v1.json` sha256 `9c2d356f0e03c0a0…`

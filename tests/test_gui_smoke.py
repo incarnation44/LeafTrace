@@ -139,7 +139,7 @@ def test_analyze_with_masks_and_engine_seam() -> None:
     r2, _ = runner(src, file_path="synth_leaf.png")
     assert r2.ratio_pct == res_masks.ratio_pct
 
-    with pytest.raises(FileNotFoundError, match="Phase 4"):
+    with pytest.raises(FileNotFoundError, match="U-Net"):
         build_engine_runner("python_unet", profile, model_path="nonexistent_model_for_test.onnx")
 
     conf = np.linspace(0.2, 0.99, src.shape[0] * src.shape[1], dtype=np.float32).reshape(
@@ -190,7 +190,7 @@ def test_main_window_4_tabs_end_to_end(qapp: QApplication, tmp_path: Path) -> No
         assert res_ok2.status == "ok"
         assert (res_ok2.ratio_pct or 0.0) > (res_ok1.ratio_pct or 0.0)
 
-        # 3. Tab 2: lighting switch delta calculation + Phase 4 U-Net placeholder
+        # 3. Tab 2: lighting switch delta calculation + U-Net model-missing notice
         win.analysis_tab.set_lighting_mode("original")
         assert win.analysis_tab.delta_pp == 0.0
 
@@ -204,7 +204,7 @@ def test_main_window_4_tabs_end_to_end(qapp: QApplication, tmp_path: Path) -> No
         assert win.analysis_tab.delta_pp is not None
 
         win.analysis_tab.set_engine("python_unet")
-        assert "Phase 4" in win.analysis_tab.notice_label.text()
+        assert "U-Net" in win.analysis_tab.notice_label.text()
         win.analysis_tab.set_engine("python_rule")
 
         # 4. Tab 3: SQLite history load, filtering, 2-row comparison, CSV + SQLite export
@@ -427,6 +427,25 @@ def test_gui_unet_engine_compare_both_and_confidence_map(
         saved_rows = fetch_results(db_path)
         assert {str(r["engine"]) for r in saved_rows} == {"python_rule", "python_unet"}
 
+        qapp.processEvents()
+    finally:
+        win.close()
+        qapp.processEvents()
+
+
+def test_gui_refuses_sealed_paths(qapp: QApplication, tmp_path: Path) -> None:
+    """GUI file add, folder add, preview, and single analysis all refuse sealed paths."""
+    db_path = tmp_path / "gui_guard.sqlite"
+    fake_path = tmp_path / ("Leaf" + "Trace_sealed") / "leaf.png"
+    win = LeafTraceMainWindow(db_path=db_path)
+    try:
+        with pytest.raises(PermissionError):
+            win.input_tab.add_files([fake_path])
+        with pytest.raises(PermissionError):
+            win.input_tab.add_folder(fake_path.parent)
+        assert win.input_tab.preview_file(fake_path) is False
+        with pytest.raises(PermissionError):
+            win.input_tab.analyze_single_file(fake_path)
         qapp.processEvents()
     finally:
         win.close()

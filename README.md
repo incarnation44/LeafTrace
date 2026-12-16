@@ -5,7 +5,7 @@
 > 이 도구는 정량 측정·기록 목적의 비진단 시스템이며, 병명을 알려 주거나 방제 방법을 권하지 않습니다.
 
 - **로컬 0바이트 전송**: Python CLI/GUI, Rust 코어, 웹 애플리케이션 모두 이미지를 외부 서버로 전송하지 않고 기기 내부에서 처리합니다(웹 프로덕션 `CSP connect-src 'self'`).
-- **3종 엔진 0화소 정합**: 실사진 95장 기준 Python(`src/leaftrace/unet/ort_runner.py`), Rust WASM(`lt_core.wasm`), Web JS(`web/src/pipeline.js`) 간 마스크 불일치 0화소·결정적 기록 열 차이 0건을 달성했습니다.
+- **3종 엔진 0화소 정합(실사진 95장)**: Python 정본 ↔ Rust WASM(`lt_core.wasm`)은 마스크 불일치 0화소·결정적 32열 레코드 차이 0건(QC 9종 포함)입니다. Web JS 폴백(`?post=js`)은 마스크·면적비가 0화소 일치하지만 QC 9종을 계산하지 않아 `qc_flags`가 공백입니다(근거: `docs/evidence/phase5/2026-12-16_c3_parity.json`).
 - **프로덕션 웹 서비스**: [`https://leaftrace-web.leaftrace.workers.dev`](https://leaftrace-web.leaftrace.workers.dev) (Cloudflare Workers 정적 자산, 버전 `7de2e8d9-e53d-42a8-aacf-ab4655362b74`, ONNX `16c7e39e`, WASM `ada2db75`, 서비스 워커 `dd3ebe0830ed8571`).
 
 ---
@@ -31,11 +31,13 @@ LeafTrace는 동일한 전처리·후처리·정량 계측 규격을 Python, Rus
 
 | 평가 항목 | 실측 결과 | 비고 |
 |---|---|---|
-| **3종 엔진 정합성 (실사진 95장)** | 불일치 0화소 / 결정 열 차이 0건 | Python · Rust WASM(`ada2db75`) · Web JS(`pipeline.js`) float32 softmax·보간·임계 비교 일치 |
+| **Python ↔ Rust WASM 정합성 (실사진 95장)** | 마스크 불일치 0화소 / 결정적 32열 레코드 차이 0건 | Python 정본 · Rust WASM(`ada2db75`) float32 softmax·보간·임계 비교 일치, QC 9종 포함 |
+| **Web JS 폴백 정합성 (`?post=js`, 실사진 95장)** | 마스크·면적비 0화소 일치 | float32 softmax·보간·임계 비교 일치, QC 9종 미계산으로 `qc_flags` 공백 |
 | **5겹 OOF 교차검증 병반 Dice** | `0.631` | MAE `4.00 pp`, 작은 병반 화소 재현율 `0.35` |
-| **건강 잎 과검률 / 잎 Dice** | 과검 `0/75` (0%) / 잎 Dice `0.975` | PlantVillage segmented 기준 |
+| **건강 잎 과검률 / 잎 Dice** | PlantVillage `0/75` (0%) / 잎 Dice `0.975`, 5겹 OOF 최대 `1/48` (2.1%) | 과검은 데이터셋 기준 라벨 참조: PlantVillage segmented 75장 vs OOF devval 48장 |
 | **15종 교란 면적비 변화** | 중앙값 `0.39 pp` / P95 `2.96 pp` | 300장 × 15종 기준 |
-| **웹 추론+후처리 P95** | 온라인 `69.9 ms` | 기준 `≤ 150 ms` (COOP/COEP 다중 스레드 WASM) |
+| **웹 추론 P95** | 사전 실측 `55.4 ms` (추론 단독, 6스레드) / C3 `56.1 ms` (추론 단독, 6스레드) | ADR-009·ADR-015 |
+| **웹 추론+후처리 P95** | 온라인 `69.9 ms` (C3, 6스레드) | 기준 `≤ 150 ms` (COOP/COEP 다중 스레드 WASM) |
 
 ---
 
@@ -70,7 +72,7 @@ LeafTrace는 동일한 전처리·후처리·정량 계측 규격을 Python, Rus
 `src/leaftrace/constants.py`와 `schema.py`가 강제하는 32열 고정 스키마입니다. SQLite(WAL)와 UTF-8 CSV(BOM 없음) 간 무손실 변환을 지원하며, `validate_record()`가 스키마 불일치·호스트 절대경로(`file_path`) 기록·미교정 `px_per_cm` 입력을 차단합니다.
 
 - **식별·메타 (12열)**: `schema_version`, `result_id`, `run_id`, `ts_utc`, `file_path`, `file_sha256`, `sample_id`, `leaf_id`, `condition`, `leaf_method`, `lesion_method`, `params_hash`
-- **해상도·상태 (6열)**: `image_w`, `image_h`, `work_w`, `work_h`, `status` (`ok` / `no_leaf` / `error`), `error_code` (`image_w`·`work_w` 다음 `image_h`·`work_h`는 후속 확장 열로 뒤에 배치)
+- **해상도·상태 (6열)**: `image_w`, `image_h`, `work_w`, `work_h`, `status` (`ok` / `no_leaf` / `error`), `error_code` (열 순서는 `COLS` 정의를 따른다: `image_w`, `image_h`, `work_w`, `work_h`)
 - **정량·품질 (8열)**: `leaf_px`, `lesion_px`, `ratio_pct`, `ratio_lo`, `ratio_hi`, `lesion_count`, `grade`, `qc_flags` (`no_leaf` 상태에서는 비율 3열과 `grade`를 `null`로 기록)
 - **실행·안전 고지 (6열)**: `analyze_ms`, `px_per_cm` (`None`), `disclaimer_code` (`NON_DIAGNOSTIC_V1`), `extra_json`, `engine` (`python_rule` | `python_unet` | `wasm_rule` | `wasm_unet`), `model_sha`
 
@@ -97,6 +99,7 @@ LeafTrace는 동일한 전처리·후처리·정량 계측 규격을 Python, Rus
 - **재촬영 권고 (`retake`)**: 처리 오류, `status != "ok"`, 게이트 차단, 또는 `MULTI_LEAF` · `LEAF_TOUCHES_BORDER` 플래그 발생
 - **검토 필요 (`review`)**: 나머지 QC 7종(`BLUR`, `OVEREXP`, `LOW_CHROMA`, `SPECULAR`, `BG_NONUNIFORM`, `GRADE_AMBIG`, `GATE_ZEROED`), JS 후처리 또는 규칙 엔진 결과, `ratio_hi - ratio_lo > 3.5 pp`, 또는 잎 영역 평균 확신도 `< 0.95`
 - **자동 확정 (`auto`)**: 위 조건에 모두 해당하지 않는 고신뢰 계측 결과
+- **실측 자동 확정 비율**: C3 5겹 OOF 95장에서 `32/95 = 33.7%`(in-sample)이며, 목표 `60%`에는 미달했습니다(`target_met: false`, fold CV pooled 36.8%). 자동 확정은 고신뢰 결과에만 제한적으로 적용합니다(근거: `docs/evidence/phase5/2026-12-10_c3_triage_fit.json`).
 
 ### 4. 목표 기준 (KPI, `src/leaftrace/constants.py`)
 

@@ -1,0 +1,14 @@
+{
+ "onnx_sha256": "16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149",
+ "wasm_sha256": "ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046",
+ "photos": 95,
+ "python_vs_rust_mask_mismatch_px_total": 0,
+ "python_vs_rust_mask_mismatch_px_worst": 0,
+ "python_vs_rust_record_col_diffs": {},
+ "js_vs_rust_raw_csv_rows_differ": 95,
+ "js_vs_rust_differing_columns": {
+  "analyze_ms": 95,
+  "extra_json": 95,
+  "qc_flags": 42
+ }
+}

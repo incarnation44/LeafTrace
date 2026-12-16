@@ -66,7 +66,7 @@ from leaftrace.gui.overlays import (
     resolve_default_unet_model,
     run_ds11_self_check,
 )
-from leaftrace.paths import work_root
+from leaftrace.paths import assert_safe_path, is_sealed_path, work_root
 from leaftrace.record.csv_io import write_csv
 from leaftrace.record.sqlite_io import fetch_results, init_db, insert_results
 
@@ -422,6 +422,7 @@ class InputTab(QWidget):
         added = 0
         for raw in paths:
             p = Path(raw)
+            assert_safe_path(p)
             key = str(p)
             if key in self._file_rows:
                 continue
@@ -446,12 +447,23 @@ class InputTab(QWidget):
     def add_folder(self, folder: str | Path) -> int:
         """Recursively collect supported image files inside a folder."""
         root = Path(folder)
+        assert_safe_path(root)
         if not root.is_dir():
             self._set_guidance("선택한 폴더가 존재하지 않습니다.", is_error=True)
             return 0
-        found = sorted(
-            p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
-        )
+        found: list[Path] = []
+        for cur, dirs, names in os.walk(root):
+            cur_path = Path(cur)
+            for name in list(dirs):
+                candidate = cur_path / name
+                if is_sealed_path(candidate):
+                    raise PermissionError(f"Access to sealed path is forbidden: {candidate}")
+            dirs.sort()
+            for name in sorted(names):
+                candidate = cur_path / name
+                if candidate.suffix.lower() in IMAGE_EXTENSIONS and candidate.is_file():
+                    assert_safe_path(candidate)
+                    found.append(candidate)
         if not found:
             self._set_guidance("폴더에서 지원되는 이미지 파일을 찾지 못했습니다.", is_error=True)
             return 0
@@ -471,7 +483,12 @@ class InputTab(QWidget):
         """Load image safely via load_image_srgb; show Korean guidance on invalid files."""
         p = Path(path)
         try:
+            assert_safe_path(p)
             loaded = load_image_srgb(p, rel_display_path=p.name)
+        except PermissionError:
+            self.preview_canvas.clear("미리보기 불가 (접근 금지)")
+            self._set_guidance("봉인 경로는 열 수 없습니다.", is_error=True)
+            return False
         except ValueError as exc:
             code = str(exc).split(":", 1)[0]
             msg = format_error_guidance(code, str(exc))
@@ -497,6 +514,7 @@ class InputTab(QWidget):
     ) -> AnalysisResult:
         """Analyze one file cleanly, record to SQLite, and emit result to Analysis tab."""
         p = Path(path)
+        assert_safe_path(p)
         if str(p) not in self._file_rows:
             self.add_files([p])
 
@@ -656,13 +674,19 @@ class InputTab(QWidget):
             "Images (*.png *.jpg *.jpeg *.bmp *.tif *.tiff *.webp);;All Files (*)",
         )
         if paths:
-            self.add_files(paths)
+            try:
+                self.add_files(paths)
+            except PermissionError as exc:
+                self._set_guidance(str(exc), is_error=True)
 
     @Slot()
     def _on_browse_folder(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, "이미지 폴더 선택")
         if folder:
-            self.add_folder(folder)
+            try:
+                self.add_folder(folder)
+            except PermissionError as exc:
+                self._set_guidance(str(exc), is_error=True)
 
     @Slot()
     def _on_browse_db(self) -> None:
@@ -687,7 +711,10 @@ class InputTab(QWidget):
         if not (0 <= row < len(self._files)):
             self._set_guidance("먼저 분석할 이미지를 목록에서 선택하세요.", is_error=True)
             return
-        self.analyze_single_file(self._files[row], save_to_db=True)
+        try:
+            self.analyze_single_file(self._files[row], save_to_db=True)
+        except PermissionError as exc:
+            self._set_guidance(str(exc), is_error=True)
 
     @Slot(int, int, str)
     def _on_batch_progress(self, current: int, total: int, filename: str) -> None:
@@ -997,7 +1024,7 @@ class AnalysisTab(QWidget):
             self._reanalyze_all()
 
     def set_unet_model(self, model_path: str | Path) -> str:
-        """Load a Phase 4 ONNX model into UnetOnnxRunner and return its SHA-256."""
+        """Load a U-Net ONNX model into UnetOnnxRunner and return its SHA-256."""
         from leaftrace.unet.ort_runner import UnetOnnxRunner
 
         path = Path(model_path)
@@ -1014,7 +1041,7 @@ class AnalysisTab(QWidget):
         )
         file_name, _ = QFileDialog.getOpenFileName(
             self,
-            "Phase 4 U-Net ONNX 모델 선택",
+            "U-Net ONNX 모델 선택",
             start_dir,
             "ONNX Models (*.onnx);;All Files (*)",
         )
@@ -1114,7 +1141,7 @@ class AnalysisTab(QWidget):
             if resolved is None or not resolved.is_file():
                 raise FileNotFoundError(
                     "U-Net ONNX 모델 파일이 없습니다. "
-                    "Phase 4 학습 후 상단 [U-Net 모델(.onnx)...] 버튼에서 모델을 선택해 주세요."
+                    "상단 [U-Net 모델(.onnx)...] 버튼에서 모델을 선택해 주세요."
                 )
             self.set_unet_model(resolved)
             runner = self._unet_runner
@@ -1480,7 +1507,7 @@ class AnalysisTab(QWidget):
             else:
                 self._show_notice(
                     "U-Net ONNX 모델 파일이 없습니다. "
-                    "Phase 4 학습 산출물(.onnx)을 상단 [U-Net 모델(.onnx)...] 버튼에서 선택해 주세요.",
+                    "상단 [U-Net 모델(.onnx)...] 버튼에서 모델을 선택해 주세요.",
                     is_warning=True,
                 )
                 return
@@ -1960,7 +1987,7 @@ class EnvironmentTab(QWidget):
         elif self._active_engine == "python_rule":
             self.lbl_model_sha.setText("None (규칙 엔진 / 모델 미로드)")
         else:
-            self.lbl_model_sha.setText("None (Phase 4 .onnx 모델 미선택)")
+            self.lbl_model_sha.setText("None (U-Net .onnx 모델 미선택)")
 
     @Slot()
     def run_self_check(self) -> DS11CheckSummary:

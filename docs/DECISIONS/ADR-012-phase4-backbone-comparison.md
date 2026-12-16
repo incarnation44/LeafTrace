@@ -2,8 +2,8 @@
 
 - 날짜: 2026-12-07
 - 상태: 불채택. 백본 교체 효과 없음 — 기본 U-Net은 B1(U-Net + MobileNetV3-Small, 입력 256, ADR-007)을 유지하고 데이터 보강(실사진 30장 추가 등)으로 전환한다.
-- 근거 파일(로컬 작업 폴더, git 밖): `D:/LeafTrace_work/backbone_eval/`, `D:/LeafTrace_work/backbone_runs/`, `D:/LeafTrace_work/kaggle_bb/LeafTrace_colab_out/` (Kaggle 노트북 `berber44/leaftrace-backbone-kaggle-2gpu` v2 산출물 + Colab 1회 완료분)
-- 모델 파일(git 밖, `*.onnx`·`*.pt`는 `.gitignore` 대상): `D:/LeafTrace_work/backbone_runs/bb_<백본>_s<시드>/leaftrace_unet.onnx` (기준선 B1: `D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx`). 전체 SHA-256은 §7에 기록.
+- 근거 파일(로컬 작업 폴더, git 밖): `<WORK_DIR>/backbone_eval/`, `<WORK_DIR>/backbone_runs/`, `<WORK_DIR>/kaggle_bb/LeafTrace_colab_out/` (Kaggle 노트북 `berber44/leaftrace-backbone-kaggle-2gpu` v2 산출물 + Colab 1회 완료분)
+- 모델 파일(git 밖, `*.onnx`·`*.pt`는 `.gitignore` 대상): `<WORK_DIR>/backbone_runs/bb_<백본>_s<시드>/leaftrace_unet.onnx` (기준선 B1: `<WORK_DIR>/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx`). 전체 SHA-256은 §7에 기록.
 - 관련 코드: `tools/phase4/train_unet_kaggle.py`, `tools/phase4/summarize_backbone_runs.py`, `tools/phase4/eval_unet_gates.py`, `tools/phase4/colab/backbone_experiments.ipynb`
 - 앞선 기록: ADR-007(B1), ADR-008(B4 해상도 불채택), ADR-009(Cloudflare 25 MiB 한도), ADR-011(2단계 R·L 불채택), `docs/evidence/phase4/2026-12-05_backbone_cost/`(사전 웹 비용·실험 계획)
 
@@ -34,7 +34,7 @@
 
 ### 실행 출처 구분 (Kaggle 7회 + Colab 1회)
 
-- **Kaggle T4 × 2 (`berber44/leaftrace-backbone-kaggle-2gpu` v2)**: `bb_unet_mnv3l_s20261127`이 앞서 Colab에서 완료됐기 때문에 Kaggle 노트북에서 `SKIP = {('unet_mnv3l', 20261127)}`으로 두고 나머지 학습 7회(`fpn_effb0` 2회, `segformer_b0` 2회, `unetpp_mnv3s` 2회, `unet_mnv3l` 시드 20261128 1회)와 백본별 게이트 B 4회를 병렬 실행했다. Kaggle 산출물 체크섬 `SHA256SUMS.txt`(`72ac2446…bd5a`) 65/65 파일이 로컬 복사본(`D:/LeafTrace_work/kaggle_bb/LeafTrace_colab_out/`)과 일치하며, 이 중 `kaggle_summary.csv`를 제외한 64/64 실행 파일이 `D:/LeafTrace_work/backbone_runs/`와 바이트 단위로 같다. 환경은 `torch 2.11.0+cu130`, `timm 1.0.30`, `onnx 1.23.2`, `onnxruntime 1.32.0`.
+- **Kaggle T4 × 2 (`berber44/leaftrace-backbone-kaggle-2gpu` v2)**: `bb_unet_mnv3l_s20261127`이 앞서 Colab에서 완료됐기 때문에 Kaggle 노트북에서 `SKIP = {('unet_mnv3l', 20261127)}`으로 두고 나머지 학습 7회(`fpn_effb0` 2회, `segformer_b0` 2회, `unetpp_mnv3s` 2회, `unet_mnv3l` 시드 20261128 1회)와 백본별 게이트 B 4회를 병렬 실행했다. Kaggle 산출물 체크섬 `SHA256SUMS.txt`(`72ac2446…bd5a`) 65/65 파일이 로컬 복사본(`<WORK_DIR>/kaggle_bb/LeafTrace_colab_out/`)과 일치하며, 이 중 `kaggle_summary.csv`를 제외한 64/64 실행 파일이 `<WORK_DIR>/backbone_runs/`와 바이트 단위로 같다. 환경은 `torch 2.11.0+cu130`, `timm 1.0.30`, `onnx 1.23.2`, `onnxruntime 1.32.0`.
 - **Google Colab T4 (1회)**: `bb_unet_mnv3l_s20261127` 1회만 Colab에서 먼저 실행했다(`data_root=/content/leaftrace_data`, `torch 2.14.1+cu130`, `timm 1.0.31`, `onnx 1.23.2`, `onnxruntime 1.32.0`). 스크립트 해시(`0a966752…c73f`)와 데이터 매니페스트 해시(`216edefe…7b6d13`), 학습 인자는 Kaggle 7회와 같다.
 - **수치 표기 주의**: Kaggle 요약표(`kaggle_summary.csv`, 7회)만 보면 `unet_mnv3l`이 시드 20261128 단독값 `0.5076`(약 `0.508`)으로 보이지만, Colab 완료분 시드 20261127(`0.4561`)을 합친 2시드 평균(`backbone_summary.md`, 8회)은 `0.4818 ± 0.0364`다. 아래 §4-2에서 2시드 평균과 시드별·플랫폼별 수치를 모두 함께 적는다.
 
@@ -168,24 +168,24 @@ python train_unet_kaggle.py --mode export --backbone <bb> --seed <seed> --data-r
 
 ```powershell
 uv run python tools/phase4/summarize_backbone_runs.py summarize `
-  --runs-dir 'D:\LeafTrace_work\backbone_runs' `
-  --b1-model 'D:\LeafTrace_work\phase4\kaggle_out_b1\phase4\leaftrace_unet.onnx' `
-  --gate-c-out-dir 'D:\LeafTrace_work\backbone_eval\gate_c' `
-  --out-json 'D:\LeafTrace_work\backbone_eval\backbone_summary.json' `
-  --out-md 'D:\LeafTrace_work\backbone_eval\backbone_summary.md'
+  --runs-dir '<WORK_DIR>\backbone_runs' `
+  --b1-model '<WORK_DIR>\phase4\kaggle_out_b1\phase4\leaftrace_unet.onnx' `
+  --gate-c-out-dir '<WORK_DIR>\backbone_eval\gate_c' `
+  --out-json '<WORK_DIR>\backbone_eval\backbone_summary.json' `
+  --out-md '<WORK_DIR>\backbone_eval\backbone_summary.md'
 ```
 
 3. 선정 후보(`segformer_b0` 시드27) 대 B1 게이트 C 1회 평가 및 비교표 생성 (로컬, **DS-17 val 재실행 금지 — 저장된 산출물로 검증**):
 
 ```powershell
 uv run python tools/phase4/eval_unet_gates.py gate-c `
-  --model 'D:\LeafTrace_work\backbone_runs\bb_segformer_b0_s20261127\leaftrace_unet.onnx' `
-  --baseline-model 'D:\LeafTrace_work\phase4\kaggle_out_b1\phase4\leaftrace_unet.onnx' `
-  --out-json 'D:\LeafTrace_work\backbone_eval\gate_c\gate_c_bb_segformer_b0_s20261127.json'
+  --model '<WORK_DIR>\backbone_runs\bb_segformer_b0_s20261127\leaftrace_unet.onnx' `
+  --baseline-model '<WORK_DIR>\phase4\kaggle_out_b1\phase4\leaftrace_unet.onnx' `
+  --out-json '<WORK_DIR>\backbone_eval\gate_c\gate_c_bb_segformer_b0_s20261127.json'
 
 uv run python tools/phase4/summarize_backbone_runs.py compare `
-  --gate-c 'D:\LeafTrace_work\backbone_eval\gate_c\gate_c_bb_segformer_b0_s20261127.json' `
-  --out-md 'D:\LeafTrace_work\backbone_eval\compare_segformer_b0_vs_b1.md'
+  --gate-c '<WORK_DIR>\backbone_eval\gate_c\gate_c_bb_segformer_b0_s20261127.json' `
+  --out-md '<WORK_DIR>\backbone_eval\compare_segformer_b0_vs_b1.md'
 ```
 
 ### 7-2. 산출물 SHA-256
@@ -196,20 +196,20 @@ uv run python tools/phase4/summarize_backbone_runs.py compare `
 | --- | --- |
 | 학습 데이터 `manifest.csv` (B1 DS-18 꾸러미) | `216edefea97f47dccc744d3d5acbdc4c7dfbed4cf99b2b24e098302df67b6d13` |
 | 실행 학습 스크립트 `train_unet_kaggle.py` (커밋 `26ea9a0` / `365717d`) | `0a96675284b1899513e7ed36f77a0bdcfb640c99b105b6435ac23fb5587bc73f` |
-| `D:/LeafTrace_work/kaggle_bb/LeafTrace_colab_out/SHA256SUMS.txt` (65/65 일치) | `72ac2446ec448910b7a783c72ea9c84983c27dbaa0c95599168cfa166cf5bd5a` |
-| `D:/LeafTrace_work/kaggle_bb/LeafTrace_colab_out/kaggle_summary.csv` | `23be9f9b8e5cd3131672e664a0e2fb6d330149bec93b67a75932ef067ba85293` |
-| `D:/LeafTrace_work/backbone_eval/backbone_summary.json` | `0c31827ef1ca3b13bca5e5ed4c8a8e1e8e37cf45ce6cfefa67a1d65496f29873` |
-| `D:/LeafTrace_work/backbone_eval/backbone_summary.md` | `61e7f2c5db73cf4c75636df676eb8bcf80247c48b6520f5614ebdd5198ec5414` |
-| `D:/LeafTrace_work/backbone_eval/compare_segformer_b0_vs_b1.md` | `541aa8682f440b364f1a472ac3873076845a3c193739357f9cc2cd4ba79a9c12` |
-| `D:/LeafTrace_work/backbone_eval/gate_c/gate_c_bb_segformer_b0_s20261127.json` | `b34734d8ffcd7d4457c228e84b4b14740741883fa73ed4f8aeffdc35d7c4c222` |
-| `D:/LeafTrace_work/backbone_eval/gate_c/gate_c_bb_segformer_b0_s20261127.md` | `673742d67a51b6c0583ea10d68858693a88a1712e972bfdf25bd43982067d5c0` |
-| `D:/LeafTrace_work/backbone_eval/gate_c/gate_c_run.log` | `509acefedbf967c50c1bc9672c5139815d2aa81782d8948bf60fa93c78cfe3f7` |
+| `<WORK_DIR>/kaggle_bb/LeafTrace_colab_out/SHA256SUMS.txt` (65/65 일치) | `72ac2446ec448910b7a783c72ea9c84983c27dbaa0c95599168cfa166cf5bd5a` |
+| `<WORK_DIR>/kaggle_bb/LeafTrace_colab_out/kaggle_summary.csv` | `23be9f9b8e5cd3131672e664a0e2fb6d330149bec93b67a75932ef067ba85293` |
+| `<WORK_DIR>/backbone_eval/backbone_summary.json` | `0c31827ef1ca3b13bca5e5ed4c8a8e1e8e37cf45ce6cfefa67a1d65496f29873` |
+| `<WORK_DIR>/backbone_eval/backbone_summary.md` | `61e7f2c5db73cf4c75636df676eb8bcf80247c48b6520f5614ebdd5198ec5414` |
+| `<WORK_DIR>/backbone_eval/compare_segformer_b0_vs_b1.md` | `541aa8682f440b364f1a472ac3873076845a3c193739357f9cc2cd4ba79a9c12` |
+| `<WORK_DIR>/backbone_eval/gate_c/gate_c_bb_segformer_b0_s20261127.json` | `b34734d8ffcd7d4457c228e84b4b14740741883fa73ed4f8aeffdc35d7c4c222` |
+| `<WORK_DIR>/backbone_eval/gate_c/gate_c_bb_segformer_b0_s20261127.md` | `673742d67a51b6c0583ea10d68858693a88a1712e972bfdf25bd43982067d5c0` |
+| `<WORK_DIR>/backbone_eval/gate_c/gate_c_run.log` | `509acefedbf967c50c1bc9672c5139815d2aa81782d8948bf60fa93c78cfe3f7` |
 
 기준선·후보 ONNX 모델 및 핵심 매니페스트·게이트 보고서:
 
 | 파일 | SHA-256 |
 | --- | --- |
-| `D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx` (B1 기준선) | `f3780374c8586f99c0211461b75c22d9bc2ad92b463e4ac4658309f66a67dc60` |
+| `<WORK_DIR>/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx` (B1 기준선) | `f3780374c8586f99c0211461b75c22d9bc2ad92b463e4ac4658309f66a67dc60` |
 | `bb_segformer_b0_s20261127/leaftrace_unet.onnx` (게이트 C 대조 후보) | `3ed9940d3130f56a7d5bb1bfbcd3afeb8f6cf1f106a30961679858708a6c4873` |
 | `bb_segformer_b0_s20261127/MODEL_MANIFEST.json` | `a98927ab40be4f9b4569ea72b6a6a905cae91f27d70b95d272752bc4b8427743` |
 | `bb_segformer_b0_s20261127/train_report.json` | `2849f4867747b26327d4cd36020332466d7555cf7479ba0321a6d91ed10fc644` |

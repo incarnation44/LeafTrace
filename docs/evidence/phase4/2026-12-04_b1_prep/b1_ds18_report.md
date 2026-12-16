@@ -3,7 +3,7 @@
 - 날짜: 2026-12-04
 - 목적: ADR-006 §6 B1(합성 라벨 정책 수정) 재학습에 쓸 새 `leaftrace-train.zip`을 만든다.
 - 기준 실사진: 꾸러미가 `split=train`에 넣은 DS-16 15장만 썼다. DS-16 devval 5장, DS-17 val, test는 색 비교에 쓰지 않았다.
-- 원본 v1 꾸러미(`D:/LeafTrace_work/phase4/`)는 그대로 두었다. B1은 `D:/LeafTrace_work/phase4_b1/`에 새로 만들었다.
+- 원본 v1 꾸러미(`<WORK_DIR>/phase4/`)는 그대로 두었다. B1은 `<WORK_DIR>/phase4_b1/`에 새로 만들었다.
 - 수치 원본: `b1_ds18_report.json`, 비교 스크립트: `compare_b1_color.py`
 
 ## 1. 바꾼 것
@@ -72,14 +72,14 @@ Lab은 ADR-006 진단과 같은 방식(OpenCV sRGB→Lab, L*=값×100/255, a*·b
 
 | 항목 | 값 |
 | --- | --- |
-| B1 zip | `D:/LeafTrace_work/phase4_b1/package/leaftrace-train.zip` (같은 파일 사본: `D:/LeafTrace_work/phase4_b1/leaftrace-train.zip`) |
+| B1 zip | `<WORK_DIR>/phase4_b1/package/leaftrace-train.zip` (같은 파일 사본: `<WORK_DIR>/phase4_b1/leaftrace-train.zip`) |
 | 크기 | 347,324,262 bytes (331.234 MB) |
 | SHA-256 | `e9aec57b12b16309caf296372e4742d3735d691b6ee24b3697240a0c443cee50` |
-| 게이트 A 보고서 | `D:/LeafTrace_work/phase4_b1/gate_a/gate_a_report.json` |
-| 접촉 시트(합성 20) | `D:/LeafTrace_work/phase4_b1/gate_a/gate_a_synth_20.png` |
-| 접촉 시트(PV 20) | `D:/LeafTrace_work/phase4_b1/gate_a/gate_a_seg_20.png` |
-| 접촉 시트(DS-16 20) | `D:/LeafTrace_work/phase4_b1/gate_a/gate_a_ds16_20.png` |
-| v1 zip(보존) | `D:/LeafTrace_work/phase4/package/leaftrace-train.zip`, SHA-256 `b252c54d…316dc9` (변경 없음) |
+| 게이트 A 보고서 | `<WORK_DIR>/phase4_b1/gate_a/gate_a_report.json` |
+| 접촉 시트(합성 20) | `<WORK_DIR>/phase4_b1/gate_a/gate_a_synth_20.png` |
+| 접촉 시트(PV 20) | `<WORK_DIR>/phase4_b1/gate_a/gate_a_seg_20.png` |
+| 접촉 시트(DS-16 20) | `<WORK_DIR>/phase4_b1/gate_a/gate_a_ds16_20.png` |
+| v1 zip(보존) | `<WORK_DIR>/phase4/package/leaftrace-train.zip`, SHA-256 `b252c54d…316dc9` (변경 없음) |
 | v1 재현 빌드 | `--no-halo-as-lesion --color-profile v1`, 저장소 밖 임시 폴더, SHA-256 `b252c54ddfaa9bf9f77035a7dd2fb841088b59dd579c78db1d29eff50e316dc9` (v1과 일치) |
 
 접촉 시트를 눈으로 본 결과: B1 병반은 황갈·올리브갈색 중심에 올리브빛 테가 둘러싼 모양이다. 초록색 얼룩처럼 칠해진 병반은 보이지 않았다. 사람의 게이트 A 육안 승인은 따로 받아야 한다.
@@ -89,11 +89,11 @@ Lab은 ADR-006 진단과 같은 방식(OpenCV sRGB→Lab, L*=값×100/255, a*·b
 v1 데이터셋(`berber44/leaftrace-train`)은 비교용으로 남기고 B1은 새 데이터셋으로 올리는 안이다.
 
 ```powershell
-mkdir D:/LeafTrace_work/phase4_b1/kaggle_upload
-copy D:/LeafTrace_work/phase4_b1/leaftrace-train.zip D:/LeafTrace_work/phase4_b1/kaggle_upload/
-kaggle datasets init -p D:/LeafTrace_work/phase4_b1/kaggle_upload
+mkdir <WORK_DIR>/phase4_b1/kaggle_upload
+copy <WORK_DIR>/phase4_b1/leaftrace-train.zip <WORK_DIR>/phase4_b1/kaggle_upload/
+kaggle datasets init -p <WORK_DIR>/phase4_b1/kaggle_upload
 # dataset-metadata.json 수정: "title": "leaftrace-train-b1", "id": "berber44/leaftrace-train-b1"
-kaggle datasets create -p D:/LeafTrace_work/phase4_b1/kaggle_upload
+kaggle datasets create -p <WORK_DIR>/phase4_b1/kaggle_upload
 ```
 
 - `kaggle datasets create`는 옵션을 주지 않으면 비공개로 만든다. 공개 옵션(`--public`)은 쓰지 않는다.
@@ -106,7 +106,7 @@ kaggle datasets create -p D:/LeafTrace_work/phase4_b1/kaggle_upload
 | --- | --- |
 | `uv run ruff check tools/phase4/build_ds18_package.py tests/test_phase4_ds18.py` | All checks passed, 종료 코드 0 |
 | `$env:QT_QPA_PLATFORM="offscreen"; uv run pytest tests/test_phase4_ds18.py -q` | 25 passed, 종료 코드 0 |
-| `uv run python -m tools.phase4.build_ds18_package --out-dir D:/LeafTrace_work/phase4_b1` | 게이트 A 18/18, 종료 코드 0 |
+| `uv run python -m tools.phase4.build_ds18_package --out-dir <WORK_DIR>/phase4_b1` | 게이트 A 18/18, 종료 코드 0 |
 | `uv run python docs/evidence/phase4/2026-12-04_b1_prep/compare_b1_color.py <v1 package> <b1 package> <out.json>` | §2 표 |
 
 새로 넣은 테스트:

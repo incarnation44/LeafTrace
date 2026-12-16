@@ -21,26 +21,26 @@ DS-11 55건에서는 6가지 함정 모두 **마스크 뒤집힘 0픽셀, QC 플
 
 | 파일 (저장소 밖) | SHA-256 |
 | --- | --- |
-| `D:/LeafTrace_work/phase5/dump_ds11_golden.py` | `9846c3f727b2069bda93fedf0ee8217eed663f91a434baefa05374479efb9ba1` |
-| `D:/LeafTrace_work/phase5/parity_audit.py` | `fa1bc756a7eb8d135a1b2ad9ddece2726f0768e62124c7f796be0b67af07ab01` |
-| `D:/LeafTrace_work/phase5/rust_parity/src/lib.rs` | `e353c0f85837cbd37c789fded993495a9d995afe676c8768e2e13aa7746086c2` |
-| `D:/LeafTrace_work/phase5/rust_parity/src/bin/native_check.rs` | `8eb8981d6b9ee643d2e719272a87af82e6e2458f34efac8ed3699a57becadf9a` |
-| `D:/LeafTrace_work/phase5/rust_parity/wasm_check.mjs` | `01de54c237e32e4c58c7cb381afc666423388fa5757b77987a217cd88f02563f` |
+| `<WORK_DIR>/phase5/dump_ds11_golden.py` | `9846c3f727b2069bda93fedf0ee8217eed663f91a434baefa05374479efb9ba1` |
+| `<WORK_DIR>/phase5/parity_audit.py` | `fa1bc756a7eb8d135a1b2ad9ddece2726f0768e62124c7f796be0b67af07ab01` |
+| `<WORK_DIR>/phase5/rust_parity/src/lib.rs` | `e353c0f85837cbd37c789fded993495a9d995afe676c8768e2e13aa7746086c2` |
+| `<WORK_DIR>/phase5/rust_parity/src/bin/native_check.rs` | `8eb8981d6b9ee643d2e719272a87af82e6e2458f34efac8ed3699a57becadf9a` |
+| `<WORK_DIR>/phase5/rust_parity/wasm_check.mjs` | `01de54c237e32e4c58c7cb381afc666423388fa5757b77987a217cd88f02563f` |
 | `lt_parity.wasm` (빌드 결과) | `99c33eddc11beb9f87e653020dd93a02d13aff4c9041d9e9572b90c1f965e91f` |
 | `native_check` (빌드 결과) | `3ca771da80df0abd232177d4df34ca15dcfa67ead9c51ac7245cd62f32e3dc14` |
 
 재현 (저장소 루트에서):
 
 ```powershell
-uv run python D:/LeafTrace_work/phase5/dump_ds11_golden.py --out D:/LeafTrace_work/phase5/golden_ds11
-uv run python D:/LeafTrace_work/phase5/parity_audit.py --out D:/LeafTrace_work/phase5/parity_audit_report.json
+uv run python <WORK_DIR>/phase5/dump_ds11_golden.py --out <WORK_DIR>/phase5/golden_ds11
+uv run python <WORK_DIR>/phase5/parity_audit.py --out <WORK_DIR>/phase5/parity_audit_report.json
 ```
 
 감사 스크립트는 정본 파일을 고치지 않는다. 실행 중에만 `np.hypot`, `np.arctan2`, `np.degrees`, `np.var`, `np.std`, `cv2.*`와 모듈의 `round`를 감싸 실제 입력을 기록하고, `finally`에서 원래대로 돌려 놓는다. 대체 구현으로 다시 돌릴 때도 같은 방식이다. 감사 시작 때 감싸지 않은 상태로 55건을 다시 돌려 골든과 0픽셀 차이임을 먼저 확인했다(`baseline_vs_golden`).
 
 ## 2. 골든 덤프 (7단계 중간 출력)
 
-- 위치: `D:/LeafTrace_work/phase5/golden_ds11/` (118 MB, 저장소 밖)
+- 위치: `<WORK_DIR>/phase5/golden_ds11/` (118 MB, 저장소 밖)
 - 건마다 `00_input_rgb.u8`, `01_int_area_rgb.u8`, `02_lab.f64le`, `03_leaf_mask.u8`, `04_mask_lo/mid/hi.u8`, `05_quantify.json`, `06_qc_flags.json`, `07_record.json`(32열, `result_id`·`run_id`·`ts_utc`·`analyze_ms`는 `null`, `extra_json`에서 `decode_resize_ms` 제외), `case.json`(모양·스칼라·실수 hex). 전체 `cases.tsv`, `INDEX.json`, `SHA256SUMS.txt`.
 - 단계별 결과와 `analyze_rgb_array` 32열 레코드가 55건 모두 서로 맞음(`all_records_consistent: true`).
 

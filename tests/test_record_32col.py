@@ -64,13 +64,17 @@ def test_record_sqlite_csv_roundtrip_and_guards(tmp_path: Path) -> None:
     safe_back = read_csv(safe_csv)
     assert safe_back[0]["sample_id"] == "'=CMD|calc"
 
+    default_csv = tmp_path / "default_safe.csv"
+    write_csv(default_csv, [formula_row])
+    assert read_csv(default_csv)[0]["sample_id"] == "'=CMD|calc"
+
     bad_scale = dict(rows[1])
     bad_scale["px_per_cm"] = 10.0
     with pytest.raises(ValueError, match="px_per_cm"):
         validate_record(bad_scale)
 
     bad_abs = dict(rows[1])
-    bad_abs["file_path"] = "C:/secret/leaf.png"
+    bad_abs["file_path"] = "/secret/leaf.png"
     with pytest.raises(ValueError, match="absolute"):
         validate_record(bad_abs)
 

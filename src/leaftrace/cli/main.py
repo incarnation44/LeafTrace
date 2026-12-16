@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import uuid
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 from leaftrace import DISCLAIMER_CODE, __version__
 from leaftrace.core.leaf_seg import LEAF_METHODS
 from leaftrace.core.pipeline import analyze_image, load_profile
+from leaftrace.paths import assert_safe_path, is_sealed_path
 from leaftrace.record.csv_io import write_csv
 from leaftrace.record.sqlite_io import insert_results
 
@@ -17,13 +19,24 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
 def _collect_inputs(target: Path) -> list[tuple[Path, str]]:
+    assert_safe_path(target)
     if target.is_file():
         return [(target, target.name)]
     if target.is_dir():
-        files = sorted(
-            p for p in target.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES
-        )
-        return [(p, p.relative_to(target).as_posix()) for p in files]
+        files: list[tuple[Path, str]] = []
+        for root, dirs, names in os.walk(target):
+            root_path = Path(root)
+            for name in list(dirs):
+                candidate = root_path / name
+                if is_sealed_path(candidate):
+                    raise PermissionError(f"Access to sealed path is forbidden: {candidate}")
+            dirs.sort()
+            for name in sorted(names):
+                candidate = root_path / name
+                if candidate.suffix.lower() in IMAGE_SUFFIXES and candidate.is_file():
+                    assert_safe_path(candidate)
+                    files.append((candidate, candidate.relative_to(target).as_posix()))
+        return files
     raise FileNotFoundError(f"Input path does not exist: {target}")
 
 
@@ -58,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "analyze":
         try:
             pairs = _collect_inputs(args.input)
-        except FileNotFoundError as exc:
+        except (FileNotFoundError, PermissionError) as exc:
             print(str(exc), file=sys.stderr)
             return 2
         if not pairs:
@@ -67,18 +80,22 @@ def main(argv: list[str] | None = None) -> int:
 
         profile = load_profile(args.profile)
         run_id = uuid.uuid4().hex[:12]
-        records = [
-            analyze_image(
-                path,
-                profile,
-                display_path=rel,
-                sample_id=path.stem,
-                condition=args.condition,
-                leaf_method=args.leaf_method,
-                run_id=run_id,
-            ).to_record_dict()
-            for path, rel in pairs
-        ]
+        try:
+            records = [
+                analyze_image(
+                    path,
+                    profile,
+                    display_path=rel,
+                    sample_id=path.stem,
+                    condition=args.condition,
+                    leaf_method=args.leaf_method,
+                    run_id=run_id,
+                ).to_record_dict()
+                for path, rel in pairs
+            ]
+        except PermissionError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
         if args.out_csv is not None:
             write_csv(args.out_csv, records, spreadsheet_safe=args.spreadsheet_safe)
         if args.out_db is not None:

@@ -4,7 +4,7 @@
 - 상태: 채택. 사용자 승인으로 `main`에 반영했고 웹 모델을 C3로 바꿨다(ADR-015, 2026-12-10).
 - 근거 폴더: `docs/evidence/phase4/2026-12-10_track_c2/`
 - 관련 코드: `tools/phase4/train_unet_kaggle.py`의 `--loss nd02_area`, `--loss nd02_area_ce2`
-- 앞선 기록: ADR-011(실사진 반복·Tversky 불채택), ADR-012(백본 비교), ADR-013(2단계 파인튜닝, 웹 모델 `508f74e1`)
+- 앞선 기록: ADR-011(실사진 반복·Tversky 불채택), ADR-012(백본 비교), ADR-013(2단계 파인튜닝, 이전 모델 이력 `508f74e1`)
 
 ## 1. 한 줄 결론
 
@@ -20,7 +20,7 @@ ADR-013의 12-08 모델은 devval 실사진 5장으로 체크포인트를 골랐
 
 ## 3. 교차검증 결과 (OOF 95장, 5겹 평균 ± 표준편차)
 
-| 후보 | Dice | MAE pp | 건강 과검 최대 |
+| 후보 | Dice | MAE pp | 건강 과검 최대 (OOF devval 건강 48장) |
 | --- | --- | --- | --- |
 | R0 (12-08 레시피, 2단계 best) | 0.574 ± 0.030 | 8.04 ± 1.99 | 2/48 |
 | S1 (1단계만, ND-02) | 0.628 ± 0.013 | 4.86 ± 0.96 | 1/48 |
@@ -28,6 +28,8 @@ ADR-013의 12-08 모델은 devval 실사진 5장으로 체크포인트를 골랐
 | C1 (S1 + color_strong) | 0.638 ± 0.022 | 4.76 ± 0.73 | 0/48 |
 | C2 (S1 + 면적 손실) | 0.631 ± 0.008 | 4.45 ± 0.86 | 1/48 |
 | **C3 (C2 + 병반 CE×2)** | **0.631 ± 0.011** | **4.00 ± 0.83** | 1/48 |
+
+- 위 건강 과검 최대는 5겹 OOF devval 건강 잎 48장 기준이다. PlantVillage segmented 75장 기준 C3 건강 잎 과검은 0/75 (0%)다(README.md).
 
 진단:
 
@@ -42,7 +44,7 @@ ADR-013의 12-08 모델은 devval 실사진 5장으로 체크포인트를 골랐
 
 | 모델 | Dice [95% CI] | MAE pp [95% CI] | CCC | 건강 과검 |
 | --- | --- | --- | --- | --- |
-| 웹 모델 `508f74e1` (ADR-013) | 0.5859 [0.462, 0.700] | 2.85 [1.61, 4.25] | 0.971 | 0/100 |
+| 웹 모델(이전 모델 이력) `508f74e1` (ADR-013) | 0.5859 [0.462, 0.700] | 2.85 [1.61, 4.25] | 0.971 | 0/100 |
 | C3 전체 재학습 `16c7e39e` | 0.6261 [0.530, 0.721] | 3.50 [2.17, 5.05] | 0.957 | 0/100 |
 
 - 짝비교 Dice 차는 +0.040 [−0.007, +0.096]이다. 0을 포함한다.
@@ -61,7 +63,7 @@ ADR-013의 12-08 모델은 devval 실사진 5장으로 체크포인트를 골랐
 - 스크립트는 커밋 `67aa4d5`의 `tools/phase4/train_unet_kaggle.py`다(SHA-256 `96a8b677…`, Modal 안에서 assert).
 - 학습 인자: `--loss nd02_area_ce2 --aug-preset default --train-size 256 --epochs 60 --lr 3e-4 --batch-size 16 --patience 1000 --select-metric real_dice`, 이어서 `--mode export --export-ckpt last`.
 - 전체 꾸러미: manifest `b4bbe60545fa6dbde8f8416ff5d63098d16e35f45cbed449ddc81c664ceb6fdd`. 합성·건강 1361장, 실사진 95장, devval 244장이고 devval은 `ca42ec61`과 바이트가 같다.
-- DS-17 val: `uv run python -m tools.phase4.eval_unet_gates gate-c --model <C3 s28 last ONNX> --baseline-model <508f74e1 ONNX>`. 결과 json은 `66e9444b…`다.
+- DS-17 val: `uv run python -m tools.phase4.eval_unet_gates gate-c --model <C3 s28 last ONNX> --baseline-model <이전 모델 이력 508f74e1 ONNX>`. 결과 json은 `66e9444b…`다.
 - 겹 분할·평가·Modal 스크립트는 근거 폴더 `scripts/`에 있다. 모델 해시는 `SHA256SUMS_models_not_in_git.txt`에 있다.
 - Modal 실청구: 트랙 C $1.44, C-2 $3.12, 전체 재학습 $0.25 (근거 폴더 README).
 - 정정(2026-12-10): C3 학습 때 실제 병반 CE 가중치는 `[1, 1, 2]`였다. 그런데 내보낸 `MODEL_MANIFEST_last.json`에는 기본값 `[1, 1, 4]`가 적혀 있었다.

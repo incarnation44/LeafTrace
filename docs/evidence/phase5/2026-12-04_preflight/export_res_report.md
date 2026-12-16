@@ -51,7 +51,7 @@
 
 torch가 이 PC에 없어서 진짜 U-Net을 384/512로 다시 내보내지는 못했다. 대신 입력 `[1,3,H,W]` → `Identity` → `logits`만 있는 작은 ONNX 그래프를 protobuf로 직접 만들어 onnxruntime 1.32.0 세션에 올리고, 추론기가 그 세션의 입력 모양을 어떻게 읽는지 확인했다. 입력 이미지는 800×600 합성 잎이다.
 
-스크립트: `D:/LeafTrace_work/phase5/check_ort_input_shapes.py` (SHA-256 `3398ca3c17b5910d4c0dcbf0e292aa99b338971d8baaa6718026e1a35d5b3383`)
+스크립트: `<WORK_DIR>/phase5/check_ort_input_shapes.py` (SHA-256 `3398ca3c17b5910d4c0dcbf0e292aa99b338971d8baaa6718026e1a35d5b3383`)
 결과: `ort_input_shape_check.json`
 
 | 경우 | 모델 선언 입력 | `input_size` 인자 | 추론기가 고른 크기 | 실제로 넣은 텐서 | 상태 | `extra.unet_input_hw` |
@@ -65,7 +65,7 @@ torch가 이 PC에 없어서 진짜 U-Net을 384/512로 다시 내보내지는 �
 
 - 모든 경우 마스크는 작업 크기 600×800으로 되돌아왔고 `validate_record`를 통과했다.
 - 고정 256 그래프에 384 텐서를 바로 넣으면 `InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input` — 고치기 전 상황을 그대로 재현한 것이다.
-- 기존 실제 모델 `D:/LeafTrace_work/phase4/kaggle_out/phase4/leaftrace_unet.onnx` (SHA-256 `781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac`)도 바뀐 추론기로 한 번 돌렸다. 선언 입력 `[1,3,256,256]`, 고른 크기 256×256, 상태 ok, `extra_json`에 `unet_input_hw` 없음.
+- 기존 실제 모델 `<WORK_DIR>/phase4/kaggle_out/phase4/leaftrace_unet.onnx` (SHA-256 `781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac`)도 바뀐 추론기로 한 번 돌렸다. 선언 입력 `[1,3,256,256]`, 고른 크기 256×256, 상태 ok, `extra_json`에 `unet_input_hw` 없음.
 
 ## 4. 회귀 테스트 (`tests/test_phase4_unet.py`, 19건 추가)
 

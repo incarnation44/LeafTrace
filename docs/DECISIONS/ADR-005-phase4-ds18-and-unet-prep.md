@@ -23,7 +23,7 @@
 
 - **`manifest.csv` · `{0, 1, 2}` 직결 및 결정적 증강**: 학습 스크립트가 `leaftrace-train.zip` 루트의 `manifest.csv`와 `{0, 1, 2}` 마스크를 직접 읽도록 통일하고(원시 `{0, 128, 255}` 폴더도 하위 호환), 에폭별 시드(`set_epoch`)로 증강 난수를 결정화했다.
 - **건강 잎 과대평가 방지 및 실패 분모 포함**: 검증 `lesion_dice`는 실제 병반 픽셀이 존재하는 `full=1` 표본에서만 산출해 건강 잎의 공집합 Dice(`1.0`)가 체크포인트 선택을 왜곡하지 못하게 차단했고, 로컬 게이트 C(`eval_unet_gates.py`)의 건강 잎 과검률은 분석 실패(`status != "ok"`)를 과검 분자에 포함하는 규약(§7-1)을 반영했다.
-- **최종 게이트 A 산출물 (`D:/LeafTrace_work/phase4/`)**:
+- **최종 게이트 A 산출물 (`<WORK_DIR>/phase4/`)**:
   - `leaftrace-train.zip`: `332.68 MB` (`348,842,175 bytes`), SHA-256 `b252c54ddfaa9bf9f77035a7dd2fb841088b59dd579c78db1d29eff50e316dc9`
   - 자동 게이트 A 18/18 항목 `PASS`, 2,970장 전수 `256×256` `{0, 1, 2}` 마스크·잎 밖 병반 0픽셀·누수 0건 확인.
   - 자동 검증: `ruff check src tools tests` 0에러, `pytest` 56/56 통과(`test_pipeline_import_isolation` 포함).

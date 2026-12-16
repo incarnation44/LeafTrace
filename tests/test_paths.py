@@ -10,6 +10,10 @@ from pathlib import Path
 import pytest
 
 from leaftrace import paths
+from leaftrace.cli.main import _collect_inputs
+from leaftrace.cli.main import main as cli_main
+from leaftrace.core.io import load_image_srgb
+from leaftrace.core.pipeline import analyze_image, load_profile
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ENV_NAMES = (paths.ENV_REPO, paths.ENV_WORK, paths.ENV_DATA, paths.ENV_SEALED)
@@ -54,8 +58,8 @@ def test_sealed_detection(clean_env: pytest.MonkeyPatch, tmp_path: Path) -> None
     clean_env.setenv(paths.ENV_SEALED, str(vault))
     assert paths.is_sealed_path(vault)
     assert paths.is_sealed_path(vault / "x" / "y.csv")
-    assert paths.is_sealed_path("C:\\LeafTrace_sealed\\a.csv")
-    assert paths.is_sealed_path("C:/LeafTrace_work/phase1/test_manifest_pending_seal/m.csv")
+    assert paths.is_sealed_path("LeafTrace_sealed/a.csv")
+    assert paths.is_sealed_path("/work/phase1/test_manifest_pending_seal/m.csv")
     assert not paths.is_sealed_path(tmp_path / "vault2" / "a.csv")
     assert not paths.is_sealed_path(tmp_path / "work" / "phase1" / "split_v1_dev.csv")
 
@@ -167,3 +171,21 @@ def test_no_drive_letter_literals_in_src_and_tools() -> None:
                 if DRIVE_LITERAL.search(line):
                     hits.append(f"{path.relative_to(REPO_ROOT)}:{lineno}")
     assert not hits, f"Hardcoded drive paths; use leaftrace.paths instead: {hits}"
+
+
+def test_runtime_loaders_and_cli_refuse_sealed_paths(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The public pipeline, CLI input collector, and CLI entrypoint must refuse sealed paths."""
+    fake_path = tmp_path / ("Leaf" + "Trace_sealed") / "leaf.png"
+    profile = load_profile()
+
+    with pytest.raises(PermissionError):
+        load_image_srgb(fake_path)
+    with pytest.raises(PermissionError):
+        analyze_image(fake_path, profile)
+    with pytest.raises(PermissionError):
+        _collect_inputs(fake_path)
+
+    assert cli_main(["analyze", str(fake_path)]) == 2
+    assert "forbidden" in capsys.readouterr().err.lower()

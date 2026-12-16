@@ -229,8 +229,8 @@ ls -la /kaggle/working/phase4
 ### 5-6. 결과 내려받기 (로컬)
 
 ```powershell
-kaggle kernels output berber44/leaftrace -p D:/LeafTrace_work/phase4/kaggle_out_b1
-Get-ChildItem D:/LeafTrace_work/phase4/kaggle_out_b1/phase4
+kaggle kernels output berber44/leaftrace -p <WORK_DIR>/phase4/kaggle_out_b1
+Get-ChildItem <WORK_DIR>/phase4/kaggle_out_b1/phase4
 ```
 
 있어야 할 파일:
@@ -243,10 +243,10 @@ Get-ChildItem D:/LeafTrace_work/phase4/kaggle_out_b1/phase4
 빠른 확인:
 
 ```powershell
-$r = Get-Content D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/train_report.json | ConvertFrom-Json
+$r = Get-Content <WORK_DIR>/phase4/kaggle_out_b1/phase4/train_report.json | ConvertFrom-Json
 $r.epochs_run; $r.epochs_max; $r.early_stopped
 $r.selection | Format-List
-(Get-Content D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/gate_d_report.json | ConvertFrom-Json).passed
+(Get-Content <WORK_DIR>/phase4/kaggle_out_b1/phase4/gate_d_report.json | ConvertFrom-Json).passed
 ```
 
 ### 5-7. 로컬 게이트 C 검증
@@ -254,14 +254,14 @@ $r.selection | Format-List
 게이트 C는 DS-17 val 20장을 쓴다. 후보를 고르는 데 쓰지 말고 최종 확인에만 쓴다(ADR-006 §6 D). 두 모델을 각각 한 번씩만 돌린다.
 
 ```powershell
-cd D:/LeafTrace
+cd <REPO_DIR>
 uv run python tools/phase4/eval_unet_gates.py gate-c `
-  --model D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx `
-  --out-json D:/LeafTrace_work/phase4/b1/gate_c_report.json
+  --model <WORK_DIR>/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx `
+  --out-json <WORK_DIR>/phase4/b1/gate_c_report.json
 
 uv run python tools/phase4/eval_unet_gates.py gate-c `
-  --model D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/leaftrace_unet_best_val_dice.onnx `
-  --out-json D:/LeafTrace_work/phase4/b1/gate_c_report_best_val_dice.json
+  --model <WORK_DIR>/phase4/kaggle_out_b1/phase4/leaftrace_unet_best_val_dice.onnx `
+  --out-json <WORK_DIR>/phase4/b1/gate_c_report_best_val_dice.json
 ```
 
 - 보고서 Markdown 끝의 `checkpoint selection` 줄과 `manifest sha256 matches model: True`를 확인한다.
@@ -273,7 +273,7 @@ uv run python tools/phase4/eval_unet_gates.py gate-c `
 2. `local/`에 게이트 C JSON·Markdown을 복사한다.
 3. `*.onnx`·`*.pt`는 git에 넣지 않고 SHA-256만 목록으로 남긴다.
    ```powershell
-   Get-FileHash -Algorithm SHA256 D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/*.onnx, D:/LeafTrace_work/phase4/kaggle_out_b1/phase4/*.pt
+   Get-FileHash -Algorithm SHA256 <WORK_DIR>/phase4/kaggle_out_b1/phase4/*.onnx, <WORK_DIR>/phase4/kaggle_out_b1/phase4/*.pt
    ```
 
 ## 6. 미확인

@@ -65,11 +65,11 @@ def test_forbidden_tokens_cover_sealed_and_relabel() -> None:
 @pytest.mark.parametrize(
     "bad",
     [
-        "D:/LeafTrace_sealed/a.csv",
-        "C:\\LEAFTRACE_SEALED\\b.png",
+        "/vault/LeafTrace_sealed/a.csv",
+        "/vault/LEAFTRACE_SEALED/b.png",
         "/work/test_manifest_pending_seal/m.csv",
-        "D:/LeafTrace_work/phase1/gimp_labeling/04_ds17_relabel_10_48h/mapping.csv",
-        "C:\\work\\04_DS17_RELABEL\\x.png",
+        "/work/phase1/gimp_labeling/04_ds17_relabel_10_48h/mapping.csv",
+        "/work/04_DS17_RELABEL/x.png",
     ],
 )
 def test_assert_safe_path_refuses_tokens(clean_env: pytest.MonkeyPatch, bad: str) -> None:
@@ -87,7 +87,7 @@ def test_assert_safe_path_refuses_env_sealed_root(
     with pytest.raises(PermissionError):
         paths.assert_safe_path(vault / "labels.csv")
     paths.assert_safe_path(tmp_path / "work" / "phase1" / "split_v1_dev.csv")
-    paths.assert_safe_path("D:/LeafTrace_work/phase1/gimp_labeling/03_ds17_val_20")
+    paths.assert_safe_path("/work/phase1/gimp_labeling/03_ds17_val_20")
 
 
 @pytest.mark.parametrize("module_name", GUARDED_TOOLS)
@@ -95,7 +95,7 @@ def test_tools_use_the_shared_guard(module_name: str) -> None:
     module = importlib.import_module(module_name)
     assert module._assert_safe_path is paths.assert_safe_path
     with pytest.raises(PermissionError):
-        module._assert_safe_path(Path("D:/work/04_ds17_relabel/mapping.csv"))
+        module._assert_safe_path(Path("/work/04_ds17_relabel/mapping.csv"))
 
 
 def test_kaggle_copies_match_shared_helpers(tmp_path: Path) -> None:

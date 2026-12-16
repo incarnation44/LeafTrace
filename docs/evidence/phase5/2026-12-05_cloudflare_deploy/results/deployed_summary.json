@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "url": "https://leaftrace-web-bench.leaftrace.workers.dev",
+  "url": "http<REPO_DIR>-web-bench.leaftrace.workers.dev",
   "host": "Cloudflare Workers static assets (free plan)",
   "browser": "Google Chrome headless (--headless=new)",
   "cpu_logical_cores": 12,

@@ -18,14 +18,14 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-sys.path.insert(0, r"D:\LeafTrace\src")
-sys.path.insert(0, r"D:\LeafTrace_work\edge_band_eval")
+sys.path.insert(0, r"<REPO_DIR>\src")
+sys.path.insert(0, r"<WORK_DIR>\edge_band_eval")
 from eval_edge_band import leaf_boundary_band, load_mask_012, predict_probs_work  # noqa: E402
 from leaftrace.paths import assert_safe_path  # noqa: E402
 
-NEW = Path(r"D:\LeafTrace_work\phase4_real95_nopvseg\package\leaftrace-train")
-OLD = Path(r"D:\LeafTrace_work\phase4_real75_nopvseg\package\leaftrace-train")
-HERE = Path(r"D:\LeafTrace_work\trackC")
+NEW = Path(r"<WORK_DIR>\phase4_real95_nopvseg\package\leaftrace-train")
+OLD = Path(r"<WORK_DIR>\phase4_real75_nopvseg\package\leaftrace-train")
+HERE = Path(r"<WORK_DIR>\trackC")
 SMALL_PX = 64
 RECIPES = sys.argv[1].split(",") if len(sys.argv) > 1 else ["R0", "R1", "R2", "R3", "R4"]
 

@@ -15,7 +15,7 @@
 | 항목 | 값 |
 |---|---|
 | 호스팅 | Cloudflare Workers 정적 자산, 무료 플랜, 서버 코드 없음 |
-| 주소 | `https://leaftrace-web-bench.leaftrace.workers.dev` |
+| 주소 | `http<REPO_DIR>-web-bench.leaftrace.workers.dev` |
 | 헤더 설정 | `config/_headers.txt` (배포 시 파일명은 `_headers`) |
 | wrangler 설정 | `config/wrangler.jsonc` |
 | 런타임 | `onnxruntime-web` 1.31.1, `ort.wasm.min.mjs` (CPU wasm 전용 빌드) |
@@ -78,7 +78,7 @@ Chrome 헤드리스, 논리 12코어 데스크톱. 단위 ms, 괄호 앞은 1회
 
 ```
 npx wrangler deploy
-node measure.mjs https://leaftrace-web-bench.leaftrace.workers.dev 2 1,4,6
+node measure.mjs http<REPO_DIR>-web-bench.leaftrace.workers.dev 2 1,4,6
 ```
 
 로컬 재현:

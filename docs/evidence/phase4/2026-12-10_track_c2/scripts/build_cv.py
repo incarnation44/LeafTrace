@@ -20,12 +20,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-sys.path.insert(0, r"D:\LeafTrace\src")
+sys.path.insert(0, r"<REPO_DIR>\src")
 from leaftrace.paths import assert_safe_path  # noqa: E402
 
-OLD = Path(r"D:\LeafTrace_work\phase4_real75_nopvseg\package\leaftrace-train")
-NEW = Path(r"D:\LeafTrace_work\phase4_real95_nopvseg\package\leaftrace-train")
-OUT = Path(r"D:\LeafTrace_work\trackC\packages")
+OLD = Path(r"<WORK_DIR>\phase4_real75_nopvseg\package\leaftrace-train")
+NEW = Path(r"<WORK_DIR>\phase4_real95_nopvseg\package\leaftrace-train")
+OUT = Path(r"<WORK_DIR>\trackC\packages")
 OLD_SHA = "ca42ec6189c7dfe899f4d3c83586b84aac76dfb57a6d4f4faed2efe0e2fcca67"
 NEW_SHA = "dabb96f46954cff4ca86c5871dab9fc6066ba7011ef8bad11c0ad9ac448a498f"
 K = 5

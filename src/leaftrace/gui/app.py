@@ -235,7 +235,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--unet-model",
         type=Path,
         default=None,
-        help="Optional Phase 4 U-Net ONNX model path.",
+        help="Optional U-Net ONNX model path.",
     )
     return parser.parse_args(argv)
 

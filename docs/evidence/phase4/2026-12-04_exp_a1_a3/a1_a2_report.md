@@ -4,16 +4,16 @@
 - 모델: `leaftrace_unet.onnx` (`781c82263ffcbb72`, 14446537 bytes)
 - 평가 대상: DS-16 devval 실사진 5장 (manifest source_type=='ds16' & split=='devval')
 - 건강 표본: DS-18 devval 건강 51장 + PlantVillage train 건강 100장 (합계 151장, val/test 미사용)
-- 재현: `uv run python D:/LeafTrace_work/phase4/exp_a1_a3/run_a1_a2.py`
+- 재현: `uv run python <WORK_DIR>/phase4/exp_a1_a3/run_a1_a2.py`
 - 실행 seed: 20261127 / ONNX threads: 4
 
 ## 0. 안전 준수
 
-- D:/LeafTrace 저장소 파일 생성·수정·삭제 없음(git status before/after 비교)
-- D:/LeafTrace_sealed, test_manifest_pending_seal, 03_ds17_val_20, 04_ds17_relabel 미접근(모든 입력 경로에 대해 assert_safe_path 선행)
+- <REPO_DIR> 저장소 파일 생성·수정·삭제 없음(git status before/after 비교)
+- <SEALED_DIR>, test_manifest_pending_seal, 03_ds17_val_20, 04_ds17_relabel 미접근(모든 입력 경로에 대해 assert_safe_path 선행)
 - split=='val'/'test' 이미지 미사용: 건강 표본은 split=='train' & Tomato___healthy 100장, DS-18 건강은 devval 51장
 - 패키지 설치·git commit/push·Notion 쓰기 없음(uv 기존 .venv 그대로 사용)
-- 수정한 저장소 파일: 0개 (모든 산출물은 `D:\LeafTrace_work\phase4\exp_a1_a3` 아래)
+- 수정한 저장소 파일: 0개 (모든 산출물은 `<WORK_DIR>\phase4\exp_a1_a3` 아래)
 
 ## 핵심 수치 요약
 
@@ -62,7 +62,7 @@
   - `<USER_HOME>\anaconda3\envs\pose10\python.exe` python 3.10.22 / torch=True / smp=False
   - `<USER_HOME>\anaconda3\envs\pytest\python.exe` python 3.11.16 / torch=True / smp=False
   - 그 외 9개 인터프리터는 torch 없음(생략)
-- `D:/LeafTrace/.venv`에는 torch·smp 없음(설치 금지 준수). 판정: **로컬 PyTorch(+segmentation_models_pytorch) 미설치로 last.pt 직접 추론 미확인 - torch 인터프리터는 있으나 smp가 없고 설치 금지라 순전파 미실행**
+- `<REPO_DIR>/.venv`에는 torch·smp 없음(설치 금지 준수). 판정: **로컬 PyTorch(+segmentation_models_pytorch) 미설치로 last.pt 직접 추론 미확인 - torch 인터프리터는 있으나 smp가 없고 설치 금지라 순전파 미실행**
 
 ### 1.5 torch로 읽은 체크포인트 메타데이터
 
@@ -238,11 +238,11 @@ t 경로는 `lesion = leaf & (p_lesion >= t)`이고 argmax 경로는 `lesion = a
 - 병반 Dice·면적비는 라벨된 실사진 5장에만 근거한다 — 병변 유형별(세균·조기·후기·점무늬·과실점무늬) 일반화는 이 표본으로 판단할 수 없다.
 - t 스윕의 병반 마스크는 `leaf & (p_lesion>=t)`이고 배포 러너의 `mask_mid`는 argmax라, 권고 t를 제품 경로에 넣으려면 디코드 함수를 함께 바꿔야 한다.
 - 문턱값 t는 이 CPU의 FP32 ONNX·bilinear 업샘플 기준이다. INT8 모델이나 다른 업샘플 방식에서는 재측정이 필요하다.
-- 요청된 `D:/LeafTrace/data/split_v1_dev.csv`가 존재하지 않아 `D:/LeafTrace_work/phase1/split_v1_dev.csv`(test 행 0개 확인)로 대체했다.
+- 요청된 `<REPO_DIR>/data/split_v1_dev.csv`가 존재하지 않아 `<WORK_DIR>/phase1/split_v1_dev.csv`(test 행 0개 확인)로 대체했다.
 
 ## 4. 재현성 메모
 
 - 스윕 argmax 경로가 배포 러너와 동일한지 검증: 6장에서 최대 차이 3.77e-07 (일치=True)
 - 이미지 로드/추론은 `work_size(limit=1024)` → 256 입력 → bilinear 업샘플. DS-16 패키지 이미지는 256×256 워크 이미지.
-- 분할 CSV 해석: `D:\LeafTrace_work\phase1\split_v1_dev.csv` 사용 (요청 경로 중 없음: ['D:\\LeafTrace\\data\\split_v1_dev.csv'])
+- 분할 CSV 해석: `<WORK_DIR>\phase1\split_v1_dev.csv` 사용 (요청 경로 중 없음: ['<REPO_DIR>\\data\\split_v1_dev.csv'])
 
