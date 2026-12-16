@@ -663,7 +663,7 @@ mod tests {
             "\"ort_infer_ms\":12.346",
             "\"decode_resize_ms\":2.25",
             "\"mean_confidence\":",
-            "\"model_sha16\":\"16c7e39e334a327\"",
+            "\"model_sha16\":\"16c7e39e334a3276\"",
             "\"postprocess\":\"rust_wasm 0.1.0\"",
             "\"wasm_threads\":4",
             "\"cross_origin_isolated\":true",
