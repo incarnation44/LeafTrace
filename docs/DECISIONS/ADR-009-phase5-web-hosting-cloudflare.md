@@ -2,6 +2,7 @@
 
 - 날짜: 2026-12-05
 - 상태: 확정
+- 모델 이력 표기: 이 문서의 55.4 ms는 2026-12-04 사전 실측 모델 `781c8226…` 기준이며, 현행 C3 추론 단독 P95는 56.1 ms(ADR-015)다.
 - 근거 폴더: `docs/evidence/phase5/2026-12-05_cloudflare_deploy/`
 - 이전 기록: `docs/evidence/phase5/2026-12-04_preflight/web_bench_report.md` (브라우저 추론 속도 사전 실측)
 
@@ -19,7 +20,7 @@ Cross-Origin-Resource-Policy: same-origin
 
 ## 2. 배경
 
-사전 실측에서 1스레드 wasm은 P95 `160.9 ms`로 웹 KPI(≤ 150 ms)를 넘지 못했고, 다중 스레드 wasm(6스레드 P95 `55.4 ms`)만 통과했다. 브라우저는 페이지가 교차 출처 격리(`crossOriginIsolated`) 상태일 때만 `SharedArrayBuffer`를 열어 주고, 그래야 wasm 스레드가 켜진다. 격리는 서버 응답 헤더 COOP/COEP로만 켤 수 있다. 그래서 호스팅이 이 헤더를 지정할 수 있는지가 KPI를 좌우한다.
+사전 실측(추론 단독, 모델 `781c8226…`, 6스레드)에서 1스레드 wasm은 P95 `160.9 ms`로 웹 KPI(≤ 150 ms)를 넘지 못했고, 다중 스레드 wasm(6스레드 P95 `55.4 ms`, 추론 단독)만 통과했다. 브라우저는 페이지가 교차 출처 격리(`crossOriginIsolated`) 상태일 때만 `SharedArrayBuffer`를 열어 주고, 그래야 wasm 스레드가 켜진다. 격리는 서버 응답 헤더 COOP/COEP로만 켤 수 있다. 그래서 호스팅이 이 헤더를 지정할 수 있는지가 KPI를 좌우한다.
 
 ## 3. 비교한 대안
 

@@ -3,7 +3,7 @@
 - 상태: 확정 (2026-12-05)
 - 적용: `src/leaftrace/core/letterbox.py`(정본), `src/leaftrace/unet/ort_runner.py`(추론),
   `tools/phase4/build_ds18_package.py`(학습 패키지), `tools/phase4/train_unet_kaggle.py`(학습, 복사본)
-- 웹(`web/src/pipeline.js`)은 `3406d94`에서 이 규격에 맞췄다. Rust 이식은 U-Net 전처리를 할 때 같은 규칙을 쓴다.
+- 웹(`web/src/pipeline.js`)은 `3406d94`에서 이 규격에 맞췄다. Rust `lt_unet_post`는 전처리 이후의 후처리(확률 확대·마스크·정량·QC)를 담당한다.
 
 ## 왜 바꾸나
 
@@ -41,7 +41,7 @@
   - `letterboxBox`·`borderFill`·`letterboxRgb`가 `core/letterbox.py`와 같은 캔버스를 만들고, `preprocess`가 크기를 바꾸기 전에 이를 쓴다.
   - `decodeMasks`는 확률 맵을 캔버스 크기로 올린 뒤 원본 위치만 잘라낸다.
   - 대조: `tests/test_web_parity.py`가 `letterbox_box` 결과와 정사각·직사각 입력의 `preprocess_unet_rgb` 결과를 비교한다(축소 경로 비트 일치, 확대 경로 화소값 ±1 이내).
-- Rust 규칙 엔진은 U-Net 입력을 쓰지 않으므로 해당 없음. 나중에 Rust에서 U-Net 전처리를 하면 같은 규칙을 쓴다.
+- Rust `lt_unet_post`는 JS/Python이 전처리한 작업 RGB와 모델 logits를 받아 후처리만 수행한다. Rust에서 U-Net 전처리를 추가할 때는 같은 규칙을 쓴다.
 
 ## 함께 고친 것: fixed_mean 기준선
 

@@ -2,6 +2,7 @@
 
 - 날짜: 2026-12-10
 - 상태: 채택(웹 모델 교체). 2단계 파인튜닝 트랙은 종료한다. 병반 Dice KPI(`0.60`)는 미달로 남는다.
+- 모델 이력 표기: 이 문서의 `508f74e1`·`20422162`는 이전 모델 이력이며, 현행 웹 모델은 C3 `16c7e39e`(ADR-015)다.
 - 근거 파일(로컬 작업 폴더, git 밖): `D:/LeafTrace_work/modal_real_ft/`(12-08), `D:/LeafTrace_work/modal_real_ft95/`(12-10), `D:/LeafTrace_work/gate_c_ft_final/`, `D:/LeafTrace_work/adr013_eval/`
 - 모델 파일(git 밖): `D:/LeafTrace_work/modal_real_ft/out/ft_real75_h20_b1_s20261128/leaftrace_unet.onnx`
 - 관련 코드: `tools/phase4/build_ds18_package.py`(`--extra-real-dir`), `tools/phase4/train_unet_kaggle.py`, `tools/phase4/eval_unet_gates.py`

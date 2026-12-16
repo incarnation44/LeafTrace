@@ -8,7 +8,7 @@
 - **배포 버전 ID**: `7de2e8d9-e53d-42a8-aacf-ab4655362b74` (Cloudflare Workers 정적 자산)
 - **고정 모델 해시**: C3 U-Net ONNX `16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149` (14.4 MB, 256×256 입력 3클래스)
 - **고정 WASM 코어 해시**: `lt_core.wasm` `ada2db7538f69853ba071bf4f3263a7ce421abadbdfb33446846f2e30ebf2046`
-- **서비스 워커 캐시 버전**: `1e641cf5b357470b`
+- **서비스 워커 캐시 버전**: `dd3ebe0830ed8571`
 
 ---
 
@@ -17,7 +17,7 @@
 1. **비동기 디코드 및 축소 (`decode_worker.js`, `decode_client.js`, `image.js`)**: EXIF 방향을 적용해 디코드하고(ICC 색 변환 없음), 정수 면적 누적합(`resizeAreaInt`)으로 긴 변 1024 px 이하 작업 해상도로 축소한 RGB 버퍼를 Transferable로 메인 스레드에 전달합니다.
 2. **전처리 (`pipeline.js`)**: `SPEC-unet-preprocess.md` 규격에 맞춰 256×256 레터박스 패딩과 ImageNet 평균·표준편차 정규화를 수행합니다.
 3. **브라우저 내 추론 (`engine.js`, `rule_engine.js`)**: `onnxruntime-web` 1.31.1 WASM 백엔드(다중 스레드, 모델 SHA-256 무결성 검증)로 U-Net을 실행합니다. 모델 로드 실패 시 `lt_core.wasm` 규칙 엔진(`lt_analyze`, `wasm_rule`)으로 자동 폴백합니다.
-4. **3종 0화소 정합 후처리 (`postprocess.js`, `core_wasm.js`, `pipeline.js`)**: 기본 경로는 Rust WASM 코어(`lt_unet_post`, `wasm_unet`)가 float32 softmax·이중선형 크롭 확대·이중 임계 히스테리시스·정량·QC 9종·32열 레코드를 계산합니다. JS 후처리(`pipeline.js`) 또한 Rust·Python과 동일한 float32 연산 순서를 적용해 실사진 95장 기준 0화소 불일치·결정 열 차이 0건을 보장합니다.
+4. **0화소 정합 후처리 (`postprocess.js`, `core_wasm.js`, `pipeline.js`)**: 기본 경로는 Rust WASM 코어(`lt_unet_post`, `wasm_unet`)가 float32 softmax·이중선형 크롭 확대·이중 임계 히스테리시스·정량·QC 9종·32열 레코드를 계산합니다. JS 후처리(`pipeline.js`)는 Rust·Python과 동일한 float32 연산 순서를 적용해 실사진 95장 기준 마스크·면적비 0화소 일치를 보장합니다. 단 JS 후처리(`?post=js`)는 QC 9종을 계산하지 않아 `qc_flags`가 공백이며, Python ↔ Rust WASM은 QC 9종을 포함한 결정적 32열 레코드 차이 0건입니다(근거: `docs/evidence/phase5/2026-12-16_c3_parity.json`).
 5. **안전 게이트 및 Smart Triage (`gate.js`, `triage.js`)**: 게이트 검사 후 다건 배치 항목을 `auto`(자동 확정) · `review`(검토 필요) · `retake`(재촬영 권고) 3단으로 자동 분류합니다.
 6. **시각화 및 다중 내보내기 (`overlay.js`, `sensitivity.js`, `record.js`, `report.js`)**: 겹쳐 보기·분할 비교·영역만 보기·X-Ray 확률 히트맵과 256-bin 1패스 민감도 곡선을 렌더링하며, 32열 CSV(UTF-8, 수식 인젝션 방어)·TSV 클립보드 복사·JSONL·주석 포함 PNG·A4 인쇄 리포트를 생성합니다.
 7. **오프라인 캐시 및 안전한 갱신 (`sw.js`, `main.js`)**: 첫 로드 이후 오프라인에서도 동작하며, 새 버전 감지 시 계측·결과 화면이 열려 있으면 상단 업데이트 배너(`#swUpdate`)를 표시해 작업을 보호하고 유휴 상태에서만 자동 갱신합니다. `?nosw` 쿼리 접속 시 기존 서비스 워커를 해제하고 캐시를 우회합니다.
@@ -29,7 +29,7 @@
 - **단건·다건 배치·합성 샘플**: 파일 선택·드래그 앤 드롭(최대 50장 순차 큐, Smart Triage 필터 및 일괄 32열 CSV/요약 인쇄), 내장 결정적 합성 샘플(`sample.js`)을 지원합니다.
 - **3단 워크스테이션 & 반응형 UI**:
   - **고정 1600px 스테이지 · 균일 스케일**: 전체 앱을 1600px 고정 스테이지로 렌더링해 창 크기·브라우저 배율과 무관하게 통째로 균일 확대·축소한다(재배치 없음). `#result`는 내부 스크롤 없이 한 화면에 들어가게 압축한다. 확대 버튼·Ctrl+휠은 분석 뷰가 아닌 전체 화면 배율(50~300%)을 조절한다.
-  - **390 px 모바일 대응**: 중복 하단 액션 버튼·빈 이력 섹션 자동 숨김 및 결과 화면 자동 스크롤.
+  - **모바일 375~390 px 대응**: 중복 하단 액션 버튼·빈 이력 섹션 자동 숨김 및 결과 화면 자동 스크롤. 레이아웃 시험은 320·360·390 px, E2E 모바일은 375 px 뷰포트를 사용한다.
   - **분석 뷰 인터랙션**: `#xrayBar`는 스테이지 안에 떠 있고, 최근 계측 8건 메타데이터 이력(`history.js`), 보기 설정(`prefs.js`)·테마(`theme.js`, 라이트/다크/시스템) 저장(이미지 픽셀·결과 수치 비저장).
 - **12MP 대용량 성능 최적화**: Worker 오프로드 디코드, 256-bin 1패스 히스토그램 기반 `sensitivityCurve`, `#view` 캔버스 재사용 썸네일 생성, 단계 간 `nextTask()` 이벤트 루프 양보로 메인 스레드 Long Task를 억제합니다.
 - **보안 정책 (`public/_headers`, `config.js`)**: `COOP: same-origin`, `COEP: require-corp`, `CORP: same-origin`, `CSP: connect-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`를 적용하며, 쿼리 파라미터 URL은 동일 출처 경로만 허용합니다.
@@ -76,7 +76,7 @@
 | `app.css` | 고정 스테이지(1600px)·균일 스케일, 결과 패널 한 화면 압축, `@media print`, 다크 모드 스타일 |
 | `tokens.css` | 색상·타이포그래피·간격·고대비 디자인 토큰 |
 | `config.json` | 기본 설정 및 고정 모델 해시(`16c7e39e…`) 핀 정의 |
-| `sw.js` | 빌드 해시(`1e641cf5b357470b`) 프리캐시, `?nosw` 바이패스, 구버전 캐시 정리 |
+| `sw.js` | 빌드 해시(`dd3ebe0830ed8571`) 프리캐시, `?nosw` 바이패스, 구버전 캐시 정리 |
 | `_headers` | Cloudflare Workers 보안 헤더(COOP/COEP/CORP/CSP), `/ort/*` immutable, `/sw.js` no-cache |
 | `manifest.webmanifest` | PWA 매니페스트(앱 이름, 아이콘, `standalone` 표시 모드) |
 | `icon.svg` | 앱 및 PWA 벡터 아이콘 |
