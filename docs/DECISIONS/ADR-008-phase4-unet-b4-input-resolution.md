@@ -22,7 +22,7 @@ ADR-007에서 약한 사례 한 무리가 Target Spot처럼 잎의 1% 미만인 
 | --- | --- |
 | 코드 | 커밋 `ea2debd` + `--train-size` 패치(근거 폴더 `train_size.diff`, SHA-256 `946d4915…afafc0`) |
 | 데이터 | B1과 같은 꾸러미. `manifest.csv` SHA-256 `216edefe…7b6d13` (로그 확인) |
-| 실행 | Kaggle T4, 노트북 `berber44/leaftrace-b4-384`, `berber44/leaftrace-b4-512` |
+| 실행 | Kaggle T4, 노트북 `<KAGGLE_OWNER>/leaftrace-b4-384`, `<KAGGLE_OWNER>/leaftrace-b4-512` |
 | 학습 명령 | `--mode train --select-metric real_dice --train-size 384` (또는 `512`), 이어서 `--mode export` |
 | 선택 | B1과 같은 규칙. 실사진 devval 5장 병반 Dice, MCID 0.02, devval 건강 과검 0.05 이하 |
 | 시드 | `20261127` |

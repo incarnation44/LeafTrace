@@ -2,7 +2,7 @@
 
 - 날짜: 2026-12-07
 - 상태: 불채택. 백본 교체 효과 없음 — 기본 U-Net은 B1(U-Net + MobileNetV3-Small, 입력 256, ADR-007)을 유지하고 데이터 보강(실사진 30장 추가 등)으로 전환한다.
-- 근거 파일(로컬 작업 폴더, git 밖): `<WORK_DIR>/backbone_eval/`, `<WORK_DIR>/backbone_runs/`, `<WORK_DIR>/kaggle_bb/LeafTrace_colab_out/` (Kaggle 노트북 `berber44/leaftrace-backbone-kaggle-2gpu` v2 산출물 + Colab 1회 완료분)
+- 근거 파일(로컬 작업 폴더, git 밖): `<WORK_DIR>/backbone_eval/`, `<WORK_DIR>/backbone_runs/`, `<WORK_DIR>/kaggle_bb/LeafTrace_colab_out/` (Kaggle 노트북 `<KAGGLE_OWNER>/leaftrace-backbone-kaggle-2gpu` v2 산출물 + Colab 1회 완료분)
 - 모델 파일(git 밖, `*.onnx`·`*.pt`는 `.gitignore` 대상): `<WORK_DIR>/backbone_runs/bb_<백본>_s<시드>/leaftrace_unet.onnx` (기준선 B1: `<WORK_DIR>/phase4/kaggle_out_b1/phase4/leaftrace_unet.onnx`). 전체 SHA-256은 §7에 기록.
 - 관련 코드: `tools/phase4/train_unet_kaggle.py`, `tools/phase4/summarize_backbone_runs.py`, `tools/phase4/eval_unet_gates.py`, `tools/phase4/colab/backbone_experiments.ipynb`
 - 앞선 기록: ADR-007(B1), ADR-008(B4 해상도 불채택), ADR-009(Cloudflare 25 MiB 한도), ADR-011(2단계 R·L 불채택), `docs/evidence/phase4/2026-12-05_backbone_cost/`(사전 웹 비용·실험 계획)
@@ -34,7 +34,7 @@
 
 ### 실행 출처 구분 (Kaggle 7회 + Colab 1회)
 
-- **Kaggle T4 × 2 (`berber44/leaftrace-backbone-kaggle-2gpu` v2)**: `bb_unet_mnv3l_s20261127`이 앞서 Colab에서 완료됐기 때문에 Kaggle 노트북에서 `SKIP = {('unet_mnv3l', 20261127)}`으로 두고 나머지 학습 7회(`fpn_effb0` 2회, `segformer_b0` 2회, `unetpp_mnv3s` 2회, `unet_mnv3l` 시드 20261128 1회)와 백본별 게이트 B 4회를 병렬 실행했다. Kaggle 산출물 체크섬 `SHA256SUMS.txt`(`72ac2446…bd5a`) 65/65 파일이 로컬 복사본(`<WORK_DIR>/kaggle_bb/LeafTrace_colab_out/`)과 일치하며, 이 중 `kaggle_summary.csv`를 제외한 64/64 실행 파일이 `<WORK_DIR>/backbone_runs/`와 바이트 단위로 같다. 환경은 `torch 2.11.0+cu130`, `timm 1.0.30`, `onnx 1.23.2`, `onnxruntime 1.32.0`.
+- **Kaggle T4 × 2 (`<KAGGLE_OWNER>/leaftrace-backbone-kaggle-2gpu` v2)**: `bb_unet_mnv3l_s20261127`이 앞서 Colab에서 완료됐기 때문에 Kaggle 노트북에서 `SKIP = {('unet_mnv3l', 20261127)}`으로 두고 나머지 학습 7회(`fpn_effb0` 2회, `segformer_b0` 2회, `unetpp_mnv3s` 2회, `unet_mnv3l` 시드 20261128 1회)와 백본별 게이트 B 4회를 병렬 실행했다. Kaggle 산출물 체크섬 `SHA256SUMS.txt`(`72ac2446…bd5a`) 65/65 파일이 로컬 복사본(`<WORK_DIR>/kaggle_bb/LeafTrace_colab_out/`)과 일치하며, 이 중 `kaggle_summary.csv`를 제외한 64/64 실행 파일이 `<WORK_DIR>/backbone_runs/`와 바이트 단위로 같다. 환경은 `torch 2.11.0+cu130`, `timm 1.0.30`, `onnx 1.23.2`, `onnxruntime 1.32.0`.
 - **Google Colab T4 (1회)**: `bb_unet_mnv3l_s20261127` 1회만 Colab에서 먼저 실행했다(`data_root=/content/leaftrace_data`, `torch 2.14.1+cu130`, `timm 1.0.31`, `onnx 1.23.2`, `onnxruntime 1.32.0`). 스크립트 해시(`0a966752…c73f`)와 데이터 매니페스트 해시(`216edefe…7b6d13`), 학습 인자는 Kaggle 7회와 같다.
 - **수치 표기 주의**: Kaggle 요약표(`kaggle_summary.csv`, 7회)만 보면 `unet_mnv3l`이 시드 20261128 단독값 `0.5076`(약 `0.508`)으로 보이지만, Colab 완료분 시드 20261127(`0.4561`)을 합친 2시드 평균(`backbone_summary.md`, 8회)은 `0.4818 ± 0.0364`다. 아래 §4-2에서 2시드 평균과 시드별·플랫폼별 수치를 모두 함께 적는다.
 
@@ -153,7 +153,7 @@ Kaggle T4에서 백본별 1회(`seed=20261127`, `n_samples=32`, `steps=200`, `Ad
 
 ### 7-1. 재현 명령
 
-1. 학습·내보내기·게이트 B (Kaggle `berber44/leaftrace-backbone-kaggle-2gpu` v2 / Colab, `train_unet_kaggle.py` SHA-256 `0a966752…c73f`, 데이터 `manifest.csv` SHA-256 `216edefe…7b6d13`):
+1. 학습·내보내기·게이트 B (Kaggle `<KAGGLE_OWNER>/leaftrace-backbone-kaggle-2gpu` v2 / Colab, `train_unet_kaggle.py` SHA-256 `0a966752…c73f`, 데이터 `manifest.csv` SHA-256 `216edefe…7b6d13`):
 
 ```powershell
 # 백본별 게이트 B (bb ∈ {unet_mnv3l, fpn_effb0, unetpp_mnv3s, segformer_b0})

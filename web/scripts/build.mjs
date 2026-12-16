@@ -50,6 +50,10 @@ for (const f of ORT_FILES) cpSync(join(ortDist, f), join(out, ortRelDir, f));
 
 const config = JSON.parse(readFileSync(join(ROOT, 'public', 'config.json'), 'utf8'));
 config.ortBaseUrl = `./${ortRelDir}/`;
+// 모델 해시는 public/config.json의 배포 모델 고정값과 대조한다(다르면 중단).
+// Rust WASM 코어 해시는 빌드 산출물 기록용이다: 이 빌드에 넣은 파일의 해시를
+// config.json에 기록해 브라우저 로드 시 대조하지만, 배포 기록 기준 해시와의 일치 여부는
+// 별도로 dist/wasm/lt_core.wasm과 config.json coreWasmSha256을 계산해 확인한다.
 if (modelPath) {
   const buf = readFileSync(modelPath);
   const got = sha256(buf);

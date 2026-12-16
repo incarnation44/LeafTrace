@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { isMainModule } from '../scripts/serve.mjs';
 
 test('isMainModule matches Windows drive paths', () => {
-  const win = 'C:\\LeafTrace\\web\\scripts\\serve.mjs';
-  assert.equal(isMainModule('file:///C:/LeafTrace/web/scripts/serve.mjs', win, { windows: true }), true);
+  const win = 'C:\\example\\web\\scripts\\serve.mjs';
+  assert.equal(isMainModule('file:///C:/example/web/scripts/serve.mjs', win, { windows: true }), true);
   // 예전 비교식은 이 경우 false였다
-  assert.notEqual('file:///C:/LeafTrace/web/scripts/serve.mjs', `file://${win}`);
-  assert.equal(isMainModule('file:///C:/LeafTrace/web/scripts/other.mjs', win, { windows: true }), false);
+  assert.notEqual('file:///C:/example/web/scripts/serve.mjs', `file://${win}`);
+  assert.equal(isMainModule('file:///C:/example/web/scripts/other.mjs', win, { windows: true }), false);
 });
 
 test('isMainModule matches paths with spaces and Korean', () => {

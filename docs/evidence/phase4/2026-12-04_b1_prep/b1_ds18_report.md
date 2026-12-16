@@ -86,18 +86,18 @@ Lab은 ADR-006 진단과 같은 방식(OpenCV sRGB→Lab, L*=값×100/255, a*·b
 
 ## 5. Kaggle Dataset 업로드 명령 초안 (실행하지 않음)
 
-v1 데이터셋(`berber44/leaftrace-train`)은 비교용으로 남기고 B1은 새 데이터셋으로 올리는 안이다.
+v1 데이터셋(`<KAGGLE_OWNER>/leaftrace-train`)은 비교용으로 남기고 B1은 새 데이터셋으로 올리는 안이다.
 
 ```powershell
 mkdir <WORK_DIR>/phase4_b1/kaggle_upload
 copy <WORK_DIR>/phase4_b1/leaftrace-train.zip <WORK_DIR>/phase4_b1/kaggle_upload/
 kaggle datasets init -p <WORK_DIR>/phase4_b1/kaggle_upload
-# dataset-metadata.json 수정: "title": "leaftrace-train-b1", "id": "berber44/leaftrace-train-b1"
+# dataset-metadata.json 수정: "title": "leaftrace-train-b1", "id": "<KAGGLE_OWNER>/leaftrace-train-b1"
 kaggle datasets create -p <WORK_DIR>/phase4_b1/kaggle_upload
 ```
 
 - `kaggle datasets create`는 옵션을 주지 않으면 비공개로 만든다. 공개 옵션(`--public`)은 쓰지 않는다.
-- 학습 노트북의 데이터 경로는 `/kaggle/input/datasets/berber44/leaftrace-train-b1` 쪽으로 바꿔야 한다(학습 스크립트는 이번 작업 범위 밖).
+- 학습 노트북의 데이터 경로는 `/kaggle/input/datasets/<KAGGLE_OWNER>/leaftrace-train-b1` 쪽으로 바꿔야 한다(학습 스크립트는 이번 작업 범위 밖).
 - 기존 데이터셋에 새 버전으로 올리는 방법(`kaggle datasets version`)도 있다. 다만 그러면 최신 버전이 B1로 바뀐다.
 
 ## 6. 실행 확인
