@@ -28,9 +28,9 @@
 
 - **단건·다건 배치·합성 샘플**: 파일 선택·드래그 앤 드롭(최대 50장 순차 큐, Smart Triage 필터 및 일괄 32열 CSV/요약 인쇄), 내장 결정적 합성 샘플(`sample.js`)을 지원합니다.
 - **3단 워크스테이션 & 반응형 UI**:
-  - **1200px+ 3열 · 1280×720 프로젝터 대응**: 가운데 메인 분석 뷰 확대(최대 1600px 레이아웃), 최근 계측 하단 배치 및 빈 상태 자동 숨김, `#result` 패널 내부 스크롤 + 하단 3열 `.actions` 고정(sticky), QC 통과 칩 표시, 단일 결과 `#triage` 배지, 발표 모드(`body.present`) 높이 보정.
+  - **고정 1600px 스테이지 · 균일 스케일**: 전체 앱을 1600px 고정 스테이지로 렌더링해 창 크기·브라우저 배율과 무관하게 통째로 균일 확대·축소한다(재배치 없음). `#result`는 내부 스크롤 없이 한 화면에 들어가게 압축한다. 확대 버튼·Ctrl+휠은 분석 뷰가 아닌 전체 화면 배율(50~300%)을 조절한다.
   - **390 px 모바일 대응**: 중복 하단 액션 버튼·빈 이력 섹션 자동 숨김 및 결과 화면 자동 스크롤.
-  - **분석 뷰 인터랙션**: 확대·이동(`zoom.js`) 중 `#xrayBar` 포인터 가로채기 차단, 최근 계측 8건 메타데이터 이력(`history.js`), 보기 설정(`prefs.js`)·테마(`theme.js`, 라이트/다크/시스템) 저장(이미지 픽셀·결과 수치 비저장).
+  - **분석 뷰 인터랙션**: `#xrayBar`는 스테이지 안에 떠 있고, 최근 계측 8건 메타데이터 이력(`history.js`), 보기 설정(`prefs.js`)·테마(`theme.js`, 라이트/다크/시스템) 저장(이미지 픽셀·결과 수치 비저장).
 - **12MP 대용량 성능 최적화**: Worker 오프로드 디코드, 256-bin 1패스 히스토그램 기반 `sensitivityCurve`, `#view` 캔버스 재사용 썸네일 생성, 단계 간 `nextTask()` 이벤트 루프 양보로 메인 스레드 Long Task를 억제합니다.
 - **보안 정책 (`public/_headers`, `config.js`)**: `COOP: same-origin`, `COEP: require-corp`, `CORP: same-origin`, `CSP: connect-src 'self'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`를 적용하며, 쿼리 파라미터 URL은 동일 출처 경로만 허용합니다.
 
@@ -73,7 +73,7 @@
 | 파일 | 역할 |
 |---|---|
 | `index.html` | 3단 워크스테이션 마크업, `#swUpdate` 배너, `#helpPop` 모델 고지, 인쇄 컨테이너 |
-| `app.css` | 1280×720 내부 스크롤·sticky `.actions`, 390px 모바일 대응, `@media print`, 다크 모드 스타일 |
+| `app.css` | 고정 스테이지(1600px)·균일 스케일, 결과 패널 한 화면 압축, `@media print`, 다크 모드 스타일 |
 | `tokens.css` | 색상·타이포그래피·간격·고대비 디자인 토큰 |
 | `config.json` | 기본 설정 및 고정 모델 해시(`16c7e39e…`) 핀 정의 |
 | `sw.js` | 빌드 해시(`1e641cf5b357470b`) 프리캐시, `?nosw` 바이패스, 구버전 캐시 정리 |
@@ -160,3 +160,15 @@ node scripts/e2e.mjs <사진 경로> --offline --freeze <고해상도 12MP 사�
 
 - **MobileNetV3-Small (`tu-tf_mobilenetv3_small_100`)**: `timm` (Apache License 2.0) / `segmentation-models-pytorch` (MIT License) 기반 U-Net 인코더 백본.
 - **ONNX Runtime Web (`onnxruntime-web` 1.31.1)**: Microsoft Corporation, MIT License.
+
+## 배포 전 빌드·대조 절차 (필수)
+
+프로덕션 빌드는 **JS-only가 아니다**. `--model`과 `--wasm`을 모두 줘야 한다:
+
+```
+node scripts/build.mjs --model <C3 model.onnx 경로> --wasm <lt_core.wasm 경로>
+```
+
+- 모델 해시가 `public/config.json`의 고정값(`16c7e39e…`)과 다르면 빌드가 중단된다. 실험 모델은 `--allow-other-model`이 필요하며 프로덕션에 쓰지 않는다.
+- 빌드 후 `dist/SHA256SUMS.txt`와 `dist/config.json`의 `modelSha256`·`wasmModuleUrl`을 대조하고, 서비스 워커 버전(`sw.js` 캐시 이름)이 바뀌었는지 확인한다.
+- `wrangler deploy` 후 `https://leaftrace-web.leaftrace.workers.dev`에서 배지(준비됨·wasm 스레드·온라인)와 계측 1건을 확인한다. 배포·push는 사용자 최종 승인 후에만 실행한다.
