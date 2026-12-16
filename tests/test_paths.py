@@ -58,8 +58,8 @@ def test_sealed_detection(clean_env: pytest.MonkeyPatch, tmp_path: Path) -> None
     clean_env.setenv(paths.ENV_SEALED, str(vault))
     assert paths.is_sealed_path(vault)
     assert paths.is_sealed_path(vault / "x" / "y.csv")
-    assert paths.is_sealed_path("C:\\LeafTrace_sealed\\a.csv")
-    assert paths.is_sealed_path("C:/LeafTrace_work/phase1/test_manifest_pending_seal/m.csv")
+    assert paths.is_sealed_path("LeafTrace_sealed/a.csv")
+    assert paths.is_sealed_path("/work/phase1/test_manifest_pending_seal/m.csv")
     assert not paths.is_sealed_path(tmp_path / "vault2" / "a.csv")
     assert not paths.is_sealed_path(tmp_path / "work" / "phase1" / "split_v1_dev.csv")
 

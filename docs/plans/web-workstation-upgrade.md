@@ -1,7 +1,7 @@
 # 웹 데모를 실무용 계측 화면으로 올리는 설계
 
 - 날짜: 2026-12-09
-- 상태: 설계 승인, M1 진행 중
+- 상태: 설계 승인, M1~M4 구현 완료(2026-12-09)
 - 기준: main `2f64871`, 배포 모델 저장소 밖 작업 폴더의 `r0s27_leaftrace_unet.onnx`(SHA-256 `204221627ed41092c3ddc05d6b8c7dbfc7d653dc7c3d535a92b4f0bf0d5531e5`, 입력 256)
 - 정본: `src/leaftrace/constants.py`, `profiles/tomato_v1.json`, `docs/plans/web-rust-contract.md`, `docs/DECISIONS/SPEC-unet-preprocess.md`, `src/leaftrace/record/csv_io.py`·`schema.py`
 - 범위 밖: 트랙 B(라벨링·재학습·새 모델). 새 모델이 있어야 나오는 수치는 `[미측정]`.
@@ -41,7 +41,7 @@
 
 - 기본 rustc는 1.100이지만 `rust/rust-toolchain.toml`이 1.97.0 + wasm32를 고정하고, 1.97.0 툴체인에 wasm32 대상이 설치돼 있다 → `rust/` 안에서는 문제 없음.
 - node v24.22.2, uv 0.12.17.
-- Playwright: `web/`에서 `require.resolve('playwright')` 실패(미설치). M4 E2E 실행 방법은 결정 필요(5절).
+- Playwright: `web/` 의존성에는 없고 저장소 밖에서 `NODE_PATH`로 실행한다(2026-12-09 E2E 완료, 5절).
 
 **덧붙인 위험**
 
@@ -63,7 +63,7 @@
 
 | 영역 | 데스크톱(≥1024px) | 모바일(<768px) |
 |---|---|---|
-| ① 입력 | 왼쪽 열: 끌어다 놓기, 사진·폴더 고르기, 카메라, 합성 샘플, 단건/배치 전환 | 맨 위 큰 카메라 버튼 + 접히는 입력 패널 |
+| ① 입력 | 왼쪽 열: 끌어다 놓기, 사진·폴더 고르기, 합성 샘플, 단건/배치 전환 | 맨 위 사진 고르기 버튼 + 접히는 입력 패널 |
 | ② 분석 뷰 | 가운데: 원본/겹쳐/분할/영역만/X-Ray, 휠 줌·드래그 팬 | 전체 폭, 보기 전환은 아래 탭, 핀치 줌 |
 | ③ 결과 | 오른쪽 열: 비율 카드, 구간, 범위, QC 9종 배지, 민감도, 내보내기 | 분석 뷰 아래로 쌓음 |
 | 배치 표 | 하단 전체 폭(정렬·필터) | 카드 목록 |
@@ -144,7 +144,7 @@ lt_unet_post(logits_ptr, in_h, in_w, work_rgb_ptr, w, h, meta_ptr, meta_len) -> 
 | M2 | `main.js` | 배치 표(정렬·필터·행 클릭), 민감도(기존 `thresholdLesionStats`), 재촬영 안내 |
 | M3 | `web/public/tokens.css`(새), `app.css`, `index.html` | 토큰 분리, 3단 레이아웃, 온보딩·복구 UI, `@media print` |
 | M3 | `web/src/report.js`, `web/src/sample.js`(새) | 인쇄 리포트, 합성 잎 생성 |
-| M3 | `web/test/nondiag.test.mjs`(새) | `web/public`·`web/src` 금지어 검사 |
+| M3 | `web/test/m3.test.mjs`(새) | `web/public`·`web/src` 금지어 검사 |
 | M3 | `docs/plans/web-ui-spec.md`(새) | 2절 UI 규격 정리 |
 | M4 | `web/scripts/e2e.mjs` | 오프라인·모바일·모델 실패·배치·P95 측정 추가. `window.__leaftrace` 기존 키 유지. Playwright는 저장소 밖 폴더에 두고 `NODE_PATH`(예: `<작업 폴더>/e2e_tools/node_modules`)로 찾는다. 못 찾으면 설치 위치 안내 후 종료 |
 | 공통 | `web/README.md`, `web-rust-contract.md` | 상태 갱신 |

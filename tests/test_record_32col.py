@@ -70,7 +70,7 @@ def test_record_sqlite_csv_roundtrip_and_guards(tmp_path: Path) -> None:
         validate_record(bad_scale)
 
     bad_abs = dict(rows[1])
-    bad_abs["file_path"] = "C:/secret/leaf.png"
+    bad_abs["file_path"] = "/secret/leaf.png"
     with pytest.raises(ValueError, match="absolute"):
         validate_record(bad_abs)
 

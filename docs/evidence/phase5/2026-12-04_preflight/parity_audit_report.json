@@ -1,6 +1,6 @@
 {
   "golden": {
-    "dir": "D:/LeafTrace_work/phase5/golden_ds11",
+    "dir": "<WORK_DIR>/phase5/golden_ds11",
     "aggregate_sha256": "398bede57a2d9e2bc1ee525bff8245ae52ac4dfc9c8ed2ce6de1739ea27273a2",
     "n_cases": 55,
     "n_files": 606

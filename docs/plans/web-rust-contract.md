@@ -1,10 +1,10 @@
 # 웹 데모 후처리와 Rust 코어 규격 정리 계획
 
 - 날짜: 2026-12-05
-- 상태: 2번(`lt_unet_post`)·4번(대조)·3번(웹 규격) 구현(2026-12-09). 1번(규칙 엔진 어댑터)은 남음
+- 상태: 2번(`lt_unet_post`)·4번(대조)·3번(웹 규격)·1번(규칙 엔진 어댑터) 모두 구현(2026-12-09)
 - 관련: `web/src/postprocess.js`, `rust/lt_core/src/wasm_api.rs`, ADR-009(호스팅), ADR-010(Rust 코어 대조)
 
-## 1. 지금 상태: 두 규격이 서로 다른 일을 한다
+## 1. 계획 당시 상태: 두 규격이 서로 다른 일을 한다
 
 | 항목 | 웹 `postprocess.js` | Rust `wasm_api.rs` |
 |---|---|---|
@@ -33,9 +33,9 @@
 2. 위 2번(Rust `lt_unet_post`)과 4번(대조) → 3번(웹 규격 축소) → 1번(규칙 엔진 어댑터) 순서로 진행한다.
 3. 끝나면 웹 기록의 `qc_flags`가 채워지고 `extra.qc_flags_available`이 `true`가 된다.
 
-## 4. 웹에서 아직 하지 않는 것: QC 9종
+## 4. JS 후처리 경로에서 하지 않는 것: QC 9종
 
-현재 웹 데모(`engine=wasm_unet`)는 Python과 Rust 코어가 계산하는 품질 점검 9종을 **하나도 계산하지 않는다**. 결과 JSON에는 `qc_flags: null`, `extra.qc_flags_available: false`, `extra.qc_flags_missing`(아래 9개 이름)으로 남기고, 화면에도 안내한다.
+JS 후처리 경로(`?post=js`, Rust 코어 없음)는 Python과 Rust 코어가 계산하는 품질 점검 9종을 **하나도 계산하지 않는다**. 결과 JSON에는 `qc_flags: null`, `extra.qc_flags_available: false`, `extra.qc_flags_missing`(아래 9개 이름)으로 남기고, 화면에도 안내한다.
 
 | 플래그 | 뜻 | 웹 상태 |
 |---|---|---|
@@ -49,7 +49,7 @@
 | `GRADE_AMBIG` | 면적 구간 경계 근처 | 플래그로는 없음. 같은 판단을 `extra.grade_ambig`와 화면 "경계 근처" 문구로만 보여 줌 |
 | `GATE_ZEROED` | 규칙 엔진 게이트로 0 처리 | U-Net 경로에는 해당 없음(Python U-Net도 항상 false) |
 
-따라서 웹 결과는 흐린 사진이나 반사가 심한 사진에서도 경고 없이 값을 낸다. QC가 붙기 전까지 웹 수치는 데모용이며 기록 정본으로 쓰지 않는다.
+따라서 JS 후처리 경로의 웹 결과는 흐린 사진이나 반사가 심한 사진에서도 경고 없이 값을 낸다. QC가 붙기 전까지 이 경로의 웹 수치는 데모용이며 기록 정본으로 쓰지 않는다.
 
 
 ## 5. 구현 결과(2026-12-09)

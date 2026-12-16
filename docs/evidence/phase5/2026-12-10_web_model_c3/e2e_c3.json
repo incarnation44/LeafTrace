@@ -1,7 +1,7 @@
 {
   "url": "http://127.0.0.1:8838/",
-  "image": "D:/LeafTrace_work/demo_samples/batch_3장/2_septoria.jpg",
-  "dist": "D:\\LeafTrace_work\\ui_verify\\dist_c3",
+  "image": "<WORK_DIR>/demo_samples/batch_3장/2_septoria.jpg",
+  "dist": "<WORK_DIR>\\ui_verify\\dist_c3",
   "browser": "158.0.4370.61",
   "repeat": 12,
   "online": {
@@ -380,7 +380,7 @@
     "console_errors": []
   },
   "freeze": {
-    "image": "D:/LeafTrace_work/demo_samples/12MP_큰사진_4000x3000.jpg",
+    "image": "<WORK_DIR>/demo_samples/12MP_큰사진_4000x3000.jpg",
     "runs": [
       {
         "wall_ms": 455,

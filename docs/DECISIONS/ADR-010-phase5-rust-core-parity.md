@@ -72,7 +72,7 @@ JSON 읽기·SHA-256·이중 정밀도 연산까지 표준 라이브러리로 �
 
 ### 4-2. `hypot`은 `sqrt(a*a + b*b)`, `atan2`는 직접 구현
 
-- 사전 감사에서 학원 PC(Windows) numpy의 `np.hypot`은 `sqrt(a*a+b*b)`와 25,973쌍 모두 같았다. 그 식을 그대로 쓴다.
+- 사전 감사에서 테스트 PC(Windows) numpy의 `np.hypot`은 `sqrt(a*a+b*b)`와 25,973쌍 모두 같았다. 그 식을 그대로 쓴다.
 - 이번 Linux(AVX-512) numpy는 `hypot`이 그 식과 약 16% 쌍에서 1 ULP, `arctan2`는 약 3.6% 쌍에서 최대 2 ULP 다르다. 즉 **Python 정본 자체가 CPU에 따라 마지막 비트가 바뀐다**. 그래도 Windows 골든과 Linux 골든은 606파일 모두 같았다(마스크 영향 0).
 - 그래서 비트 기준은 정할 수 없고, 대신 Rust 쪽은 "어느 기기에서나 같은 비트"를 목표로 했다. `atan2`를 이중-이중(double-double) 산술과 표 기반 축소로 직접 구현했다. 사칙연산과 `sqrt`만 써서 네이티브와 WASM 결과가 같다(50만 값 해시 일치).
 - 정확도: mpmath 200비트 기준 2만 쌍에서 정확 반올림이 아닌 값 0건(시스템 glibc 23건, 이 환경 numpy 826건, `atan2_cr_check.json`).
@@ -97,7 +97,7 @@ Python은 누적합 배열을 만든 뒤 차분한다. Rust는 같은 정수 가
 
 ## 5. 속도
 
-같은 입력을 Python, Rust 네이티브, Rust WASM(Node)에 넣고 쟀다. 워밍업 5회, 반복 30회. 결과 해시·화소 수는 세 엔진 모두 같다. Linux x86_64 4코어 클라우드 빌드 환경 기준이라 학원 PC나 브라우저 값과는 다를 수 있다.
+같은 입력을 Python, Rust 네이티브, Rust WASM(Node)에 넣고 쟀다. 워밍업 5회, 반복 30회. 결과 해시·화소 수는 세 엔진 모두 같다. Linux x86_64 4코어 클라우드 빌드 환경 기준이라 테스트 PC나 브라우저 값과는 다를 수 있다.
 
 | 입력 | 측정 | Python P50 / P95 (ms) | Rust 네이티브 | Rust WASM (Node v22) |
 | --- | --- | --- | --- | --- |

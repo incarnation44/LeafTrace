@@ -11,4 +11,4 @@
 - DS-17 val: 병반 Dice 0.626, MAE 3.50pp
 - 3종 엔진 정합 근거: `docs/evidence/phase5/2026-12-16_c3_parity.json` (Python↔Rust 마스크·32열 차이 0, JS 폴백 마스크 일치·QC 미계산)
 - 검증: web lint 0건, npm test 82 통과·1 건너뜀, e2e 온라인/오프라인/3장 배치 완료
-- 이전 모델 기록 백업: `C:/LeafTrace_work/backups/v2_before_v1_2026-12-16/`
+- 이전 모델 기록 백업: `<WORK_DIR>/backups/v2_before_v1_2026-12-16/`

@@ -2,7 +2,7 @@
   "date": "2026-12-04",
   "kind": "phase5_preflight_web_onnx_bench",
   "model": {
-    "file": "D:/LeafTrace_work/phase4/kaggle_out/phase4/leaftrace_unet.onnx",
+    "file": "<WORK_DIR>/phase4/kaggle_out/phase4/leaftrace_unet.onnx",
     "sha256": "781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac",
     "bytes": 14446537,
     "precision": "fp32",
@@ -25,7 +25,7 @@
       "--ignore-gpu-blocklist",
       "--disable-extensions"
     ],
-    "harness_dir": "D:/LeafTrace_work/phase5/web_bench (outside git)",
+    "harness_dir": "<WORK_DIR>/phase5/web_bench (outside git)",
     "node_windows": "v24.19.0"
   },
   "method": {

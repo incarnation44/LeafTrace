@@ -1,6 +1,6 @@
 """LeafTrace Phase 4 stage 2 - local A1 (checkpoint choice) / A2 (threshold sweep).
 
-Read-only experiment. Writes only under D:/LeafTrace_work/phase4/exp_a1_a3/.
+Read-only experiment. Writes only under <WORK_DIR>/phase4/exp_a1_a3/.
 Never installs packages, never reads sealed data, DS-17 val, split=='val' or
 split=='test' images.
 
@@ -14,7 +14,7 @@ A2: sweep p_lesion >= t inside the predicted leaf mask on the 5 DS-16 devval
     samples (51 DS-18 devval healthy + 100 PlantVillage train healthy leaves).
 
 Usage:
-    uv run python D:/LeafTrace_work/phase4/exp_a1_a3/run_a1_a2.py
+    uv run python <WORK_DIR>/phase4/exp_a1_a3/run_a1_a2.py
 """
 from __future__ import annotations
 
@@ -143,10 +143,10 @@ from leaftrace.evalkit import lins_ccc, wilson_ci  # noqa: E402
 from leaftrace.unet import UnetOnnxRunner, preprocess_unet_rgb  # noqa: E402
 from leaftrace.unet.ort_runner import softmax_logits  # noqa: E402
 
-REPO = Path("D:/LeafTrace")
-WORK_DIR = Path("D:/LeafTrace_work/phase4/exp_a1_a3")
-PKG = Path("D:/LeafTrace_work/phase4/package/leaftrace-train")
-ONNX_DIR = Path("D:/LeafTrace_work/phase4/kaggle_out/phase4")
+REPO = Path("<REPO_DIR>")
+WORK_DIR = Path("<WORK_DIR>/phase4/exp_a1_a3")
+PKG = Path("<WORK_DIR>/phase4/package/leaftrace-train")
+ONNX_DIR = Path("<WORK_DIR>/phase4/kaggle_out/phase4")
 ONNX_PATH = ONNX_DIR / "leaftrace_unet.onnx"
 BEST_PT = ONNX_DIR / "best.pt"
 LAST_PT = ONNX_DIR / "last.pt"
@@ -154,10 +154,10 @@ HISTORY_CSV = ONNX_DIR / "train_history.csv"
 MODEL_MANIFEST = ONNX_DIR / "MODEL_MANIFEST.json"
 MANIFEST_CSV = PKG / "manifest.csv"
 SPLIT_CANDIDATES = (
-    Path("D:/LeafTrace/data/split_v1_dev.csv"),
-    Path("D:/LeafTrace_work/phase1/split_v1_dev.csv"),
+    Path("<REPO_DIR>/data/split_v1_dev.csv"),
+    Path("<WORK_DIR>/phase1/split_v1_dev.csv"),
 )
-PV_COLOR_DIR = Path("D:/LeafTrace/data/raw/ds01_plantvillage/color")
+PV_COLOR_DIR = Path("<REPO_DIR>/data/raw/ds01_plantvillage/color")
 ONNX_INPUT_SIZE = 256
 
 FORBIDDEN_PATH_TOKENS = (
@@ -831,7 +831,7 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
     add(f"- 건강 표본: DS-18 devval 건강 {a2['healthy']['ds18_devval_healthy']['n']}장 + "
         f"PlantVillage train 건강 {a2['healthy']['pv_train_healthy']['n']}장 "
         f"(합계 {a2['healthy']['combined']['n']}장, val/test 미사용)")
-    add(f"- 재현: `uv run python D:/LeafTrace_work/phase4/exp_a1_a3/run_a1_a2.py`")
+    add(f"- 재현: `uv run python <WORK_DIR>/phase4/exp_a1_a3/run_a1_a2.py`")
     add(f"- 실행 seed: {report['seed']} / ONNX threads: {report['onnx_threads']}")
     add("")
     add("## 0. 안전 준수")
@@ -910,7 +910,7 @@ def write_markdown(path: Path, report: dict[str, Any]) -> None:
             add(f"  - `{info['executable']}` python {info.get('python')} / torch=True "
                 f"/ smp={info.get('smp')}")
     add(f"  - 그 외 {sum(1 for i in found if not i.get('torch'))}개 인터프리터는 torch 없음(생략)")
-    add(f"- `D:/LeafTrace/.venv`에는 torch·smp 없음(설치 금지 준수). "
+    add(f"- `<REPO_DIR>/.venv`에는 torch·smp 없음(설치 금지 준수). "
         f"판정: **{a1['best_vs_last_real_unique_check']['reason']}**")
     probe = a1["torch_probe"]
     if probe.get("checkpoints"):
@@ -1253,8 +1253,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     safety = {
         "checks": [
-            "D:/LeafTrace 저장소 파일 생성·수정·삭제 없음(git status before/after 비교)",
-            "D:/LeafTrace_sealed, test_manifest_pending_seal, 03_ds17_val_20, 04_ds17_relabel 미접근"
+            "<REPO_DIR> 저장소 파일 생성·수정·삭제 없음(git status before/after 비교)",
+            "<SEALED_DIR>, test_manifest_pending_seal, 03_ds17_val_20, 04_ds17_relabel 미접근"
             "(모든 입력 경로에 대해 assert_safe_path 선행)",
             "split=='val'/'test' 이미지 미사용: 건강 표본은 split=='train' & Tomato___healthy 100장, "
             "DS-18 건강은 devval 51장",
@@ -1310,8 +1310,8 @@ def main(argv: list[str] | None = None) -> int:
             "권고 t를 제품 경로에 넣으려면 디코드 함수를 함께 바꿔야 한다.",
             "문턱값 t는 이 CPU의 FP32 ONNX·bilinear 업샘플 기준이다. INT8 모델이나 다른 업샘플 방식에서는 "
             "재측정이 필요하다.",
-            "요청된 `D:/LeafTrace/data/split_v1_dev.csv`가 존재하지 않아 "
-            "`D:/LeafTrace_work/phase1/split_v1_dev.csv`(test 행 0개 확인)로 대체했다.",
+            "요청된 `<REPO_DIR>/data/split_v1_dev.csv`가 존재하지 않아 "
+            "`<WORK_DIR>/phase1/split_v1_dev.csv`(test 행 0개 확인)로 대체했다.",
         ],
     }
     report["a1"]["design"] = a1_design()

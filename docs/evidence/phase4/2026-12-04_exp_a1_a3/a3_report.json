@@ -3,11 +3,11 @@
   "ts_utc": "2026-12-04T06:17:52+00:00",
   "repo_head": "0d49ec045c66018ba1c98aa6006cf15568a25469",
   "model": {
-    "path": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\leaftrace_unet.onnx",
+    "path": "<WORK_DIR>\\phase4\\kaggle_out\\phase4\\leaftrace_unet.onnx",
     "sha256": "781c82263ffcbb72314a3d74bd9728eb529903e6414dfff5da757c2c339110ac"
   },
   "profile": {
-    "path": "D:\\LeafTrace\\profiles\\tomato_v1.json",
+    "path": "<REPO_DIR>\\profiles\\tomato_v1.json",
     "sha256": "9c2d356f0e03c0a0c28c9a960f84ec5a870589146df88b964fbce25214853664",
     "version": "tomato_v1"
   },

@@ -249,9 +249,9 @@ def mini_package(tmp_path_factory: pytest.TempPathFactory):
 def test_assert_safe_path_blocks_sealed_tokens(tmp_path: Path) -> None:
     for token in BAD_TOKENS:
         with pytest.raises(PermissionError):
-            _assert_safe_path(Path("D:/work") / token / "sample.png")
+            _assert_safe_path(Path("/work") / token / "sample.png")
         with pytest.raises(PermissionError):
-            _assert_safe_path(Path("D:/work") / token.upper() / "sample.png")
+            _assert_safe_path(Path("/work") / token.upper() / "sample.png")
     _assert_safe_path(tmp_path / "package" / "leaftrace-train.zip")
 
 

@@ -200,7 +200,7 @@ def test_real_manifest_and_full_split_if_present() -> None:
         "ds20_ccmt_15": 15,
     }
 
-    full_csv = Path("D:/LeafTrace_work/phase1/test_manifest_pending_seal/split_v1_full.csv")
+    full_csv = Path("/work/phase1/test_manifest_pending_seal/split_v1_full.csv")
     if full_csv.is_file():
         with full_csv.open(newline="", encoding="utf-8") as fp:
             loaded = [

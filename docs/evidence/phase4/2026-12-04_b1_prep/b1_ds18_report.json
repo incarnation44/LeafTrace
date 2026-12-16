@@ -371,37 +371,37 @@
     "ds17_val20_access": "mapping.csv identifiers only (blacklist), read by the builder as in v1; no DS-17 val image or mask was opened"
   },
   "package": {
-    "zip_path": "D:/LeafTrace_work/phase4_b1/package/leaftrace-train.zip",
-    "zip_copy": "D:/LeafTrace_work/phase4_b1/leaftrace-train.zip",
+    "zip_path": "<WORK_DIR>/phase4_b1/package/leaftrace-train.zip",
+    "zip_copy": "<WORK_DIR>/phase4_b1/leaftrace-train.zip",
     "zip_bytes": 347324262,
     "zip_size_mb": 331.234,
     "zip_sha256": "e9aec57b12b16309caf296372e4742d3735d691b6ee24b3697240a0c443cee50",
-    "package_dir": "D:/LeafTrace_work/phase4_b1/package/leaftrace-train",
-    "gate_a_report": "D:/LeafTrace_work/phase4_b1/gate_a/gate_a_report.json",
+    "package_dir": "<WORK_DIR>/phase4_b1/package/leaftrace-train",
+    "gate_a_report": "<WORK_DIR>/phase4_b1/gate_a/gate_a_report.json",
     "contact_sheets": {
-      "synth": "D:/LeafTrace_work/phase4_b1/gate_a/gate_a_synth_20.png",
-      "seg": "D:/LeafTrace_work/phase4_b1/gate_a/gate_a_seg_20.png",
-      "ds16": "D:/LeafTrace_work/phase4_b1/gate_a/gate_a_ds16_20.png"
+      "synth": "<WORK_DIR>/phase4_b1/gate_a/gate_a_synth_20.png",
+      "seg": "<WORK_DIR>/phase4_b1/gate_a/gate_a_seg_20.png",
+      "ds16": "<WORK_DIR>/phase4_b1/gate_a/gate_a_ds16_20.png"
     },
     "v1_untouched": {
-      "zip_path": "D:/LeafTrace_work/phase4/package/leaftrace-train.zip",
+      "zip_path": "<WORK_DIR>/phase4/package/leaftrace-train.zip",
       "zip_sha256": "b252c54ddfaa9bf9f77035a7dd2fb841088b59dd579c78db1d29eff50e316dc9"
     },
     "v1_reproduction_zip_sha256": "b252c54ddfaa9bf9f77035a7dd2fb841088b59dd579c78db1d29eff50e316dc9",
     "v1_reproduction_match": true
   },
   "kaggle_upload_draft": [
-    "mkdir D:/LeafTrace_work/phase4_b1/kaggle_upload",
-    "copy D:/LeafTrace_work/phase4_b1/leaftrace-train.zip D:/LeafTrace_work/phase4_b1/kaggle_upload/",
-    "kaggle datasets init -p D:/LeafTrace_work/phase4_b1/kaggle_upload",
+    "mkdir <WORK_DIR>/phase4_b1/kaggle_upload",
+    "copy <WORK_DIR>/phase4_b1/leaftrace-train.zip <WORK_DIR>/phase4_b1/kaggle_upload/",
+    "kaggle datasets init -p <WORK_DIR>/phase4_b1/kaggle_upload",
     "edit dataset-metadata.json: title 'leaftrace-train-b1', id 'berber44/leaftrace-train-b1'",
-    "kaggle datasets create -p D:/LeafTrace_work/phase4_b1/kaggle_upload"
+    "kaggle datasets create -p <WORK_DIR>/phase4_b1/kaggle_upload"
   ],
   "verification": {
     "ruff": "uv run ruff check tools/phase4/build_ds18_package.py tests/test_phase4_ds18.py -> exit 0",
     "pytest": "QT_QPA_PLATFORM=offscreen uv run pytest tests/test_phase4_ds18.py -q -> 25 passed, exit 0",
-    "build": "uv run python -m tools.phase4.build_ds18_package --out-dir D:/LeafTrace_work/phase4_b1 -> exit 0",
-    "compare": "uv run python docs/evidence/phase4/2026-12-04_b1_prep/compare_b1_color.py D:/LeafTrace_work/phase4/package/leaftrace-train D:/LeafTrace_work/phase4_b1/package/leaftrace-train <out.json>"
+    "build": "uv run python -m tools.phase4.build_ds18_package --out-dir <WORK_DIR>/phase4_b1 -> exit 0",
+    "compare": "uv run python docs/evidence/phase4/2026-12-04_b1_prep/compare_b1_color.py <WORK_DIR>/phase4/package/leaftrace-train <WORK_DIR>/phase4_b1/package/leaftrace-train <out.json>"
   },
   "unverified": [
     "Kaggle upload command draft was not executed",

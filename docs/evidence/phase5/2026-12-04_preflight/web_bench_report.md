@@ -22,7 +22,7 @@
 | 모델 | `leaftrace_unet.onnx` FP32, 14,446,537 B, sha256 `781c8226…110ac` |
 | 기준값 | Python `onnxruntime` 1.32.0, CPU, intra-op 1스레드 |
 
-하네스는 저장소 밖 `D:/LeafTrace_work/phase5/web_bench/`에 두었다(`serve.mjs`, `bench.html`, `bench.mjs`, `run.mjs`, `make_ref.py`, `make_report.mjs`).
+하네스는 저장소 밖 `<WORK_DIR>/phase5/web_bench/`에 두었다(`serve.mjs`, `bench.html`, `bench.mjs`, `run.mjs`, `make_ref.py`, `make_report.mjs`).
 
 ## 3. 방법
 
@@ -67,13 +67,13 @@
 헤드리스 자동 측정(네 조합, 결과는 `results/`):
 
 ```
-cd D:/LeafTrace_work/phase5/web_bench && node run.mjs
+cd <WORK_DIR>/phase5/web_bench && node run.mjs
 ```
 
 일반 Chrome 창에서 WebGPU를 한 번 재려면 서버를 띄운 뒤 주소를 연다:
 
 ```
-cd D:/LeafTrace_work/phase5/web_bench && node serve.mjs 8765
+cd <WORK_DIR>/phase5/web_bench && node serve.mjs 8765
 ```
 
 브라우저에서 `http://localhost:8765/?ep=webgpu&threads=4&tag=C_manual`을 열면 결과가 `results/C_manual.json`에 저장된다.

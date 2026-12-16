@@ -20,8 +20,8 @@ from leaftrace.evalkit import load_manual_mask_012
 from leaftrace.unet import preprocess_unet_rgb
 from leaftrace.unet.ort_runner import softmax_logits
 
-GIMP = Path("D:/LeafTrace_work/phase1/gimp_labeling")
-PKG = Path("D:/LeafTrace_work/phase4/package/leaftrace-train")
+GIMP = Path("<WORK_DIR>/phase1/gimp_labeling")
+PKG = Path("<WORK_DIR>/phase4/package/leaftrace-train")
 THRS = ["argmax", 0.5, 0.4, 0.3, 0.2, 0.15, 0.1, 0.05]
 
 

@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-HERE = Path(r"D:\LeafTrace_work\trackC")
-NEW = Path(r"D:\LeafTrace_work\phase4_real95_nopvseg\package\leaftrace-train")
-OLD = Path(r"D:\LeafTrace_work\phase4_real75_nopvseg\package\leaftrace-train")
+HERE = Path(r"<WORK_DIR>\trackC")
+NEW = Path(r"<WORK_DIR>\phase4_real95_nopvseg\package\leaftrace-train")
+OLD = Path(r"<WORK_DIR>\phase4_real75_nopvseg\package\leaftrace-train")
 P = HERE / "diag" / "probs"
 FORBID = ("leaftrace_sealed", "test_manifest_pending_seal", "04_ds17_relabel", "ds17")
 

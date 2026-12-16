@@ -10,16 +10,16 @@
     "platform": "Windows-11-10.0.26300-SP0",
     "cpu_count": 12,
     "python_version": "3.12.14",
-    "python_executable": "D:\\LeafTrace\\.venv\\Scripts\\python.exe",
+    "python_executable": "<REPO_DIR>\\.venv\\Scripts\\python.exe",
     "onnxruntime_version": "1.32.0",
     "numpy_version": "2.5.5"
   },
   "inputs": {
-    "onnx": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\leaftrace_unet.onnx",
-    "best_pt": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\best.pt",
-    "last_pt": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\last.pt",
-    "history_csv": "D:\\LeafTrace_work\\phase4\\kaggle_out\\phase4\\train_history.csv",
-    "manifest_csv": "D:\\LeafTrace_work\\phase4\\package\\leaftrace-train\\manifest.csv",
+    "onnx": "<WORK_DIR>\\phase4\\kaggle_out\\phase4\\leaftrace_unet.onnx",
+    "best_pt": "<WORK_DIR>\\phase4\\kaggle_out\\phase4\\best.pt",
+    "last_pt": "<WORK_DIR>\\phase4\\kaggle_out\\phase4\\last.pt",
+    "history_csv": "<WORK_DIR>\\phase4\\kaggle_out\\phase4\\train_history.csv",
+    "manifest_csv": "<WORK_DIR>\\phase4\\package\\leaftrace-train\\manifest.csv",
     "thresholds": [
       "0.02",
       "0.05",
@@ -36,8 +36,8 @@
   },
   "safety": {
     "checks": [
-      "D:/LeafTrace 저장소 파일 생성·수정·삭제 없음(git status before/after 비교)",
-      "D:/LeafTrace_sealed, test_manifest_pending_seal, 03_ds17_val_20, 04_ds17_relabel 미접근(모든 입력 경로에 대해 assert_safe_path 선행)",
+      "<REPO_DIR> 저장소 파일 생성·수정·삭제 없음(git status before/after 비교)",
+      "<SEALED_DIR>, test_manifest_pending_seal, 03_ds17_val_20, 04_ds17_relabel 미접근(모든 입력 경로에 대해 assert_safe_path 선행)",
       "split=='val'/'test' 이미지 미사용: 건강 표본은 split=='train' & Tomato___healthy 100장, DS-18 건강은 devval 51장",
       "패키지 설치·git commit/push·Notion 쓰기 없음(uv 기존 .venv 그대로 사용)"
     ],
@@ -4307,21 +4307,21 @@
       },
       "meta": {
         "ds18_devval_healthy": {
-          "source": "D:\\LeafTrace_work\\phase4\\package\\leaftrace-train\\manifest.csv",
+          "source": "<WORK_DIR>\\phase4\\package\\leaftrace-train\\manifest.csv",
           "filter": "source_type==ds18_healthy & split==devval & full==1",
           "n": 51
         },
-        "split_csv_used": "D:\\LeafTrace_work\\phase1\\split_v1_dev.csv",
+        "split_csv_used": "<WORK_DIR>\\phase1\\split_v1_dev.csv",
         "split_csv_missing_expected": [
-          "D:\\LeafTrace\\data\\split_v1_dev.csv"
+          "<REPO_DIR>\\data\\split_v1_dev.csv"
         ],
         "pv_train_healthy": {
-          "source": "D:\\LeafTrace_work\\phase1\\split_v1_dev.csv",
+          "source": "<WORK_DIR>\\phase1\\split_v1_dev.csv",
           "filter": "split==train & class==Tomato___healthy",
           "pool_size": 1092,
           "seed": 20261127,
           "n": 100,
-          "images_root": "D:\\LeafTrace\\data\\raw\\ds01_plantvillage\\color"
+          "images_root": "<REPO_DIR>\\data\\raw\\ds01_plantvillage\\color"
         }
       }
     },
@@ -4706,6 +4706,6 @@
     "병반 Dice·면적비는 라벨된 실사진 5장에만 근거한다 — 병변 유형별(세균·조기·후기·점무늬·과실점무늬) 일반화는 이 표본으로 판단할 수 없다.",
     "t 스윕의 병반 마스크는 `leaf & (p_lesion>=t)`이고 배포 러너의 `mask_mid`는 argmax라, 권고 t를 제품 경로에 넣으려면 디코드 함수를 함께 바꿔야 한다.",
     "문턱값 t는 이 CPU의 FP32 ONNX·bilinear 업샘플 기준이다. INT8 모델이나 다른 업샘플 방식에서는 재측정이 필요하다.",
-    "요청된 `D:/LeafTrace/data/split_v1_dev.csv`가 존재하지 않아 `D:/LeafTrace_work/phase1/split_v1_dev.csv`(test 행 0개 확인)로 대체했다."
+    "요청된 `<REPO_DIR>/data/split_v1_dev.csv`가 존재하지 않아 `<WORK_DIR>/phase1/split_v1_dev.csv`(test 행 0개 확인)로 대체했다."
   ]
 }

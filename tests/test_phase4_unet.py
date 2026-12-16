@@ -349,19 +349,19 @@ def test_eval_script_blocks_sealed_paths() -> None:
     train_module = _load_module(TRAIN_SCRIPT, "phase4_train_unet_gates_paths")
 
     for forbidden in (
-        Path("D:/LeafTrace_sealed/anything.csv"),
-        Path("D:/LeafTrace_work/phase1/test_manifest_pending_seal/manifest.csv"),
-        Path("D:/LeafTrace_work/phase1/gimp_labeling/04_ds17_relabel_10_48h/mapping.csv"),
-        Path("D:/LeafTrace_work/phase1/gimp_labeling/04_ds17_relabel"),
+        Path("/vault/LeafTrace_sealed/anything.csv"),
+        Path("/work/phase1/test_manifest_pending_seal/manifest.csv"),
+        Path("/work/phase1/gimp_labeling/04_ds17_relabel_10_48h/mapping.csv"),
+        Path("/work/phase1/gimp_labeling/04_ds17_relabel"),
     ):
         with pytest.raises(PermissionError):
             module._assert_safe_path(forbidden)
         with pytest.raises(PermissionError):
             train_module.assert_safe_path(forbidden)
 
-    module._assert_safe_path(Path("D:/LeafTrace_work/phase1/split_v1_dev.csv"))
-    module._assert_safe_path(Path("D:/LeafTrace_work/phase1/gimp_labeling/03_ds17_val_20"))
-    train_module.assert_safe_path(Path("D:/LeafTrace_work/phase1/gimp_labeling/02_ds16_train_20"))
+    module._assert_safe_path(Path("/work/phase1/split_v1_dev.csv"))
+    module._assert_safe_path(Path("/work/phase1/gimp_labeling/03_ds17_val_20"))
+    train_module.assert_safe_path(Path("/work/phase1/gimp_labeling/02_ds16_train_20"))
 
 
 def test_gate_c_verdict_structure_and_flags() -> None:

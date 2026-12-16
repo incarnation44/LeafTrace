@@ -8,7 +8,7 @@ Data used:
     (sorted by relpath, random.Random(20261127).shuffle) + DS-18 devval healthy (package).
 Never touched: DS-17 val (03_ds17_val_20), split=='val'/'test' images, LeafTrace_sealed.
 
-Usage: uv run python D:/LeafTrace_work/phase4/exp_a1_a3/run_a3.py
+Usage: uv run python <WORK_DIR>/phase4/exp_a1_a3/run_a3.py
 """
 from __future__ import annotations
 
@@ -39,12 +39,12 @@ from leaftrace.unet import preprocess_unet_rgb
 from leaftrace.unet.ort_runner import softmax_logits
 
 HERE = Path(__file__).resolve().parent
-REPO = Path("D:/LeafTrace")
+REPO = Path("<REPO_DIR>")
 PROFILE = REPO / "profiles" / "tomato_v1.json"
-MODEL = Path("D:/LeafTrace_work/phase4/kaggle_out/phase4/leaftrace_unet.onnx")
-PKG = Path("D:/LeafTrace_work/phase4/package/leaftrace-train")
-DS16_DIR = Path("D:/LeafTrace_work/phase1/gimp_labeling/02_ds16_train_20")
-SPLIT_CSV = Path("D:/LeafTrace_work/phase1/split_v1_dev.csv")
+MODEL = Path("<WORK_DIR>/phase4/kaggle_out/phase4/leaftrace_unet.onnx")
+PKG = Path("<WORK_DIR>/phase4/package/leaftrace-train")
+DS16_DIR = Path("<WORK_DIR>/phase1/gimp_labeling/02_ds16_train_20")
+SPLIT_CSV = Path("<WORK_DIR>/phase1/split_v1_dev.csv")
 PV_DIR = REPO / "data" / "raw" / "ds01_plantvillage" / "color"
 HEALTHY_N = 100
 FP_CUT = 1.0
