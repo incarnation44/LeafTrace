@@ -34,3 +34,7 @@ kaggle.json
 
 # web demo outputs
 web/e2e_out/
+
+# 실행·검사용 샘플(다른 PC에서 clone만으로 실행하기 위해 이 두 파일만 예외)
+!samples/model/leaftrace_unet.onnx
+!samples/wasm/lt_core.wasm

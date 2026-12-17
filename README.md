@@ -2,6 +2,9 @@
 
 토마토 잎 사진에서 잎과 병반으로 보이는 영역을 분리하고, 잎 면적 대비 병반의 비율을 수치로 기록하는 영상 계측 도구입니다.
 
+> **가장 간단한 확인(설치 없음):** Edge나 Chrome으로 <https://leaftrace-web.leaftrace.workers.dev> 를 열고, 상단에 "준비됨"이 뜨면 이 저장소의 [`samples/photos`](samples/photos) 사진(예: `07_very_large_G4.jpg` → 약 40.2% · G4, `01_no_lesion.jpg` → 0.0% · G0)이나 직접 찍은 잎 사진을 화면에 끌어다 놓습니다. 사진은 브라우저 안에서만 처리됩니다.
+> **내 PC에서 처음부터 실행·검사:** 아래 [다른 PC에서 처음부터 실행·검사하기](#다른-pc에서-처음부터-실행검사하기) 절의 명령 한 줄(`tools\setup_and_check.ps1`)을 따릅니다.
+
 ## 바로 사용하기
 
 - [웹에서 실행하기](https://leaftrace-web.leaftrace.workers.dev)
@@ -12,6 +15,57 @@
 LeafTrace는 병명을 판별하거나 방제 방법을 추천하지 않습니다. 촬영된 잎에서 병반으로 보이는 영역의 면적을 계측하고 기록합니다.
 
 사진과 계측 결과는 사용자의 기기에서 처리합니다. 웹 앱과 모델은 처음 불러올 때 정적 자산으로 다운로드되지만, 분석을 위해 사용자 사진을 외부 서버에 업로드하지 않는 구조입니다.
+
+## 다른 PC에서 처음부터 실행·검사하기
+
+학습이나 원본 데이터 없이, 저장소에 든 샘플(`samples/`: C3 모델, Rust WASM 코어, 사진 16장)만으로 웹 앱·PC 앱·테스트가 동작하는지 확인하는 순서입니다. Windows PowerShell 기준입니다.
+
+1. 필요한 프로그램을 설치합니다. 설치한 뒤에는 PowerShell 창을 새로 엽니다.
+   - uv(Python 3.12가 없으면 자동으로 받습니다): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+   - Node.js 22 LTS(22.13 이상, 또는 20.19 이상): <https://nodejs.org>
+   - Git(선택): <https://git-scm.com/download/win>. 없으면 GitHub의 **Code → Download ZIP**으로 받아 압축을 풀어도 됩니다.
+   - Python, Rust, Visual Studio는 따로 설치하지 않아도 됩니다. 실행용 모델과 빌드된 WASM은 `samples/`에 들어 있습니다.
+2. 저장소를 받습니다.
+
+   ```powershell
+   git clone https://github.com/incarnation44/LeafTrace.git
+   Set-Location LeafTrace
+   ```
+
+   ZIP으로 받았다면 압축을 푼 폴더(`LeafTrace-main`)에서 PowerShell을 엽니다.
+
+3. 설치와 검사를 한 번에 돌립니다(처음에는 패키지 내려받기로 수 분 걸립니다).
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\setup_and_check.ps1
+   ```
+
+   `uv sync --locked` → 샘플 계측 → `ruff`·`pytest` → `npm ci` → `eslint`·`npm test` → 웹 빌드를 차례로 실행하고, 단계마다 PASS/FAIL을 표로 보여 줍니다. 테스트를 건너뛰려면 `-Quick`을 붙입니다.
+
+4. 샘플 계측만 따로 확인할 때:
+
+   ```powershell
+   uv run python tools/sample_check.py
+   ```
+
+   마지막 줄이 `결과: PASS (16/16장 일치)`이면 정상입니다. 예: `07_very_large_G4.jpg` 40.2% · G4, `01_no_lesion.jpg` 0.0% · G0.
+
+5. 웹 앱을 띄워 직접 사진을 넣어 봅니다.
+
+   ```powershell
+   Set-Location web
+   npm run serve
+   ```
+
+   Edge나 Chrome에서 `http://127.0.0.1:8788/`을 열고, 상단에 "준비됨"이 뜨면 `samples\photos`의 사진이나 직접 찍은 잎 사진을 끌어다 놓습니다. 사진은 브라우저 안에서만 처리됩니다.
+
+6. PC 데스크톱 앱으로 확인할 때(저장소 루트):
+
+   ```powershell
+   uv run python -m leaftrace.gui.app --unet-model samples\model\leaftrace_unet.onnx
+   ```
+
+예상 결과(학원 PC, Windows 11, Node 24, torch·Playwright·Rust 미설치 기준): 샘플 16/16 PASS, `pytest` 291 passed · 2 skipped, `npm test` 78 passed · 5 skipped. 건너뛰는 테스트는 torch, Playwright, 소스에서 빌드한 WASM이 있어야 도는 선택 항목입니다. 샘플의 출처와 이용 조건은 [samples/README.md](samples/README.md)에 있습니다. 발표 슬라이드는 [docs/presentation](docs/presentation/)에 있습니다(clone 후 `docs/presentation/index.html`을 브라우저로 열거나 PDF를 봅니다).
 
 ## 무엇을 측정하나요?
 

@@ -1,0 +1,127 @@
+{
+  "note": "C3 모델로 이 PC에서 계측한 기대값. 웹 화면 값과 소수 첫째 자리까지 같다.",
+  "model": "model/leaftrace_unet.onnx",
+  "model_sha256": "16c7e39e334a32762bac692ce207ed81237a872d9a76215d3a4be47c3ca05149",
+  "photos": [
+    {
+      "file": "photos/01_no_lesion.jpg",
+      "ratio_pct": 0.0,
+      "grade": "G0",
+      "qc_flags": []
+    },
+    {
+      "file": "photos/02_tiny_G1.jpg",
+      "ratio_pct": 0.7,
+      "grade": "G0",
+      "qc_flags": [
+        "GRADE_AMBIG"
+      ]
+    },
+    {
+      "file": "photos/03_small_spots_G1.jpg",
+      "ratio_pct": 4.1,
+      "grade": "G1",
+      "qc_flags": []
+    },
+    {
+      "file": "photos/04_medium_G2.jpg",
+      "ratio_pct": 9.6,
+      "grade": "G2",
+      "qc_flags": []
+    },
+    {
+      "file": "photos/05_medium_G2_many_spots.jpg",
+      "ratio_pct": 13.6,
+      "grade": "G2",
+      "qc_flags": [
+        "GRADE_AMBIG"
+      ]
+    },
+    {
+      "file": "photos/06_large_G3.jpg",
+      "ratio_pct": 18.1,
+      "grade": "G3",
+      "qc_flags": []
+    },
+    {
+      "file": "photos/07_very_large_G4.jpg",
+      "ratio_pct": 40.2,
+      "grade": "G4",
+      "qc_flags": []
+    },
+    {
+      "file": "photos/08_review_needed.jpg",
+      "ratio_pct": 27.2,
+      "grade": "G3",
+      "qc_flags": [
+        "GRADE_AMBIG"
+      ]
+    },
+    {
+      "file": "photos/09_QC_blur.jpg",
+      "ratio_pct": 56.6,
+      "grade": "G4",
+      "qc_flags": [
+        "BLUR"
+      ]
+    },
+    {
+      "file": "photos/10_QC_leaf_cut.jpg",
+      "ratio_pct": 36.9,
+      "grade": "G4",
+      "qc_flags": [
+        "LEAF_TOUCHES_BORDER"
+      ]
+    },
+    {
+      "file": "photos/11_QC_overexposed.jpg",
+      "ratio_pct": 36.2,
+      "grade": "G4",
+      "qc_flags": [
+        "OVEREXP",
+        "SPECULAR",
+        "LEAF_TOUCHES_BORDER"
+      ]
+    },
+    {
+      "file": "photos/12_QC_dark.jpg",
+      "ratio_pct": 27.5,
+      "grade": "G3",
+      "qc_flags": [
+        "BLUR"
+      ]
+    },
+    {
+      "file": "photos/13_QC_edge_original.jpg",
+      "ratio_pct": 4.7,
+      "grade": "G1",
+      "qc_flags": [
+        "LEAF_TOUCHES_BORDER",
+        "GRADE_AMBIG"
+      ]
+    },
+    {
+      "file": "batch/1_auto.jpg",
+      "ratio_pct": 40.2,
+      "grade": "G4",
+      "qc_flags": []
+    },
+    {
+      "file": "batch/2_review.jpg",
+      "ratio_pct": 27.2,
+      "grade": "G3",
+      "qc_flags": [
+        "GRADE_AMBIG"
+      ]
+    },
+    {
+      "file": "batch/3_retake.jpg",
+      "ratio_pct": 4.7,
+      "grade": "G1",
+      "qc_flags": [
+        "LEAF_TOUCHES_BORDER",
+        "GRADE_AMBIG"
+      ]
+    }
+  ]
+}
